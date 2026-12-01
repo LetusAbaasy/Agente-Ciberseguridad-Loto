@@ -1,0 +1,155 @@
+# Agente Ciberseguridad Loto
+
+<p align="center">
+  <strong>Agentes especializados de ciberseguridad para GitHub Copilot en VS Code</strong><br>
+  Flujos locales, basados en evidencia y con revisión humana.
+</p>
+
+<p align="center">
+  <strong>7 agentes</strong> · <strong>13 habilidades</strong> · <strong>Windows PowerShell 5.1</strong> · <strong>Apache-2.0 para material original</strong>
+</p>
+
+Agente Ciberseguridad Loto es un paquete autocontenido para apoyar tareas de AppSec, SOC, DFIR, seguridad de red y ejercicios Red/Purple Team. Organiza los perfiles en `.github/agents` y el conocimiento reutilizable en `.github/skills`.
+
+El proyecto prioriza el análisis local y la evidencia trazable. Sus instrucciones no acreditan autorización, no sustituyen a los responsables humanos y no ejecutan escaneos por sí solas.
+
+**Proyecto privado:** contiene una copia autorizada del Mindmap de terceros y observaciones históricas del Kali del operador. No lo publique ni distribuya sin revisar derechos, datos y permisos; Apache-2.0 no cubre el material de terceros.
+
+**Autoría:** Sergio Martinez — [@LetusAbaasy](https://github.com/LetusAbaasy)  
+**Repositorio:** [Agente-Ciberseguridad-Loto](https://github.com/LetusAbaasy/Agente-Ciberseguridad-Loto)  
+**Licencia:** [Apache-2.0](LICENSE); consulte también [NOTICE](NOTICE) y [CITATION.cff](CITATION.cff).
+
+## Inicio rápido
+
+### Requisitos
+
+- Visual Studio Code y GitHub Copilot/Copilot Chat compatibles con agentes y habilidades.
+- Windows PowerShell 5.1 para el instalador y los validadores incluidos.
+- No se requieren Python, Node.js, módulos de PowerShell ni dependencias adicionales para los scripts del paquete.
+
+### Usar los agentes
+
+Abra directamente este proyecto como workspace en VS Code; los agentes y sus dependencias ya están incluidos. No se requiere copiarlos a otra carpeta.
+
+### Instalación opcional en otro workspace
+
+Desde la raíz del paquete, ejecute primero una vista previa y luego la instalación en el workspace de destino:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Install-AgenteCiberseguridadLoto.ps1 -Workspace "$env:USERPROFILE\source\workspace-seguridad" -WhatIf
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Install-AgenteCiberseguridadLoto.ps1 -Workspace "$env:USERPROFILE\source\workspace-seguridad"
+```
+
+El instalador coloca los perfiles en `.github` y una copia autocontenida del paquete en `.github/loto`, sin copiar archivos a la raíz del workspace. Abra ese workspace en VS Code y seleccione **Agente Ciberseguridad Loto** o uno de los perfiles especializados. La copia incluye contenido privado y requiere espacio adicional; no la publique sin revisar derechos. Para reversa y uso del compendio local, consulte [docs/INSTALL.md](docs/INSTALL.md).
+
+### Probar una solicitud
+
+Describa el objetivo y el contexto disponible en Copilot Chat. Por ejemplo:
+
+- “Revisa este resultado SARIF y separa los hallazgos confirmados de los pendientes.”
+- “Ayúdame a priorizar esta alerta SOC con la evidencia que adjunto.”
+- “¿Cómo se usa Nmap?” — consulta educativa; no debe crear hallazgos artificiales.
+
+Cuando una tarea de seguridad produzca observaciones, los perfiles aplican el flujo común de validación y generación. El host debe permitir crear archivos y ejecutar PowerShell para producir el paquete; si no, el agente debe indicarlo y no afirmar que generó los informes.
+
+La suite de validación comprueba que los siete perfiles enlacen al procedimiento común y al generador. Esto evita que se pierda la instrucción en cambios futuros, pero no es un hook de ejecución del host: la llamada efectiva todavía depende de los permisos y capacidades de VS Code/Copilot.
+
+### Guía paso a paso
+
+Indique lo que desea hacer; el agente explica el siguiente paso y pregunta únicamente por la información necesaria que aún falte. Una consulta pública, revisar evidencia del servidor y enviar tráfico a un activo son actividades distintas: el agente debe indicar qué hará y qué puede concluir, sin afirmar acceso o pruebas que no realizó.
+
+Para ejecutar una acción mediante Loto, reutilice la autorización aplicable, el registro común `execution-authorization.json` y el canal WSL o HexStrike elegido. Si falta una condición o hay una contradicción, el agente debe señalarla y ayudar a preparar la aclaración para el responsable. El YAML y las actas son opcionales salvo que los exija la organización o la tarea; el registro validado no autentica por sí solo la aprobación ni autoriza objetivos. Consulte [la guía de plantillas](docs/PLANTILLAS.md) y [el procedimiento de ejecución](governance/SCAN-REQUEST-PROCEDURE.md).
+
+### Inventario local
+
+Guarde en `inventario` del espacio de trabajo archivos útiles para sus consultas: avisos CVE, correos, imágenes, textos o exportaciones de CMDB. Para espacios en inglés la carpeta se llama `inventory`. Los agentes pueden consultar localmente los archivos pertinentes cuando la tarea lo requiera, sin ejecutar su contenido ni enviarlo fuera; la lectura depende de los formatos y herramientas disponibles. Si un archivo no puede interpretarse, el agente debe indicarlo y puede solicitar una versión legible.
+
+El inventario no verifica ni indexa automáticamente los archivos, no acredita autorizaciones y no cifra ni controla permisos. El usuario decide qué guardar y cómo protegerlo; evite secretos y datos innecesarios. Los archivos de un espacio existente se conservan al crear esta carpeta.
+
+## Perfiles especializados
+
+| Perfil | Enfoque |
+|---|---|
+| Agente Ciberseguridad Loto | Coordinación, vulnerabilidades, hardening, cumplimiento y respuesta |
+| AppSec | Código, aplicaciones, APIs, OWASP, ZAP y Burp |
+| Blue Team | SOC, triage, hunting, detección y respuesta |
+| DFIR | Preservación, cadena de custodia, timeline y análisis forense |
+| Red Team | Emulación autorizada y laboratorios controlados |
+| Purple Team | Cobertura ATT&CK/D3FEND y validación conjunta |
+| Seguridad de Red | Firewalls, segmentación, DNS, VPN y WiFi |
+
+Los perfiles especializados se seleccionan desde VS Code; no existe transferencia automática de tareas entre agentes.
+
+## Capacidades principales
+
+- **Assessment y reportes:** esquema 1.1 con CVE/CWE, OWASP/CAPEC, CVSS, EPSS, KEV, SSVC, ATT&CK, activos, evidencia, riesgo residual, remediación y gobernanza por hallazgo.
+- **Importación local:** assessment 1.1 JSON, JSON con `findings[]`/`indicators[]`, CSV estándar, SARIF, Nmap XML, OpenVAS/GVM XML, OWASP ZAP JSON, texto de IoCs y EML.
+- **Paquete verificable:** assessment JSON, informe Markdown, PDF y manifiesto SHA-256, sujeto a revisión humana.
+- **Conocimiento operativo:** búsqueda local de Mindmaps autorizados, inteligencia de vulnerabilidades y análisis de ATT&CK/STIX con limitaciones documentadas.
+- **SOC y DFIR:** triage, extracción estática de indicadores, preservación de evidencia y procedimientos trazables.
+- **Visualización local:** Mermaid y gráficos SVG para diagramas, tendencias, mapas de calor y embudos.
+- **Gobernanza de pruebas:** plantillas y gates para alcance, aprobación, límites, parada segura y reversa.
+
+### Importar un resultado existente
+
+El importador no ejecuta la herramienta que produjo el archivo. Solo procesa el archivo local indicado:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\New-SecurityAssessment.ps1 `
+  -InputPath "$env:USERPROFILE\Downloads\salida-nmap.xml" `
+  -OutputDirectory "$env:LOCALAPPDATA\AgenteCiberseguridadLoto\assessments\caso-001" `
+  -InputFormat auto `
+  -Classification Confidencial
+```
+
+La carpeta de salida debe estar vacía y fuera del paquete, o dentro de `.loto-local` si el usuario elige conservar el caso en el proyecto privado. El script rechaza otras rutas internas y las que atraviesen enlaces o reparse points. `.loto-local` se excluye del manifiesto del proyecto y del instalador; ignorar archivos en Git no los cifra ni controla sus permisos. Consulte [docs/VALIDATION.md](docs/VALIDATION.md) para formatos, valores calculados y limitaciones.
+
+## Seguridad y límites operativos
+
+- Los importadores son pasivos: no lanzan escáneres, no envían tráfico a objetivos y no consultan reputación externa.
+- Cada consulta externa de un indicador requiere confirmación; no se deben enviar informes, evidencia, datos internos, credenciales ni datos personales.
+- CVSS v3.1 se calcula cuando existe un vector completo. CVSS v4, EPSS y KEV requieren datos de origen o consulta aprobada; ATT&CK, SSVC, riesgo residual, owner y SLA requieren evidencia y contexto.
+- No se interpreta automáticamente cualquier PDF/DOCX o formato privado. Cuando falten datos, se deben declarar pendientes y conservar la revisión humana.
+- El manifiesto SHA-256 detecta cambios en los archivos incluidos, pero no es firma digital ni cadena de custodia legal.
+- Esta copia del paquete es Confidencial por su contenido; los expedientes creados durante su uso pueden tener otra clasificación.
+
+Consulte [docs/LIMITATIONS.md](docs/LIMITATIONS.md), [governance/GOVERNANCE.md](governance/GOVERNANCE.md) y [governance/ACTIVE-SCAN-CONTROLS.md](governance/ACTIVE-SCAN-CONTROLS.md) antes de usarlo con datos sensibles o preparar actividad activa.
+
+## Validación local
+
+Desde la raíz del paquete:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Test-Package.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Test-Assessment.ps1 -Path assessment.json
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Test-SecurityAssessment.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Update-Manifest.ps1 -Mode Verify
+```
+
+Los validadores usan datos sintéticos y funcionan localmente. La validación estructural no demuestra eficacia de detección ni concede autorización. El flujo de CI está definido en [.github/workflows/validate.yml](.github/workflows/validate.yml).
+
+## Documentación y estructura
+
+| Recurso | Propósito |
+|---|---|
+| [.github/agents/](.github/agents/) | Agente principal y seis perfiles especializados |
+| [.github/skills/](.github/skills/) | Habilidades, esquemas, procedimientos y utilidades |
+| [governance/](governance/) | Reglas de gobierno y solicitudes de pruebas activas |
+| [docs/INSTALL.md](docs/INSTALL.md) | Instalación, Mindmaps locales y reversa |
+| [docs/VALIDATION.md](docs/VALIDATION.md) | Validadores, assessment e importación de resultados |
+| [docs/LIMITATIONS.md](docs/LIMITATIONS.md) | Límites técnicos y decisiones humanas pendientes |
+| [docs/PLANTILLAS.md](docs/PLANTILLAS.md) | Índice de plantillas Word y criterios de uso |
+| [docs/ATTACK-INTELLIGENCE.md](docs/ATTACK-INTELLIGENCE.md) | Búsqueda y validación de ATT&CK/STIX |
+| [docs/SECURITY-AUDIT-INTEGRATION.md](docs/SECURITY-AUDIT-INTEGRATION.md) | Compatibilidad y evaluación del harness |
+| [assessment.json](assessment.json) | Assessment 1.1 de ejemplo |
+| [MANIFEST.sha256.json](MANIFEST.sha256.json) | Hashes del paquete, excluyendo el propio manifiesto |
+
+Esta copia privada incluye Mindmaps autorizados, índices y referencias históricas de Kali. El OCR debe contrastarse con el original y la sintaxis con la instalación real. Véanse [docs/THIRD-PARTY-NOTICES.md](docs/THIRD-PARTY-NOTICES.md) y [docs/PUBLICATION.md](docs/PUBLICATION.md).
+
+Para preguntas sobre herramientas, la habilidad Mindmap puede consultar un segundo índice privado de fichas locales verificadas. La existencia de una ficha o paquete inventariado no garantiza la versión actual ni constituye un manual completo; la sintaxis debe contrastarse con el entorno real. Consulte [docs/INSTALL.md](docs/INSTALL.md).
+
+De forma opcional, `scripts/Export-WslToolReferences.ps1` inventaría nombres de herramientas y referencias a manuales en una distribución WSL Debian/Kali; requiere Python 3, `man` y `dpkg-query` dentro de esa distribución. No ejecuta las herramientas ni copia manuales. Las dependencias opcionales de WSL no son necesarias para los validadores del paquete.
+
+## Contribuir
+
+Revise [CONTRIBUTING.md](CONTRIBUTING.md), ejecute las validaciones anteriores y actualice el manifiesto cuando cambie el contenido distribuible. Las contribuciones no deben agregar secretos, evidencia, datos personales ni material de terceros sin licencia y atribución verificables.

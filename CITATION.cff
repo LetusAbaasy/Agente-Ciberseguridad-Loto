@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use or reference this project, please cite it as follows."
+title: "Agente de Ciberseguridad Loto"
+type: software
+authors:
+  - family-names: Martinez
+    given-names: Sergio
+    affiliation: "GitHub: @LetusAbaasy"
+repository-code: "https://github.com/LetusAbaasy/Agente-Ciberseguridad-Loto"
+license: Apache-2.0

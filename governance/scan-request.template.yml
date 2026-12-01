@@ -1,0 +1,139 @@
+# Agente Ciberseguridad Loto scan request template — clasificación Confidencial
+# Plantilla documental; no ejecuta herramientas ni constituye autorización automática.
+# Guía de llenado: ../docs/PLANTILLAS.md. Completa todas las claves y confirma que coincidan
+# con el acta 01, el alcance 02 y el plan 03 aprobados. No inventes datos ni borres claves.
+# Si falta información o aprobación, conserva status: "draft" y no inicies la actividad.
+# Ejemplos ficticios de formato, no datos aprobados: request_id "EJEMPLO-001";
+# owner.name "Responsable Ejemplo"; approver.decision "pending"; asset.identifier "app.example.test".
+# permitted_targets ["192.0.2.10"]; excluded_targets ["192.0.2.11"]; tools.name "nmap".
+# window: starts_at_with_timezone "2030-01-01T09:00:00-05:00",
+# ends_at_with_timezone "2030-01-01T10:00:00-05:00". Sustituye todo por datos reales.
+schema_version: "1.1"
+request_id: ""
+authorization_id: ""
+classification: "Confidencial"
+status: "draft"
+# Tras aprobación explícita aplicable: status "approved" y approver.decision "approved".
+# "completed" se reserva para una actividad realmente terminada.
+# Ejemplos de acción para este expediente: nmap-tcp-connect-version, httpx-probe, ping-observability,
+# traceroute-observability, ssh-auth-observability, wget-download-observability,
+# telnet-connect-observability, dig-dns-observability, nslookup-dns-observability,
+# curl-http-observability, nc-connect-observability, ss-local-observability,
+# openssl-tls-observability. Límites en SCAN-REQUEST-PROCEDURE.md.
+# Esta plantilla manual no limita el flujo coordinado de SCAN-REQUEST-PROCEDURE.md.
+action: ""
+execution_mode: "manual-only"
+# "agent-authorized" requiere decisión explícita del responsable para ejecución por el agente.
+# Una aprobación por chat no implica firmas; signatures_complete permanece false si no constan.
+owner:
+  name: ""
+  role: ""
+requester:
+  name: ""
+  role: ""
+approver:
+  name: ""
+  role: ""
+  decision: "pending"
+  approved_at_with_timezone: ""
+asset:
+  identifier: ""
+  business_context: ""
+  criticality: ""
+organization:
+  name: ""
+  responsible_authorizer: ""
+emergency_contact:
+  name: ""
+  channel: ""
+authorized_scope:
+  permitted_targets:
+    - ""
+  excluded_targets:
+    - ""
+  maximum_intensity: "alta-controlada-sin-saturacion"
+test_credentials:
+  # none por defecto; para SSH autorizado registrar solo referencia segura y roles, nunca secretos.
+  mode: "none"
+  approved_roles: []
+requirements:
+  - "OWASP WSTG"
+  - "OWASP ASVS"
+  - "PTES"
+intrusive_action_confirmation:
+  required: true
+  approved_by: ""
+report:
+  language: "es-CO"
+  required: true
+objective:
+  purpose: ""
+  expected_outcome: ""
+operational_context:
+  origin_type: ""
+  target_type: ""
+  origin_identifier: ""
+  target_identifier: ""
+  network_path: ""
+  stop_boundary: ""
+scope:
+  source_addresses: []
+  targets: []
+  resolved_addresses: []
+  ports_services_routes: []
+  techniques: []
+  third_parties: []
+  exclusions: []
+window:
+  starts_at_with_timezone: ""
+  ends_at_with_timezone: ""
+tools:
+  - name: ""
+    vendor: ""
+    version: ""
+    approved_phase: ""
+limits:
+  requests_per_second: 0
+  concurrency: 0
+  request_budget: 0
+  duration_minutes: 0
+data:
+  allowed_classifications: []
+  synthetic_only: true
+  minimization: ""
+  storage: ""
+  retention: ""
+  disposal: ""
+telemetry:
+  sources: []
+  monitoring_owner: ""
+  alerting_and_escalation: ""
+safe_stop:
+  criteria: []
+  authority_to_stop: ""
+  notification_path: ""
+rollback:
+  prerequisites: ""
+  steps: []
+  validation: ""
+evidence:
+  local_record_path: ""
+  required_artifacts: []
+  sha256_manifest_path: ""
+action_record:
+  one_time_id: ""
+  reserved_at_with_timezone: ""
+  state: "unreserved"
+  append_only_log_path: ""
+revocation:
+  checked_at_with_timezone: ""
+  revoked: false
+  source: ""
+human_review:
+  required: true
+  reviewer: ""
+  pending_decisions: []
+acknowledgement:
+  word_document_reference: ""
+  governance_record_reference: ""
+  signatures_complete: false

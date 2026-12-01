@@ -1,0 +1,29 @@
+name: Validate package
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate package
+        shell: powershell
+        run: .\scripts\Test-Package.ps1
+
+      - name: Validate assessment
+        shell: powershell
+        run: .\scripts\Test-Assessment.ps1 -Path assessment.json
+
+      - name: Validate automatic assessment pipeline
+        shell: powershell
+        run: .\scripts\Test-SecurityAssessment.ps1
+
+      - name: Verify manifest
+        shell: powershell
+        run: .\scripts\Update-Manifest.ps1 -Mode Verify
