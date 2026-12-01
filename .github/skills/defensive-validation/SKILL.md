@@ -43,12 +43,14 @@ El esquema 1.1 exige estos grupos por hallazgo. Si falta información, registra 
 Para toda solicitud de seguridad que produzca observaciones o hallazgos, normaliza los datos en assessment 1.1 y genera el paquete local. Las consultas educativas sin evaluación no crean hallazgos artificiales.
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\New-SecurityAssessment.ps1 -InputPath .\resultados\entrada.xml -OutputDirectory "$env:LOCALAPPDATA\AgenteCiberseguridadLoto\assessments\caso-001" -InputFormat auto -Classification Confidencial
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\New-SecurityAssessment.ps1 -InputPath .\resultados\entrada.xml -OutputDirectory "$env:LOCALAPPDATA\AgenteCiberseguridadLoto\assessments\caso-001" -InputFormat auto -Classification Confidencial -BackupEvidence
 ```
 
-Admite assessment 1.1 JSON; JSON con `findings[]`/`indicators[]`; CSV estándar; SARIF; Nmap XML; OpenVAS/GVM XML; OWASP ZAP JSON; texto de IoCs; y EML con análisis local de encabezados. Usa una carpeta nueva vacía por caso bajo `resultados` o `results`, según el idioma del espacio configurado por `execution-coordination`, salvo indicación distinta del usuario. No incluyas secretos ni publiques esa carpeta. Genera JSON, Markdown, PDF y manifiesto SHA-256.
+Admite assessment 1.1 JSON; JSON con `findings[]`/`indicators[]`; CSV estándar; SARIF; Nmap XML; OpenVAS/GVM XML; OWASP ZAP JSON; Nuclei JSONL; vulnerabilidades Trivy JSON; texto de IoCs; y EML con análisis local de encabezados. Trivy rechaza secciones no compatibles como secretos o configuraciones, en lugar de omitirlas. Usa una carpeta nueva vacía por caso bajo `resultados` o `results`, según el idioma del espacio configurado por `execution-coordination`, salvo indicación distinta del usuario. No incluyas secretos ni publiques esa carpeta. Genera JSON, Markdown, PDF y manifiesto SHA-256.
 
-El script admite destinos fuera del paquete o dentro de su carpeta `.loto-local`; rechaza otras rutas internas y rutas de salida que atraviesen enlaces o reparse points. Exige una carpeta vacía. La clasificación del informe etiqueta el contenido, pero no cifra archivos ni configura permisos del sistema operativo. Usa únicamente una ubicación local aprobada para la clasificación de los datos.
+El script admite destinos fuera del paquete o dentro de su carpeta `.loto-local`; rechaza otras rutas internas y enlaces, y admite archivos CLOUD disponibles localmente. Exige una carpeta vacía. La clasificación del informe etiqueta el contenido, pero no cifra archivos ni configura permisos del sistema operativo. Usa únicamente una ubicación local aprobada para la clasificación de los datos.
+
+Al generar un expediente, utiliza `-BackupEvidence` si su clasificación permite la copia local predeterminada o indica `-BackupDirectory` con un destino local aprobado. El script crea una copia cifrada DPAPI y devuelve su ruta y hash; informa errores en vez de declarar el respaldo exitoso. No cifra el original. DPAPI depende del usuario y equipo actuales; protege también una copia recuperable fuera del equipo con el mecanismo corporativo aprobado. No crees copias Restringidas en destinos no aprobados ni modifiques permisos de expedientes existentes. El límite es 64 MiB y 2048 archivos; si se supera, informa que se requiere otro mecanismo aprobado. Consulta `docs/VALIDATION.md` para restauración y limitaciones.
 
 La importación es pasiva: no ejecuta escáneres, no visita URLs y no hace consultas de Internet. CVSS v3.1 se calcula desde un vector completo; el score de origen se contrasta cuando existe. Las discrepancias y los datos incompletos no se presentan como puntuaciones válidas. Las consultas externas de CVE/EPSS/KEV/ATT&CK o reputación requieren autorización explícita para cada consulta, con solo el indicador público aprobado.
 
@@ -141,7 +143,7 @@ Verifica posteriormente:
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Update-Manifest.ps1 -Mode Verify
 ```
 
-El manifiesto registra rutas relativas, tamaño y SHA-256. Rechaza enlaces o reparse points y evita incluir secretos. No constituye cadena de custodia legal por sí solo.
+El manifiesto registra rutas relativas, tamaño y SHA-256. Rechaza enlaces y puntos de reanálisis salvo la familia CLOUD de Windows disponible localmente; no incorpora archivos solo en línea. Evita incluir secretos. No constituye cadena de custodia legal por sí solo.
 
 ## Flujo obligatorio
 

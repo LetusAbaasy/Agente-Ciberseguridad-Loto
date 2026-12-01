@@ -11,6 +11,8 @@ param(
 Set-StrictMode -Version 2.0
 $ErrorActionPreference = 'Stop'
 
+. (Join-Path $PSScriptRoot 'Loto.SafePaths.ps1')
+
 if ([string]::IsNullOrWhiteSpace($Root)) {
     if (-not [string]::IsNullOrWhiteSpace($PSScriptRoot)) {
         $Root = Split-Path -Parent $PSScriptRoot
@@ -27,26 +29,32 @@ if (-not (Test-Path -LiteralPath $rootPath -PathType Container)) { throw "Raíz 
 $manifestPath = if ([IO.Path]::IsPathRooted($Manifest)) { [IO.Path]::GetFullPath($Manifest) } else { Join-Path $rootPath $Manifest }
 $manifestPath = [IO.Path]::GetFullPath($manifestPath)
 if (-not $manifestPath.StartsWith($rootPath + '\', [StringComparison]::OrdinalIgnoreCase)) { throw 'El manifiesto debe permanecer dentro del paquete.' }
+Assert-SafePath -Path $rootPath
+Assert-SafePath -Path $manifestPath
 
 function Get-Entries {
     param([string]$Base, [string]$Excluded)
     $items = @()
     $isProjectPackage = (Test-Path -LiteralPath (Join-Path $Base '.github\agents') -PathType Container) -and
         (Test-Path -LiteralPath (Join-Path $Base 'scripts\New-SecurityAssessment.ps1') -PathType Leaf)
-    foreach ($file in @(Get-ChildItem -LiteralPath $Base -Recurse -File -Force | Where-Object {
-        $relativePath = $_.FullName.Substring($Base.Length).TrimStart('\').Replace('\', '/')
-        $relativePath -notmatch '^\.git(?:/|$)' -and (-not $isProjectPackage -or $relativePath -notmatch '^\.loto-local(?:/|$)')
-    } | Sort-Object FullName)) {
-        if ($file.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw "No se permiten enlaces/reparse points: $($file.FullName)" }
-        if ([IO.Path]::GetFullPath($file.FullName) -eq $Excluded) { continue }
-        $relative = $file.FullName.Substring($Base.Length).TrimStart('\').Replace('\', '/')
-        $items += [ordered]@{
-            path = $relative
-            size_bytes = [int64]$file.Length
-            sha256 = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToUpperInvariant()
+    $directories = New-Object 'Collections.Generic.Stack[string]'
+    $directories.Push($Base)
+    while ($directories.Count -gt 0) {
+        $directory = $directories.Pop()
+        foreach ($item in @(Get-ChildItem -LiteralPath $directory -Force)) {
+            $relative = $item.FullName.Substring($Base.Length).TrimStart('\').Replace('\', '/')
+            if ($relative -match '^\.git(?:/|$)' -or ($isProjectPackage -and $relative -match '^\.loto-local(?:/|$)')) { continue }
+            Assert-SafeItem -Item $item
+            if ($item.PSIsContainer) { $directories.Push($item.FullName); continue }
+            if ([IO.Path]::GetFullPath($item.FullName) -eq $Excluded) { continue }
+            $items += [ordered]@{
+                path = $relative
+                size_bytes = [int64]$item.Length
+                sha256 = (Get-FileHash -LiteralPath $item.FullName -Algorithm SHA256).Hash.ToUpperInvariant()
+            }
         }
     }
-    return @($items)
+    return @($items | Sort-Object { $_.path })
 }
 
 if ($Mode -eq 'Create') {

@@ -4,16 +4,19 @@ param(
     [string]$InputPath,
     [Parameter(Mandatory = $true)]
     [string]$OutputDirectory,
-    [ValidateSet('auto', 'assessment', 'json', 'csv', 'sarif', 'nmap', 'openvas', 'zap', 'ioc', 'email')]
+    [ValidateSet('auto', 'assessment', 'json', 'csv', 'sarif', 'nmap', 'openvas', 'zap', 'nuclei', 'trivy', 'ioc', 'email')]
     [string]$InputFormat = 'auto',
     [ValidateSet('Pública', 'Interna', 'Confidencial', 'Restringida')]
     [string]$Classification = 'Confidencial',
     [ValidateSet('advisory', 'lab', 'development', 'test', 'production', 'forensic')]
-    [string]$Environment = 'advisory'
+    [string]$Environment = 'advisory',
+    [switch]$BackupEvidence,
+    [string]$BackupDirectory = ''
 )
 
 Set-StrictMode -Version 2.0
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'Loto.SafePaths.ps1')
 
 function Get-NormalizedFullPath {
     param([string]$Path)
@@ -37,24 +40,8 @@ function Test-IsSameOrChildPath {
     return $normalizedPath.StartsWith($parentPrefix, [StringComparison]::OrdinalIgnoreCase)
 }
 
-function Assert-NoReparsePathComponents {
-    param([string]$Path)
-    $currentPath = Get-NormalizedFullPath -Path $Path
-    while (-not [string]::IsNullOrWhiteSpace($currentPath)) {
-        if (Test-Path -LiteralPath $currentPath) {
-            $item = Get-Item -LiteralPath $currentPath -Force
-            if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) {
-                throw "La ruta de salida no puede atravesar enlaces o reparse points: $currentPath"
-            }
-        }
-        $parent = [IO.Directory]::GetParent($currentPath)
-        if ($null -eq $parent -or [string]::Equals($parent.FullName, $currentPath, [StringComparison]::OrdinalIgnoreCase)) { break }
-        $currentPath = $parent.FullName
-    }
-}
-
 $rootPath = Get-NormalizedFullPath -Path (Split-Path -Parent $PSScriptRoot)
-Assert-NoReparsePathComponents -Path $rootPath
+Assert-SafePath -Path $rootPath
 $inputFullPath = Get-NormalizedFullPath -Path $InputPath
 $outputFullPath = Get-NormalizedFullPath -Path $OutputDirectory
 $localWorkRoot = Join-Path $rootPath '.loto-local'
@@ -62,7 +49,7 @@ if ((Test-IsSameOrChildPath -Path $outputFullPath -Parent $rootPath) -and
     -not (Test-IsSameOrChildPath -Path $outputFullPath -Parent $localWorkRoot)) {
     throw "La carpeta de salida debe estar fuera del paquete público o dentro de .loto-local: $rootPath"
 }
-Assert-NoReparsePathComponents -Path $outputFullPath
+Assert-SafePath -Path $outputFullPath
 if (-not (Test-Path -LiteralPath $inputFullPath -PathType Leaf)) { throw "No existe la entrada: $inputFullPath" }
 if (Test-IsSameOrChildPath -Path $inputFullPath -Parent $outputFullPath) {
     throw 'La carpeta de salida no puede contener el archivo de entrada.'
@@ -71,7 +58,7 @@ if (Test-Path -LiteralPath $outputFullPath -PathType Leaf) { throw "La ruta de s
 if (-not (Test-Path -LiteralPath $outputFullPath -PathType Container)) {
     New-Item -ItemType Directory -Path $outputFullPath -Force | Out-Null
 }
-Assert-NoReparsePathComponents -Path $outputFullPath
+Assert-SafePath -Path $outputFullPath
 if (@(Get-ChildItem -LiteralPath $outputFullPath -Force).Count -gt 0) { throw "La carpeta de salida debe estar vacía: $outputFullPath" }
 
 $assessmentValidator = Join-Path $rootPath 'scripts\Test-Assessment.ps1'
@@ -284,6 +271,14 @@ function Export-AssessmentPackage {
     try { $verifyResult = ($verifyOutput -join "`n") | ConvertFrom-Json } catch { throw "El verificador de manifiesto no devolvió JSON: $($verifyOutput -join ' ')" }
     if ([string]$verifyResult.status -ne 'verified') { throw "El manifiesto no verificó: $($verifyResult.errors -join ', ')" }
 
+    $backup = $null
+    if ($BackupEvidence) {
+        $backupScript = Join-Path $rootPath 'scripts\Protect-LotoEvidence.ps1'
+        if (-not (Test-Path -LiteralPath $backupScript -PathType Leaf)) { throw "Falta el respaldador: $backupScript" }
+        $backup = (& $backupScript -Mode Backup -Source $Directory -Destination $BackupDirectory | ConvertFrom-Json)
+        if ($backup.status -ne 'backed_up') { throw 'El respaldo cifrado no se completó.' }
+    }
+
     [ordered]@{
         status = 'generated'
         finding_count = @($Assessment.findings).Count
@@ -294,9 +289,10 @@ function Export-AssessmentPackage {
         pdf_sha256 = [string]$pdfResult.sha256
         assessment_validation = [string]$validation.status
         manifest_validation = [string]$verifyResult.status
+        encrypted_backup = $backup
         external_queries_performed = $false
         human_review_required = $true
-    } | ConvertTo-Json -Depth 4
+    } | ConvertTo-Json -Depth 6
 }
 
 function Get-PropertyValue {
@@ -609,6 +605,68 @@ function Parse-Zap {
     }
 }
 
+function Parse-NucleiJsonl {
+    param([string]$Text)
+    $lineNumber = 0
+    foreach ($line in ($Text -split '\r?\n')) {
+        $lineNumber++
+        if ([string]::IsNullOrWhiteSpace($line)) { continue }
+        try { $item = ConvertFrom-Json -InputObject $line -ErrorAction Stop }
+        catch { throw "Nuclei JSONL inválido en la línea ${lineNumber}: $($_.Exception.Message)" }
+        $template = Get-TextValue $item @('template-id')
+        $info = Get-PropertyValue $item @('info')
+        if (-not $template -or $null -eq $info -or $info -is [string] -or $info -is [array]) {
+            throw "Nuclei JSONL: la línea $lineNumber requiere template-id e info."
+        }
+        $classification = Get-PropertyValue $info @('classification')
+        Add-ParsedRecord -Title (Get-TextValue $info @('name') $template) `
+            -Asset (Get-TextValue $item @('matched-at', 'host')) `
+            -Severity (Get-TextValue $info @('severity')) `
+            -Description (Get-TextValue $info @('description') 'La fuente Nuclei no proporciona una descripción del resultado.') `
+            -Recommendation (Get-TextValue $info @('remediation')) `
+            -Cve (Get-PropertyValue $classification @('cve-id')) `
+            -Cwe (Get-PropertyValue $classification @('cwe-id')) `
+            -CvssScore $null -CvssVersion '' -CvssVector '' -EpssScore $null -EpssPercentile $null `
+            -EpssDate '' -KevStatus '' -SourceRecord $template -RecordType 'vulnerability'
+    }
+}
+
+function Parse-TrivyJson {
+    param([object]$Document)
+    if ($Document -is [array] -or $null -eq $Document.PSObject.Properties['Results'] -or
+        $Document.Results -isnot [array]) { throw 'Trivy JSON requiere un arreglo Results.' }
+    foreach ($result in $Document.Results) {
+        if ($null -eq $result -or $result -is [string] -or $result -is [array]) { throw 'Resultado Trivy inválido.' }
+        $target = Get-TextValue $result @('Target')
+        if (-not $target) { throw 'Cada resultado Trivy requiere Target.' }
+        foreach ($unsupported in @('Misconfigurations', 'Secrets', 'Licenses')) {
+            $property = $result.PSObject.Properties[$unsupported]
+            if ($null -ne $property -and $null -ne $property.Value -and @($property.Value).Count -gt 0) {
+                throw "Trivy contiene $unsupported, que este importador no admite; no se omitirá silenciosamente."
+            }
+        }
+        $vulnerabilities = $result.PSObject.Properties['Vulnerabilities']
+        if ($null -eq $vulnerabilities -or $null -eq $vulnerabilities.Value) { continue }
+        if ($vulnerabilities.Value -isnot [array]) { throw 'Vulnerabilities de Trivy debe ser un arreglo.' }
+        foreach ($vulnerability in $vulnerabilities.Value) {
+            $id = Get-TextValue $vulnerability @('VulnerabilityID')
+            $package = Get-TextValue $vulnerability @('PkgName')
+            if (-not $id -or -not $package) { throw 'Cada vulnerabilidad Trivy requiere VulnerabilityID y PkgName.' }
+            $installed = Get-TextValue $vulnerability @('InstalledVersion') 'no determinada'
+            $fixed = Get-TextValue $vulnerability @('FixedVersion')
+            $description = Get-TextValue $vulnerability @('Description') 'Trivy reportó una vulnerabilidad pendiente de validación.'
+            $description += " Paquete: $package; versión instalada: $installed."
+            $recommendation = if ($fixed) { "Revisar actualización a versión corregida indicada por la fuente: $fixed." } else { '' }
+            $cve = if ($id -match '^CVE-\d{4}-\d{4,}$') { $id } else { $null }
+            Add-ParsedRecord -Title (Get-TextValue $vulnerability @('Title') $id) -Asset $target `
+                -Severity (Get-TextValue $vulnerability @('Severity')) -Description $description `
+                -Recommendation $recommendation -Cve $cve -Cwe (Get-PropertyValue $vulnerability @('CweIDs')) `
+                -CvssScore $null -CvssVersion '' -CvssVector '' -EpssScore $null -EpssPercentile $null `
+                -EpssDate '' -KevStatus '' -SourceRecord $id -RecordType 'vulnerability'
+        }
+    }
+}
+
 function Parse-Nmap {
     param([xml]$Document)
     foreach ($hostNode in @($Document.nmaprun.host)) {
@@ -684,11 +742,15 @@ if ($detectedFormat -eq 'auto') {
         }
         '.csv' { $detectedFormat = 'csv' }
         '.eml' { $detectedFormat = 'email' }
+        '.jsonl' { $detectedFormat = 'nuclei' }
         '.json' {
             $jsonProbe = $rawText | ConvertFrom-Json
             if ($jsonProbe.PSObject.Properties.Name -contains 'schema_version') { $detectedFormat = 'assessment' }
             elseif ($jsonProbe.PSObject.Properties.Name -contains 'runs') { $detectedFormat = 'sarif' }
             elseif ($jsonProbe.PSObject.Properties.Name -contains 'site') { $detectedFormat = 'zap' }
+            elseif (($jsonProbe.PSObject.Properties.Name -contains 'ArtifactName' -or
+                     $jsonProbe.PSObject.Properties.Name -contains 'ArtifactType') -and
+                    $jsonProbe.PSObject.Properties.Name -contains 'Results') { $detectedFormat = 'trivy' }
             else { $detectedFormat = 'json' }
         }
         default { $detectedFormat = 'ioc' }
@@ -713,6 +775,8 @@ switch ($detectedFormat) {
         if (-not $document.site) { throw 'El JSON indicado como ZAP no contiene site.' }
         Parse-Zap $document
     }
+    'nuclei' { Parse-NucleiJsonl -Text $rawText }
+    'trivy' { Parse-TrivyJson ($rawText | ConvertFrom-Json) }
     'json' {
         $document = $rawText | ConvertFrom-Json
         if ($document.PSObject.Properties.Name -contains 'schema_version') {

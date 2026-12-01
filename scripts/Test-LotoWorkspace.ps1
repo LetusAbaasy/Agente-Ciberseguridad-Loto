@@ -22,12 +22,27 @@ try {
     Copy-Item -LiteralPath (Join-Path $Root 'docs\plantillas-word\Ejemplo_Autorizacion_Prueba_Seguridad_OWASP_ZAP_Completa.docx') -Destination $documents
     $initializer = Join-Path $scriptDir 'Initialize-LotoWorkspace.ps1'
     Copy-Item -LiteralPath (Join-Path $Root 'scripts\Initialize-LotoWorkspace.ps1') -Destination $initializer
+    Copy-Item -LiteralPath (Join-Path $Root 'scripts\Loto.SafePaths.ps1') -Destination $scriptDir
+    $diagnosticDir = Join-Path $package '.github\skills\mindmap-knowledge\scripts'
+    New-Item -ItemType Directory -Path $diagnosticDir -Force | Out-Null
+    Copy-Item -LiteralPath (Join-Path $Root '.github\skills\mindmap-knowledge\scripts\Test-MindmapEnvironment.ps1') -Destination $diagnosticDir
     $null = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $initializer -Workspace $workspace -WhatIf
     if ($LASTEXITCODE -ne 0 -or (Test-Path -LiteralPath $workspace)) { throw 'whatif_changed_workspace' }
     $raw = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $initializer -Workspace $workspace
     if ($LASTEXITCODE -ne 0) { throw 'initialization_failed' }
     $result = ($raw -join "`n") | ConvertFrom-Json
     if ($result.status -ne 'initialized') { throw 'initialization_status' }
+    if ($result.ocr_dependencies.status -notin @('ready', 'attention_required') -or
+        @($result.ocr_dependencies.checks | Where-Object { $_.name -in @('tesseract','pdfinfo','pdftotext','pdftoppm','ocr_languages') }).Count -ne 5) { throw 'ocr_diagnostic_missing' }
+    $originalPath = $env:PATH
+    try {
+        $env:PATH = $temp
+        $raw = & "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File $initializer -Workspace $workspace
+        $missingResult = ($raw -join "`n") | ConvertFrom-Json
+        if ($LASTEXITCODE -ne 0 -or $missingResult.status -ne 'initialized' -or
+            $missingResult.ocr_dependencies.status -ne 'attention_required' -or
+            @($missingResult.ocr_dependencies.checks | Where-Object { $_.name -eq 'tesseract' -and $_.status -eq 'error' }).Count -ne 1) { throw 'missing_ocr_should_not_block_workspace' }
+    } finally { $env:PATH = $originalPath }
     foreach ($name in @('plantillas\execution-authorization.template.json','plantillas\observability-authorization.template.json','plantillas\scan-request.template.yml','plantillas\diagramas-mermaid.md','plantillas\01_Acta_Autorizacion_Pruebas_Penetracion_Vulnerabilidades.docx','plantillas\07_Cierre_Reversa_Revocacion.docx','autorizaciones\Ejemplo_Autorizacion_Prueba_Seguridad_OWASP_ZAP_Completa.docx','resultados','inventario','inventario\dfir')) {
         if (-not (Test-Path -LiteralPath (Join-Path $workspace $name))) { throw "workspace_missing:$name" }
     }

@@ -16,6 +16,8 @@ if (-not [IO.Path]::IsPathRooted($Workspace) -or [string]::IsNullOrWhiteSpace($p
     throw 'Indica una ruta absoluta de Windows para el espacio de trabajo.'
 }
 $root = [IO.Path]::GetFullPath((Split-Path -Parent $PSScriptRoot)).TrimEnd('\')
+. (Join-Path $PSScriptRoot 'Loto.SafePaths.ps1')
+Assert-SafePath -Path $root
 $workspacePath = [IO.Path]::GetFullPath($Workspace)
 if ($workspacePath -ne [IO.Path]::GetPathRoot($workspacePath)) { $workspacePath = $workspacePath.TrimEnd('\') }
 
@@ -23,7 +25,7 @@ $current = $workspacePath
 while (-not [string]::IsNullOrWhiteSpace($current)) {
     if (Test-Path -LiteralPath $current) {
         $item = Get-Item -LiteralPath $current -Force
-        if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw "El espacio de trabajo atraviesa un enlace: $current" }
+        Assert-SafeItem -Item $item
         if (-not $item.PSIsContainer) { throw "La ruta no es una carpeta: $current" }
     }
     $parent = [IO.Directory]::GetParent($current)
@@ -42,7 +44,7 @@ if ($workspacePath.Equals($root, [StringComparison]::OrdinalIgnoreCase) -or
 foreach ($path in @($localRoot, $configPath)) {
     if (Test-Path -LiteralPath $path) {
         $item = Get-Item -LiteralPath $path -Force
-        if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw "La configuración atraviesa un enlace: $path" }
+        Assert-SafeItem -Item $item
     }
 }
 $templates = @(
@@ -109,7 +111,8 @@ if ($dfirInventoryDir.Equals($dfirReportsRoot, [StringComparison]::OrdinalIgnore
 foreach ($path in @($localRoot, $dfirReportsRoot, $templateDir, $authorizationDir, $resultsDir, $inventoryDir, $dfirInventoryDir)) {
     if (Test-Path -LiteralPath $path) {
         $item = Get-Item -LiteralPath $path -Force
-        if (($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -or -not $item.PSIsContainer) { throw "Ruta de carpeta no válida: $path" }
+        Assert-SafeItem -Item $item
+        if (-not $item.PSIsContainer) { throw "Ruta de carpeta no válida: $path" }
     }
 }
 foreach ($group in @(@{ Items = $templates; Directory = $templateDir }, @{ Items = $examples; Directory = $authorizationDir })) {
@@ -117,9 +120,17 @@ foreach ($group in @(@{ Items = $templates; Directory = $templateDir }, @{ Items
         $target = Join-Path $group.Directory $template.Name
         if (Test-Path -LiteralPath $target) {
             $item = Get-Item -LiteralPath $target -Force
-            if (($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $item.PSIsContainer) { throw "Ruta de plantilla o ejemplo no válida: $target" }
+            Assert-SafeItem -Item $item
+            if ($item.PSIsContainer) { throw "Ruta de plantilla o ejemplo no válida: $target" }
         }
     }
+}
+
+$ocrDependencies = $null
+if (-not $WhatIfPreference) {
+    $diagnostic = Join-Path $root '.github\skills\mindmap-knowledge\scripts\Test-MindmapEnvironment.ps1'
+    if (-not (Test-Path -LiteralPath $diagnostic -PathType Leaf)) { throw "Falta el diagnóstico OCR: $diagnostic" }
+    $ocrDependencies = (& $diagnostic -DependenciesOnly | ConvertFrom-Json)
 }
 
 $created = New-Object Collections.Generic.List[string]
@@ -133,11 +144,11 @@ if ($PSCmdlet.ShouldProcess($workspacePath, 'Inicializar espacio de trabajo Loto
     $inventoryMatches = @(Get-ChildItem -LiteralPath $workspacePath -Force | Where-Object {
         [string]::Equals($_.Name, $folderNames.Inventory, [StringComparison]::OrdinalIgnoreCase)
     })
-    if ($inventoryMatches.Count -ne 1 -or -not $inventoryMatches[0].PSIsContainer -or
-        ($inventoryMatches[0].Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+    if ($inventoryMatches.Count -ne 1 -or -not $inventoryMatches[0].PSIsContainer) {
         throw "No se puede identificar de forma inequívoca la carpeta de inventario: $workspacePath"
     }
     $inventoryItem = $inventoryMatches[0]
+    Assert-SafeItem -Item $inventoryItem
     if ($inventoryItem.Name -cne $folderNames.Inventory) {
         $originalName = $inventoryItem.Name
         $temporaryName = '.loto-inventory-case-' + [Guid]::NewGuid().ToString('N')
@@ -157,14 +168,15 @@ if ($PSCmdlet.ShouldProcess($workspacePath, 'Inicializar espacio de trabajo Loto
     }
     if (-not (Test-Path -LiteralPath $dfirInventoryDir)) { New-Item -ItemType Directory -Path $dfirInventoryDir | Out-Null }
     $dfirItem = Get-Item -LiteralPath $dfirInventoryDir -Force
-    if (($dfirItem.Attributes -band [IO.FileAttributes]::ReparsePoint) -or -not $dfirItem.PSIsContainer) { throw "Ruta de carpeta no válida: $dfirInventoryDir" }
+    Assert-SafeItem -Item $dfirItem
+    if (-not $dfirItem.PSIsContainer) { throw "Ruta de carpeta no válida: $dfirInventoryDir" }
     if (Test-Path -LiteralPath $dfirReportsRoot) {
         $queue = New-Object Collections.Queue
         $queue.Enqueue($dfirReportsRoot)
         while ($queue.Count -gt 0) {
             $sourceDir = [string]$queue.Dequeue()
             foreach ($item in @(Get-ChildItem -LiteralPath $sourceDir -Force -ErrorAction Stop)) {
-                if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw "La copia DFIR contiene un enlace: $($item.FullName)" }
+                Assert-SafeItem -Item $item
                 if ($item.PSIsContainer) { $queue.Enqueue($item.FullName); continue }
                 if ($item.Extension -ine '.json') { continue }
                 $relative = $item.FullName.Substring($dfirReportsRoot.Length).TrimStart('\')
@@ -174,7 +186,8 @@ if ($PSCmdlet.ShouldProcess($workspacePath, 'Inicializar espacio de trabajo Loto
                 while ($current.Length -ge $dfirInventoryDir.Length) {
                     if (Test-Path -LiteralPath $current) {
                         $parentItem = Get-Item -LiteralPath $current -Force
-                        if (($parentItem.Attributes -band [IO.FileAttributes]::ReparsePoint) -or -not $parentItem.PSIsContainer) { throw "Ruta de destino DFIR no válida: $current" }
+                        Assert-SafeItem -Item $parentItem
+                        if (-not $parentItem.PSIsContainer) { throw "Ruta de destino DFIR no válida: $current" }
                     }
                     if ($current.Equals($dfirInventoryDir, [StringComparison]::OrdinalIgnoreCase)) { break }
                     $current = Split-Path -Parent $current
@@ -182,7 +195,8 @@ if ($PSCmdlet.ShouldProcess($workspacePath, 'Inicializar espacio de trabajo Loto
                 if (-not (Test-Path -LiteralPath $targetParent)) { New-Item -ItemType Directory -Path $targetParent -Force | Out-Null }
                 if (Test-Path -LiteralPath $target) {
                     $targetItem = Get-Item -LiteralPath $target -Force
-                    if (($targetItem.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $targetItem.PSIsContainer) { throw "Destino de informe DFIR no válido: $target" }
+                    Assert-SafeItem -Item $targetItem
+                    if ($targetItem.PSIsContainer) { throw "Destino de informe DFIR no válido: $target" }
                     if ((Get-FileHash -LiteralPath $item.FullName -Algorithm SHA256).Hash -ne (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash) { $dfirConflicts.Add($target) }
                 } else {
                     [IO.File]::Copy($item.FullName, $target, $false)
@@ -217,7 +231,8 @@ if ($PSCmdlet.ShouldProcess($workspacePath, 'Inicializar espacio de trabajo Loto
     dfir_reports_source = $dfirReportsRoot
     dfir_reports_restored = @($dfirRestored)
     dfir_reports_conflicts = @($dfirConflicts)
+    ocr_dependencies = $ocrDependencies
     created = @($created)
     preserved = @($existing)
     note = 'Las plantillas no conceden autorización. Solo se restauran informes JSON guardados previamente en el proyecto; no hay sincronización automática ni se restauran ejecutables.'
-} | ConvertTo-Json -Depth 4
+} | ConvertTo-Json -Depth 6

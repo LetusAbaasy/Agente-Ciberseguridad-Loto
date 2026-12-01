@@ -18,6 +18,8 @@ if ([string]::IsNullOrWhiteSpace($Root)) {
     }
 }
 $rootPath = [IO.Path]::GetFullPath($Root).TrimEnd('\')
+. (Join-Path $rootPath 'scripts\Loto.SafePaths.ps1')
+Assert-SafePath -Path $rootPath
 $errors = New-Object Collections.Generic.List[string]
 $warnings = New-Object Collections.Generic.List[string]
 $observations = New-Object Collections.Generic.List[string]
@@ -38,6 +40,7 @@ $requiredSkills += 'vagrant-lab'
 $requiredFiles += @('scripts/Get-LotoLabInventory.ps1','scripts/Test-LotoLabInventory.ps1','scripts/Get-LotoVagrantGuestIPv4.ps1','scripts/Test-LotoVagrantGuestIPv4.ps1','scripts/New-LotoVagrantLab.ps1','scripts/Test-LotoVagrantLab.ps1','scripts/Test-LotoLabPrerequisites.ps1','scripts/Install-LotoLabPrerequisite.ps1','scripts/Test-LotoLabPrerequisiteFlow.ps1','docs/VAGRANT-LABS.md')
 $requiredFiles += @('scripts/Test-ExecutionAuthorization.ps1','scripts/Test-ExecutionCoordination.ps1','scripts/Initialize-LotoWorkspace.ps1','scripts/Test-LotoWorkspace.ps1','governance/execution-authorization.template.json','.github/skills/execution-coordination/SKILL.md')
 $requiredFiles += @('scripts/New-DfirToolInventory.ps1','scripts/Invoke-DfirFileInspection.ps1','scripts/Test-DfirTools.ps1')
+$requiredFiles += @('scripts/Loto.SafePaths.ps1','scripts/Protect-LotoEvidence.ps1','scripts/Test-EvidenceBackup.ps1')
 $requiredFiles += @('.github/skills/wsl-operations/SKILL.md','.github/skills/mindmap-knowledge/scripts/Update-ToolReferenceIndexes.ps1','.github/skills/mindmap-knowledge/knowledge/mindmaps-index.json','.github/skills/mindmap-knowledge/knowledge/tool-references/guides-index.json','.github/skills/mindmap-knowledge/knowledge/tool-references/wsl-v1-index.json','.github/skills/mindmap-knowledge/knowledge/tool-references/wsl-v2-index.json')
 $requiredFiles += @('scripts/Test-SocTriage.ps1','.github/skills/soc-incident-triage/SKILL.md','.github/skills/soc-incident-triage/scripts/Measure-SocSeverity.ps1','.github/skills/safe-threat-deobfuscation/SKILL.md','.github/skills/safe-threat-deobfuscation/scripts/Extract-StaticIndicators.ps1','.github/skills/soc-specialist-committee/SKILL.md')
 $requiredFiles += '.github/skills/hexstrike-operations/SKILL.md'
@@ -218,13 +221,9 @@ $incomplete = [regex]'\b(?:TODO|TBD|FIXME|CHANGEME|REPLACE_ME)\b|<([A-Z][A-Z0-9_
 $pythonImport = [regex]'(?m)^\s*(?:from\s+([A-Za-z_][\w.]*)\s+import|import\s+([A-Za-z_][\w.]*))'
 $nodeRequirement = [regex]'(?i)(?:\brequire\s*\(|\bfrom\s+["''](?:@|[A-Za-z])|\bimport\s+["''](?:@|[A-Za-z])|node_modules|npm\s+(?:install|ci)|package\.json)'
 
-$files = @(Get-ChildItem -LiteralPath $rootPath -Recurse -File -Force | Where-Object {
-    $relativePath = $_.FullName.Substring($rootPath.Length).TrimStart('\').Replace('\', '/')
-    $relativePath -notmatch '^\.(?:git|loto-local)(?:/|$)'
-})
+$files = @(Get-SafeTreeItem -Root $rootPath -ExcludeRootNames @('.git', '.loto-local') | Where-Object { -not $_.PSIsContainer })
 foreach ($file in $files) {
     $relative = Rel $file.FullName
-    if ($file.Attributes -band [IO.FileAttributes]::ReparsePoint) { Add-Error "reparse_point:$relative" }
     if ($file.Extension -notin @('.md','.json','.ps1','.py','.mjs','.js')) { continue }
     $text = [IO.File]::ReadAllText($file.FullName)
     if ($secret.IsMatch($text)) { Add-Error "possible_secret:$relative" }
@@ -272,7 +271,7 @@ $mindmapKnowledgePath = Join-Path $skillsPath 'mindmap-knowledge\knowledge'
 foreach ($thirdPartyMetadataName in @('catalog.json','inventory.json')) {
     if (Test-Path -LiteralPath (Join-Path $mindmapKnowledgePath $thirdPartyMetadataName) -PathType Leaf) { Add-Error "unlicensed_mindmap_metadata:$thirdPartyMetadataName" }
 }
-$contentIndexFiles = @(Get-ChildItem -LiteralPath $rootPath -Recurse -File -Force -Filter 'mindmap-content-index.json' | Where-Object { (Rel $_.FullName) -notmatch '^\.(?:git|loto-local)(?:/|$)' })
+$contentIndexFiles = @($files | Where-Object { $_.Name -eq 'mindmap-content-index.json' })
 if ($contentIndexFiles.Count -gt 0) { Add-Error 'local_mindmap_content_index_in_public_package' }
 $controlsPath = Join-Path $mindmapKnowledgePath 'operational-controls.json'
 if (Test-Path -LiteralPath $controlsPath -PathType Leaf) {
@@ -305,7 +304,7 @@ if (Test-Path -LiteralPath $assessmentPath -PathType Leaf) {
     } catch { Add-Error "assessment_invalid:$($_.Exception.Message)" }
 }
 
-foreach ($validatorName in @('Test-Docx.ps1','Test-Governance.ps1','Test-ExecutionCoordination.ps1','Test-LotoWorkspace.ps1','Test-LotoVagrantLab.ps1','Test-LotoLabInventory.ps1','Test-LotoVagrantGuestIPv4.ps1','Test-LotoLabPrerequisiteFlow.ps1','Test-PdfExport.ps1','Test-Visualization.ps1','Test-SocTriage.ps1','Test-MindmapKnowledge.ps1','Test-SecurityAssessment.ps1','Test-DfirTools.ps1')) {
+foreach ($validatorName in @('Test-Docx.ps1','Test-Governance.ps1','Test-ExecutionCoordination.ps1','Test-LotoWorkspace.ps1','Test-LotoVagrantLab.ps1','Test-LotoLabInventory.ps1','Test-LotoVagrantGuestIPv4.ps1','Test-LotoLabPrerequisiteFlow.ps1','Test-PdfExport.ps1','Test-Visualization.ps1','Test-SocTriage.ps1','Test-MindmapKnowledge.ps1','Test-SecurityAssessment.ps1','Test-DfirTools.ps1','Test-Manifest.ps1','Test-EvidenceBackup.ps1')) {
     $validatorPath = Join-Path $rootPath ('scripts\' + $validatorName)
     if (Test-Path -LiteralPath $validatorPath -PathType Leaf) {
         $validatorOutput = & $validatorPath -Root $rootPath 2>&1

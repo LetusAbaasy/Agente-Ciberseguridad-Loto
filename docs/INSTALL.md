@@ -74,6 +74,14 @@ Requisitos locales para extraer texto de PDF e imágenes:
 
 Los ejecutables deben estar en `PATH` o se pueden indicar mediante los parámetros `-TesseractPath`, `-PdfInfoPath`, `-PdfToTextPath` y `-PdfToPpmPath`. El usuario los instala desde una fuente aprobada y facilita sus rutas; los scripts no acceden a Internet ni descargan dependencias.
 
+Al instalar el paquete o inicializar el espacio, la salida incluye `OcrDependencies` u `ocr_dependencies`: comprueba los cuatro ejecutables y el modelo `eng` en el entorno Windows actual, sin instalar ni bloquear el uso del proyecto si faltan. Para comprobar también español:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .github\skills\mindmap-knowledge\scripts\Test-MindmapEnvironment.ps1 -DependenciesOnly -OcrLanguages eng+spa
+```
+
+El diagnóstico consulta los ejecutables disponibles en `PATH` y los idiomas de Tesseract; no prueba la calidad de OCR ni garantiza que se necesiten todos los programas para cada archivo. Imágenes requieren Tesseract; PDF con texto requieren `pdfinfo` y `pdftotext`, y PDF escaneados también `pdftoppm` y Tesseract. WSL y Windows tienen instalaciones independientes. Tras instalar o cambiar variables de entorno, reinicie VS Code o abra una terminal nueva. La [documentación oficial de Tesseract](https://tesseract-ocr.github.io/tessdoc/Installation.html) explica sus modelos y enlaza el instalador Windows de UB Mannheim.
+
 Genere el índice fuera del repositorio y de la carpeta fuente:
 
 ```powershell
@@ -140,7 +148,7 @@ Configura y aprueba previamente el registro común descrito en [`SCAN-REQUEST-PR
 
 Al iniciar con un saludo como «Hola», el agente principal se presenta brevemente e inicia la guía: reutiliza el espacio configurado o pregunta dónde crearlo si todavía no existe. La ubicación elegida contiene plantillas y ejemplos ficticios, autorizaciones, resultados e inventario; el proyecto conserva su ruta y el idioma de carpetas en `.loto-local\workspace.json`. Dentro del proyecto el espacio debe estar bajo `.loto-local`; también puede estar fuera. `.loto-local` se excluye del instalador y del manifiesto del paquete y se ignora en Git, pero no se cifra ni limita sus permisos automáticamente.
 
-Una carpeta absoluta externa es válida aunque se encuentre en la misma unidad que el proyecto; no tiene que estar dentro de `.loto-local`. Se necesitan permisos de escritura y no se admiten rutas que atraviesen enlaces o reparse points. Si el agente sigue solicitando una subcarpeta interna, compruebe que esté usando la versión actual del paquete y recargue VS Code; una instalación previa contiene copias independientes que deben actualizarse.
+Una carpeta absoluta externa es válida aunque se encuentre en la misma unidad que el proyecto; no tiene que estar dentro de `.loto-local`. Se necesitan permisos de escritura; se rechazan enlaces y se admiten puntos CLOUD disponibles localmente. Si el agente sigue solicitando una subcarpeta interna, compruebe que esté usando la versión actual del paquete y recargue VS Code; una instalación previa contiene copias independientes que deben actualizarse.
 
 Después de elegir el espacio, el agente pregunta qué se desea hacer si la tarea aún no está indicada y explica las plantillas relevantes. Guía cada paso en lenguaje sencillo y pide solo el siguiente dato necesario. Puede acompañar el llenado usando respuestas proporcionadas por el usuario, sin firmar ni inventar autorizaciones. No se requiere plantilla para una consulta informativa. Los permisos del host, la disponibilidad de herramientas y la autorización del objetivo siguen siendo necesarios cuando corresponda.
 

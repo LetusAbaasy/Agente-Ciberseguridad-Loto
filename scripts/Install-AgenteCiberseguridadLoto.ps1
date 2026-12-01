@@ -20,6 +20,8 @@ if (-not [string]::IsNullOrWhiteSpace($PSScriptRoot)) {
     $packageRoot = $PWD.Path
 }
 $packageRoot = [IO.Path]::GetFullPath($packageRoot).TrimEnd('\')
+. (Join-Path $packageRoot 'scripts\Loto.SafePaths.ps1')
+Assert-SafePath -Path $packageRoot
 $source = Join-Path $packageRoot '.github'
 foreach ($name in @('.github','governance','docs','scripts')) {
     if (-not (Test-Path -LiteralPath (Join-Path $packageRoot $name) -PathType Container)) {
@@ -34,6 +36,7 @@ foreach ($name in @('README.md','assessment.json','LICENSE','NOTICE','CITATION.c
 
 $workspacePath = [IO.Path]::GetFullPath($Workspace)
 if ($workspacePath -ne [IO.Path]::GetPathRoot($workspacePath)) { $workspacePath = $workspacePath.TrimEnd('\') }
+Assert-SafePath -Path $workspacePath
 if (-not (Test-Path -LiteralPath $workspacePath -PathType Container)) {
     throw "El workspace destino no existe o no es una carpeta: $workspacePath"
 }
@@ -50,15 +53,14 @@ $runtimeDestination = Join-Path $destinationFull 'loto'
 $packageFiles = New-Object Collections.Generic.List[object]
 foreach ($name in @('.github','governance','docs','scripts')) {
     $directory = Join-Path $packageRoot $name
-    foreach ($item in @(Get-ChildItem -LiteralPath $directory -Recurse -Force)) {
-        if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) {
-            throw "El paquete no puede incluir enlaces o reparse points: $($item.FullName)"
-        }
+    foreach ($item in @(Get-SafeTreeItem -Root $directory)) {
         if (-not $item.PSIsContainer) { $packageFiles.Add($item) }
     }
 }
 foreach ($name in @('README.md','assessment.json','LICENSE','NOTICE','CITATION.cff','CONTRIBUTING.md','MANIFEST.sha256.json','.gitignore')) {
-    $packageFiles.Add((Get-Item -LiteralPath (Join-Path $packageRoot $name)))
+    $item = Get-Item -LiteralPath (Join-Path $packageRoot $name) -Force
+    Assert-SafeItem -Item $item
+    $packageFiles.Add($item)
 }
 $sourceFiles = @($packageFiles | Where-Object { $_.FullName.StartsWith($sourceFull + '\', [StringComparison]::OrdinalIgnoreCase) })
 $copies = New-Object Collections.Generic.List[object]
@@ -77,7 +79,7 @@ foreach ($copy in $copies) {
     while ($current -and $current.Length -ge $workspacePath.Length) {
         if (Test-Path -LiteralPath $current) {
             $item = Get-Item -LiteralPath $current -Force
-            if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw "El destino atraviesa un enlace o reparse point: $current" }
+            Assert-SafeItem -Item $item
             if ($current -ne $copy.Target -and -not $item.PSIsContainer) { throw "Un archivo impide crear la ruta de destino: $current" }
             if ($current -eq $copy.Target -and $item.PSIsContainer) { throw "Una carpeta ocupa la ruta de archivo destino: $current" }
         }
@@ -90,6 +92,13 @@ foreach ($copy in $copies) {
 if ($conflicts.Count -gt 0 -and -not $Force) {
     $message = "Instalación cancelada: existen $($conflicts.Count) archivos destino. No se sobrescribió nada.`n" + ($conflicts -join "`n")
     throw $message
+}
+
+$ocrDependencies = $null
+if (-not $WhatIfPreference) {
+    $diagnostic = Join-Path $packageRoot '.github\skills\mindmap-knowledge\scripts\Test-MindmapEnvironment.ps1'
+    if (-not (Test-Path -LiteralPath $diagnostic -PathType Leaf)) { throw "Falta el diagnóstico OCR: $diagnostic" }
+    $ocrDependencies = (& $diagnostic -DependenciesOnly | ConvertFrom-Json)
 }
 
 if ($PSCmdlet.ShouldProcess($destination, 'Instalar agentes y paquete autocontenido Agente Ciberseguridad Loto')) {
@@ -115,5 +124,6 @@ if ($PSCmdlet.ShouldProcess($destination, 'Instalar agentes y paquete autoconten
     RuntimeRoot = $runtimeDestination
     Files = $copies.Count
     OverwriteEnabled = [bool]$Force
+    OcrDependencies = $ocrDependencies
     HumanReviewRequired = $true
-} | ConvertTo-Json -Depth 4
+} | ConvertTo-Json -Depth 6

@@ -13,11 +13,7 @@ Agente Ciberseguridad Loto es un paquete autocontenido para apoyar tareas de App
 
 El proyecto prioriza el análisis local y la evidencia trazable. Sus instrucciones no acreditan autorización, no sustituyen a los responsables humanos y no ejecutan escaneos por sí solas.
 
-**Proyecto privado:** contiene una copia autorizada del Mindmap de terceros y observaciones históricas del Kali del operador. No lo publique ni distribuya sin revisar derechos, datos y permisos; Apache-2.0 no cubre el material de terceros.
-
-**Autoría:** Sergio Martinez — [@LetusAbaasy](https://github.com/LetusAbaasy)  
-**Repositorio:** [Agente-Ciberseguridad-Loto](https://github.com/LetusAbaasy/Agente-Ciberseguridad-Loto)  
-**Licencia:** [Apache-2.0](LICENSE); consulte también [NOTICE](NOTICE) y [CITATION.cff](CITATION.cff).
+**Proyecto público:** esta copia contiene Mindmaps de terceros autorizados para uso privado y observaciones históricas del Kali del operador. Los derechos de publicación y redistribución de los Mindmaps están pendientes de confirmación; los créditos no sustituyen esa autorización. Revise derechos, datos y permisos antes de distribuir esta copia. Apache-2.0 no cubre el material de terceros.
 
 ## Inicio rápido
 
@@ -83,7 +79,7 @@ Los perfiles especializados se seleccionan desde VS Code; no existe transferenci
 ## Capacidades principales
 
 - **Assessment y reportes:** esquema 1.1 con CVE/CWE, OWASP/CAPEC, CVSS, EPSS, KEV, SSVC, ATT&CK, activos, evidencia, riesgo residual, remediación y gobernanza por hallazgo.
-- **Importación local:** assessment 1.1 JSON, JSON con `findings[]`/`indicators[]`, CSV estándar, SARIF, Nmap XML, OpenVAS/GVM XML, OWASP ZAP JSON, texto de IoCs y EML.
+- **Importación local:** assessment 1.1 JSON, JSON con `findings[]`/`indicators[]`, CSV estándar, SARIF, Nmap XML, OpenVAS/GVM XML, OWASP ZAP JSON, Nuclei JSONL, vulnerabilidades Trivy JSON, texto de IoCs y EML.
 - **Paquete verificable:** assessment JSON, informe Markdown, PDF y manifiesto SHA-256, sujeto a revisión humana.
 - **Conocimiento operativo:** búsqueda local de Mindmaps autorizados, inteligencia de vulnerabilidades y análisis de ATT&CK/STIX con limitaciones documentadas.
 - **SOC y DFIR:** triage, extracción estática de indicadores, preservación de evidencia y procedimientos trazables.
@@ -102,7 +98,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\New-SecurityAsse
   -Classification Confidencial
 ```
 
-La carpeta de salida debe estar vacía y fuera del paquete, o dentro de `.loto-local` si el usuario elige conservar el caso en el proyecto privado. El script rechaza otras rutas internas y las que atraviesen enlaces o reparse points. `.loto-local` se excluye del manifiesto del proyecto y del instalador; ignorar archivos en Git no los cifra ni controla sus permisos. Consulte [docs/VALIDATION.md](docs/VALIDATION.md) para formatos, valores calculados y limitaciones.
+La carpeta de salida debe estar vacía y fuera del paquete, o dentro de `.loto-local` si el usuario elige conservar el caso en la copia local del proyecto. El script rechaza otras rutas internas y enlaces; admite archivos CLOUD disponibles localmente. `.loto-local` se excluye del manifiesto del proyecto y del instalador; ignorar archivos en Git no los cifra ni controla sus permisos. Con `-BackupEvidence` se crea una copia cifrada local; no cifra el expediente original ni sustituye un respaldo recuperable fuera del equipo. Consulte [docs/VALIDATION.md](docs/VALIDATION.md) para formatos, valores calculados y limitaciones.
 
 ## Seguridad y límites operativos
 
@@ -144,7 +140,7 @@ Los validadores usan datos sintéticos y funcionan localmente. La validación es
 | [assessment.json](assessment.json) | Assessment 1.1 de ejemplo |
 | [MANIFEST.sha256.json](MANIFEST.sha256.json) | Hashes del paquete, excluyendo el propio manifiesto |
 
-Esta copia privada incluye Mindmaps autorizados, índices y referencias históricas de Kali. El OCR debe contrastarse con el original y la sintaxis con la instalación real. Véanse [docs/THIRD-PARTY-NOTICES.md](docs/THIRD-PARTY-NOTICES.md) y [docs/PUBLICATION.md](docs/PUBLICATION.md).
+Esta copia incluye Mindmaps autorizados para uso privado, índices y referencias históricas de Kali. El OCR debe contrastarse con el original y la sintaxis con la instalación real. Consulte [docs/PUBLICATION.md](docs/PUBLICATION.md).
 
 Para preguntas sobre herramientas, la habilidad Mindmap puede consultar un segundo índice privado de fichas locales verificadas. La existencia de una ficha o paquete inventariado no garantiza la versión actual ni constituye un manual completo; la sintaxis debe contrastarse con el entorno real. Consulte [docs/INSTALL.md](docs/INSTALL.md).
 
@@ -153,3 +149,10 @@ De forma opcional, `scripts/Export-WslToolReferences.ps1` inventaría nombres de
 ## Contribuir
 
 Revise [CONTRIBUTING.md](CONTRIBUTING.md), ejecute las validaciones anteriores y actualice el manifiesto cuando cambie el contenido distribuible. Las contribuciones no deben agregar secretos, evidencia, datos personales ni material de terceros sin licencia y atribución verificables.
+
+## Créditos
+
+- **Autoría:** Sergio Martinez — [@LetusAbaasy](https://github.com/LetusAbaasy).
+- **Repositorio:** [Agente-Ciberseguridad-Loto](https://github.com/LetusAbaasy/Agente-Ciberseguridad-Loto).
+- **Mindmaps:** [Mindmap](https://github.com/Ignitetechnologies/Mindmap), de [Hacking Articles](https://www.hackingarticles.in/) — Raj Chandel's Blog.
+- **Licencia:** [Apache-2.0](LICENSE) para el material original. Consulte [NOTICE](NOTICE), [CITATION.cff](CITATION.cff) y los [avisos de terceros](docs/THIRD-PARTY-NOTICES.md).

@@ -55,6 +55,15 @@ try {
     if (-not $guardRejected) { throw 'output_inside_package_not_rejected' }
     if (Test-Path -LiteralPath $guardOutput) { throw 'rejected_output_directory_was_created' }
 
+    $backupCase = & $generator -InputPath $guardInput -OutputDirectory (Join-Path $tempRoot 'protected-report') `
+        -InputFormat ioc -BackupEvidence -BackupDirectory (Join-Path $tempRoot 'protected-backups') | ConvertFrom-Json
+    if ($backupCase.encrypted_backup.status -ne 'backed_up' -or
+        -not (Test-Path -LiteralPath $backupCase.encrypted_backup.backup -PathType Leaf)) { throw 'assessment_backup_missing' }
+    $restoredCase = & (Join-Path $rootPath 'scripts\Protect-LotoEvidence.ps1') -Mode Restore `
+        -Source $backupCase.encrypted_backup.backup -Destination (Join-Path $tempRoot 'restored-report') | ConvertFrom-Json
+    $restoredManifest = & (Join-Path $rootPath 'scripts\Update-Manifest.ps1') -Mode Verify -Root $restoredCase.destination | ConvertFrom-Json
+    if ($restoredCase.status -ne 'restored' -or $restoredManifest.status -ne 'verified') { throw 'assessment_backup_restore' }
+
     $localResultText = & $generator -InputPath $guardInput -OutputDirectory $localTestOutput -InputFormat ioc -Classification Confidencial 2>&1
     $localResult = ($localResultText -join "`n") | ConvertFrom-Json
     if ($localResult.status -ne 'generated' -or -not (Test-Path -LiteralPath $localResult.manifest -PathType Leaf)) { throw 'local_work_output_not_generated' }
@@ -107,6 +116,34 @@ Exposición de servicio,example.test,high,Hallazgo sintético de prueba,Aplicar 
     $sarifResult = Invoke-Case -Name 'sarif' -Format 'sarif' -Content $sarif -Extension 'json'
     if ($sarifResult.assessment.findings[0].severity -ne 'high' -or $sarifResult.assessment.findings[0].vulnerability_metadata.cvss.status -ne 'not_determined') { throw 'sarif_severity_not_cvss' }
 
+    $nuclei = '{"template-id":"synthetic-cve","info":{"name":"Synthetic vulnerability","severity":"high","description":"Example finding","remediation":"Apply patch","classification":{"cve-id":["CVE-2026-1234"],"cwe-id":["CWE-79"]}},"matched-at":"' + $httpsPrefix + 'test.example/path?token=secret"}' + "`n" + '{"template-id":"synthetic-unknown","info":{"name":"Unknown severity"},"host":"test.example"}'
+    $nucleiResult = Invoke-Case -Name 'nuclei' -Format 'auto' -Content $nuclei -Extension 'jsonl'
+    if (@($nucleiResult.assessment.findings).Count -ne 2 -or $nucleiResult.assessment.findings[0].severity -ne 'high' -or
+        $nucleiResult.assessment.findings[0].vulnerability_metadata.cve.ids[0] -ne 'CVE-2026-1234' -or
+        $nucleiResult.assessment.findings[0].vulnerability_metadata.cwe.ids[0] -ne 'CWE-79' -or
+        $nucleiResult.assessment.findings[1].severity -ne 'not_determined' -or
+        ($nucleiResult.assessment | ConvertTo-Json -Depth 20 -Compress).Contains('token=secret')) { throw 'nuclei_jsonl_import' }
+    $nucleiInvalid = Join-Path $tempRoot 'invalid.jsonl'
+    Write-Fixture -Path $nucleiInvalid -Content ($nuclei + "`n" + '{"not":"nuclei"}')
+    $nucleiRejected = $false
+    try { $null = & $generator -InputPath $nucleiInvalid -OutputDirectory (Join-Path $tempRoot 'invalid-output') -InputFormat nuclei 2>&1 }
+    catch { if ($_.Exception.Message -match 'Nuclei JSONL') { $nucleiRejected = $true } else { throw } }
+    if (-not $nucleiRejected) { throw 'nuclei_invalid_record_not_rejected' }
+
+    $trivy = '{"SchemaVersion":2,"ArtifactName":"synthetic-image","ArtifactType":"container_image","Results":[{"Target":"synthetic-image","Vulnerabilities":[{"VulnerabilityID":"CVE-2026-1234","PkgName":"synthetic-lib","InstalledVersion":"1.0","FixedVersion":"1.1","Severity":"HIGH","CweIDs":["CWE-79"],"Title":"Synthetic Trivy finding"},{"VulnerabilityID":"GHSA-1234-5678-90ab","PkgName":"other-lib"}]}]}'
+    $trivyResult = Invoke-Case -Name 'trivy' -Format 'auto' -Content $trivy -Extension 'json'
+    if (@($trivyResult.assessment.findings).Count -ne 2 -or
+        $trivyResult.assessment.findings[0].severity -ne 'high' -or
+        $trivyResult.assessment.findings[0].vulnerability_metadata.cve.ids[0] -ne 'CVE-2026-1234' -or
+        $trivyResult.assessment.findings[0].vulnerability_metadata.cwe.ids[0] -ne 'CWE-79' -or
+        $trivyResult.assessment.findings[1].severity -ne 'not_determined') { throw 'trivy_vulnerabilities_import' }
+    $trivyInvalid = Join-Path $tempRoot 'unsupported-trivy.json'
+    Write-Fixture -Path $trivyInvalid -Content '{"ArtifactName":"synthetic","Results":[{"Target":"fixture","Secrets":[{"Match":"SYNTHETIC"}]}]}'
+    $trivyRejected = $false
+    try { $null = & $generator -InputPath $trivyInvalid -OutputDirectory (Join-Path $tempRoot 'unsupported-trivy-output') -InputFormat trivy 2>&1 }
+    catch { if ($_.Exception.Message -match 'Secrets') { $trivyRejected = $true } else { throw } }
+    if (-not $trivyRejected) { throw 'trivy_unsupported_section_not_rejected' }
+
     $openvas = '<get_reports_response><report><results><result><name>Synthetic OpenVAS finding</name><host>192.0.2.20</host><port>443/tcp</port><severity>9.8</severity><description>Test description</description><nvt><name>Synthetic OpenVAS finding</name><cve>CVE-2026-1234</cve><cwe>79</cwe><cvss_base>9.8</cvss_base><cvss_base_vector>CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H</cvss_base_vector><solution>Patch</solution></nvt></result></results></report></get_reports_response>'
     $openvasResult = Invoke-Case -Name 'openvas' -Format 'openvas' -Content $openvas -Extension 'xml'
     if ($openvasResult.assessment.findings[0].vulnerability_metadata.cvss.status -ne 'scored' -or $openvasResult.assessment.findings[0].vulnerability_metadata.cve.ids[0] -ne 'CVE-2026-1234') { throw 'openvas_import' }
@@ -125,7 +162,7 @@ Exposición de servicio,example.test,high,Hallazgo sintético de prueba,Aplicar 
 
     [ordered]@{
         status = 'validated'
-        formats = @('Assessment 1.1 JSON', 'CSV', 'Nmap XML', 'OWASP ZAP JSON', 'SARIF', 'OpenVAS/GVM XML', 'IoC text', 'EML')
+        formats = @('Assessment 1.1 JSON', 'CSV', 'Nmap XML', 'OWASP ZAP JSON', 'SARIF', 'OpenVAS/GVM XML', 'Nuclei JSONL', 'Trivy JSON', 'IoC text', 'EML')
         checks = @('Assessment schema validation', 'Markdown/PDF generation', 'SHA-256 manifest create and verify', 'output path rejected inside package', 'CVSS v3.1 calculation from vector', 'EPSS/KEV field import', 'unconfirmed results are not promoted to confirmed vulnerabilities')
         errors = @()
     } | ConvertTo-Json -Depth 4

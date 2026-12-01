@@ -15,11 +15,18 @@ param(
     [string]$TesseractPath = '',
     [string]$PdfInfoPath = '',
     [string]$PdfToTextPath = '',
-    [string]$PdfToPpmPath = ''
+    [string]$PdfToPpmPath = '',
+    [switch]$ReindexUnverified,
+    [ValidateRange(1, 1000)]
+    [int]$MaxFilesPerRun = 1000,
+    [string[]]$IncludePaths = @()
 )
 
 Set-StrictMode -Version 2.0
 $ErrorActionPreference = 'Stop'
+$safePaths = Join-Path $PSScriptRoot '..\..\..\..\scripts\Loto.SafePaths.ps1'
+if (-not (Test-Path -LiteralPath $safePaths -PathType Leaf)) { $safePaths = Join-Path $PSScriptRoot '..\..\..\..\.github\loto\scripts\Loto.SafePaths.ps1' }
+. $safePaths
 
 function Get-CanonicalPath {
     param([string]$Path)
@@ -37,6 +44,7 @@ function Test-PathWithin {
 }
 
 $source = Get-CanonicalPath -Path $SourceRoot
+Assert-SafePath -Path $source
 if (-not (Test-Path -LiteralPath $source -PathType Container)) { throw "No existe la carpeta Mindmap: $source" }
 if ([string]::IsNullOrWhiteSpace($IndexPath)) {
     if ([string]::IsNullOrWhiteSpace($env:LOCALAPPDATA)) { throw 'Indica -IndexPath; LOCALAPPDATA no está definido.' }
@@ -61,13 +69,9 @@ if (-not ([string]$index.source_root).Equals($source, [StringComparison]::Ordina
 }
 
 $supportedExtensions = @('.txt', '.md', '.rst', '.csv', '.log', '.json', '.xml', '.html', '.htm', '.yaml', '.yml', '.svg', '.drawio', '.pdf', '.png', '.jpg', '.jpeg', '.tif', '.tiff', '.bmp', '.webp')
-$sourceFiles = @(Get-ChildItem -LiteralPath $source -Recurse -File -Force | Where-Object {
-    $relative = $_.FullName.Substring($source.Length).TrimStart('\', '/')
-    @($relative -split '[\\/]') -notcontains '.git'
-} | Sort-Object FullName)
+$sourceFiles = @(Get-SafeTreeItem -Root $source -ExcludeRootNames @('.git') | Where-Object { -not $_.PSIsContainer } | Sort-Object FullName)
 $currentByPath = @{}
 foreach ($file in $sourceFiles) {
-    if ($file.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw "No se permiten enlaces o reparse points: $($file.FullName)" }
     if ($supportedExtensions -notcontains $file.Extension.ToLowerInvariant()) { continue }
     $relative = $file.FullName.Substring($source.Length).TrimStart('\', '/').Replace('\', '/')
     $currentByPath[$relative] = [pscustomobject][ordered]@{
@@ -78,6 +82,13 @@ foreach ($file in $sourceFiles) {
         ocr_confidence = $null
     }
 }
+foreach ($requested in $IncludePaths) {
+    if ([IO.Path]::IsPathRooted($requested) -or @($requested -split '[\\/]') -contains '..' -or
+        -not $currentByPath.ContainsKey($requested.Replace('\', '/'))) {
+        throw "Ruta relativa no válida o no compatible en -IncludePaths: $requested"
+    }
+}
+$IncludePaths = @($IncludePaths | ForEach-Object { $_.Replace('\', '/') })
 
 $oldSources = @{}
 $hasSourceMetadata = $index.PSObject.Properties.Name -contains 'indexed_sources'
@@ -87,8 +98,13 @@ if ($hasSourceMetadata) {
     }
 }
 $oldRecordPaths = @{}
+$unverifiedRecordPaths = @{}
 foreach ($record in @($index.records)) {
     $oldRecordPaths[[string]$record.source_path] = $true
+    $hashProperty = $record.PSObject.Properties['source_sha256_at_extraction']
+    if ($null -eq $hashProperty -or [string]::IsNullOrWhiteSpace([string]$hashProperty.Value)) {
+        $unverifiedRecordPaths[[string]$record.source_path] = $true
+    }
 }
 
 $migrationBaseline = -not $hasSourceMetadata
@@ -110,16 +126,20 @@ if ($migrationBaseline) {
 }
 
 $changedPaths = New-Object Collections.Generic.List[string]
+$pendingPaths = New-Object Collections.Generic.List[string]
 $unchangedCount = 0
-foreach ($path in @($currentByPath.Keys)) {
+foreach ($path in @($currentByPath.Keys | Sort-Object)) {
+    if ($IncludePaths.Count -gt 0 -and $IncludePaths -notcontains $path) { continue }
     if ($oldSources.ContainsKey($path) -and
         -not [string]::IsNullOrWhiteSpace([string]$oldSources[$path].sha256) -and
-        [string]$oldSources[$path].sha256 -eq [string]$currentByPath[$path].sha256) {
+        [string]$oldSources[$path].sha256 -eq [string]$currentByPath[$path].sha256 -and
+        -not ($ReindexUnverified -and $unverifiedRecordPaths.ContainsKey($path))) {
         $unchangedCount++
-    } elseif ($migrationBaseline -and $oldRecordPaths.ContainsKey($path)) {
+    } elseif ($migrationBaseline -and $oldRecordPaths.ContainsKey($path) -and -not $ReindexUnverified) {
         $unchangedCount++
     } else {
-        $changedPaths.Add($path)
+        if ($changedPaths.Count -lt $MaxFilesPerRun) { $changedPaths.Add($path) }
+        else { $pendingPaths.Add($path) }
     }
 }
 
@@ -225,6 +245,7 @@ try {
         index_path = $resolvedIndex
         changed_files = $changedPaths.Count
         unchanged_files = $unchangedCount
+        pending_files = $pendingPaths.Count
         missing_sources_preserved = $missingPaths.Count
         records = $mergedRecords.Count
         backup_created = ($changedPaths.Count -gt 0 -or $migrationBaseline -or $missingPaths.Count -gt 0)

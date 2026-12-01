@@ -1,10 +1,10 @@
 {
     "manifest_version":  "1.0",
-    "generated_at":  "2026-12-01T05:40:55.2095767+00:00",
+    "generated_at":  "2026-12-01T20:47:31.6112049+00:00",
     "classification":  "Confidencial",
     "root_name":  "Agente-Ciberseguridad-Loto",
     "hash_algorithm":  "SHA-256",
-    "file_count":  983,
+    "file_count":  987,
     "files":  [
                   {
                       "path":  ".github/agents/agente-ciberseguridad-loto.agent.md",
@@ -73,8 +73,8 @@
                   },
                   {
                       "path":  ".github/skills/defensive-validation/SKILL.md",
-                      "size_bytes":  11388,
-                      "sha256":  "CE67C3860B6910D6A7773D9C649915131DECB6F5744E384719B877EC40969258"
+                      "size_bytes":  12185,
+                      "sha256":  "187B0C981F08484632AF5B997252C7CBAD7BAA034627448542E6EEAF796C39D1"
                   },
                   {
                       "path":  ".github/skills/dfir-evidence/SKILL.md",
@@ -83,8 +83,8 @@
                   },
                   {
                       "path":  ".github/skills/execution-coordination/SKILL.md",
-                      "size_bytes":  24562,
-                      "sha256":  "1C66D947ECBC0ABB56C28EE2F02190F1B81C02A96C2A0ACAFAA2B52971AADAB1"
+                      "size_bytes":  24623,
+                      "sha256":  "DE0C6D6AAE4F04645D57CFF4E6CC0B4E3F8DDB78864F60C7F0BBEE8F6F992BB7"
                   },
                   {
                       "path":  ".github/skills/hexstrike-operations/SKILL.md",
@@ -2618,8 +2618,8 @@
                   },
                   {
                       "path":  ".github/skills/mindmap-knowledge/knowledge/mindmaps-index.json",
-                      "size_bytes":  6080261,
-                      "sha256":  "927E69D0090E2CE8B95B646FF2219FBF1B152D518E4468A219F3CC83C049A0A5"
+                      "size_bytes":  6068844,
+                      "sha256":  "13BF91DD0A1FF3437D8526BA5FBE4A1259690444F3AD1549D390E62BF8BCA0F7"
                   },
                   {
                       "path":  ".github/skills/mindmap-knowledge/knowledge/operational-controls.json",
@@ -4493,8 +4493,8 @@
                   },
                   {
                       "path":  ".github/skills/mindmap-knowledge/scripts/Build-MindmapIndex.ps1",
-                      "size_bytes":  19247,
-                      "sha256":  "4C5C5D4AC769FB14A7F42CAD57C88B85765246E438B78763061BFF269ED02B3E"
+                      "size_bytes":  19853,
+                      "sha256":  "DBEC873EDDD1FDC9B6C89CDAFC266E924C0E9F70BB8C58E19C023353D2642670"
                   },
                   {
                       "path":  ".github/skills/mindmap-knowledge/scripts/Search-Catalog.ps1",
@@ -4503,18 +4503,18 @@
                   },
                   {
                       "path":  ".github/skills/mindmap-knowledge/scripts/Search-Mindmap.ps1",
-                      "size_bytes":  8802,
-                      "sha256":  "1799C7889FB3C6C6010DF0A1E35829176726770D5297B54AE17D0D92C3839A3F"
+                      "size_bytes":  9914,
+                      "sha256":  "10169743ED33EA96578B631FA090A6B3D4CA407040BEF9B90FD25ACB035CCBC0"
                   },
                   {
                       "path":  ".github/skills/mindmap-knowledge/scripts/Test-MindmapEnvironment.ps1",
-                      "size_bytes":  11127,
-                      "sha256":  "6091D5125C9B67DD2BA18F4E65809859BEC2356410A9133F1A34AB47F1DC1303"
+                      "size_bytes":  11446,
+                      "sha256":  "B189C7EC488000ABFA968A21DA58B598D7165FD47B1AE70C9AFD5F59B90A5F73"
                   },
                   {
                       "path":  ".github/skills/mindmap-knowledge/scripts/Update-MindmapIndex.ps1",
-                      "size_bytes":  11777,
-                      "sha256":  "FBEB370B897C9A34488C53146FF9ABB8F53F7A317EC5326252F3F3FF0304B6CF"
+                      "size_bytes":  12770,
+                      "sha256":  "D61D774824D76329C75AF5EDC10D3BEA36B07F9684B86024E7EA747F17EF6F88"
                   },
                   {
                       "path":  ".github/skills/mindmap-knowledge/scripts/Update-MindmapInventory.ps1",
@@ -4528,8 +4528,8 @@
                   },
                   {
                       "path":  ".github/skills/mindmap-knowledge/SKILL.md",
-                      "size_bytes":  15615,
-                      "sha256":  "E84058B337E39CD98B3E5B901BCBA19313A31B106E378365283A6A7BC8E027BE"
+                      "size_bytes":  17906,
+                      "sha256":  "13C1A0428041B940D01B355EE5A0C4ED0F89C814C833112FDCD49AB152BD5D86"
                   },
                   {
                       "path":  ".github/skills/safe-threat-deobfuscation/scripts/Extract-StaticIndicators.ps1",
@@ -4638,13 +4638,13 @@
                   },
                   {
                       "path":  "docs/INSTALL.md",
-                      "size_bytes":  21092,
-                      "sha256":  "752F28EC97F980A11D4183689EA447C637F71E6BFE12E9561B0EA69AA0230676"
+                      "size_bytes":  22003,
+                      "sha256":  "9C24FFFCDB32ADD9505BCE0519AE298EE3ACB1B6DF3E876A174BF7D8B7591BF1"
                   },
                   {
                       "path":  "docs/LIMITATIONS.md",
-                      "size_bytes":  9474,
-                      "sha256":  "458304FBFDC34A9D10E4B20090DE25C8D983AEB6CB2BA9F69061F334E119BD25"
+                      "size_bytes":  9992,
+                      "sha256":  "2DBA1E4E38FED21B6D9DD5BAFD778F1AEA66E2A26F314D2ED0403BB4F480BB67"
                   },
                   {
                       "path":  "docs/PLANTILLAS.md",
@@ -4713,8 +4713,8 @@
                   },
                   {
                       "path":  "docs/VALIDATION.md",
-                      "size_bytes":  18640,
-                      "sha256":  "B0AA0B38EE7217BD49D0D2F7DDE4A6025B5B6A91EA2A0F7F714DC4728ADC243B"
+                      "size_bytes":  21145,
+                      "sha256":  "E5D5A617E99314380FAB5A897CA44FB8D3ED7E927F5DD045837FFAA2B855E55F"
                   },
                   {
                       "path":  "governance/ACTIVE-SCAN-CONTROLS.md",
@@ -4763,8 +4763,8 @@
                   },
                   {
                       "path":  "README.md",
-                      "size_bytes":  12529,
-                      "sha256":  "88FCE8B9FE1A28C1D8EB53F5ED37FD0D737D6532AB1F50BE174080320ACB9670"
+                      "size_bytes":  12929,
+                      "sha256":  "4DE6EF2341E7414AC55F9E4982E542560480DC0F7D71262A16184462A7BB7662"
                   },
                   {
                       "path":  "scripts/Export-WslToolReferences.ps1",
@@ -4783,13 +4783,13 @@
                   },
                   {
                       "path":  "scripts/Initialize-LotoWorkspace.ps1",
-                      "size_bytes":  13550,
-                      "sha256":  "FA8737315D1F15D8BA0FEDEAE4B698FC7313D2559A6ABBF157D63F13B0A75F95"
+                      "size_bytes":  13361,
+                      "sha256":  "0D5CC48B3C83FF28B26D514461F1EBB4BB30B893152091D099B4CC910AD866E9"
                   },
                   {
                       "path":  "scripts/Install-AgenteCiberseguridadLoto.ps1",
-                      "size_bytes":  5842,
-                      "sha256":  "65CBFA70F1FCC6C964FFE7BACAE888299969E9B8B4E15735C17BBA1553A8F8E8"
+                      "size_bytes":  6011,
+                      "sha256":  "0DB21683878AD29DA621DC7545E4A49FEEE29C677EE230DEEA559BB5B703222A"
                   },
                   {
                       "path":  "scripts/Install-LotoLabPrerequisite.ps1",
@@ -4800,6 +4800,11 @@
                       "path":  "scripts/Invoke-DfirFileInspection.ps1",
                       "size_bytes":  6402,
                       "sha256":  "573726AC389F5D2FF08A582A91DA9434AC46CF245B4257BD80AB8AF3C101996D"
+                  },
+                  {
+                      "path":  "scripts/Loto.SafePaths.ps1",
+                      "size_bytes":  3106,
+                      "sha256":  "21619E818F36CBCD793CB9693973205640F8BFADF04D133220CDB86373664472"
                   },
                   {
                       "path":  "scripts/New-ControlTemplates.ps1",
@@ -4818,8 +4823,13 @@
                   },
                   {
                       "path":  "scripts/New-SecurityAssessment.ps1",
-                      "size_bytes":  61385,
-                      "sha256":  "9CDF29F9A74BA7F360E8280FC67A2283C0DDA62230E37B1BB7FC099B2773AF78"
+                      "size_bytes":  64885,
+                      "sha256":  "7BEC23BD7A613FA45A9B3429F6090679FADE715B9C3D40A5E4917D9BEE52A48B"
+                  },
+                  {
+                      "path":  "scripts/Protect-LotoEvidence.ps1",
+                      "size_bytes":  9511,
+                      "sha256":  "00E87B2258F7E7C830B521F3C6BBB277FE34FD8DB16BC9F08FEEAA9AC4097257"
                   },
                   {
                       "path":  "scripts/Test-Assessment.ps1",
@@ -4835,6 +4845,11 @@
                       "path":  "scripts/Test-Docx.ps1",
                       "size_bytes":  9203,
                       "sha256":  "B73BB3A59B40F0438BD3F0DAF0F82D3BA4D8350BC0F34A6E0BDD84CB15C5E7EB"
+                  },
+                  {
+                      "path":  "scripts/Test-EvidenceBackup.ps1",
+                      "size_bytes":  2598,
+                      "sha256":  "E90DDE8A7777153A35D734D7B1051EA6327C774E17D58AAD9518497CC9B4E6CF"
                   },
                   {
                       "path":  "scripts/Test-ExecutionAuthorization.ps1",
@@ -4878,18 +4893,23 @@
                   },
                   {
                       "path":  "scripts/Test-LotoWorkspace.ps1",
-                      "size_bytes":  15949,
-                      "sha256":  "975199326C0CE9271DD8FC04AE5B4429EA7F297A579C20935502378CFA276926"
+                      "size_bytes":  17120,
+                      "sha256":  "4922906A774D75D02FF639A42CEA2DE1610B412D3608497A78D5EE2B9057A2BC"
+                  },
+                  {
+                      "path":  "scripts/Test-Manifest.ps1",
+                      "size_bytes":  2906,
+                      "sha256":  "47E861D2DACB9E82F88B1C04B8CA256231167833FAFD83B7A168748A02A72852"
                   },
                   {
                       "path":  "scripts/Test-MindmapKnowledge.ps1",
-                      "size_bytes":  23316,
-                      "sha256":  "695053C1645E5A29B1952430831D9148112CD03FFFAD56BF8286B66F472534ED"
+                      "size_bytes":  28334,
+                      "sha256":  "FEC5035C54D56B4A5C64C3CEDCCC1E7AAA71BCEB1C624D6DB5454853B1D89D49"
                   },
                   {
                       "path":  "scripts/Test-Package.ps1",
-                      "size_bytes":  29465,
-                      "sha256":  "5D7E4ADE83DB62D58E9288D583CE1C63FB99E1F67BD007AEFA464060A4A1A816"
+                      "size_bytes":  29042,
+                      "sha256":  "DA353AE8D0430B76F28259112B7E6F10922BB4DD4CFA410F7990E8C676FD7D35"
                   },
                   {
                       "path":  "scripts/Test-PdfExport.ps1",
@@ -4903,8 +4923,8 @@
                   },
                   {
                       "path":  "scripts/Test-SecurityAssessment.ps1",
-                      "size_bytes":  12703,
-                      "sha256":  "C7672975D03243F1643F91E5D1B4816403E69BDEB109A0D1F0155A10EAE45FA9"
+                      "size_bytes":  16539,
+                      "sha256":  "21C382CC3C49EDB59C9E9519A2037EFADBE68267AB6E17076A7AE4B88B26FBFE"
                   },
                   {
                       "path":  "scripts/Test-SocTriage.ps1",
@@ -4918,8 +4938,8 @@
                   },
                   {
                       "path":  "scripts/Update-Manifest.ps1",
-                      "size_bytes":  5073,
-                      "sha256":  "843DCC98461B3BF1BF126B20C0C3BEB91F24BF9284F69ED57F5141A36DADB0AB"
+                      "size_bytes":  5181,
+                      "sha256":  "AADEC0CD3097DCA580CB94B048625A2A62300BF120AC8963E4AB652E6A86111F"
                   }
               ],
     "human_review_required_before_distribution":  true

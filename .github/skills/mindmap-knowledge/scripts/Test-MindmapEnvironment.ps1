@@ -12,11 +12,15 @@ param(
     [string]$TesseractPath = '',
     [string]$PdfInfoPath = '',
     [string]$PdfToTextPath = '',
-    [string]$PdfToPpmPath = ''
+    [string]$PdfToPpmPath = '',
+    [switch]$DependenciesOnly
 )
 
 Set-StrictMode -Version 2.0
 $ErrorActionPreference = 'Stop'
+$safePaths = Join-Path $PSScriptRoot '..\..\..\..\scripts\Loto.SafePaths.ps1'
+if (-not (Test-Path -LiteralPath $safePaths -PathType Leaf)) { $safePaths = Join-Path $PSScriptRoot '..\..\..\..\.github\loto\scripts\Loto.SafePaths.ps1' }
+. $safePaths
 
 function Resolve-LocalTool {
     param([string]$Name, [string]$ExplicitPath)
@@ -50,13 +54,15 @@ $warnings = New-Object Collections.Generic.List[string]
 $supportedExtensions = @('.txt', '.md', '.rst', '.csv', '.log', '.json', '.xml', '.html', '.htm', '.yaml', '.yml', '.svg', '.drawio', '.pdf', '.png', '.jpg', '.jpeg', '.tif', '.tiff', '.bmp', '.webp')
 $imageExtensions = @('.png', '.jpg', '.jpeg', '.tif', '.tiff', '.bmp', '.webp')
 
-if ([string]::IsNullOrWhiteSpace($IndexPath)) {
+if (-not $DependenciesOnly -and [string]::IsNullOrWhiteSpace($IndexPath)) {
     if ([string]::IsNullOrWhiteSpace($env:LOCALAPPDATA)) { throw 'Indica -IndexPath; LOCALAPPDATA no está definido.' }
     $IndexPath = Join-Path $env:LOCALAPPDATA 'AgenteCiberseguridadLoto\mindmap\mindmap-content-index.json'
 }
-$resolvedIndex = Get-CanonicalPath -Path $IndexPath
+$resolvedIndex = if ($DependenciesOnly) { '' } else { Get-CanonicalPath -Path $IndexPath }
 $index = $null
-if (Test-Path -LiteralPath $resolvedIndex -PathType Leaf) {
+if ($DependenciesOnly) {
+    Add-Check -Name 'content_index' -Status 'not_checked' -Details 'Diagnóstico exclusivo de dependencias.'
+} elseif (Test-Path -LiteralPath $resolvedIndex -PathType Leaf) {
     try {
         $index = Get-Content -LiteralPath $resolvedIndex -Raw -Encoding UTF8 | ConvertFrom-Json
         if ([int]$index.index_version -notin @(1, 2) -or $null -eq $index.records -or [int]$index.chunk_count -ne @($index.records).Count) {
@@ -77,15 +83,14 @@ if ([string]::IsNullOrWhiteSpace($SourceRoot) -and $null -ne $index) { $SourceRo
 $sourceFiles = @()
 $images = @()
 $pdfs = @()
-if (-not [string]::IsNullOrWhiteSpace($SourceRoot)) {
+if (-not $DependenciesOnly -and -not [string]::IsNullOrWhiteSpace($SourceRoot)) {
     $resolvedSource = Get-CanonicalPath -Path $SourceRoot
     if (-not (Test-Path -LiteralPath $resolvedSource -PathType Container)) {
         $errors.Add("No existe la carpeta fuente: $resolvedSource")
         Add-Check -Name 'source_folder' -Status 'error' -Details 'La ruta fuente debe estar disponible localmente.'
     } else {
-        $sourceFiles = @(Get-ChildItem -LiteralPath $resolvedSource -Recurse -File -Force | Where-Object {
-            $relative = $_.FullName.Substring($resolvedSource.Length).TrimStart('\', '/')
-            @($relative -split '[\\/]') -notcontains '.git' -and $supportedExtensions -contains $_.Extension.ToLowerInvariant()
+        $sourceFiles = @(Get-SafeTreeItem -Root $resolvedSource -ExcludeRootNames @('.git') | Where-Object {
+            -not $_.PSIsContainer -and $supportedExtensions -contains $_.Extension.ToLowerInvariant()
         })
         $images = @($sourceFiles | Where-Object { $imageExtensions -contains $_.Extension.ToLowerInvariant() })
         $pdfs = @($sourceFiles | Where-Object { $_.Extension -ieq '.pdf' })
@@ -128,6 +133,7 @@ if (-not [string]::IsNullOrWhiteSpace($SourceRoot)) {
 }
 
 $toolNeeds = @()
+if ($DependenciesOnly) { $toolNeeds = @('tesseract', 'pdfinfo', 'pdftotext', 'pdftoppm') }
 if ($images.Count -gt 0) { $toolNeeds += @('tesseract') }
 if ($pdfs.Count -gt 0) { $toolNeeds += @('pdfinfo', 'pdftotext', 'pdftoppm', 'tesseract') }
 $explicitPaths = @{
@@ -152,7 +158,7 @@ foreach ($toolName in @('tesseract', 'pdfinfo', 'pdftotext', 'pdftoppm')) {
 }
 
 $availableLanguages = @()
-if (($images.Count -gt 0 -or $pdfs.Count -gt 0) -and -not [string]::IsNullOrWhiteSpace($toolPaths.tesseract)) {
+if (($DependenciesOnly -or $images.Count -gt 0 -or $pdfs.Count -gt 0) -and -not [string]::IsNullOrWhiteSpace($toolPaths.tesseract)) {
     $previousPreference = $ErrorActionPreference
     try {
         $ErrorActionPreference = 'Continue'
@@ -176,7 +182,7 @@ if (($images.Count -gt 0 -or $pdfs.Count -gt 0) -and -not [string]::IsNullOrWhit
             Add-Check -Name 'ocr_languages' -Status 'ok' -Details ($availableLanguages -join ', ')
         }
     }
-} elseif ($images.Count -gt 0 -or $pdfs.Count -gt 0) {
+} elseif ($DependenciesOnly -or $images.Count -gt 0 -or $pdfs.Count -gt 0) {
     Add-Check -Name 'ocr_languages' -Status 'blocked' -Details 'No fue posible consultar los modelos OCR sin Tesseract.'
 } else {
     Add-Check -Name 'ocr_languages' -Status 'not_required' -Details 'No se detectaron imágenes que requieran OCR.'

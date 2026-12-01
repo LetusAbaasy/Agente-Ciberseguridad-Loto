@@ -22,6 +22,9 @@ param(
 
 Set-StrictMode -Version 2.0
 $ErrorActionPreference = 'Stop'
+$safePaths = Join-Path $PSScriptRoot '..\..\..\..\scripts\Loto.SafePaths.ps1'
+if (-not (Test-Path -LiteralPath $safePaths -PathType Leaf)) { $safePaths = Join-Path $PSScriptRoot '..\..\..\..\.github\loto\scripts\Loto.SafePaths.ps1' }
+. $safePaths
 
 function Get-CanonicalPath {
     param([string]$Path)
@@ -80,6 +83,8 @@ function Add-TextRecords {
         [string]$RelativePath,
         [Nullable[int]]$Page,
         [object]$OcrConfidence,
+        [string]$SourceHash,
+        [string]$ExtractionMethod,
         [Collections.Generic.List[object]]$Records
     )
     $normalized = [regex]::Replace($Text, '[\x00-\x08\x0B\x0C\x0E-\x1F]', ' ')
@@ -99,6 +104,8 @@ function Add-TextRecords {
                 source_path = $RelativePath
                 page = $Page
                 ocr_confidence = $OcrConfidence
+                source_sha256_at_extraction = $SourceHash
+                extraction_method = $ExtractionMethod
                 text = $chunk
             })
             $added++
@@ -125,12 +132,15 @@ function Get-OcrConfidence {
 }
 
 function Add-IndexedSource {
-    param([IO.FileInfo]$File, [string]$RelativePath, [object]$OcrConfidence)
+    param([IO.FileInfo]$File, [string]$RelativePath, [object]$OcrConfidence, [string]$SourceHash)
+    if ((Get-FileHash -LiteralPath $File.FullName -Algorithm SHA256).Hash -ne $SourceHash) {
+        throw "La fuente cambió durante la extracción; no se guardará el índice: $($File.FullName)"
+    }
     $script:indexedSources.Add([pscustomobject][ordered]@{
         source_path = $RelativePath
         size_bytes = [int64]$File.Length
         last_write_utc = $File.LastWriteTimeUtc.ToString('o')
-        sha256 = (Get-FileHash -LiteralPath $File.FullName -Algorithm SHA256).Hash.ToUpperInvariant()
+        sha256 = $SourceHash
         ocr_confidence = $OcrConfidence
     })
 }
@@ -149,6 +159,7 @@ function Get-AvailableOcrLanguages {
 }
 
 $source = Get-CanonicalPath -Path $SourceRoot
+Assert-SafePath -Path $source
 if (-not (Test-Path -LiteralPath $source -PathType Container)) {
     throw "No existe la carpeta Mindmap: $source"
 }
@@ -173,10 +184,7 @@ $imageFiles = @()
 $textFiles = @()
 $skipped = New-Object Collections.Generic.List[string]
 $maximumBytes = [int64]$MaxFileSizeMB * 1MB
-$sourceFiles = @(Get-ChildItem -LiteralPath $source -Recurse -File -Force | Where-Object {
-    $relative = $_.FullName.Substring($source.Length).TrimStart('\', '/')
-    @($relative -split '[\\/]') -notcontains '.git'
-} | Sort-Object FullName)
+$sourceFiles = @(Get-SafeTreeItem -Root $source -ExcludeRootNames @('.git') | Where-Object { -not $_.PSIsContainer } | Sort-Object FullName)
 if ($IncludePaths.Count -gt 0) {
     $requestedPaths = New-Object 'Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
     foreach ($includePath in $IncludePaths) {
@@ -201,9 +209,6 @@ if ($IncludePaths.Count -gt 0) {
 }
 
 foreach ($file in $sourceFiles) {
-    if ($file.Attributes -band [IO.FileAttributes]::ReparsePoint) {
-        throw "No se permiten enlaces o reparse points: $($file.FullName)"
-    }
     if ($file.Length -gt $maximumBytes) {
         $skipped.Add("$($file.FullName): supera el límite de $MaxFileSizeMB MB")
         continue
@@ -255,9 +260,10 @@ try {
 
     foreach ($file in $textFiles) {
         $relative = $file.FullName.Substring($source.Length).TrimStart('\', '/').Replace('\', '/')
+        $sourceHash = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToUpperInvariant()
         $text = [IO.File]::ReadAllText($file.FullName, [Text.Encoding]::UTF8)
-        $added = Add-TextRecords -Text $text -RelativePath $relative -Page $null -OcrConfidence $null -Records $records
-        Add-IndexedSource -File $file -RelativePath $relative -OcrConfidence $null
+        $added = Add-TextRecords -Text $text -RelativePath $relative -Page $null -OcrConfidence $null -SourceHash $sourceHash -ExtractionMethod 'text' -Records $records
+        Add-IndexedSource -File $file -RelativePath $relative -OcrConfidence $null -SourceHash $sourceHash
         if ($added -gt 0) { $indexedFiles++ } else { $emptyFiles++ }
         $completedDocuments++
         Write-Progress -Activity 'Indexación local de Mindmap' -Status $relative -PercentComplete ([int](100 * $completedDocuments / [Math]::Max(1, $totalDocuments)))
@@ -265,6 +271,7 @@ try {
 
     foreach ($file in $imageFiles) {
         $relative = $file.FullName.Substring($source.Length).TrimStart('\', '/').Replace('\', '/')
+        $sourceHash = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToUpperInvariant()
         $outputBase = Join-Path $tempRoot ([guid]::NewGuid().ToString('N'))
         $null = Invoke-LocalTool -Executable $tesseract -Arguments @($file.FullName, $outputBase, '-l', $OcrLanguages, '--psm', '11', 'txt', 'tsv') -Name 'tesseract'
         $textPath = $outputBase + '.txt'
@@ -274,8 +281,8 @@ try {
         }
         $text = [IO.File]::ReadAllText($textPath, [Text.Encoding]::UTF8)
         $confidence = Get-OcrConfidence -TsvPath $tsvPath
-        $added = Add-TextRecords -Text $text -RelativePath $relative -Page $null -OcrConfidence $confidence -Records $records
-        Add-IndexedSource -File $file -RelativePath $relative -OcrConfidence $confidence
+        $added = Add-TextRecords -Text $text -RelativePath $relative -Page $null -OcrConfidence $confidence -SourceHash $sourceHash -ExtractionMethod 'image_ocr' -Records $records
+        Add-IndexedSource -File $file -RelativePath $relative -OcrConfidence $confidence -SourceHash $sourceHash
         if ($added -gt 0) { $indexedFiles++; $ocrUsed = $true } else { $emptyFiles++ }
         $completedDocuments++
         Write-Progress -Activity 'Indexación local de Mindmap' -Status $relative -PercentComplete ([int](100 * $completedDocuments / [Math]::Max(1, $totalDocuments)))
@@ -283,6 +290,7 @@ try {
 
     foreach ($file in $pdfFiles) {
         $relative = $file.FullName.Substring($source.Length).TrimStart('\', '/').Replace('\', '/')
+        $sourceHash = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToUpperInvariant()
         $info = @(Invoke-LocalTool -Executable $pdfInfo -Arguments @($file.FullName) -Name 'pdfinfo')
         $pageLine = @($info | ForEach-Object { [string]$_ } | Where-Object { $_ -match '^\s*Pages:\s*\d+' } | Select-Object -First 1)
         if ($pageLine.Count -eq 0 -or $pageLine[0] -notmatch '^\s*Pages:\s*(\d+)') {
@@ -298,7 +306,9 @@ try {
             $null = Invoke-LocalTool -Executable $pdfToText -Arguments @('-f', [string]$page, '-l', [string]$page, '-layout', '-enc', 'UTF-8', $file.FullName, $textPath) -Name 'pdftotext'
             $text = if (Test-Path -LiteralPath $textPath -PathType Leaf) { [IO.File]::ReadAllText($textPath, [Text.Encoding]::UTF8) } else { '' }
             $confidence = $null
+            $extractionMethod = 'pdf_text'
             if ([string]::IsNullOrWhiteSpace($text)) {
+                $extractionMethod = 'pdf_ocr'
                 if ([string]::IsNullOrWhiteSpace($pdfToPpm)) {
                     $pdfToPpm = Resolve-LocalTool -Name 'pdftoppm' -ExplicitPath $PdfToPpmPath -Required $true
                 }
@@ -329,10 +339,10 @@ try {
                 if ($null -ne $confidence) { $pageConfidences.Add([double]$confidence) }
                 $ocrUsed = $true
             }
-            $fileAdded += Add-TextRecords -Text $text -RelativePath $relative -Page ([Nullable[int]]$page) -OcrConfidence $confidence -Records $records
+            $fileAdded += Add-TextRecords -Text $text -RelativePath $relative -Page ([Nullable[int]]$page) -OcrConfidence $confidence -SourceHash $sourceHash -ExtractionMethod $extractionMethod -Records $records
         }
         $fileConfidence = if ($pageConfidences.Count -gt 0) { [Math]::Round((($pageConfidences | Measure-Object -Average).Average), 1) } else { $null }
-        Add-IndexedSource -File $file -RelativePath $relative -OcrConfidence $fileConfidence
+        Add-IndexedSource -File $file -RelativePath $relative -OcrConfidence $fileConfidence -SourceHash $sourceHash
         if ($fileAdded -gt 0) { $indexedFiles++ } else { $emptyFiles++ }
         $completedDocuments++
     }

@@ -17,11 +17,11 @@ Resultado esperado: `status` igual a `verified`, sin errores.
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Test-Package.ps1
 ```
 
-En carpetas OneDrive con archivos Cloud Files, el sistema puede marcar archivos y directorios con `ReparsePoint`. El validador rechaza esos atributos por diseño; no omitas ni debilites ese control. Ejecuta la validación integral sobre una copia local hidratada y comprueba tamaño y SHA-256 contra el paquete de origen antes de distribuir.
+En OneDrive se admiten archivos y directorios Cloud Files disponibles localmente. Los archivos solo en línea y otros puntos de reanálisis, incluidos enlaces y uniones, se rechazan. Las comprobaciones de rutas no son atómicas frente a modificaciones concurrentes.
 
 Comprueba:
 
-- siete agentes y trece habilidades exactas;
+- siete agentes y catorce habilidades exactas;
 - política de inteligencia de actores, esquema de diez pasos por TTP y archivos obligatorios;
 - presencia de la habilidad HexStrike y sus referencias y controles de seguridad;
 - JSON y frontmatter;
@@ -31,7 +31,7 @@ Comprueba:
 - marcadores incompletos relevantes;
 - secretos mediante heurística local;
 - ausencia de metadatos Mindmap de terceros sin licencia;
-- ausencia de enlaces/reparse points;
+- rechazo de enlaces y puntos de reanálisis distintos de CLOUD disponible localmente;
 - manifiesto SHA-256.
 
 Los marcadores didácticos intencionales de plantillas en archivos `SKILL.md` se informan como advertencias, no como campos operativos pendientes.
@@ -155,7 +155,19 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\New-SecurityAsse
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Test-SecurityAssessment.ps1
 ```
 
-El importador acepta assessment 1.1 JSON, JSON con `findings[]`/`indicators[]`, CSV estándar, SARIF, Nmap XML, OpenVAS/GVM XML, OWASP ZAP JSON, texto de IoCs y EML. Solo lee archivos locales; no inicia escáneres, no envía tráfico a targets y no consulta fuentes externas. La salida requiere una carpeta nueva vacía fuera del paquete o dentro de `.loto-local` y contiene `assessment.json`, `report.md`, `report.pdf` y `MANIFEST.sha256.json`. El script rechaza otras rutas internas y componentes de salida que sean enlaces o reparse points. `.loto-local` se excluye del manifiesto del proyecto y del instalador, pero sus archivos no están cifrados. La clasificación es solo una etiqueta; permisos, cifrado, retención y aprobación del destino siguen siendo responsabilidad del operador.
+El importador acepta assessment 1.1 JSON, JSON con `findings[]`/`indicators[]`, CSV estándar, SARIF, Nmap XML, OpenVAS/GVM XML, OWASP ZAP JSON, Nuclei JSONL, vulnerabilidades Trivy JSON, texto de IoCs y EML. Para Nuclei acepta un objeto por línea con `template-id` e `info`, detectado por extensión `.jsonl` o mediante `-InputFormat nuclei`; importa nombre, severidad, descripción, remediación, CVE/CWE y destino cuando están presentes. No importa solicitudes, respuestas ni calcula CVSS de Nuclei. Una línea inválida rechaza el archivo completo. Trivy se detecta por `ArtifactName` o `ArtifactType` y `Results`, o se selecciona con `-InputFormat trivy`; importa `Vulnerabilities` y rechaza resultados con `Secrets`, `Misconfigurations` o `Licenses` no vacíos. No calcula CVSS de Trivy ni interpreta otros escáneres del informe. Solo lee archivos locales; no inicia escáneres, no envía tráfico a targets y no consulta fuentes externas. La salida requiere una carpeta nueva vacía fuera del paquete o dentro de `.loto-local` y contiene `assessment.json`, `report.md`, `report.pdf` y `MANIFEST.sha256.json`. El script rechaza otras rutas internas y enlaces, y admite CLOUD disponible localmente. `.loto-local` se excluye del manifiesto del proyecto y del instalador, pero sus archivos no están cifrados. La clasificación es solo una etiqueta; permisos, cifrado, retención y aprobación del destino siguen siendo responsabilidad del operador.
+
+### Respaldo cifrado local
+
+`-BackupEvidence` crea, después de verificar el manifiesto, una copia cifrada en `%LOCALAPPDATA%\AgenteCiberseguridadLoto\evidence-backups`, o en el destino de `-BackupDirectory`. Para otro expediente ya existente:
+
+```powershell
+$backup = powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Protect-LotoEvidence.ps1 -Mode Backup -Source .\results\caso-001 | ConvertFrom-Json
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Protect-LotoEvidence.ps1 -Mode Restore -Source $backup.backup -Destination .\results\caso-restaurado
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Test-EvidenceBackup.ps1
+```
+
+La copia usa DPAPI del usuario actual, ACL protegida para ese usuario y SYSTEM, y SHA-256 por archivo. Restaurar exige una carpeta nueva y verifica la integridad antes de escribir; no se preservan carpetas vacías. La copia admite hasta 64 MiB y 2048 archivos. No modifica ni cifra el original. DPAPI depende del perfil y equipo: no sustituye un respaldo independiente con recuperación corporativa, ni protege frente al usuario autenticado, administradores o compromiso del equipo. No se configura retención ni se copia evidencia preexistente automáticamente. No use destinos no aprobados para la clasificación.
 
 Los informes presentan resumen, hechos, inferencias, recomendaciones, limitaciones y detalle legible; el JSON conserva los datos estructurados. Una severidad ausente queda `not_determined`; `informational` se conserva cuando la fuente la indica o el registro es una observación informativa. Los mensajes de pasividad describen solo al importador, no pruebas ni consultas previas del caso; documenta estas últimas y sus fuentes por separado. `external_queries_performed: false` describe la ejecución del generador, no todo el historial. Para mejorar un informe previo sin repetir actividad, usa su `assessment.json` como entrada con `-InputFormat assessment` y una carpeta de salida nueva; conserva intactos el paquete original y su manifiesto. Revisa visualmente el PDF y contrasta sus afirmaciones con la evidencia: el generador no corrige errores de origen ni valida la autorización o la afectación del activo.
 
@@ -200,5 +212,9 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Update-Manifest.
 Además, conserve y compare los SHA-256 de las copias de referencia con sus originales externos antes de distribuir. El acta general debe diligenciarse en una copia de trabajo y no sustituye la autorización. El manifiesto preserva los hashes dentro del paquete.
 
 El manifiesto incluye los archivos del árbol de trabajo, excluye el propio manifiesto y los metadatos internos de `.git`. No valida el historial, etiquetas, releases ni contenido borrado de commits anteriores; sigue [`docs/PUBLICATION.md`](PUBLICATION.md) antes de publicar.
+
+El verificador admite puntos de reanálisis de nube de Windows solo cuando su etiqueta pertenece a la familia `CLOUD` y el contenido está disponible localmente; rechaza enlaces, uniones y otras etiquetas, incluso en directorios antes de recorrerlos. Los archivos solo en línea requieren hidratación previa por el usuario; la verificación no debe iniciarla. El instalador, validador del paquete, indexador y generador comparten esta comprobación; otros scripts pueden conservar restricciones más estrictas. La comprobación de rutas no es atómica frente a cambios concurrentes.
+
+Ejecute la verificación sobre un árbol confiable sin modificaciones concurrentes: las comprobaciones de ruta y la lectura no son una barrera atómica contra reemplazos durante la ejecución.
 
 Un manifiesto correcto demuestra integridad del conjunto medido, no seguridad, eficacia, firma humana ni autorización.

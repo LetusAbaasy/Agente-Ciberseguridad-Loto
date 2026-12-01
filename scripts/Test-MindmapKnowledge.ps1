@@ -5,6 +5,7 @@ Set-StrictMode -Version 2.0
 $ErrorActionPreference = 'Stop'
 if ([string]::IsNullOrWhiteSpace($Root)) { $Root = Split-Path -Parent $PSScriptRoot }
 $rootPath = [IO.Path]::GetFullPath($Root)
+. (Join-Path $rootPath 'scripts\Loto.SafePaths.ps1')
 $searchScript = Join-Path $rootPath '.github\skills\mindmap-knowledge\scripts\Search-Catalog.ps1'
 $inventoryScript = Join-Path $rootPath '.github\skills\mindmap-knowledge\scripts\Update-MindmapInventory.ps1'
 $buildIndexScript = Join-Path $rootPath '.github\skills\mindmap-knowledge\scripts\Build-MindmapIndex.ps1'
@@ -88,10 +89,11 @@ try {
             $sourceFile = Join-Path $sourceDir ($relative -replace '/', [IO.Path]::DirectorySeparatorChar)
             if (-not (Test-Path -LiteralPath $sourceFile -PathType Leaf)) {
                 $errors.Add("packaged_index_source_missing:$($packaged.index):$relative")
-            } elseif ((Get-Item -LiteralPath $sourceFile -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) {
-                $errors.Add("packaged_index_source_link:$($packaged.index):$relative")
-            } elseif ((Get-FileHash -LiteralPath $sourceFile -Algorithm SHA256).Hash -ne [string]$entry.sha256) {
-                $errors.Add("packaged_index_source_changed:$($packaged.index):$relative")
+            } else {
+                Assert-SafePath -Path $sourceFile
+                if ((Get-FileHash -LiteralPath $sourceFile -Algorithm SHA256).Hash -ne [string]$entry.sha256) {
+                    $errors.Add("packaged_index_source_changed:$($packaged.index):$relative")
+                }
             }
         }
         foreach ($record in @($data.records)) {
@@ -112,6 +114,9 @@ try {
     $contentSearchResult = ($contentSearchOutput -join "`n") | ConvertFrom-Json
     if ($contentSearchResult.status -ne 'matches_found' -or @($contentSearchResult.results).Count -lt 1) { $errors.Add('local_content_search') }
     elseif ($contentSearchResult.results[0].source_exists -ne $true -or $contentSearchResult.results[0].source_path -ne 'nmap/notes.md' -or $contentSearchResult.results[0].source_integrity -ne 'matches_index' -or $contentSearchResult.commands_executed -ne $false) { $errors.Add('local_content_relevance_or_source_reference') }
+    if ($contentSearchResult.results[0].extraction_provenance -ne 'matches_source' -or
+        $contentSearchResult.results[0].extraction_method -ne 'text' -or
+        $contentSearchResult.results[0].source_sha256_at_extraction -ne (Get-FileHash -LiteralPath $notesPath -Algorithm SHA256).Hash) { $errors.Add('extraction_provenance') }
     $wrongToolOutput = & $searchMindmapScript -Query 'legion usage options command' -IndexPath $indexPath 2>&1
     $wrongToolResult = ($wrongToolOutput -join "`n") | ConvertFrom-Json
     if ($wrongToolResult.status -ne 'no_matches') { $errors.Add('generic_terms_match_wrong_tool') }
@@ -139,6 +144,14 @@ try {
     [IO.File]::AppendAllText((Join-Path $relocatedSet 'references\nmap\notes.md'), ' changed', (New-Object Text.UTF8Encoding($false)))
     $portableChanged = (& $searchMindmapScript -Query 'nmap' -IndexPath $portableIndexPath | ConvertFrom-Json)
     if ($portableChanged.results[0].source_integrity -ne 'changed') { $errors.Add('portable_index_changed_source') }
+    if ($portableChanged.results[0].extraction_provenance -ne 'source_not_verified') { $errors.Add('changed_extraction_provenance') }
+    foreach ($record in $portableIndex.records) {
+        [void]$record.PSObject.Properties.Remove('source_sha256_at_extraction')
+        [void]$record.PSObject.Properties.Remove('extraction_method')
+    }
+    [IO.File]::WriteAllText($portableIndexPath, ($portableIndex | ConvertTo-Json -Depth 8), (New-Object Text.UTF8Encoding($false)))
+    $legacySearch = (& $searchMindmapScript -Query 'nmap' -IndexPath $portableIndexPath | ConvertFrom-Json)
+    if ($legacySearch.results[0].extraction_provenance -ne 'unknown') { $errors.Add('legacy_provenance_not_unknown') }
     $portableIndex.source_root = '..\source'
     [IO.File]::WriteAllText($portableIndexPath, ($portableIndex | ConvertTo-Json -Depth 8), (New-Object Text.UTF8Encoding($false)))
     $relativeTraversalRejected = $false
@@ -200,6 +213,63 @@ try {
     if ($missingResult.status -ne 'sources_missing_preserved' -or [int]$missingResult.missing_sources_preserved -ne 1 -or @($preservedIndex.records | Where-Object { $_.source_path -eq 'removed\legacy.md' }).Count -ne 1) { $errors.Add('missing_source_content_preserved') }
     $backupFiles = @(Get-ChildItem -LiteralPath $localRoot -File -Filter 'mindmap-content-index.json.bak.*' -ErrorAction SilentlyContinue)
     if ($backupFiles.Count -ne 3) { $errors.Add('missing_source_backup_created') }
+
+    $batchIndexPath = Join-Path $localRoot 'batch-index.json'
+    $batchIndex = Get-Content -LiteralPath $indexPath -Raw -Encoding UTF8 | ConvertFrom-Json
+    foreach ($record in @($batchIndex.records | Where-Object { $_.source_path -ne 'removed\legacy.md' })) {
+        [void]$record.PSObject.Properties.Remove('source_sha256_at_extraction')
+    }
+    [IO.File]::WriteAllText($batchIndexPath, ($batchIndex | ConvertTo-Json -Depth 8), (New-Object Text.UTF8Encoding($false)))
+    $batchResult = (& $updateIndexScript -SourceRoot $sourceRoot -IndexPath $batchIndexPath -ReindexUnverified -MaxFilesPerRun 1 | ConvertFrom-Json)
+    $batchUpdated = Get-Content -LiteralPath $batchIndexPath -Raw -Encoding UTF8 | ConvertFrom-Json
+    if ($batchResult.changed_files -ne 1 -or $batchResult.pending_files -lt 1 -or
+        @($batchUpdated.records | Where-Object { $_.PSObject.Properties['source_sha256_at_extraction'] -and $_.source_sha256_at_extraction }).Count -lt 1 -or
+        @($batchUpdated.records | Where-Object { -not $_.PSObject.Properties['source_sha256_at_extraction'] }).Count -lt 1) { $errors.Add('incremental_unverified_batch') }
+
+    $fakeOcrSource = Join-Path $tempRoot 'fake-ocr-source'
+    $null = New-Item -ItemType Directory -Path $fakeOcrSource
+    [IO.File]::WriteAllText((Join-Path $fakeOcrSource 'synthetic.png'), 'synthetic image placeholder')
+    $fakeOcr = Join-Path $localRoot 'fake-tesseract.cmd'
+    $fakeOcrCode = @'
+@echo off
+if "%~1"=="--list-langs" (
+  echo List of available languages ^(1^):
+  echo eng
+  exit /b 0
+)
+if "%~nx1"=="mutating.png" >> "%~1" echo mutation
+> "%~2.txt" echo synthetic OCR reference
+> "%~2.tsv" echo conf	text
+>> "%~2.tsv" echo 92	synthetic
+exit /b 0
+'@
+    [IO.File]::WriteAllText($fakeOcr, $fakeOcrCode, (New-Object Text.UTF8Encoding($false)))
+    $diagnosticTools = @{ TesseractPath = $fakeOcr; PdfInfoPath = $fakeOcr; PdfToTextPath = $fakeOcr; PdfToPpmPath = $fakeOcr }
+    $dependenciesReady = (& $testEnvironmentScript -DependenciesOnly @diagnosticTools | ConvertFrom-Json)
+    if ($dependenciesReady.status -ne 'ready' -or $dependenciesReady.index_path -ne '' -or
+        $dependenciesReady.network_access -ne $false -or $dependenciesReady.files_modified -ne $false) { $errors.Add('dependencies_only_ready') }
+    $missingLanguage = (& $testEnvironmentScript -DependenciesOnly -OcrLanguages 'eng+spa' @diagnosticTools | ConvertFrom-Json)
+    if ($missingLanguage.status -ne 'attention_required' -or
+        @($missingLanguage.checks | Where-Object { $_.name -eq 'ocr_languages' -and $_.status -eq 'error' }).Count -ne 1) { $errors.Add('dependencies_only_missing_language') }
+    $fakeOcrIndex = Join-Path $localRoot 'fake-ocr-index.json'
+    $null = & $buildIndexScript -SourceRoot $fakeOcrSource -OutputPath $fakeOcrIndex -TesseractPath $fakeOcr
+    $fakeOcrSearch = (& $searchMindmapScript -Query 'synthetic OCR' -IndexPath $fakeOcrIndex | ConvertFrom-Json)
+    if ($fakeOcrSearch.results[0].extraction_method -ne 'image_ocr' -or
+        $fakeOcrSearch.results[0].extraction_provenance -ne 'matches_source' -or
+        [double]$fakeOcrSearch.results[0].ocr_confidence -ne 92) { $errors.Add('synthetic_ocr_provenance') }
+    $fakeData = Get-Content -LiteralPath $fakeOcrIndex -Raw -Encoding UTF8 | ConvertFrom-Json
+    $fakeData.records[0].source_sha256_at_extraction = ('0' * 64)
+    [IO.File]::WriteAllText($fakeOcrIndex, ($fakeData | ConvertTo-Json -Depth 8), (New-Object Text.UTF8Encoding($false)))
+    $fakeOcrSearch = (& $searchMindmapScript -Query 'synthetic OCR' -IndexPath $fakeOcrIndex | ConvertFrom-Json)
+    if ($fakeOcrSearch.results[0].extraction_provenance -ne 'inconsistent') { $errors.Add('inconsistent_ocr_provenance') }
+    [IO.File]::WriteAllText((Join-Path $fakeOcrSource 'mutating.png'), 'synthetic image placeholder')
+    $previousIndexHash = (Get-FileHash -LiteralPath $fakeOcrIndex -Algorithm SHA256).Hash
+    $mutationRejected = $false
+    try { $null = & $buildIndexScript -SourceRoot $fakeOcrSource -OutputPath $fakeOcrIndex -TesseractPath $fakeOcr }
+    catch { if ($_.Exception.Message -match 'durante la') { $mutationRejected = $true } else { throw } }
+    if (-not $mutationRejected -or (Get-FileHash -LiteralPath $fakeOcrIndex -Algorithm SHA256).Hash -ne $previousIndexHash) {
+        $errors.Add('source_changed_during_extraction')
+    }
 
     $tesseractCommand = Get-Command 'tesseract' -CommandType Application -ErrorAction SilentlyContinue
     if ($null -eq $tesseractCommand) {

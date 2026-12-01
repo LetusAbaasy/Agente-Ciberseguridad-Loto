@@ -12,6 +12,9 @@ param(
 
 Set-StrictMode -Version 2.0
 $ErrorActionPreference = 'Stop'
+$safePaths = Join-Path $PSScriptRoot '..\..\..\..\scripts\Loto.SafePaths.ps1'
+if (-not (Test-Path -LiteralPath $safePaths -PathType Leaf)) { $safePaths = Join-Path $PSScriptRoot '..\..\..\..\.github\loto\scripts\Loto.SafePaths.ps1' }
+. $safePaths
 
 if ([string]::IsNullOrWhiteSpace($IndexPath)) {
     if ([string]::IsNullOrWhiteSpace($env:LOCALAPPDATA)) {
@@ -20,6 +23,7 @@ if ([string]::IsNullOrWhiteSpace($IndexPath)) {
     $IndexPath = Join-Path $env:LOCALAPPDATA 'AgenteCiberseguridadLoto\mindmap\mindmap-content-index.json'
 }
 $resolvedIndex = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($IndexPath)
+Assert-SafePath -Path $resolvedIndex
 if (-not (Test-Path -LiteralPath $resolvedIndex -PathType Leaf)) {
     throw "No existe el índice local Mindmap: $resolvedIndex. Créalo con Build-MindmapIndex.ps1."
 }
@@ -133,6 +137,8 @@ foreach ($record in @($index.records)) {
             page = $record.page
             excerpt = $excerpt
             ocr_confidence = if ($record.PSObject.Properties.Name -contains 'ocr_confidence') { $record.ocr_confidence } else { $null }
+            source_sha256_at_extraction = if ($record.PSObject.Properties.Name -contains 'source_sha256_at_extraction') { [string]$record.source_sha256_at_extraction } else { '' }
+            extraction_method = if ($record.PSObject.Properties.Name -contains 'extraction_method') { [string]$record.extraction_method } else { '' }
         })
     }
 }
@@ -152,18 +158,29 @@ $results = @($rankedMatches | Sort-Object -Property @{Expression = 'score'; Desc
     $quality = if ($null -eq $confidence) { 'texto_nativo_o_desconocido' } elseif ([double]$confidence -ge 80) { 'alta' } elseif ([double]$confidence -ge 50) { 'media' } else { 'baja' }
     $exists = Test-Path -LiteralPath $fullPath -PathType Leaf
     $storedHash = if ($sourceMetadata.ContainsKey($relative)) { [string]$sourceMetadata[$relative].sha256 } else { '' }
+    $integrityError = $null
     $integrity = if (-not $exists) { 'missing' } elseif (-not $storedHash) { 'unknown' } else {
-        $item = Get-Item -LiteralPath $fullPath -Force
-        if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { 'unverified_link' }
-        elseif ((Get-FileHash -LiteralPath $fullPath -Algorithm SHA256).Hash -eq $storedHash) { 'matches_index' }
-        else { 'changed' }
+        try {
+            Assert-SafePath -Path $fullPath
+            if ((Get-FileHash -LiteralPath $fullPath -Algorithm SHA256).Hash -eq $storedHash) { 'matches_index' }
+            else { 'changed' }
+        } catch { $integrityError = $_.Exception.Message; 'unverified_link' }
     }
+    $extractionHash = [string]$_.source_sha256_at_extraction
+    $provenance = if (-not $extractionHash) { 'unknown' }
+        elseif ($extractionHash -notmatch '^[A-Fa-f0-9]{64}$' -or $extractionHash -ne $storedHash) { 'inconsistent' }
+        elseif ($integrity -eq 'matches_index') { 'matches_source' }
+        else { 'source_not_verified' }
     [pscustomobject]@{
         source_path = $_.source_path
         full_path = $fullPath
         source_exists = $exists
         indexed_sha256 = if ($storedHash) { $storedHash } else { $null }
         source_integrity = $integrity
+        source_integrity_error = $integrityError
+        extraction_provenance = $provenance
+        source_sha256_at_extraction = if ($extractionHash) { $extractionHash } else { $null }
+        extraction_method = if ($_.extraction_method) { $_.extraction_method } else { $null }
         page = $_.page
         excerpt = $_.excerpt
         ocr_confidence = $confidence
@@ -180,5 +197,5 @@ $results = @($rankedMatches | Sort-Object -Property @{Expression = 'score'; Desc
     offline_only = [bool]$index.offline_only
     commands_executed = $false
     results = $results
-    note = 'Los resultados son fragmentos OCR/textuales locales. Usa solo fuentes con integridad matches_index; confirma el original y la versión instalada. OCR puede perder relaciones gráficas.'
+    note = 'La integridad actual y la procedencia de extracción son controles distintos. Los registros antiguos pueden tener procedencia unknown. Confirma el original y la versión instalada; OCR puede perder relaciones gráficas.'
 } | ConvertTo-Json -Depth 6
