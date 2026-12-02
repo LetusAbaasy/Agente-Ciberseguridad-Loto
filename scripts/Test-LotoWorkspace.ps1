@@ -14,7 +14,7 @@ try {
     $visualTemplates = Join-Path $package '.github\skills\data-visualization\templates'
     $workspace = Join-Path $temp 'workspace'
     New-Item -ItemType Directory -Path $scriptDir, $governance, $documents, $visualTemplates -Force | Out-Null
-    foreach ($name in @('execution-authorization.template.json','scan-request.template.yml','observability-authorization.template.json')) {
+    foreach ($name in @('execution-authorization.template.json','wsl-execution-request.template.json','scan-request.template.yml','observability-authorization.template.json')) {
         Copy-Item -LiteralPath (Join-Path $Root "governance\$name") -Destination $governance
     }
     Copy-Item -LiteralPath (Join-Path $Root '.github\skills\data-visualization\templates\diagramas-mermaid.md') -Destination $visualTemplates
@@ -43,7 +43,7 @@ try {
             $missingResult.ocr_dependencies.status -ne 'attention_required' -or
             @($missingResult.ocr_dependencies.checks | Where-Object { $_.name -eq 'tesseract' -and $_.status -eq 'error' }).Count -ne 1) { throw 'missing_ocr_should_not_block_workspace' }
     } finally { $env:PATH = $originalPath }
-    foreach ($name in @('plantillas\execution-authorization.template.json','plantillas\observability-authorization.template.json','plantillas\scan-request.template.yml','plantillas\diagramas-mermaid.md','plantillas\01_Acta_Autorizacion_Pruebas_Penetracion_Vulnerabilidades.docx','plantillas\07_Cierre_Reversa_Revocacion.docx','autorizaciones\Ejemplo_Autorizacion_Prueba_Seguridad_OWASP_ZAP_Completa.docx','resultados','inventario','inventario\dfir')) {
+    foreach ($name in @('plantillas\execution-authorization.template.json','plantillas\wsl-execution-request.template.json','plantillas\observability-authorization.template.json','plantillas\scan-request.template.yml','plantillas\diagramas-mermaid.md','plantillas\01_Acta_Autorizacion_Pruebas_Penetracion_Vulnerabilidades.docx','plantillas\07_Cierre_Reversa_Revocacion.docx','autorizaciones\Ejemplo_Autorizacion_Prueba_Seguridad_OWASP_ZAP_Completa.docx','resultados','inventario','inventario\dfir')) {
         if (-not (Test-Path -LiteralPath (Join-Path $workspace $name))) { throw "workspace_missing:$name" }
     }
     if ($result.inventory -cne (Join-Path $workspace 'inventario')) { throw 'inventory_path_not_reported' }
@@ -138,7 +138,7 @@ try {
     foreach ($name in @('templates','authorizations','results','inventory')) {
         if ($folderNames -cnotcontains $name) { throw "english_folder_case:$name" }
     }
-    foreach ($name in @('templates\execution-authorization.template.json','templates\observability-authorization.template.json','templates\scan-request.template.yml','templates\diagramas-mermaid.md','authorizations\Ejemplo_Autorizacion_Prueba_Seguridad_OWASP_ZAP_Completa.docx','results','inventory')) {
+    foreach ($name in @('templates\execution-authorization.template.json','templates\wsl-execution-request.template.json','templates\observability-authorization.template.json','templates\scan-request.template.yml','templates\diagramas-mermaid.md','authorizations\Ejemplo_Autorizacion_Prueba_Seguridad_OWASP_ZAP_Completa.docx','results','inventory')) {
         if (-not (Test-Path -LiteralPath (Join-Path $english $name))) { throw "english_workspace_missing:$name" }
     }
     $englishInventoryFile = Join-Path $english 'inventory\input.txt'

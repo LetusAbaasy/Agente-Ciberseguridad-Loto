@@ -4,12 +4,14 @@ param(
     [string]$InputPath,
     [Parameter(Mandatory = $true)]
     [string]$OutputDirectory,
-    [ValidateSet('auto', 'assessment', 'json', 'csv', 'sarif', 'nmap', 'openvas', 'zap', 'nuclei', 'trivy', 'ioc', 'email')]
+    [ValidateSet('auto', 'assessment', 'json', 'csv', 'sarif', 'nmap', 'openvas', 'nessus', 'burp', 'wazuh', 'bloodhound', 'legion', 'zap', 'nuclei', 'trivy', 'ioc', 'email')]
     [string]$InputFormat = 'auto',
     [ValidateSet('Pública', 'Interna', 'Confidencial', 'Restringida')]
     [string]$Classification = 'Confidencial',
     [ValidateSet('advisory', 'lab', 'development', 'test', 'production', 'forensic')]
     [string]$Environment = 'advisory',
+    [ValidateRange(1, 50000)]
+    [int]$MaxRecords = 50000,
     [switch]$BackupEvidence,
     [string]$BackupDirectory = ''
 )
@@ -51,6 +53,7 @@ if ((Test-IsSameOrChildPath -Path $outputFullPath -Parent $rootPath) -and
 }
 Assert-SafePath -Path $outputFullPath
 if (-not (Test-Path -LiteralPath $inputFullPath -PathType Leaf)) { throw "No existe la entrada: $inputFullPath" }
+if ((Get-Item -LiteralPath $inputFullPath).Length -gt 64MB) { throw 'La entrada excede el límite de 64 MiB.' }
 if (Test-IsSameOrChildPath -Path $inputFullPath -Parent $outputFullPath) {
     throw 'La carpeta de salida no puede contener el archivo de entrada.'
 }
@@ -89,7 +92,7 @@ function Get-ReportLabel {
         evidence = 'Evidencia'; exploit_intelligence = 'Inteligencia de explotación'
         likelihood_scope = 'Probabilidad y alcance'; risk_adjustment = 'Ajuste de riesgo'
         remediation = 'Remediación'; governance = 'Gobernanza'; traceability = 'Trazabilidad'
-        confidence = 'Confianza'; severity = 'Severidad'; description = 'Descripción'
+        confidence = 'Confianza'; confidence_rationale = 'Fundamento de confianza'; severity = 'Severidad'; description = 'Descripción'
         title = 'Título'; publisher = 'Editor'; url = 'URL o referencia local'
         consulted_at = 'Fecha de consulta'; published_at = 'Fecha de publicación'
         updated_at = 'Fecha de actualización'; source_type = 'Tipo de fuente'
@@ -180,6 +183,7 @@ function Export-AssessmentPackage {
     param([object]$Assessment, [string]$Directory)
     if ([string]$Assessment.classification -notin @('Pública', 'Interna', 'Confidencial', 'Restringida')) { throw 'Clasificación de assessment no válida.' }
     if ($null -eq $Assessment.human_review -or $Assessment.human_review.required -ne $true) { throw 'El assessment debe exigir revisión humana.' }
+    if (@($Assessment.findings).Count -gt $MaxRecords) { throw "La entrada excede el límite de $MaxRecords registros importables." }
     $assessmentPath = Join-Path $Directory 'assessment.json'
     $markdownPath = Join-Path $Directory 'report.md'
     $pdfPath = Join-Path $Directory 'report.pdf'
@@ -222,8 +226,22 @@ function Export-AssessmentPackage {
         $lines.Add('')
         $lines.Add("**Estado:** $(Get-ReportText $finding.status) · **Confianza:** $(Get-ReportText $finding.confidence)")
         $lines.Add('')
+        $confidenceRationale = if ($null -ne $finding.PSObject.Properties['confidence_rationale']) { $finding.confidence_rationale } else { $null }
+        $lines.Add('**Fundamento de confianza:** ' + (Get-ReportText $confidenceRationale))
+        $lines.Add('')
         Add-ReportList -Lines $lines -Title 'Hechos y observaciones' -Items @($finding.facts)
         Add-ReportList -Lines $lines -Title 'Inferencias y limitaciones' -Items @($finding.inferences)
+        $lines.Add('#### Trazabilidad y pendientes')
+        $lines.Add('')
+        $lines.Add('- **Fuentes:** ' + (Get-ReportText (@($finding.source_refs) -join ', ')))
+        $lines.Add('- **Evidencia:** ' + (Get-ReportText ((@($finding.reporting.evidence.items) | ForEach-Object { $_.evidence_id }) -join ', ')))
+        $lines.Add('- **Fecha de recolección de evidencia:** ' + (Get-ReportText ((@($finding.reporting.evidence.items) | ForEach-Object { if ($_.collected_at) { $_.collected_at } else { 'No proporcionado' } }) -join ', ')))
+        $lines.Add('- **Fecha de observación:** consultar hechos y fuentes; si no consta, no está determinada.')
+        $lines.Add('- **Método:** ' + (Get-ReportText $finding.reporting.traceability.detection_method))
+        $lines.Add('- **Herramientas y versiones:** ' + (Get-ReportText ((@($finding.reporting.traceability.tools) | ForEach-Object { "$(Get-ReportText $_.name) / $(Get-ReportText $_.version)" }) -join ', ')))
+        $lines.Add('- **Justificación de herramientas:** ' + (Get-ReportText $finding.reporting.traceability.tools_rationale))
+        foreach ($limitation in @($finding.reporting.evidence.limitations)) { $lines.Add('- **Pendiente o límite:** ' + (Get-ReportText $limitation)) }
+        $lines.Add('')
         Add-ReportList -Lines $lines -Title 'Recomendaciones' -Items @($finding.recommendations)
     }
     $lines.Add('## Limitaciones y riesgo residual')
@@ -316,10 +334,17 @@ function Get-TextValue {
 }
 
 function ConvertFrom-SafeXml {
-    param([string]$Text)
+    param([string]$Text, [switch]$IgnoreDtd)
     $settings = New-Object System.Xml.XmlReaderSettings
-    $settings.DtdProcessing = [System.Xml.DtdProcessing]::Prohibit
+    $settings.DtdProcessing = if ($IgnoreDtd) { [System.Xml.DtdProcessing]::Ignore } else { [System.Xml.DtdProcessing]::Prohibit }
     $settings.XmlResolver = $null
+    $stringReader = New-Object System.IO.StringReader($Text)
+    $xmlReader = [System.Xml.XmlReader]::Create($stringReader, $settings)
+    try {
+        while ($xmlReader.Read()) {
+            if ($xmlReader.Depth -gt 128) { throw 'XML excede la profundidad máxima de 128.' }
+        }
+    } finally { $xmlReader.Dispose(); $stringReader.Dispose() }
     $stringReader = New-Object System.IO.StringReader($Text)
     $xmlReader = [System.Xml.XmlReader]::Create($stringReader, $settings)
     $document = New-Object System.Xml.XmlDocument
@@ -438,8 +463,10 @@ function Add-ParsedRecord {
         [string]$KevCheckedAt,
         [object]$KevRansomware,
         [object]$SourceRecord,
-        [string]$RecordType = 'vulnerability'
+        [string]$RecordType = 'vulnerability',
+        [string]$ObservedAt = ''
     )
+    if ($script:records.Count -ge $MaxRecords) { throw "La entrada excede el límite de $MaxRecords registros importables." }
     $cveIds = @()
     if ($null -ne $Cve) {
         $cveText = if ($Cve -is [System.Array]) { @($Cve) -join ' ' } else { [string]$Cve }
@@ -498,6 +525,7 @@ function Add-ParsedRecord {
         kev_ransomware = $KevRansomware
         source_record = Protect-Text -Value ([string]$SourceRecord)
         record_type = $RecordType
+        observed_at = Protect-Text -Value $ObservedAt
     }
     $number = 0.0
     if ($null -ne $CvssScore -and [double]::TryParse([string]$CvssScore, [Globalization.NumberStyles]::Float, [Globalization.CultureInfo]::InvariantCulture, [ref]$number) -and $number -ge 0 -and $number -le 10) { $record.cvss_score = $number }
@@ -710,6 +738,228 @@ function Parse-OpenVas {
     }
 }
 
+function Parse-Nessus {
+    param([xml]$Document)
+    if ($Document.DocumentElement.LocalName -ne 'NessusClientData_v2') {
+        throw 'La entrada no es NessusClientData_v2 XML.'
+    }
+    $reports = @($Document.DocumentElement.SelectNodes("./*[local-name()='Report']"))
+    if ($reports.Count -ne 1) { throw 'El XML Nessus debe contener exactamente un Report.' }
+    $report = $reports[0]
+    foreach ($hostNode in @($report.SelectNodes("./*[local-name()='ReportHost']"))) {
+        $hostName = $hostNode.GetAttribute('name')
+        if ([string]::IsNullOrWhiteSpace($hostName)) { throw 'Cada ReportHost de Nessus requiere un nombre.' }
+        foreach ($item in @($hostNode.SelectNodes("./*[local-name()='ReportItem']"))) {
+            $pluginId = $item.GetAttribute('pluginID')
+            $pluginName = $item.GetAttribute('pluginName')
+            $severityCode = $item.GetAttribute('severity')
+            if ($pluginId -notmatch '^\d+$' -or [string]::IsNullOrWhiteSpace($pluginName) -or $severityCode -notmatch '^[0-4]$') {
+                throw 'Cada ReportItem de Nessus requiere pluginID, pluginName y severity válidos.'
+            }
+            $severity = switch ($severityCode) {
+                '0' { 'informational' }
+                '1' { 'low' }
+                '2' { 'medium' }
+                '3' { 'high' }
+                '4' { 'critical' }
+            }
+            $port = $item.GetAttribute('port')
+            $protocol = $item.GetAttribute('protocol')
+            $descriptionNode = $item.SelectSingleNode("./*[local-name()='description']")
+            $solutionNode = $item.SelectSingleNode("./*[local-name()='solution']")
+            $vectorNode = $item.SelectSingleNode("./*[local-name()='cvss3_vector']")
+            $scoreNode = $item.SelectSingleNode("./*[local-name()='cvss3_base_score']")
+            $description = if ($null -ne $descriptionNode) { $descriptionNode.InnerText } else { 'La fuente Nessus no proporciona descripción.' }
+            $description += " Puerto: $port; protocolo: $protocol."
+            $solution = if ($null -ne $solutionNode) { $solutionNode.InnerText } else { '' }
+            $vector = if ($null -ne $vectorNode) { $vectorNode.InnerText } else { '' }
+            $score = if ($null -ne $scoreNode) { $scoreNode.InnerText } else { $null }
+            $cves = @($item.SelectNodes("./*[local-name()='cve']") | ForEach-Object { $_.InnerText })
+            Add-ParsedRecord -Title $pluginName -Asset $hostName -Severity $severity `
+                -Description $description -Recommendation $solution -Cve $cves -Cwe $null `
+                -CvssScore $score -CvssVersion '' -CvssVector $vector -EpssScore $null `
+                -EpssPercentile $null -EpssDate '' -KevStatus '' `
+                -SourceRecord "nessus:$pluginId`:$port/$protocol"
+        }
+    }
+}
+
+function Parse-Burp {
+    param([xml]$Document)
+    if ($Document.DocumentElement.LocalName -ne 'issues') { throw 'La entrada no es un informe Burp XML de issues.' }
+    foreach ($item in @($Document.DocumentElement.SelectNodes("./*[local-name()='issue']"))) {
+        $typeNode = $item.SelectSingleNode("./*[local-name()='type']")
+        $nameNode = $item.SelectSingleNode("./*[local-name()='name']")
+        $hostNode = $item.SelectSingleNode("./*[local-name()='host']")
+        if ($null -eq $typeNode -or $typeNode.InnerText -notmatch '^\d+$' -or
+            $null -eq $nameNode -or [string]::IsNullOrWhiteSpace($nameNode.InnerText) -or
+            $null -eq $hostNode -or [string]::IsNullOrWhiteSpace($hostNode.InnerText)) {
+            throw 'Cada issue de Burp requiere type, name y host válidos.'
+        }
+        $severityNode = $item.SelectSingleNode("./*[local-name()='severity']")
+        $confidenceNode = $item.SelectSingleNode("./*[local-name()='confidence']")
+        $pathNode = $item.SelectSingleNode("./*[local-name()='path']")
+        $detailNode = $item.SelectSingleNode("./*[local-name()='issueDetail']")
+        $backgroundNode = $item.SelectSingleNode("./*[local-name()='issueBackground']")
+        $remediationNode = $item.SelectSingleNode("./*[local-name()='remediationDetail']")
+        if ($null -eq $remediationNode) { $remediationNode = $item.SelectSingleNode("./*[local-name()='remediationBackground']") }
+        $asset = $hostNode.InnerText.TrimEnd('/')
+        if ($null -ne $pathNode -and $pathNode.InnerText.StartsWith('/')) { $asset += $pathNode.InnerText }
+        $description = if ($null -ne $detailNode) { $detailNode.InnerText } elseif ($null -ne $backgroundNode) { $backgroundNode.InnerText } else { 'La fuente Burp no proporciona descripción.' }
+        if ($null -ne $confidenceNode) { $description += ' Confianza declarada por Burp: ' + $confidenceNode.InnerText + '.' }
+        Add-ParsedRecord -Title $nameNode.InnerText -Asset $asset `
+            -Severity $(if ($null -ne $severityNode) { $severityNode.InnerText } else { '' }) `
+            -Description $description -Recommendation $(if ($null -ne $remediationNode) { $remediationNode.InnerText } else { '' }) `
+            -Cve $null -Cwe $null -CvssScore $null -CvssVersion '' -CvssVector '' -EpssScore $null `
+            -EpssPercentile $null -EpssDate '' -KevStatus '' -SourceRecord ('burp-type:' + $typeNode.InnerText) `
+            -RecordType 'web-observation'
+    }
+}
+
+function Test-WazuhShape {
+    param([object]$Document)
+    if ($null -eq $Document -or $Document -is [array] -or $Document -is [string]) { return $false }
+    return $null -ne $Document.PSObject.Properties['rule'] -and
+        $null -ne $Document.PSObject.Properties['agent'] -and
+        $null -ne $Document.PSObject.Properties['timestamp']
+}
+
+function Parse-Wazuh {
+    param([string]$Text)
+    $documents = New-Object Collections.Generic.List[object]
+    try { foreach ($document in @($Text | ConvertFrom-Json -ErrorAction Stop)) { $documents.Add($document) } }
+    catch {
+        $documents.Clear()
+        $lineNumber = 0
+        foreach ($line in ($Text -split "\r?\n")) {
+            $lineNumber++
+            if ([string]::IsNullOrWhiteSpace($line)) { continue }
+            try { $documents.Add(($line | ConvertFrom-Json -ErrorAction Stop)) }
+            catch { throw "Wazuh JSONL: línea $lineNumber inválida." }
+        }
+    }
+    foreach ($event in $documents) {
+        if (-not (Test-WazuhShape $event)) { throw 'Wazuh requiere rule, agent y timestamp por alerta.' }
+        $rule = $event.rule
+        $agent = $event.agent
+        $id = Get-TextValue $rule @('id')
+        $level = Get-TextValue $rule @('level')
+        $description = Get-TextValue $rule @('description')
+        $agentId = Get-TextValue $agent @('id')
+        $agentName = Get-TextValue $agent @('name')
+        $timestamp = Get-TextValue $event @('timestamp')
+        $levelNumber = 0
+        if ($id -notmatch '^\d+$' -or -not [int]::TryParse($level, [ref]$levelNumber) -or
+            $levelNumber -lt 0 -or $levelNumber -gt 16 -or -not $description -or
+            (-not $agentId -and -not $agentName) -or -not $timestamp) {
+            throw 'Alerta Wazuh inválida: se requieren regla, nivel 0-16, descripción, agente y timestamp.'
+        }
+        $target = if ($agentName) { $agentName } else { "Agente Wazuh $agentId" }
+        Add-ParsedRecord -Title "Alerta Wazuh regla $id" -Asset $target -Severity '' `
+            -Description ("Alerta de regla Wazuh nivel ${levelNumber}: $description. Fecha declarada por la fuente: $timestamp.") `
+            -Recommendation 'Correlacionar la alerta y verificar su contexto antes de concluir impacto o incidente.' `
+            -Cve $null -Cwe $null -CvssScore $null -CvssVersion '' -CvssVector '' -EpssScore $null `
+            -EpssPercentile $null -EpssDate '' -KevStatus '' -SourceRecord "wazuh-rule:$id" `
+            -RecordType 'alert-observation' -ObservedAt $timestamp
+    }
+}
+
+function Parse-BloodHound {
+    param([object]$Document)
+    if ($null -eq $Document -or $null -eq $Document.PSObject.Properties['meta'] -or
+        $null -eq $Document.PSObject.Properties['data'] -or $Document.data -isnot [array]) {
+        throw 'BloodHound requiere meta y un arreglo data.'
+    }
+    $type = Get-TextValue $Document.meta @('type')
+    $version = Get-TextValue $Document.meta @('version')
+    if ($type -notin @('users', 'groups', 'computers') -or $version -notin @('5', '6')) {
+        throw "BloodHound: tipo o versión no soportados: $type / $version."
+    }
+    foreach ($node in $Document.data) {
+        $objectId = Get-TextValue $node @('ObjectIdentifier')
+        if ($objectId -notmatch '^[A-Za-z0-9._:-]{1,256}$') { throw 'BloodHound: ObjectIdentifier ausente o inválido.' }
+        $asset = "Objeto AD $objectId"
+        Add-ParsedRecord -Title "Objeto de directorio observado ($type)" -Asset $asset -Severity 'informational' `
+            -Description "La colección BloodHound versión $version contiene el objeto $objectId. Esto no confirma una vulnerabilidad." `
+            -Recommendation 'Corroborar el objeto y sus relaciones en el contexto del directorio.' `
+            -Cve $null -Cwe $null -CvssScore $null -CvssVersion '' -CvssVector '' -EpssScore $null `
+            -EpssPercentile $null -EpssDate '' -KevStatus '' -SourceRecord "bloodhound-object:$type`:$objectId" `
+            -RecordType 'directory-observation'
+        foreach ($field in @('Aces', 'Members', 'AllowedToDelegate', 'AllowedToAct')) {
+            $property = $node.PSObject.Properties[$field]
+            if ($null -eq $property -or $null -eq $property.Value) { continue }
+            if ($property.Value -isnot [array]) { throw "BloodHound: $field debe ser un arreglo." }
+            foreach ($edge in $property.Value) {
+                if ($field -eq 'Aces') {
+                    $otherId = Get-TextValue $edge @('PrincipalSID')
+                    $relation = Get-TextValue $edge @('RightName')
+                } else {
+                    $otherId = Get-TextValue $edge @('ObjectIdentifier')
+                    $relation = $field
+                }
+                if ($otherId -notmatch '^[A-Za-z0-9._:-]{1,256}$' -or
+                    $relation -notmatch '^[A-Za-z0-9._:-]{1,128}$') {
+                    throw "BloodHound: relación $field incompleta o inválida."
+                }
+                Add-ParsedRecord -Title "Relación de directorio observada ($field)" -Asset $asset -Severity 'informational' `
+                    -Description "La colección declara $field / $relation entre $objectId y $otherId. No se verificó su vigencia ni se infiere explotación." `
+                    -Recommendation 'Validar autorización, vigencia y contexto antes de interpretar la relación.' `
+                    -Cve $null -Cwe $null -CvssScore $null -CvssVersion '' -CvssVector '' -EpssScore $null `
+                    -EpssPercentile $null -EpssDate '' -KevStatus '' -SourceRecord "bloodhound-edge:$field`:$relation`:$otherId" `
+                    -RecordType 'directory-observation'
+            }
+        }
+    }
+}
+
+function Parse-Legion {
+    param([object]$Document)
+    if ($null -eq $Document -or $null -eq $Document.PSObject.Properties['hosts'] -or
+        $Document.hosts -isnot [array] -or $null -eq $Document.PSObject.Properties['screenshots'] -or
+        $Document.screenshots -isnot [System.Management.Automation.PSCustomObject]) {
+        throw 'Legion JSON requiere hosts[] y screenshots como objeto.'
+    }
+    foreach ($hostEntry in $Document.hosts) {
+        $target = Get-TextValue $hostEntry @('ip', 'hostname', 'ipv4', 'ipv6')
+        if (-not $target -or $null -eq $hostEntry.PSObject.Properties['ports'] -or
+            $hostEntry.ports -isnot [array] -or $null -eq $hostEntry.PSObject.Properties['cves'] -or
+            $hostEntry.cves -isnot [array]) { throw 'Legion JSON: cada host requiere dirección y arreglos ports y cves.' }
+        Add-ParsedRecord -Title 'Host registrado en Legion' -Asset $target -Severity 'informational' `
+            -Description 'El proyecto Legion contiene este host; su presencia no demuestra que estuviera accesible ni que exista una vulnerabilidad.' `
+            -Recommendation 'Corroborar el origen, fecha y estado del activo.' `
+            -Cve $null -Cwe $null -CvssScore $null -CvssVersion '' -CvssVector '' -EpssScore $null `
+            -EpssPercentile $null -EpssDate '' -KevStatus '' -SourceRecord 'legion-host' -RecordType 'host-observation'
+        foreach ($port in $hostEntry.ports) {
+            $state = Get-TextValue $port @('state')
+            if ($state -ne 'open') { continue }
+            $portId = Get-TextValue $port @('portId')
+            $protocol = (Get-TextValue $port @('protocol')).ToLowerInvariant()
+            $portNumber = 0
+            if (-not [int]::TryParse($portId, [ref]$portNumber) -or $portNumber -lt 1 -or $portNumber -gt 65535 -or
+                $protocol -notin @('tcp', 'udp', 'sctp')) { throw 'Legion JSON: puerto abierto o protocolo inválido.' }
+            $service = Get-PropertyValue $port @('service')
+            $serviceName = Get-TextValue $service @('name') 'no determinado'
+            $product = Get-TextValue $service @('product') 'no determinado'
+            $version = Get-TextValue $service @('version') 'no determinada'
+            Add-ParsedRecord -Title "Servicio reportado en Legion: $portNumber/$protocol" -Asset $target -Severity 'informational' `
+                -Description "Puerto reportado abierto: $portNumber/$protocol; servicio: $serviceName; producto: $product; versión: $version. La observación requiere verificación." `
+                -Recommendation 'Corroborar exposición y contexto del servicio.' -Cve $null -Cwe $null -CvssScore $null `
+                -CvssVersion '' -CvssVector '' -EpssScore $null -EpssPercentile $null -EpssDate '' -KevStatus '' `
+                -SourceRecord "legion-port:$portNumber/$protocol" -RecordType 'service-observation'
+        }
+        foreach ($entry in $hostEntry.cves) {
+            $name = Get-TextValue $entry @('name')
+            if (-not $name) { throw 'Legion JSON: una entrada CVE no tiene nombre.' }
+            $declaredSeverity = Get-TextValue $entry @('severity') 'no determinada'
+            Add-ParsedRecord -Title "Referencia de Legion: $name" -Asset $target -Severity '' `
+                -Description "Legion registra esta referencia con severidad declarada $declaredSeverity; no se verificó la afectación del activo." `
+                -Recommendation 'Verificar identificador, producto, versión y evidencia de afectación.' `
+                -Cve $name -Cwe $null -CvssScore $null -CvssVersion '' -CvssVector '' -EpssScore $null `
+                -EpssPercentile $null -EpssDate '' -KevStatus '' -SourceRecord "legion-cve:$name" -RecordType 'vulnerability'
+        }
+    }
+}
+
 function Parse-IocText {
     param([string]$Text, [string]$Kind)
     $indicatorPattern = '(?i)\b(?:https?://[^\s<>"'']+|(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}|(?:\d{1,3}\.){3}\d{1,3}|[a-f0-9]{32}|[a-f0-9]{40}|[a-f0-9]{64})\b'
@@ -734,20 +984,39 @@ $rawText = [IO.File]::ReadAllText($inputFullPath, [Text.Encoding]::UTF8)
 $detectedFormat = $InputFormat
 if ($detectedFormat -eq 'auto') {
     switch ([IO.Path]::GetExtension($inputFullPath).ToLowerInvariant()) {
-        '.xml' {
-            $xmlProbe = ConvertFrom-SafeXml -Text $rawText
+        { $_ -in @('.xml', '.nessus') } {
+            $xmlProbe = ConvertFrom-SafeXml -Text $rawText -IgnoreDtd
             if ($xmlProbe.DocumentElement.LocalName -eq 'nmaprun') { $detectedFormat = 'nmap' }
+            elseif ($xmlProbe.DocumentElement.LocalName -eq 'NessusClientData_v2') { $detectedFormat = 'nessus' }
+            elseif ($xmlProbe.DocumentElement.LocalName -eq 'issues') { $detectedFormat = 'burp' }
             elseif ($xmlProbe.SelectSingleNode("//*[local-name()='report']")) { $detectedFormat = 'openvas' }
-            else { throw 'XML no reconocido: se esperaba Nmap o OpenVAS/GVM.' }
+            else { throw 'XML no reconocido: se esperaba Nmap, Nessus, Burp u OpenVAS/GVM.' }
         }
         '.csv' { $detectedFormat = 'csv' }
         '.eml' { $detectedFormat = 'email' }
-        '.jsonl' { $detectedFormat = 'nuclei' }
+        '.jsonl' {
+            $firstLine = @($rawText -split "\r?\n" | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Select-Object -First 1)
+            if ($firstLine.Count -eq 0) { throw 'JSONL vacío.' }
+            try { $firstRecord = $firstLine[0] | ConvertFrom-Json -ErrorAction Stop }
+            catch { throw 'JSONL: primera línea inválida.' }
+            if ((Test-WazuhShape $firstRecord) -and $firstRecord.PSObject.Properties.Name -contains 'template-id') { throw 'JSONL ambiguo: seleccione un formato explícito.' }
+            $detectedFormat = if (Test-WazuhShape $firstRecord) { 'wazuh' } else { 'nuclei' }
+        }
         '.json' {
-            $jsonProbe = $rawText | ConvertFrom-Json
+            try { $jsonProbe = $rawText | ConvertFrom-Json -ErrorAction Stop }
+            catch {
+                $firstLine = @($rawText -split "\r?\n" | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Select-Object -First 1)
+                try { $jsonProbe = $firstLine[0] | ConvertFrom-Json -ErrorAction Stop }
+                catch { throw 'JSON inválido o JSONL no reconocido.' }
+                if (-not (Test-WazuhShape $jsonProbe)) { throw 'JSON inválido o JSONL no identificado como Wazuh.' }
+                $detectedFormat = 'wazuh'
+                break
+            }
             if ($jsonProbe.PSObject.Properties.Name -contains 'schema_version') { $detectedFormat = 'assessment' }
             elseif ($jsonProbe.PSObject.Properties.Name -contains 'runs') { $detectedFormat = 'sarif' }
             elseif ($jsonProbe.PSObject.Properties.Name -contains 'site') { $detectedFormat = 'zap' }
+            elseif (Test-WazuhShape $jsonProbe) { $detectedFormat = 'wazuh' }
+            elseif ($jsonProbe.PSObject.Properties.Name -contains 'meta' -and $jsonProbe.PSObject.Properties.Name -contains 'data') { $detectedFormat = 'bloodhound' }
             elseif (($jsonProbe.PSObject.Properties.Name -contains 'ArtifactName' -or
                      $jsonProbe.PSObject.Properties.Name -contains 'ArtifactType') -and
                     $jsonProbe.PSObject.Properties.Name -contains 'Results') { $detectedFormat = 'trivy' }
@@ -777,6 +1046,9 @@ switch ($detectedFormat) {
     }
     'nuclei' { Parse-NucleiJsonl -Text $rawText }
     'trivy' { Parse-TrivyJson ($rawText | ConvertFrom-Json) }
+    'wazuh' { Parse-Wazuh -Text $rawText }
+    'bloodhound' { Parse-BloodHound ($rawText | ConvertFrom-Json) }
+    'legion' { Parse-Legion ($rawText | ConvertFrom-Json) }
     'json' {
         $document = $rawText | ConvertFrom-Json
         if ($document.PSObject.Properties.Name -contains 'schema_version') {
@@ -795,13 +1067,21 @@ switch ($detectedFormat) {
         foreach ($item in @(Import-Csv -LiteralPath $inputFullPath)) { Parse-GenericRecord -Item $item }
     }
     'nmap' {
-        $xmlDocument = ConvertFrom-SafeXml -Text $rawText
+        $xmlDocument = ConvertFrom-SafeXml -Text $rawText -IgnoreDtd
         if ($xmlDocument.DocumentElement.LocalName -ne 'nmaprun') { throw 'La entrada no es Nmap XML.' }
         Parse-Nmap $xmlDocument
     }
     'openvas' {
         $xmlDocument = ConvertFrom-SafeXml -Text $rawText
         Parse-OpenVas $xmlDocument
+    }
+    'nessus' {
+        $xmlDocument = ConvertFrom-SafeXml -Text $rawText
+        Parse-Nessus $xmlDocument
+    }
+    'burp' {
+        $xmlDocument = ConvertFrom-SafeXml -Text $rawText -IgnoreDtd
+        Parse-Burp $xmlDocument
     }
     'ioc' { Parse-IocText -Text $rawText -Kind 'texto/IoC' }
     'email' {
@@ -827,12 +1107,20 @@ $consultedAt = [DateTimeOffset]::Now.ToString('o')
 $inputHash = (Get-FileHash -LiteralPath $inputFullPath -Algorithm SHA256).Hash.ToUpperInvariant()
 $assets = New-Object Collections.Generic.List[object]
 $assetIdsByValue = @{}
+$usedAssetIds = @{}
 foreach ($record in $script:records) {
     $assetValue = [string]$record.asset
     if (-not $assetIdsByValue.ContainsKey($assetValue)) {
         $assetId = 'ASSET-' + ([regex]::Replace($assetValue.ToLowerInvariant(), '[^a-z0-9]+', '-').Trim('-'))
         if ($assetId -eq 'ASSET-') { $assetId = 'ASSET-UNKNOWN' }
         if ($assetId.Length -gt 100) { $assetId = $assetId.Substring(0, 100) }
+        $baseAssetId = $assetId
+        $suffix = 2
+        while ($usedAssetIds.ContainsKey($assetId)) {
+            $assetId = "$baseAssetId-$suffix"
+            $suffix++
+        }
+        $usedAssetIds[$assetId] = $true
         $assetIdsByValue[$assetValue] = $assetId
         $assetType = 'other'
         $hostname = $null
@@ -903,10 +1191,11 @@ foreach ($record in $script:records) {
         title = [string]$record.title
         status = 'unverified'
         severity = [string]$record.severity
-        confidence = 'medium'
+        confidence = 'low'
+        confidence_rationale = 'Resultado importado de una única entrada, sin validación independiente ni confirmación del activo.'
         aliases = $findingAliases
         facts = @([string]$record.description)
-        inferences = @('La herramienta informó este resultado; no se ha confirmado mediante retest independiente.')
+        inferences = @('La entrada proporcionada describe este resultado; no se ha confirmado mediante retest independiente.')
         recommendations = $recommendationList
         source_refs = @($sourceId)
         asset_refs = @($assetRef)
@@ -915,7 +1204,7 @@ foreach ($record in $script:records) {
             cwe = [ordered]@{ status = if ($hasCwe) { 'identified' } else { 'not_determined' }; ids = @($record.cwe_ids); source_refs = $cweSourceRefs; rationale = if ($hasCwe) { 'Identificador importado de la fuente; requiere confirmar la debilidad raíz.' } else { 'La entrada no proporciona un CWE y no se infiere la causa raíz.' } }
             owasp = [ordered]@{ status = 'not_determined'; mappings = @(); rationale = 'No se importó una clasificación OWASP validada.' }
             capec = [ordered]@{ status = 'not_determined'; patterns = @(); source_refs = @(); rationale = 'No se importó un patrón CAPEC validado.' }
-            cvss = [ordered]@{ status = if ($cvssScored) { 'scored' } else { 'not_determined' }; version = if ($cvssScored) { [string]$record.cvss_version } else { $null }; base_score = if ($cvssScored) { [double]$record.cvss_score } else { $null }; vector = if ($cvssScored) { [string]$record.cvss_vector } else { $null }; severity = $cvssSeverity; source_ref = if ($cvssScored) { $sourceId } else { $null }; assessed_at = if ($cvssScored) { $consultedAt } else { $null }; rationale = if ($cvssScored -and $record.cvss_calculated) { 'Score base CVSS v3.1 calculado localmente desde el vector según la fórmula oficial; el valor de origen, si estaba presente, coincide.' } elseif ($cvssScored) { 'Puntuación y vector importados; la versión no se recalculó localmente.' } elseif ($record.cvss_error) { [string]$record.cvss_error } else { 'No se dispone de puntuación y vector CVSS v3.1/v4.0 completos; no se inventa el valor.' } }
+            cvss = [ordered]@{ status = if ($cvssScored) { 'scored' } else { 'not_determined' }; version = if ($cvssScored) { [string]$record.cvss_version } else { $null }; base_score = if ($cvssScored) { [double]$record.cvss_score } else { $null }; vector = if ($cvssScored) { [string]$record.cvss_vector } else { $null }; severity = $cvssSeverity; source_ref = if ($cvssScored) { $sourceId } else { $null }; assessed_at = if ($cvssScored -and $record.cvss_calculated) { $consultedAt } else { $null }; rationale = if ($cvssScored -and $record.cvss_calculated) { 'Score base CVSS v3.1 calculado localmente desde el vector según la fórmula oficial; el valor de origen, si estaba presente, coincide.' } elseif ($cvssScored) { 'Puntuación y vector importados; la fecha de evaluación y la versión no se recalcularon localmente.' } elseif ($record.cvss_error) { [string]$record.cvss_error } else { 'No se dispone de puntuación y vector CVSS v3.1/v4.0 completos; no se inventa el valor.' } }
             epss = [ordered]@{ status = if ($epssScored) { 'scored' } else { 'not_determined' }; score = if ($epssScored) { [double]$record.epss_score } else { $null }; percentile = if ($epssScored) { [double]$record.epss_percentile } else { $null }; as_of = if ($epssScored) { [string]$record.epss_date } else { $null }; source_ref = if ($epssScored) { $sourceId } else { $null }; rationale = if ($epssScored) { 'Valor EPSS, percentil y fecha importados de la fuente; no se calcularon localmente ni se verificaron externamente.' } else { 'EPSS requiere CVE, score, percentil y fecha de una fuente autorizada; los datos incompletos no se presentan como puntuación válida.' } }
             kev = [ordered]@{ status = $kevStatus; date_added = if ($kevStatus -eq 'listed') { [string]$record.kev_date_added } else { $null }; due_date = if ($kevStatus -eq 'listed' -and $kevDueDateValid) { [string]$record.kev_due_date } else { $null }; due_date_status = if ($kevStatus -ne 'listed') { 'not_determined' } elseif ($kevDueDateValid) { 'available' } else { 'not_provided' }; due_date_rationale = if ($kevStatus -eq 'listed' -and -not $kevDueDateValid) { 'La fuente importada no proporciona fecha límite válida.' } else { 'La fecha límite solo se registra cuando la fuente la proporciona.' }; known_ransomware_campaign_use = $kevRansomware; checked_at = if ($kevStatus -in @('listed','not_listed')) { [string]$record.kev_checked_at } else { $null }; source_ref = if ($kevStatus -in @('listed','not_listed')) { $sourceId } else { $null }; rationale = if ($kevStatus -eq 'not_checked') { 'KEV no tiene estado y fecha de consulta completos; no se interpreta la ausencia de dato como ausencia de explotación.' } else { 'Estado KEV importado; verificar catálogo, fecha y procedencia antes de tomar decisiones.' } }
         }
@@ -929,13 +1218,13 @@ foreach ($record in $script:records) {
                 prerequisites = [ordered]@{ status = 'not_determined'; privileges = 'No determinado'; configurations = @(); conditions = @(); rationale = 'El archivo importado no documenta prerrequisitos verificados.' }
                 reproduction = [ordered]@{ status = 'not_determined'; steps = @(); environment = $Environment; safety_limits = 'El importador no ejecutó una prueba activa; las actividades previas dependen de la evidencia de origen.'; approval_required = $true }
             }
-            evidence = [ordered]@{ status = 'available'; items = @([ordered]@{ evidence_id = ('EVID-{0:D4}' -f $index); type = 'document'; description = "Resultado importado localmente; SHA-256 de la fuente: $inputHash."; sanitized = $true; source_ref = $sourceId; artifact_path = $null; sha256 = $null; collected_at = $consultedAt }); limitations = @('El artefacto de origen no se adjunta al informe; la ruta local se omite para reducir exposición. El SHA-256 verificable está registrado en la fuente del assessment.') }
+            evidence = [ordered]@{ status = 'available'; items = @([ordered]@{ evidence_id = ('EVID-{0:D4}' -f $index); type = 'document'; description = "Resultado importado localmente; SHA-256 de la fuente: $inputHash."; sanitized = $true; source_ref = $sourceId; artifact_path = $null; sha256 = $null; collected_at = $null }); limitations = @( $(if ($record.observed_at) { 'La fecha de alerta declarada figura en la descripción; no se verificó la fecha de recolección de la evidencia original.' } else { 'La fecha original de observación no se determinó; la fecha de consulta corresponde a la importación.' }), 'El artefacto de origen no se adjunta al informe; la ruta local se omite para reducir exposición. El SHA-256 verificable está registrado en la fuente del assessment.') }
             exploit_intelligence = [ordered]@{ status = 'not_determined'; public_poc = 'not_checked'; automated_exploit = 'not_checked'; active_campaign = 'not_checked'; source_refs = @(); rationale = 'El importador no consultó inteligencia externa de explotación; la entrada no aporta fuentes suficientes para determinarla.' }
             likelihood_scope = [ordered]@{ likelihood = 'not_determined'; basis = 'No se calculó probabilidad de explotación a partir de este resultado.'; affected_asset_refs = @($assetRef); scope_statement = "El resultado importado menciona el activo: $($record.asset)."; false_positive_status = 'not_evaluated'; alternative_explanations = @(); rationale = 'Se requiere retest autorizado y revisión de falsos positivos.' }
             risk_adjustment = [ordered]@{ status = 'not_determined'; cvss_base_score = if ($cvssScored) { [double]$record.cvss_score } else { $null }; epss_score = if ($epssScored) { [double]$record.epss_score } else { $null }; kev_status = if ($kevStatus -eq 'listed') { 'listed' } elseif ($kevStatus -eq 'not_listed') { 'not_listed' } else { 'unknown' }; inherent_severity = [string]$record.severity; asset_criticality = 'unknown'; exposure = 'unknown'; control_effect = 'not_verified'; control_refs = @(); adjusted_severity = 'not_determined'; residual_risk = 'not_determined'; methodology = 'No se proporcionó una política aprobada para ajustar riesgo por activo y controles.'; rationale = 'El nivel de severidad importado no equivale por sí solo al riesgo residual del activo.'; source_refs = @($sourceId) }
             remediation = [ordered]@{ status = if ($record.recommendation) { 'documented' } else { 'not_determined' }; definitive_recommendation = if ($record.recommendation) { [string]$record.recommendation } else { 'Definir después de validar el hallazgo y consultar al propietario del activo.' }; workaround = $null; workaround_status = 'not_determined'; workaround_rationale = 'No se importó un workaround verificado.'; effort = 'not_determined'; effort_rationale = 'No se proporcionó estimación del propietario.'; implementation_risk = 'not_determined'; implementation_risk_rationale = 'No se evaluó el riesgo del cambio.'; maintenance_window = 'not_determined'; maintenance_window_rationale = 'No se evaluó la necesidad de ventana.'; retest_status = 'not_defined'; retest_criteria = 'Debe definirse por el responsable antes de remediar.'; expected_result = 'El resultado debe dejar de reproducirse tras retest autorizado.' }
             governance = [ordered]@{ tracking_status = 'not_determined'; tracking_rationale = 'No se proporcionó un flujo ITSM ni estado humano.'; owner = [ordered]@{ status = 'unassigned'; person = $null; team = $null; rationale = 'El importador no inventa propietarios.' }; sla = [ordered]@{ status = 'not_defined'; policy_ref = $null; target_date = $null; rationale = 'No se proporcionó una política SLA.' }; ticket_status = 'not_created'; ticket_refs = @(); ticket_rationale = 'No se recibió ticket ni integración ITSM.'; compliance_mapping_status = 'not_determined'; compliance_mapping_rationale = 'No se realizó mapeo normativo.'; compliance_mappings = @() }
-            traceability = [ordered]@{ detection_method = "Importación local formato $detectedFormat"; tools_status = 'documented'; tools = @([ordered]@{ name = [string]$detectedFormat; version = $null; purpose = 'Lectura pasiva del archivo proporcionado; el importador no ejecutó el escáner.' }); tools_rationale = 'La versión del producto generador no fue determinada desde la entrada.'; methodology_refs = @($sourceId) }
+            traceability = [ordered]@{ detection_method = "Importación local formato $detectedFormat"; tools_status = 'documented'; tools = @([ordered]@{ name = 'New-SecurityAssessment.ps1'; version = $null; purpose = 'Lectura pasiva del archivo proporcionado; el importador no ejecutó el escáner.' }); tools_rationale = 'La versión del importador y el producto generador no fueron determinados desde la entrada.'; methodology_refs = @($sourceId) }
         }
     }
     $findings.Add($finding)
@@ -966,6 +1255,21 @@ $assessment = [ordered]@{
     )
     residual_risk = 'No determinado hasta validar los hallazgos, el contexto de activos, los controles y las decisiones del propietario.'
     human_review = [ordered]@{ required = $true; reviewer = $null; reviewed_at = $null; pending_decisions = @('Confirmar alcance, activo y clasificación.', 'Validar hallazgos y falsos positivos.', 'Aprobar enriquecimiento externo de cada IoC si se solicita.', 'Asignar owner, SLA y riesgo residual conforme a política.') }
+}
+if ($detectedFormat -eq 'nessus') {
+    $assessment.limitations += 'Nessus: se importan campos de ReportHost y ReportItem; se omiten políticas, propiedades del host y plugin_output. La exportación puede no reflejar modificaciones locales de resultados.'
+}
+if ($detectedFormat -eq 'burp') {
+    $assessment.limitations += 'Burp: se importan campos descriptivos de issues; se omiten solicitudes, respuestas y clasificaciones de vulnerabilidad. La DTD se ignora y no se resuelven entidades.'
+}
+if ($detectedFormat -eq 'wazuh') {
+    $assessment.limitations += 'Se importaron campos seleccionados de alertas Wazuh; se omitieron el log original, datos dinámicos y otros campos. El nivel de regla no se interpreta como severidad de vulnerabilidad ni confirma un incidente.'
+}
+if ($detectedFormat -eq 'bloodhound') {
+    $assessment.limitations += 'Solo se importan objetos users/groups/computers de versiones 5 y 6 y relaciones Aces, Members, AllowedToDelegate y AllowedToAct. Se omiten propiedades y otras relaciones, por lo que la cobertura del grafo es parcial. Las relaciones no confirman vulnerabilidad, vigencia ni ruta explotable.'
+}
+if ($detectedFormat -eq 'legion') {
+    $assessment.limitations += 'Solo se importan hosts, puertos abiertos, servicio y referencias CVE del JSON headless; se omiten capturas, notas, scripts, detalles de explotación y otros campos. Un host registrado o CVE referenciado no demuestra disponibilidad ni afectación.'
 }
 
 Export-AssessmentPackage -Assessment $assessment -Directory $outputFullPath

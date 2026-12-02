@@ -10,7 +10,7 @@ Para el instalador y los validadores en Windows se utiliza Windows PowerShell 5.
 
 ## Uso directo del proyecto
 
-Abra la raíz de este proyecto como workspace en VS Code. Los agentes, habilidades, governance, documentación y scripts ya están incluidos y conservan sus rutas relativas; no es necesario copiarlos a otro directorio. Confirme que los siete perfiles aparecen en Copilot Chat.
+Abra la raíz de este proyecto como workspace en VS Code. Los agentes, habilidades, governance, documentación y scripts ya están incluidos y conservan sus rutas relativas; no es necesario copiarlos a otro directorio. Confirme que los diez perfiles aparecen en Copilot Chat.
 
 ## Instalación opcional con PowerShell
 
@@ -38,7 +38,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Install-AgenteCi
 
 ## Instalación manual
 
-En Windows use el instalador para mantener juntas las referencias y la copia del paquete. Copiar solo `.github/agents` o `.github/skills` no es una instalación completa. Después, abra o recargue el workspace y confirme que aparecen los siete perfiles. Para otros entornos no se ha validado un procedimiento automático de instalación.
+En Windows use el instalador para mantener juntas las referencias y la copia del paquete. Copiar solo `.github/agents` o `.github/skills` no es una instalación completa. Después, abra o recargue el workspace y confirme que aparecen los diez perfiles. Para otros entornos no se ha validado un procedimiento automático de instalación.
 
 ## Consulta local del compendio Mindmap
 
@@ -137,12 +137,12 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .github\skills\mindmap-k
 - La inteligencia de vulnerabilidades busca primero fuentes locales, después habilidades/documentación empaquetadas y finalmente fuentes Públicas de Internet cuando el host dispone de una herramienta web segura.
 - La habilidad `data-visualization` queda instalada dentro de `.github` y puede generar Mermaid o SVG local. Para SVG use su JSON de entrada y `New-DataVisualization.ps1`; no requiere navegador ni transmite datos.
 - El paquete no incluye navegador, cliente API ni feeds. La consulta externa depende del host y debe usar HTTPS, limitarse a identificadores Públicos y priorizar CNA/fabricante, CVE, CERT/CSIRT, KEV y EPSS oficiales.
-- Las herramientas mencionadas por los agentes no forman parte del paquete. Su ausencia limita ejecución, no la carga de los siete perfiles.
+- Las herramientas mencionadas por los agentes no forman parte del paquete. Su ausencia limita ejecución, no la carga de los perfiles.
 - No agregue secretos, evidencia o datos personales al paquete ni los incluya en consultas externas. Esta copia del paquete es Confidencial; cada expediente de trabajo debe clasificarse por el contenido que incorpore.
 
 ## Alternativa WSL a HexStrike
 
-El usuario elige WSL o HexStrike y los siete agentes aplican `execution-coordination`. El objetivo y la acción deben estar autorizados; no se eluden denegaciones cambiando de canal. Instalar el proyecto no instala Kali ni herramientas en WSL.
+El usuario elige WSL o HexStrike y los agentes aplican `execution-coordination`. El objetivo y la acción deben estar autorizados; no se eluden denegaciones cambiando de canal. Instalar el proyecto no instala Kali ni herramientas en WSL.
 
 Configura y aprueba previamente el registro común descrito en [`SCAN-REQUEST-PROCEDURE.md`](../governance/SCAN-REQUEST-PROCEDURE.md). La plantilla se entrega deshabilitada y no autoriza destinos; el validador comprueba solo la estructura y vigencia declarada.
 

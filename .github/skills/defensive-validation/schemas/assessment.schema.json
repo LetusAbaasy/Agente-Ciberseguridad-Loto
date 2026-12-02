@@ -159,6 +159,7 @@
           "status": { "enum": ["confirmed", "probable", "unverified", "disputed", "rejected", "not_applicable"] },
           "severity": { "enum": ["critical", "high", "medium", "low", "informational", "not_determined"] },
           "confidence": { "enum": ["high", "medium", "low"] },
+          "confidence_rationale": { "type": ["string", "null"] },
           "aliases": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
           "facts": { "type": "array", "items": { "type": "string" } },
           "inferences": { "type": "array", "items": { "type": "string" } },

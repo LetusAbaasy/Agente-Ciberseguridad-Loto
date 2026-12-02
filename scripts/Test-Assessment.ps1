@@ -198,7 +198,9 @@ function Get-VulnerabilityMetadataErrors {
             $expectedSeverity = if ($score -eq 0) { 'none' } elseif ($score -lt 4) { 'low' } elseif ($score -lt 7) { 'medium' } elseif ($score -lt 9) { 'high' } else { 'critical' }
             if ($cvss.severity -ne $expectedSeverity) { $issues.Add('cvss_severity_score_mismatch') }
             if (-not $KnownSourceIds.ContainsKey([string]$cvss.source_ref)) { $issues.Add('cvss_source_ref') }
-            try { $null = [DateTimeOffset]::Parse([string]$cvss.assessed_at) } catch { $issues.Add('cvss_assessed_at') }
+            if ($null -ne $cvss.assessed_at) {
+                try { $null = [DateTimeOffset]::Parse([string]$cvss.assessed_at) } catch { $issues.Add('cvss_assessed_at') }
+            }
         } elseif ($null -ne $cvss.base_score -or -not [string]::IsNullOrWhiteSpace([string]$cvss.vector)) {
             $issues.Add('cvss_values_without_scored_status')
         }

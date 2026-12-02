@@ -2,7 +2,7 @@
 
 **Clasificación de distribución:** Pública
 
-La fuente común para ejecución por WSL o HexStrike es [`SCAN-REQUEST-PROCEDURE.md`](./SCAN-REQUEST-PROCEDURE.md). Los siete agentes consultan la misma habilidad de coordinación. El usuario elige el canal y el agente puede ejecutar usando las herramientas disponibles, sujeto a autorización del objetivo y permisos del host.
+La fuente común para ejecución por WSL o HexStrike es [`SCAN-REQUEST-PROCEDURE.md`](./SCAN-REQUEST-PROCEDURE.md). Los agentes consultan la misma habilidad de coordinación. El usuario elige el canal y el agente puede ejecutar usando las herramientas disponibles, sujeto a autorización del objetivo y permisos del host.
 
 El registro reutilizable documenta una aprobación declarada; su validación estructural no demuestra identidad, firmas, revocación ni derechos sobre terceros. Los cambios, instalaciones y borrados requieren confirmación explícita de la operación. El usuario instala las herramientas externas DFIR y proporciona sus rutas; Vagrant y VirtualBox pueden instalarse para laboratorios con confirmación. Las políticas institucionales, las aprobaciones requeridas y las denegaciones prevalecen.
 

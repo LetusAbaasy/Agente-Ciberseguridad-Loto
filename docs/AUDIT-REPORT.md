@@ -7,13 +7,19 @@
 
 > Este informe registra auditorías anteriores. El proyecto privado actual incluye Mindmaps de terceros con autorización de copia privada declarada por el operador, índices y observaciones Kali. Las afirmaciones y recuentos siguientes describen el estado anterior, no una aprobación de publicación actual. Véanse [LIMITATIONS.md](LIMITATIONS.md) y [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
+## Estado actual del proyecto
+
+El estado actual, distinto de las verificaciones históricas enumeradas abajo, contiene 10 perfiles y 17 habilidades. Incluye importadores adicionales, perfiles GRC/CTI/CloudSec, habilidades Cloud/Active Directory/Cumplimiento, diagnóstico e inventario, traspasos, respaldo portátil, comparación histórica, inteligencia local y puente WSL preparado.
+
+La carga real en VS Code/Copilot, la integración completa del hook, la ejecución automática de adaptadores de escaneo, las descargas recurrentes reales y la portabilidad Linux/macOS no están aprobadas ni verificadas por las afirmaciones de este informe. Consulte [README.md](../README.md), [VALIDATION.md](VALIDATION.md) y [LIMITATIONS.md](LIMITATIONS.md) para el estado operativo vigente.
+
 ## Actualización del proyecto privado
 
 - Se incorporaron 505 archivos Mindmap autorizados para copia privada, sin el historial Git de origen. Se contrastaron sus SHA-256 con los originales.
 - La habilidad `mindmap-knowledge` incluye un índice portable de la colección, 52 fichas y dos instantáneas de 159 referencias WSL cada una. Los índices se verifican contra sus fuentes locales.
 - La extracción OCR de Mindmaps conserva 3.753 fragmentos de 425 fuentes; tres archivos sin extensión se registraron como no compatibles. Se migró desde un índice antiguo sin hashes: la línea base comprueba cambios posteriores, pero no garantiza correspondencia histórica del OCR; es necesario revisar los originales.
 - La validación estructural local comprobó 104 PDF con pypdf y 317 imágenes con Pillow. Tres imágenes adicionales excedieron el límite de píxeles de Pillow; se verificaron sus bloques y CRC PNG sin decodificarlas. Otras seis generaron advertencias por tamaño. Estas pruebas no son una revisión visual ni una garantía de ausencia de contenido malicioso.
-- `wsl-operations` proporciona una alternativa cuando el MCP no expone una capacidad, sin permitir eludir denegaciones ni las puertas de governance. Los siete agentes la referencian.
+- `wsl-operations` proporciona una alternativa cuando el MCP no expone una capacidad, sin permitir eludir denegaciones ni las puertas de governance. En esa revisión histórica, los siete agentes la referenciaban.
 - La instalación y la carga efectiva en un host Copilot, los derechos de distribución distintos del uso privado declarado y la vigencia de las observaciones WSL requieren revisión humana.
 
 ## Estado histórico de preparación pública

@@ -86,12 +86,34 @@ Exposición de servicio,example.test,high,Hallazgo sintético de prueba,Aplicar 
     }
     if ($csvReport.Contains('```json') -or $csvReport -match '"finding_id"\s*:') { throw 'readable_report_contains_json_dump' }
 
-    $nmap = '<nmaprun><host><status state="up"/><address addr="192.0.2.10" addrtype="ipv4"/><hostnames><hostname name="lab.example"/></hostnames><ports><port protocol="tcp" portid="443"><state state="open"/><service name="https" product="TestServer" version="1.0"/></port></ports></host></nmaprun>'
+    $cvss4 = 'title,asset,severity,description,cvss_score,cvss_vector' + "`n" + 'Resultado,example.test,high,Valor importado,8.5,CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N'
+    $cvss4Result = Invoke-Case -Name 'cvss4' -Format 'csv' -Content $cvss4 -Extension 'csv'
+    if ($cvss4Result.assessment.findings[0].vulnerability_metadata.cvss.status -ne 'scored' -or
+        $null -ne $cvss4Result.assessment.findings[0].vulnerability_metadata.cvss.assessed_at) { throw 'imported_cvss_date_invented' }
+
+    $nmap = '<?xml version="1.0"?><!DOCTYPE nmaprun><nmaprun><host><status state="up"/><address addr="192.0.2.10" addrtype="ipv4"/><hostnames><hostname name="lab.example"/></hostnames><ports><port protocol="tcp" portid="443"><state state="open"/><service name="https" product="TestServer" version="1.0"/></port></ports></host></nmaprun>'
     $nmapResult = Invoke-Case -Name 'nmap' -Format 'nmap' -Content $nmap -Extension 'xml' -Environment 'lab'
     if ($nmapResult.assessment.findings[0].severity -ne 'informational' -or $nmapResult.assessment.findings[0].vulnerability_metadata.cvss.status -ne 'not_determined') { throw 'nmap_not_misclassified_as_vulnerability' }
     if ($nmapResult.assessment.asset_context[0].environment -ne 'lab') { throw 'nmap_environment_not_preserved' }
+    $nmapAutoResult = Invoke-Case -Name 'nmap-auto-dtd' -Format 'auto' -Content $nmap -Extension 'xml'
+    if (@($nmapAutoResult.assessment.findings).Count -ne 1) { throw 'nmap_auto_dtd_import' }
+    $nmapEntityInput = Join-Path $tempRoot 'nmap-entity.xml'
+    Write-Fixture -Path $nmapEntityInput -Content '<!DOCTYPE nmaprun [<!ENTITY xxe SYSTEM "file:///nonexistent">]><nmaprun><host><address addr="&xxe;" addrtype="ipv4"/></host></nmaprun>'
+    $nmapEntityRejected = $false
+    try { $null = & $generator -InputPath $nmapEntityInput -OutputDirectory (Join-Path $tempRoot 'nmap-entity-output') -InputFormat nmap 2>&1 }
+    catch { $nmapEntityRejected = $true }
+    if (-not $nmapEntityRejected) { throw 'nmap_entity_not_rejected' }
     $nmapReport = [IO.File]::ReadAllText($nmapResult.result.markdown, [Text.Encoding]::UTF8)
     if (-not $nmapReport.Contains('not_determined') -or -not $nmapReport.Contains('Sin elementos registrados.') -or -not $nmapReport.Contains('No proporcionado')) { throw 'readable_report_missing_unavailable_values' }
+    $nmapFinding = $nmapResult.assessment.findings[0]
+    if ($null -ne $nmapFinding.reporting.evidence.items[0].collected_at -or
+        $nmapFinding.reporting.traceability.tools[0].name -ne 'New-SecurityAssessment.ps1' -or
+        $nmapFinding.confidence -ne 'low' -or -not $nmapFinding.confidence_rationale -or
+        $nmapFinding.inferences[0] -match 'herramienta informó' -or
+        -not $nmapReport.Contains('#### Trazabilidad y pendientes') -or
+        -not $nmapReport.Contains('EVID-0001') -or
+        -not $nmapReport.Contains('Fecha de recolección de evidencia:** No proporcionado') -or
+        -not $nmapReport.Contains('Fecha de observación:** consultar hechos y fuentes')) { throw 'imported_provenance_misrepresented' }
 
     $unrated = '{"findings":[{"title":"Resultado previo","asset":"192.0.2.10","description":"Se realizó una consulta externa autorizada y una prueba previa."}]}'
     $unratedResult = Invoke-Case -Name 'unrated' -Format 'json' -Content $unrated -Extension 'json'
@@ -123,6 +145,73 @@ Exposición de servicio,example.test,high,Hallazgo sintético de prueba,Aplicar 
         $nucleiResult.assessment.findings[0].vulnerability_metadata.cwe.ids[0] -ne 'CWE-79' -or
         $nucleiResult.assessment.findings[1].severity -ne 'not_determined' -or
         ($nucleiResult.assessment | ConvertTo-Json -Depth 20 -Compress).Contains('token=secret')) { throw 'nuclei_jsonl_import' }
+    $wazuh = '{"timestamp":"2026-12-01T10:00:00Z","rule":{"id":"80705","level":3,"description":"Synthetic configuration change"},"agent":{"id":"001","name":"host.example"},"full_log":"SYNTHETIC_RAW_SECRET"}' +
+        "`n" + '{"timestamp":"2026-12-01T10:01:00Z","rule":{"id":"80706","level":12,"description":"Synthetic alert"},"agent":{"id":"001","name":"host.example"}}'
+    $wazuhResult = Invoke-Case -Name 'wazuh' -Format 'auto' -Content $wazuh -Extension 'json'
+    $wazuhFinding = $wazuhResult.assessment.findings[0]
+    if (@($wazuhResult.assessment.findings).Count -ne 2 -or $wazuhFinding.severity -ne 'not_determined' -or
+        $wazuhFinding.status -ne 'unverified' -or $wazuhFinding.vulnerability_metadata.cvss.status -ne 'not_determined' -or
+        $wazuhFinding.facts[0] -notmatch '2026-12-01T10:00:00Z' -or
+        ($wazuhResult.assessment | ConvertTo-Json -Depth 30 -Compress).Contains('SYNTHETIC_RAW_SECRET')) { throw 'wazuh_alert_import' }
+    $wazuhJsonl = Invoke-Case -Name 'wazuh-jsonl' -Format 'auto' -Content $wazuh -Extension 'jsonl'
+    if (@($wazuhJsonl.assessment.findings).Count -ne 2) { throw 'wazuh_jsonl_autodetection' }
+    $wazuhInvalidPath = Join-Path $tempRoot 'invalid-wazuh.json'
+    Write-Fixture -Path $wazuhInvalidPath -Content ($wazuh + "`n" + '{"timestamp":"synthetic","rule":{"id":"1","level":99,"description":"Bad"},"agent":{"id":"1"}}')
+    $wazuhRejected = $false
+    try { $null = & $generator -InputPath $wazuhInvalidPath -OutputDirectory (Join-Path $tempRoot 'invalid-wazuh-output') -InputFormat wazuh 2>&1 }
+    catch { if ($_.Exception.Message -match 'Alerta Wazuh inválida') { $wazuhRejected = $true } else { throw } }
+    if (-not $wazuhRejected) { throw 'wazuh_invalid_level_not_rejected' }
+    $bloodhound = '{"meta":{"type":"groups","version":6,"count":1},"data":[{"ObjectIdentifier":"S-1-5-21-1-512","Properties":{"name":"SYNTHETIC_GROUP","description":"SYNTHETIC_SECRET"},"Members":[{"ObjectIdentifier":"S-1-5-21-1-1001","ObjectType":"User"}],"Aces":[{"PrincipalSID":"S-1-5-21-1-1002","PrincipalType":"User","RightName":"GenericAll","IsInherited":false}]}]}'
+    $bloodhoundResult = Invoke-Case -Name 'bloodhound' -Format 'auto' -Content $bloodhound -Extension 'json'
+    if (@($bloodhoundResult.assessment.findings).Count -ne 3 -or
+        @($bloodhoundResult.assessment.findings | Where-Object { $_.status -ne 'unverified' -or $_.severity -ne 'informational' }).Count -ne 0 -or
+        ($bloodhoundResult.assessment | ConvertTo-Json -Depth 30 -Compress).Contains('SYNTHETIC_SECRET') -or
+        ($bloodhoundResult.assessment.limitations -join ' ') -notmatch 'cobertura del grafo es parcial') { throw 'bloodhound_observations' }
+    $bloodhoundV5 = Invoke-Case -Name 'bloodhound-v5' -Format 'bloodhound' -Content $bloodhound.Replace('"version":6', '"version":5') -Extension 'json'
+    if (@($bloodhoundV5.assessment.findings).Count -ne 3) { throw 'bloodhound_v5_observations' }
+    $bloodhoundInvalidPath = Join-Path $tempRoot 'invalid-bloodhound.json'
+    Write-Fixture -Path $bloodhoundInvalidPath -Content '{"meta":{"type":"groups","version":7},"data":[{"ObjectIdentifier":"S-1-5-21-1-512"}]}'
+    $bloodhoundRejected = $false
+    try { $null = & $generator -InputPath $bloodhoundInvalidPath -OutputDirectory (Join-Path $tempRoot 'invalid-bloodhound-output') -InputFormat auto 2>&1 }
+    catch { if ($_.Exception.Message -match 'tipo o versión no soportados') { $bloodhoundRejected = $true } else { throw } }
+    if (-not $bloodhoundRejected) { throw 'bloodhound_unknown_version_not_rejected' }
+    $legion = '{"hosts":[{"ip":"192.0.2.10","ports":[{"portId":"443","protocol":"tcp","state":"open","service":{"name":"https","product":"Example","version":"1"},"scripts":[{"output":"SYNTHETIC_SCRIPT_SECRET"}]},{"portId":"22","protocol":"tcp","state":"closed"}],"cves":[{"name":"CVE-2026-1234","severity":"9.8","exploit":"SYNTHETIC_EXPLOIT"}],"note":"SYNTHETIC_NOTE"}],"screenshots":{"image.png":"SYNTHETIC_IMAGE"}}'
+    $legionResult = Invoke-Case -Name 'legion' -Format 'legion' -Content $legion -Extension 'json'
+    $legionJson = $legionResult.assessment | ConvertTo-Json -Depth 30 -Compress
+    if (@($legionResult.assessment.findings).Count -ne 3 -or
+        $legionResult.assessment.findings[2].status -ne 'unverified' -or
+        $legionResult.assessment.findings[2].severity -ne 'not_determined' -or
+        $legionResult.assessment.findings[2].vulnerability_metadata.cve.ids[0] -ne 'CVE-2026-1234' -or
+        $legionJson.Contains('SYNTHETIC_SCRIPT_SECRET') -or $legionJson.Contains('SYNTHETIC_EXPLOIT') -or
+        $legionJson.Contains('SYNTHETIC_NOTE') -or $legionJson.Contains('SYNTHETIC_IMAGE')) { throw 'legion_import' }
+    $legionInvalidPath = Join-Path $tempRoot 'invalid-legion.json'
+    Write-Fixture -Path $legionInvalidPath -Content '{"hosts":[{"ip":"192.0.2.10","ports":[{"portId":"70000","protocol":"tcp","state":"open"}],"cves":[]}],"screenshots":{}}'
+    $legionRejected = $false
+    try { $null = & $generator -InputPath $legionInvalidPath -OutputDirectory (Join-Path $tempRoot 'invalid-legion-output') -InputFormat legion 2>&1 }
+    catch { if ($_.Exception.Message -match 'puerto abierto o protocolo inválido') { $legionRejected = $true } else { throw } }
+    if (-not $legionRejected) { throw 'legion_invalid_port_not_rejected' }
+    $recordLimitInput = Join-Path $tempRoot 'limit-wazuh.json'
+    Write-Fixture -Path $recordLimitInput -Content $wazuh
+    $recordLimitRejected = $false
+    try { $null = & $generator -InputPath $recordLimitInput -OutputDirectory (Join-Path $tempRoot 'limit-records') -InputFormat wazuh -MaxRecords 1 2>&1 }
+    catch { if ($_.Exception.Message -match 'límite de 1 registros') { $recordLimitRejected = $true } else { throw } }
+    if (-not $recordLimitRejected) { throw 'record_limit_not_enforced' }
+    $largeInput = Join-Path $tempRoot 'large.txt'
+    $largeStream = [IO.File]::Open($largeInput, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write)
+    try { $largeStream.SetLength(64MB + 1) } finally { $largeStream.Dispose() }
+    $largeRejected = $false
+    try { $null = & $generator -InputPath $largeInput -OutputDirectory (Join-Path $tempRoot 'limit-bytes') -InputFormat ioc 2>&1 }
+    catch { if ($_.Exception.Message -match '64 MiB') { $largeRejected = $true } else { throw } }
+    if (-not $largeRejected) { throw 'input_size_limit_not_enforced' }
+    $nestedHost = '<host><address addr="192.0.2.10" addrtype="ipv4"/><hostnames><hostname name="lab.example"/></hostnames><ports><port protocol="tcp" portid="443"><state state="open"/><service name="https" product="TestServer" version="1.0"/></port></ports></host>'
+    $depthAllowed = '<nmaprun>' + ('<extra>' * 128) + ('</extra>' * 128) + $nestedHost + '</nmaprun>'
+    $null = Invoke-Case -Name 'xml-depth-allowed' -Format 'nmap' -Content $depthAllowed -Extension 'xml'
+    $depthInput = Join-Path $tempRoot 'deep.xml'
+    Write-Fixture -Path $depthInput -Content ('<nmaprun>' + ('<extra>' * 129) + ('</extra>' * 129) + $nestedHost + '</nmaprun>')
+    $depthRejected = $false
+    try { $null = & $generator -InputPath $depthInput -OutputDirectory (Join-Path $tempRoot 'limit-depth') -InputFormat nmap 2>&1 }
+    catch { if ($_.Exception.Message -match 'profundidad máxima de 128') { $depthRejected = $true } else { throw } }
+    if (-not $depthRejected) { throw 'xml_depth_limit_not_enforced' }
     $nucleiInvalid = Join-Path $tempRoot 'invalid.jsonl'
     Write-Fixture -Path $nucleiInvalid -Content ($nuclei + "`n" + '{"not":"nuclei"}')
     $nucleiRejected = $false
@@ -148,6 +237,45 @@ Exposición de servicio,example.test,high,Hallazgo sintético de prueba,Aplicar 
     $openvasResult = Invoke-Case -Name 'openvas' -Format 'openvas' -Content $openvas -Extension 'xml'
     if ($openvasResult.assessment.findings[0].vulnerability_metadata.cvss.status -ne 'scored' -or $openvasResult.assessment.findings[0].vulnerability_metadata.cve.ids[0] -ne 'CVE-2026-1234') { throw 'openvas_import' }
 
+    $nessus = '<NessusClientData_v2><Report name="synthetic"><ReportHost name="192.0.2.30"><ReportItem pluginID="12345" pluginName="Synthetic issue" severity="4" port="443" protocol="tcp"><cve>CVE-2026-1234</cve><description>Synthetic finding</description><solution>Apply a fix</solution><plugin_output>private-output-example</plugin_output></ReportItem><ReportItem pluginID="12346" pluginName="Synthetic observation" severity="0" port="0" protocol="tcp"/></ReportHost></Report></NessusClientData_v2>'
+    $nessusResult = Invoke-Case -Name 'nessus' -Format 'auto' -Content $nessus -Extension 'nessus'
+    if (@($nessusResult.assessment.findings).Count -ne 2 -or
+        $nessusResult.assessment.findings[0].severity -ne 'critical' -or
+        $nessusResult.assessment.findings[1].severity -ne 'informational' -or
+        $nessusResult.assessment.findings[0].vulnerability_metadata.cve.ids[0] -ne 'CVE-2026-1234' -or
+        $nessusResult.assessment.findings[0].aliases[0] -ne 'nessus:12345:443/tcp' -or
+        ($nessusResult.assessment | ConvertTo-Json -Depth 30 -Compress).Contains('private-output-example')) { throw 'nessus_import' }
+    foreach ($case in @(
+        @{ name = 'nessus-invalid-root'; content = '<other><Report/></other>' },
+        @{ name = 'nessus-invalid-item'; content = '<NessusClientData_v2><Report><ReportHost name="host"><ReportItem pluginID="123" pluginName="test" severity="7"/></ReportHost></Report></NessusClientData_v2>' },
+        @{ name = 'nessus-unsafe-dtd'; content = '<!DOCTYPE NessusClientData_v2 [<!ENTITY xxe SYSTEM "file:///nonexistent">]><NessusClientData_v2><Report>&xxe;</Report></NessusClientData_v2>' }
+    )) {
+        $invalidInput = Join-Path $tempRoot ($case.name + '.nessus')
+        Write-Fixture -Path $invalidInput -Content $case.content
+        $rejected = $false
+        try { $null = & $generator -InputPath $invalidInput -OutputDirectory (Join-Path $tempRoot ($case.name + '-output')) -InputFormat nessus 2>&1 }
+        catch { $rejected = $true }
+        if (-not $rejected) { throw "$($case.name)-not-rejected" }
+    }
+
+    $burp = '<!DOCTYPE issues [<!ELEMENT issues (issue*)><!ELEMENT issue ANY>]><issues burpVersion="synthetic"><issue><type>12345</type><name>Synthetic web issue</name><host>' + $httpsPrefix + 'app.example</host><path>/sample?token=secret</path><severity>High</severity><confidence>Firm</confidence><issueDetail>Observed test result</issueDetail><remediationDetail>Review fix</remediationDetail><request>private-request-example</request></issue></issues>'
+    $burpResult = Invoke-Case -Name 'burp' -Format 'auto' -Content $burp -Extension 'xml'
+    $burpJson = $burpResult.assessment | ConvertTo-Json -Depth 30 -Compress
+    if ($burpResult.assessment.findings[0].severity -ne 'high' -or
+        $burpResult.assessment.findings[0].confidence -ne 'low' -or
+        $burpResult.assessment.findings[0].aliases[0] -ne 'burp-type:12345' -or
+        $burpJson.Contains('private-request-example') -or $burpJson.Contains('token=secret')) { throw 'burp_import' }
+    $burpCollision = '<issues><issue><type>1</type><name>Test one</name><host>' + $httpsPrefix + 'app.example</host><path>/sample-a</path></issue><issue><type>1</type><name>Test two</name><host>' + $httpsPrefix + 'app.example</host><path>/sample_a</path></issue></issues>'
+    $collisionResult = Invoke-Case -Name 'burp-collision' -Format 'burp' -Content $burpCollision -Extension 'xml'
+    if (@($collisionResult.assessment.asset_context).Count -ne 2 -or
+        $collisionResult.assessment.findings[0].asset_refs[0] -eq $collisionResult.assessment.findings[1].asset_refs[0]) { throw 'burp_asset_id_collision' }
+    $burpInvalid = Join-Path $tempRoot 'burp-entity.xml'
+    Write-Fixture -Path $burpInvalid -Content '<!DOCTYPE issues [<!ENTITY xxe SYSTEM "file:///nonexistent">]><issues><issue><type>1</type><name>&xxe;</name><host>example.test</host></issue></issues>'
+    $burpRejected = $false
+    try { $null = & $generator -InputPath $burpInvalid -OutputDirectory (Join-Path $tempRoot 'burp-entity-output') -InputFormat burp 2>&1 }
+    catch { $burpRejected = $true }
+    if (-not $burpRejected) { throw 'burp_entity_not_rejected' }
+
     $iocResult = Invoke-Case -Name 'ioc' -Format 'ioc' -Content ($httpsPrefix + 'ioc.example/path?id=1') -Extension 'txt'
     if ($iocResult.assessment.findings[0].reporting.evidence.status -ne 'available' -or $iocResult.result.human_review_required -ne $true) { throw 'ioc_local_only_result' }
     if (($iocResult.assessment | ConvertTo-Json -Depth 20 -Compress).Contains('?id=1')) { throw 'ioc_query_parameter_not_redacted' }
@@ -162,7 +290,7 @@ Exposición de servicio,example.test,high,Hallazgo sintético de prueba,Aplicar 
 
     [ordered]@{
         status = 'validated'
-        formats = @('Assessment 1.1 JSON', 'CSV', 'Nmap XML', 'OWASP ZAP JSON', 'SARIF', 'OpenVAS/GVM XML', 'Nuclei JSONL', 'Trivy JSON', 'IoC text', 'EML')
+        formats = @('Assessment 1.1 JSON', 'CSV', 'Nmap XML', 'Nessus XML', 'Burp XML', 'Wazuh alert JSON/JSONL', 'BloodHound JSON v5/v6', 'Legion headless JSON', 'OWASP ZAP JSON', 'SARIF', 'OpenVAS/GVM XML', 'Nuclei JSONL', 'Trivy JSON', 'IoC text', 'EML')
         checks = @('Assessment schema validation', 'Markdown/PDF generation', 'SHA-256 manifest create and verify', 'output path rejected inside package', 'CVSS v3.1 calculation from vector', 'EPSS/KEV field import', 'unconfirmed results are not promoted to confirmed vulnerabilities')
         errors = @()
     } | ConvertTo-Json -Depth 4

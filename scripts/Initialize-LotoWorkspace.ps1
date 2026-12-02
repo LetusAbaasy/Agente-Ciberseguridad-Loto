@@ -49,6 +49,7 @@ foreach ($path in @($localRoot, $configPath)) {
 }
 $templates = @(
     @{ Source = (Join-Path $root 'governance\execution-authorization.template.json'); Name = 'execution-authorization.template.json' },
+    @{ Source = (Join-Path $root 'governance\wsl-execution-request.template.json'); Name = 'wsl-execution-request.template.json' },
     @{ Source = (Join-Path $root 'governance\scan-request.template.yml'); Name = 'scan-request.template.yml' },
     @{ Source = (Join-Path $root 'governance\observability-authorization.template.json'); Name = 'observability-authorization.template.json' },
     @{ Source = (Join-Path $root '.github\skills\data-visualization\templates\diagramas-mermaid.md'); Name = 'diagramas-mermaid.md' }

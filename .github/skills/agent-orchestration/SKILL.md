@@ -21,6 +21,9 @@ Todos los perfiles aplican [`execution-coordination`](../execution-coordination/
 | DFIR | Preservación, AXIOM, FTK, timeline y reporte forense | Opinión legal, alteración de originales o divulgación no aprobada |
 | AppSec | Código, OWASP, API, ZAP/Burp y SDLC | Active scan o explotación sin alcance técnico exacto |
 | Seguridad de Red | Fortinet, Palo Alto, Cisco, Huawei, DNS y WiFi | Cambios productivos no aprobados o pruebas disruptivas |
+| GRC / Auditoría | Políticas, riesgos y evidencia de cumplimiento | Certificar conformidad o aceptar riesgo por el responsable |
+| Threat Intelligence (CTI) | Campañas, actores y correlación defensiva | Atribuir compromiso sin evidencia |
+| CloudSec / DevSecOps | Cloud, Terraform, Kubernetes y CI/CD | Desplegar cambios o acceder a cuentas sin autorización |
 
 ## Enrutamiento
 
@@ -31,6 +34,18 @@ Todos los perfiles aplican [`execution-coordination`](../execution-coordination/
 5. Transmite solo datos mínimos; evidencia Restringida permanece con DFIR y revisión humana.
 6. Consolida hechos, inferencias, contradicciones, confianza, limitaciones y riesgo residual.
 7. Identifica decisiones que requieren propietario, aprobador, legal, privacidad, CSIRT o custodio.
+
+## Continuidad entre perfiles
+
+Cuando el host permita delegar, invoca el perfil apropiado con una tarea concreta y el contexto mínimo; no atribuyas un resultado a un perfil no invocado. Limita la cadena a coordinador → especialista → coordinador. Ante un fallo transitorio permite como máximo un reintento; una denegación o ausencia de permisos no se reintenta ni se elude.
+
+Si es necesario conservar contexto entre perfiles o sesiones, usa el espacio configurado y `scripts\Invoke-LotoHandoff.ps1`. El caso debe existir en `resultados\<case_id>` o `results\<case_id>`. La herramienta crea allí una carpeta privada `handoff` y `handoff-<case_id>.json`, con revisión, bloqueo y reemplazo atómico. No guardes secretos ni evidencia Restringida. Solo usa una ubicación aprobada para la clasificación; la herramienta comprueba la ACL de su carpeta, no acredita la política organizativa ni cifra el archivo.
+
+Prepara en una ubicación privada aprobada un JSON con `classification`, `objective`, `origin`, `destination` y listas `facts`, `inferences`, `evidence_refs`, `actions`, `pending`, `decisions`, `limits`. Usa referencias mínimas, sin copiar evidencia. El traspaso completo no puede superar 8.000 caracteres; si el contexto esencial no cabe, no lo omitas silenciosamente. Para crear ejecuta `Invoke-LotoHandoff.ps1 -Mode Write -Workspace <ESPACIO> -Language es -CaseId <CASO> -InputPath <JSON>`; para actualizar añade `-ExpectedRevision` con la revisión leída. En inglés usa `-Language en`. Conserva o elimina el archivo temporal de entrada solo según su procedencia y autorización.
+
+`-Mode Read` devuelve el resumen y una nueva revisión, actualizando su última actividad. `-Mode Inspect` informa `vigente` o `pendiente_de_purga` sin actualizar actividad. La retención predeterminada es 30 días desde la última lectura o escritura; usa `-RetentionDays` si existe una política aplicable distinta. Para un resumen vencido, informa al usuario y, solo tras su confirmación, ejecuta `-Mode Purge -ExpectedRevision <REVISION> -ConfirmPurge`. Un conflicto o bloqueo no autoriza sobrescritura ni purga. La revisión protege contra cambios concurrentes mediante esta herramienta; no controla procesos externos que alteren sus archivos.
+
+Al comenzar o terminar, cuando el host lo permita, comprueba los traspasos pertinentes en casos conocidos y agrupa la solicitud de limpieza; no borres informes, evidencia ni autorizaciones. Si el host no ofrece delegación o escritura protegida, explica el bloqueo; no presentes como ejecutado un traspaso inexistente.
 
 ## Patrones recomendados
 

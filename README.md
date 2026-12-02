@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <strong>7 agentes</strong> · <strong>13 habilidades</strong> · <strong>Windows PowerShell 5.1</strong> · <strong>Apache-2.0 para material original</strong>
+  <strong>10 agentes</strong> · <strong>17 habilidades</strong> · <strong>Windows PowerShell 5.1</strong> · <strong>Apache-2.0 para material original</strong>
 </p>
 
 Agente Ciberseguridad Loto es un paquete autocontenido para apoyar tareas de AppSec, SOC, DFIR, seguridad de red y ejercicios Red/Purple Team. Organiza los perfiles en `.github/agents` y el conocimiento reutilizable en `.github/skills`.
@@ -48,7 +48,7 @@ Describa el objetivo y el contexto disponible en Copilot Chat. Por ejemplo:
 
 Cuando una tarea de seguridad produzca observaciones, los perfiles aplican el flujo común de validación y generación. El host debe permitir crear archivos y ejecutar PowerShell para producir el paquete; si no, el agente debe indicarlo y no afirmar que generó los informes.
 
-La suite de validación comprueba que los siete perfiles enlacen al procedimiento común y al generador. Esto evita que se pierda la instrucción en cambios futuros, pero no es un hook de ejecución del host: la llamada efectiva todavía depende de los permisos y capacidades de VS Code/Copilot.
+La suite de validación comprueba que los perfiles enlacen al procedimiento común y al generador. Esto evita que se pierda la instrucción en cambios futuros, pero no es un hook de ejecución del host: la llamada efectiva todavía depende de los permisos y capacidades de VS Code/Copilot.
 
 ### Guía paso a paso
 
@@ -73,18 +73,29 @@ El inventario no verifica ni indexa automáticamente los archivos, no acredita a
 | Red Team | Emulación autorizada y laboratorios controlados |
 | Purple Team | Cobertura ATT&CK/D3FEND y validación conjunta |
 | Seguridad de Red | Firewalls, segmentación, DNS, VPN y WiFi |
+| GRC / Auditoría | Políticas, matrices de riesgo y controles de cumplimiento |
+| Threat Intelligence (CTI) | Campañas, actores y correlación defensiva |
+| CloudSec / DevSecOps | Cloud, Terraform, Kubernetes y CI/CD |
 
-Los perfiles especializados se seleccionan desde VS Code; no existe transferencia automática de tareas entre agentes.
+El coordinador usa delegación nativa cuando el host la ofrece. Para continuar un caso entre perfiles puede conservar un resumen mínimo protegido en la carpeta del caso, sin pedir al usuario que repita el contexto. Una selección de perfil no demuestra por sí sola que se haya delegado. Consulte [la guía de orquestación](.github/skills/agent-orchestration/SKILL.md).
+
+Para trabajo entre analistas, [la especificación de colaboración](docs/COLABORACION.md) separa contenido compartible y evidencia sensible; no instala ni habilita una plataforma compartida.
 
 ## Capacidades principales
 
 - **Assessment y reportes:** esquema 1.1 con CVE/CWE, OWASP/CAPEC, CVSS, EPSS, KEV, SSVC, ATT&CK, activos, evidencia, riesgo residual, remediación y gobernanza por hallazgo.
-- **Importación local:** assessment 1.1 JSON, JSON con `findings[]`/`indicators[]`, CSV estándar, SARIF, Nmap XML, OpenVAS/GVM XML, OWASP ZAP JSON, Nuclei JSONL, vulnerabilidades Trivy JSON, texto de IoCs y EML.
+- **Importación local:** assessment 1.1 JSON, JSON con `findings[]`/`indicators[]`, CSV estándar, SARIF, Nmap XML, Nessus `.nessus` XML, Burp XML, alertas Wazuh JSON/JSONL, objetos y relaciones parciales de BloodHound JSON v5/v6, JSON headless de Legion (selección explícita), OpenVAS/GVM XML, OWASP ZAP JSON, Nuclei JSONL, vulnerabilidades Trivy JSON, texto de IoCs y EML. Los importadores omiten algunos campos y tienen límites de tamaño y cantidad; consulte [la validación](docs/VALIDATION.md).
+- **Comparación histórica:** compara dos assessments locales sin modificarlos; señala coincidencias candidatas, observaciones nuevas, resultados no observados y ambigüedades. Un resultado ausente no demuestra cierre. Consulte [la validación](docs/VALIDATION.md#comparación-histórica-local).
+- **Inteligencia offline:** correlaciona CVE con copias locales de KEV, EPSS y NVD sin enviar datos. Incluye actualización aprobada y programación Windows experimental, probadas con transporte y tareas simuladas; consulte [la validación](docs/VALIDATION.md#consulta-offline-de-copias-kev-epss-y-nvd).
+- **Puente WSL:** prepara y ejecuta solicitudes estructuradas aprobadas, captura salidas y hashes y conserva los errores. Incluye un adaptador preparatorio Nmap TCP connect; el puente se probó con una utilidad sintética sin red, no con escaneos. No aísla procesos ni valida por sí mismo el alcance. HexStrike sigue usando las herramientas MCP del host. Consulte [la validación](docs/VALIDATION.md#puente-wsl-estructurado).
 - **Paquete verificable:** assessment JSON, informe Markdown, PDF y manifiesto SHA-256, sujeto a revisión humana.
 - **Conocimiento operativo:** búsqueda local de Mindmaps autorizados, inteligencia de vulnerabilidades y análisis de ATT&CK/STIX con limitaciones documentadas.
 - **SOC y DFIR:** triage, extracción estática de indicadores, preservación de evidencia y procedimientos trazables.
+- **Cloud, Active Directory y cumplimiento:** guías locales para configuración cloud e IaC, exportaciones AD y evaluación de controles; no prueban estado desplegado ni certifican conformidad.
 - **Visualización local:** Mermaid y gráficos SVG para diagramas, tendencias, mapas de calor y embudos.
 - **Gobernanza de pruebas:** plantillas y gates para alcance, aprobación, límites, parada segura y reversa.
+- **Continuidad y privacidad:** resúmenes locales con revisión y bloqueo por caso; filtro local de indicadores antes de solicitar aprobación para consultas externas. El filtro no intercepta automáticamente las herramientas del host.
+- **Diagnóstico e inventario:** reporte local de espacio, WSL, herramientas y definiciones de perfiles; índice local consultable de documentos de texto compatibles. El HTML y el índice pueden contener información sensible.
 
 ### Importar un resultado existente
 
@@ -119,16 +130,22 @@ Desde la raíz del paquete:
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Test-Package.ps1
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Test-Assessment.ps1 -Path assessment.json
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Test-SecurityAssessment.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Test-LotoHandoff.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Test-LotoExternalIndicatorCases.ps1
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Update-Manifest.ps1 -Mode Verify
 ```
 
 Los validadores usan datos sintéticos y funcionan localmente. La validación estructural no demuestra eficacia de detección ni concede autorización. El flujo de CI está definido en [.github/workflows/validate.yml](.github/workflows/validate.yml).
 
+El diagnóstico recuerda las carpetas DFIR autorizadas, incluidas rutas a unidades extraíbles aprobadas, el índice consulta archivos locales y la pasarela prepara consultas públicas. La ruta se conserva en `%LOCALAPPDATA%\AgenteCiberseguridadLoto\diagnostics` con ACL privada; no demuestra que la unidad esté conectada ni protege su contenido. El respaldo portable cifrado con `age` permite verificar y restaurar en una carpeta nueva; requiere una consola interactiva y una contraseña robusta conservada de forma segura. Se verificó una copia real y su restauración con contraseña introducida interactivamente en Windows. Los comandos, limitaciones y el protocolo pendiente del host están en [docs/VALIDATION.md](docs/VALIDATION.md).
+
+El hook de privacidad intenta filtrar `web_fetch` cuando Copilot lo ejecuta; no intercepta shell, otros MCP ni otras herramientas y no sustituye la clasificación ni la aprobación. La carga efectiva de agentes, habilidades y hook depende del host.
+
 ## Documentación y estructura
 
 | Recurso | Propósito |
 |---|---|
-| [.github/agents/](.github/agents/) | Agente principal y seis perfiles especializados |
+| [.github/agents/](.github/agents/) | Agente principal y nueve perfiles especializados |
 | [.github/skills/](.github/skills/) | Habilidades, esquemas, procedimientos y utilidades |
 | [governance/](governance/) | Reglas de gobierno y solicitudes de pruebas activas |
 | [docs/INSTALL.md](docs/INSTALL.md) | Instalación, Mindmaps locales y reversa |
@@ -136,6 +153,7 @@ Los validadores usan datos sintéticos y funcionan localmente. La validación es
 | [docs/LIMITATIONS.md](docs/LIMITATIONS.md) | Límites técnicos y decisiones humanas pendientes |
 | [docs/PLANTILLAS.md](docs/PLANTILLAS.md) | Índice de plantillas Word y criterios de uso |
 | [docs/ATTACK-INTELLIGENCE.md](docs/ATTACK-INTELLIGENCE.md) | Búsqueda y validación de ATT&CK/STIX |
+| [docs/COLABORACION.md](docs/COLABORACION.md) | Flujo propuesto para colaboración segura, sin despliegue |
 | [docs/SECURITY-AUDIT-INTEGRATION.md](docs/SECURITY-AUDIT-INTEGRATION.md) | Compatibilidad y evaluación del harness |
 | [assessment.json](assessment.json) | Assessment 1.1 de ejemplo |
 | [MANIFEST.sha256.json](MANIFEST.sha256.json) | Hashes del paquete, excluyendo el propio manifiesto |
