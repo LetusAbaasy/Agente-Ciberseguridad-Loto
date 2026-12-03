@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "type": "command",
+        "powershell": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File .github\\hooks\\Loto-PrivacyHook.ps1 -Event sessionStart",
+        "timeoutSec": 15
+      }
+    ],
+    "preToolUse": [
+      {
+        "type": "command",
+        "matcher": "(?:functions\\.)?web_fetch",
+        "powershell": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File .github\\hooks\\Loto-PrivacyHook.ps1 -Event preToolUse",
+        "timeoutSec": 15
+      }
+    ]
+  }
+}

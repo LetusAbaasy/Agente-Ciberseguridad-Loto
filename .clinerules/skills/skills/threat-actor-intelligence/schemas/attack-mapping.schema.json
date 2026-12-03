@@ -1,0 +1,72 @@
+{
+  "$schema": "urn:loto:json-schema:draft-2020-12",
+  "$id": "urn:loto:schema:attack-mapping:1.0",
+  "title": "MITRE ATT&CK Mapping",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "created_at", "classification", "domain", "source", "actor", "ttps", "limitations", "human_review_required"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "created_at": { "type": "string", "format": "date-time" },
+    "classification": { "enum": ["Pública", "Interna", "Confidencial", "Restringida"] },
+    "domain": { "enum": ["enterprise-attack", "mobile-attack", "ics-attack"] },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repository", "bundle_path", "bundle_sha256", "consulted_at"],
+      "properties": {
+        "repository": { "const": "mitre-attack/attack-stix-data" },
+        "bundle_path": { "type": "string", "minLength": 1 },
+        "bundle_sha256": { "type": "string", "pattern": "^[A-Fa-f0-9]{64}$" },
+        "attack_version": { "type": ["string", "null"] },
+        "consulted_at": { "type": "string", "format": "date-time" }
+      }
+    },
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["group_id", "name", "aliases", "confidence"],
+      "properties": {
+        "group_id": { "type": "string", "pattern": "^G[0-9]{4}$" },
+        "name": { "type": "string", "minLength": 1 },
+        "aliases": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "confidence": { "enum": ["high", "medium", "low"] }
+      }
+    },
+    "ttps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["technique_id", "name", "tactics", "relationship_supported", "validation_status", "confidence", "evidence", "steps"],
+        "properties": {
+          "technique_id": { "type": "string", "pattern": "^T[0-9]{4}(\\.[0-9]{3})?$" },
+          "name": { "type": "string", "minLength": 1 },
+          "tactics": { "type": "array", "minItems": 1, "items": { "type": "string" }, "uniqueItems": true },
+          "relationship_supported": { "type": "boolean" },
+          "validation_status": { "enum": ["validated", "partially_validated", "not_validated", "disputed", "revoked"] },
+          "confidence": { "enum": ["high", "medium", "low"] },
+          "evidence": { "type": "array", "items": { "type": "string" } },
+          "steps": {
+            "type": "array",
+            "minItems": 10,
+            "maxItems": 10,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["step", "phase", "content"],
+              "properties": {
+                "step": { "type": "integer", "minimum": 1, "maximum": 10 },
+                "phase": { "enum": ["context", "preconditions", "procedure", "evidence", "telemetry", "detection", "mitigation", "safe_validation", "recovery", "residual_risk"] },
+                "content": { "type": "string", "minLength": 3 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "human_review_required": { "type": "boolean" }
+  }
+}
