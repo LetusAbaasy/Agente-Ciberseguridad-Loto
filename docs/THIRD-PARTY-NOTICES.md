@@ -32,9 +32,10 @@ works, trademarks, datasets, or material supplied by users.
 - MITRE ATT&CK is a product and trademark of The MITRE Corporation. This
   project references ATT&CK identifiers and relationships; it does not include
   an ATT&CK dataset. No MITRE endorsement is implied.
-- OWASP ZAP, GitHub Copilot, Visual Studio Code, and HexStrike are referenced
-  for compatibility or documentation. Their names and marks belong to their
-  respective owners; no affiliation or endorsement is implied.
+- OWASP ZAP, GitHub Copilot, Cline, LM Studio, Hugging Face, Nemotron, Visual
+  Studio Code, and HexStrike are referenced for compatibility or documentation.
+  Their names and marks belong to their respective owners; no affiliation or
+  endorsement is implied.
 
 If a license or permission for any additional third-party material is
 identified, document the source, version, license, and any required notices

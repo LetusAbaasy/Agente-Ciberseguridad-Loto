@@ -1,7 +1,7 @@
 # Agente Ciberseguridad Loto
 
 <p align="center">
-  <strong>Agentes especializados de ciberseguridad para GitHub Copilot en VS Code</strong><br>
+  <strong>Agentes especializados de ciberseguridad para VS Code: GitHub Copilot y Cline</strong><br>
   Flujos locales, basados en evidencia y con revisión humana.
 </p>
 
@@ -9,7 +9,7 @@
   <strong>10 agentes</strong> · <strong>17 habilidades</strong> · <strong>Windows PowerShell 5.1</strong> · <strong>Apache-2.0 para material original</strong>
 </p>
 
-Agente Ciberseguridad Loto es un paquete autocontenido para apoyar tareas de AppSec, SOC, DFIR, seguridad de red y ejercicios Red/Purple Team. Organiza los perfiles en `.github/agents` y el conocimiento reutilizable en `.github/skills`.
+Agente Ciberseguridad Loto es un paquete autocontenido para apoyar tareas de AppSec, SOC, DFIR, seguridad de red y ejercicios Red/Purple Team. `.github/agents` y `.github/skills` son la fuente canónica; `.clinerules/agents` y `.clinerules/skills` son espejos generados para Cline.
 
 El proyecto prioriza el análisis local y la evidencia trazable. Sus instrucciones no acreditan autorización, no sustituyen a los responsables humanos y no ejecutan escaneos por sí solas.
 
@@ -19,15 +19,22 @@ El proyecto prioriza el análisis local y la evidencia trazable. Sus instruccion
 
 ### Requisitos
 
-- Visual Studio Code y GitHub Copilot/Copilot Chat compatibles con agentes y habilidades.
+- Visual Studio Code con GitHub Copilot Chat o Cline configurado para usar el workspace.
 - Windows PowerShell 5.1 para el instalador y los validadores incluidos.
 - No se requieren Python, Node.js, módulos de PowerShell ni dependencias adicionales para los scripts del paquete.
 
-### Usar los agentes
+### Usar agentes con Copilot o Cline
 
-Abra directamente este proyecto como workspace en VS Code; los agentes y sus dependencias ya están incluidos. No se requiere copiarlos a otra carpeta.
+Abra directamente este proyecto como workspace en VS Code. Copilot usa las definiciones de `.github`; Cline usa el espejo de `.clinerules`. No edite ambas copias: actualice `.github` y regenere el espejo cuando cambien los agentes o habilidades:
 
-### Instalación opcional en otro workspace
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Sync-LotoClineRules.ps1 -WhatIf
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Sync-LotoClineRules.ps1
+```
+
+La sincronización conserva los hooks propios de Cline. La configuración de proveedores y modelos se realiza localmente en Cline/LM Studio; no guarde tokens ni preferencias locales en el repositorio. El propietario del proyecto reporta una prueba manual satisfactoria con Cline, LM Studio, Hugging Face y Nemotron 3 Nano 4B; no se proporcionaron versiones, cuantización ni parámetros.
+
+### Instalación opcional en otro workspace (Copilot)
 
 Desde la raíz del paquete, ejecute primero una vista previa y luego la instalación en el workspace de destino:
 
@@ -40,7 +47,7 @@ El instalador coloca los perfiles en `.github` y una copia autocontenida del paq
 
 ### Probar una solicitud
 
-Describa el objetivo y el contexto disponible en Copilot Chat. Por ejemplo:
+Describa el objetivo y el contexto disponible en Copilot Chat o Cline. Por ejemplo:
 
 - “Revisa este resultado SARIF y separa los hallazgos confirmados de los pendientes.”
 - “Ayúdame a priorizar esta alerta SOC con la evidencia que adjunto.”
@@ -48,7 +55,7 @@ Describa el objetivo y el contexto disponible en Copilot Chat. Por ejemplo:
 
 Cuando una tarea de seguridad produzca observaciones, los perfiles aplican el flujo común de validación y generación. El host debe permitir crear archivos y ejecutar PowerShell para producir el paquete; si no, el agente debe indicarlo y no afirmar que generó los informes.
 
-La suite de validación comprueba que los perfiles enlacen al procedimiento común y al generador. Esto evita que se pierda la instrucción en cambios futuros, pero no es un hook de ejecución del host: la llamada efectiva todavía depende de los permisos y capacidades de VS Code/Copilot.
+La suite comprueba que los perfiles enlacen al procedimiento común y que el espejo de Cline coincida con la fuente canónica. Esas comprobaciones estructurales no prueban la carga en cada host ni sustituyen sus permisos y controles.
 
 ### Guía paso a paso
 
@@ -94,7 +101,7 @@ Para trabajo entre analistas, [la especificación de colaboración](docs/COLABOR
 - **Cloud, Active Directory y cumplimiento:** guías locales para configuración cloud e IaC, exportaciones AD y evaluación de controles; no prueban estado desplegado ni certifican conformidad.
 - **Visualización local:** Mermaid y gráficos SVG para diagramas, tendencias, mapas de calor y embudos.
 - **Gobernanza de pruebas:** plantillas y gates para alcance, aprobación, límites, parada segura y reversa.
-- **Continuidad y privacidad:** resúmenes locales con revisión y bloqueo por caso; filtro local de indicadores antes de solicitar aprobación para consultas externas. El filtro no intercepta automáticamente las herramientas del host.
+- **Continuidad y privacidad:** resúmenes locales con revisión y bloqueo por caso; filtro local de indicadores antes de solicitar aprobación para consultas externas. El filtro no intercepta automáticamente las herramientas del host; la clasificación, minimización, destino visible y aprobación siguen aplicando a cada consulta externa.
 - **Diagnóstico e inventario:** reporte local de espacio, WSL, herramientas y definiciones de perfiles; índice local consultable de documentos de texto compatibles. El HTML y el índice pueden contener información sensible.
 
 ### Importar un resultado existente
@@ -132,6 +139,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Test-Assessment.
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Test-SecurityAssessment.ps1
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Test-LotoHandoff.ps1
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Test-LotoExternalIndicatorCases.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Test-LotoClineSync.ps1
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Update-Manifest.ps1 -Mode Verify
 ```
 
@@ -139,7 +147,7 @@ Los validadores usan datos sintéticos y funcionan localmente. La validación es
 
 El diagnóstico recuerda las carpetas DFIR autorizadas, incluidas rutas a unidades extraíbles aprobadas, el índice consulta archivos locales y la pasarela prepara consultas públicas. La ruta se conserva en `%LOCALAPPDATA%\AgenteCiberseguridadLoto\diagnostics` con ACL privada; no demuestra que la unidad esté conectada ni protege su contenido. El respaldo portable cifrado con `age` permite verificar y restaurar en una carpeta nueva; requiere una consola interactiva y una contraseña robusta conservada de forma segura. Se verificó una copia real y su restauración con contraseña introducida interactivamente en Windows. Los comandos, limitaciones y el protocolo pendiente del host están en [docs/VALIDATION.md](docs/VALIDATION.md).
 
-El hook de privacidad intenta filtrar `web_fetch` cuando Copilot lo ejecuta; no intercepta shell, otros MCP ni otras herramientas y no sustituye la clasificación ni la aprobación. La carga efectiva de agentes, habilidades y hook depende del host.
+El hook de privacidad de Copilot intenta filtrar solo `web_fetch` cuando el host lo ejecuta; no intercepta procesos, shell, otros MCP ni herramientas diferentes. La plantilla `PreToolUse.ps1` de Cline devuelve `cancel: false` y no es un control de salida. Antes de cada consulta externa clasifique y minimice datos, muestre el indicador y destino y solicite la aprobación aplicable; la sintaxis no demuestra procedencia pública.
 
 ## Documentación y estructura
 
@@ -147,6 +155,8 @@ El hook de privacidad intenta filtrar `web_fetch` cuando Copilot lo ejecuta; no 
 |---|---|
 | [.github/agents/](.github/agents/) | Agente principal y nueve perfiles especializados |
 | [.github/skills/](.github/skills/) | Habilidades, esquemas, procedimientos y utilidades |
+| [.clinerules/agents/](.clinerules/agents/) | Espejo generado de agentes para Cline |
+| [.clinerules/skills/](.clinerules/skills/) | Espejo generado de habilidades para Cline |
 | [governance/](governance/) | Reglas de gobierno y solicitudes de pruebas activas |
 | [docs/INSTALL.md](docs/INSTALL.md) | Instalación, Mindmaps locales y reversa |
 | [docs/VALIDATION.md](docs/VALIDATION.md) | Validadores, assessment e importación de resultados |

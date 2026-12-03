@@ -4,15 +4,27 @@
 
 ## Prerrequisito funcional
 
-- Visual Studio Code y GitHub Copilot/Copilot Chat compatibles con `.github/agents` y `.github/skills`.
+- Visual Studio Code y GitHub Copilot Chat o Cline configurado para usar el workspace.
 
 Para el instalador y los validadores en Windows se utiliza Windows PowerShell 5.1 sin módulos adicionales.
 
-## Uso directo del proyecto
+## Uso directo con Copilot
 
 Abra la raíz de este proyecto como workspace en VS Code. Los agentes, habilidades, governance, documentación y scripts ya están incluidos y conservan sus rutas relativas; no es necesario copiarlos a otro directorio. Confirme que los diez perfiles aparecen en Copilot Chat.
 
-## Instalación opcional con PowerShell
+## Uso directo con Cline
+
+Abra la raíz del proyecto como workspace y use las definiciones de `.clinerules/agents` y `.clinerules/skills`. El contenido compartido se mantiene en `.github/agents` y `.github/skills`; después de modificarlas, actualice el espejo con:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Sync-LotoClineRules.ps1 -WhatIf
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Sync-LotoClineRules.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Test-LotoClineSync.ps1
+```
+
+El propietario del proyecto reporta una prueba manual satisfactoria con Cline, LM Studio, un modelo de Hugging Face y Nemotron 3 Nano 4B. Configure proveedor, endpoint/modelo y credenciales en las preferencias locales del host; no añada tokens, endpoints privados ni archivos de configuración personales al repositorio. No se registraron versiones ni parámetros del ensayo, y esta prueba de inferencia no valida el hook de privacidad.
+
+## Instalación opcional para Copilot con PowerShell
 
 Desde la raíz del paquete:
 
@@ -36,7 +48,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Install-AgenteCi
 
 `-Force` permite sobrescribir conflictos, pero requiere revisión humana, respaldo o control de versiones y plan de reversa. No es el valor predeterminado.
 
-## Instalación manual
+## Instalación manual para Copilot
 
 En Windows use el instalador para mantener juntas las referencias y la copia del paquete. Copiar solo `.github/agents` o `.github/skills` no es una instalación completa. Después, abra o recargue el workspace y confirme que aparecen los diez perfiles. Para otros entornos no se ha validado un procedimiento automático de instalación.
 

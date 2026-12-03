@@ -47,6 +47,7 @@ $requiredFiles += @('scripts/Loto.SafePaths.ps1','scripts/Protect-LotoEvidence.p
 $requiredFiles += @('scripts/Invoke-LotoHandoff.ps1','scripts/Test-LotoHandoff.ps1','scripts/Test-LotoExternalIndicator.ps1','scripts/Test-LotoExternalIndicatorCases.ps1')
 $requiredFiles += @('scripts/Get-LotoDiagnostics.ps1','scripts/Test-LotoDiagnostics.ps1','scripts/Invoke-LotoInventoryIndex.ps1','scripts/Test-LotoInventoryIndex.ps1','scripts/Invoke-LotoPublicQuery.ps1','scripts/Loto.PublicQueryTransport.ps1','scripts/Test-LotoPublicQuery.ps1')
 $requiredFiles += @('scripts/Set-LotoDfirPaths.ps1','scripts/Loto.WorkspaceArchive.ps1','scripts/Invoke-LotoWorkspaceBackup.ps1','scripts/Test-LotoWorkspaceBackup.ps1','.github/hooks/loto-privacy.json','.github/hooks/Loto-PrivacyHook.ps1','scripts/Test-LotoPrivacyHook.ps1')
+$requiredFiles += @('scripts/Sync-LotoClineRules.ps1','scripts/Test-LotoClineSync.ps1')
 $requiredFiles += @('scripts/Compare-SecurityAssessments.ps1','scripts/Test-SecurityAssessmentComparison.ps1')
 $requiredFiles += @('scripts/loto_offline_intelligence.py','scripts/loto_feed_update.py','scripts/loto-feed-sources.json','scripts/test_loto_offline_intelligence.py')
 $requiredFiles += @('scripts/loto_wsl_bridge.py','scripts/loto_nmap_adapter.py','scripts/test_loto_wsl_bridge.py')
@@ -254,6 +255,8 @@ $files = @(Get-SafeTreeItem -Root $rootPath -ExcludeRootNames @('.git', '.loto-l
 foreach ($file in $files) {
     $relative = Rel $file.FullName
     if ($file.Extension -notin @('.md','.json','.ps1','.py','.mjs','.js')) { continue }
+    # The generated Cline tree is validated byte-for-byte against .github separately.
+    if ($relative -match '^\.clinerules/(?:agents|skills)/') { continue }
     $text = [IO.File]::ReadAllText($file.FullName)
     if ($secret.IsMatch($text)) { Add-Error "possible_secret:$relative" }
     $derivedMindmapIndex = $relative -eq '.github/skills/mindmap-knowledge/knowledge/mindmaps-index.json'
@@ -337,7 +340,7 @@ if (Test-Path -LiteralPath $assessmentPath -PathType Leaf) {
     } catch { Add-Error "assessment_invalid:$($_.Exception.Message)" }
 }
 
-foreach ($validatorName in @('Test-Docx.ps1','Test-Governance.ps1','Test-ExecutionCoordination.ps1','Test-LotoWorkspace.ps1','Test-LotoVagrantLab.ps1','Test-LotoLabInventory.ps1','Test-LotoVagrantGuestIPv4.ps1','Test-LotoLabPrerequisiteFlow.ps1','Test-PdfExport.ps1','Test-Visualization.ps1','Test-SocTriage.ps1','Test-MindmapKnowledge.ps1','Test-SecurityAssessment.ps1','Test-SecurityAssessmentComparison.ps1','Test-DfirTools.ps1','Test-Manifest.ps1','Test-EvidenceBackup.ps1')) {
+foreach ($validatorName in @('Test-Docx.ps1','Test-Governance.ps1','Test-ExecutionCoordination.ps1','Test-LotoWorkspace.ps1','Test-LotoVagrantLab.ps1','Test-LotoLabInventory.ps1','Test-LotoVagrantGuestIPv4.ps1','Test-LotoLabPrerequisiteFlow.ps1','Test-PdfExport.ps1','Test-Visualization.ps1','Test-SocTriage.ps1','Test-MindmapKnowledge.ps1','Test-SecurityAssessment.ps1','Test-SecurityAssessmentComparison.ps1','Test-DfirTools.ps1','Test-Manifest.ps1','Test-EvidenceBackup.ps1','Test-LotoClineSync.ps1')) {
     $validatorPath = Join-Path $rootPath ('scripts\' + $validatorName)
     if (Test-Path -LiteralPath $validatorPath -PathType Leaf) {
         $validatorOutput = & $validatorPath -Root $rootPath 2>&1
