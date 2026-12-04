@@ -116,9 +116,21 @@ The importer does not run the tool that produced a file. It processes only the s
 python scripts\loto_assessment_core.py dashboard assessment.json --output assessment-dashboard.html
 python scripts\loto_assessment_core.py correlate assessment.json --output assessment-correlated.json
 python scripts\loto_assessment_core.py validate-refs assessment.json --output reference-validation.json --catalog .loto-local\catalogs\cve.json
+python scripts\loto_assessment_core.py remediate assessment.json --output remediation
+python scripts\loto_assessment_core.py build-deliverable updated-assessment.json
+python scripts\loto_assessment_core.py doctor --output .loto-local\env-capabilities.json
 ```
 
-The dashboard is a single offline HTML file: it does not open a server or load network resources. Review-state changes are exported as a new JSON download and must be validated before distribution.
+The dashboard is a single offline HTML file: it does not open a server or load network resources. Review-state changes are exported as a new JSON download and must be validated before distribution. `remediate` writes declarative, human-reviewed remediation and re-test instructions; it never executes them. `build-deliverable` accepts the dashboard's downloaded JSON, regenerates the deliverable, and updates the manifest through the available local tooling. `doctor` records local capabilities only; it does not run scanners or external queries.
+
+To install the blocking hook template, configure Git to use `.githooks` and review the first run:
+
+```powershell
+git config core.hooksPath .githooks
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .githooks\pre-commit.ps1 -Root .
+```
+
+The VS Code task **Loto: synchronize rules and verify manifest** runs at folder open and is also available manually. It does not run on save. A failed parity or manifest check blocks the hook/task workflow; regenerate the manifest only after reviewing the intended package changes.
 
 Initialize a workspace with an explicit governance profile:
 

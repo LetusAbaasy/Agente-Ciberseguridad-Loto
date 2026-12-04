@@ -121,6 +121,19 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\New-SecurityAsse
 
 La carpeta de salida debe estar vacía y fuera del paquete, o dentro de `.loto-local` si el usuario elige conservar el caso en la copia local del proyecto. El script rechaza otras rutas internas y enlaces; admite archivos CLOUD disponibles localmente. `.loto-local` se excluye del manifiesto del proyecto y del instalador; ignorar archivos en Git no los cifra ni controla sus permisos. Con `-BackupEvidence` se crea una copia cifrada local; no cifra el expediente original ni sustituye un respaldo recuperable fuera del equipo. Consulte [docs/VALIDATION.md](docs/VALIDATION.es.md) para formatos, valores calculados y limitaciones.
 
+Para el flujo completo desde el dashboard offline:
+
+```powershell
+python scripts\loto_assessment_core.py dashboard assessment.json --output assessment-dashboard.html
+python scripts\loto_assessment_core.py remediate assessment.json --output remediation
+python scripts\loto_assessment_core.py build-deliverable assessment.updated.json
+python scripts\loto_assessment_core.py doctor --output .loto-local\env-capabilities.json
+```
+
+`remediate` genera instrucciones declarativas y comandos de re-test, pero nunca los ejecuta. `build-deliverable` consume directamente el JSON descargado del dashboard y actualiza el manifiesto mediante las herramientas locales disponibles. `doctor` registra capacidades locales sin ejecutar escáneres ni consultas externas.
+
+La tarea de VS Code **Loto: synchronize rules and verify manifest** se ejecuta al abrir la carpeta y también puede invocarse manualmente; no se dispara al guardar. Para usar el hook bloqueante configure `git config core.hooksPath .githooks` y revise cada cambio antes de regenerar el manifiesto.
+
 ## Seguridad y límites operativos
 
 - Los importadores son pasivos: no lanzan escáneres, no envían tráfico a objetivos y no consultan reputación externa.

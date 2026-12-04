@@ -224,7 +224,17 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Test-Visualizati
 
 Resultado esperado: `status` igual a `validated` para `bar`, `line`, `pie`, `heatmap` y `funnel`. La prueba valida XML/SVG, encabezado, clasificación, fuente, ausencia de scripts y recursos externos, SHA-256 y fallo cerrado ante una matriz de calor inconsistente.
 
-## 9. Assessment
+## 9. Evaluación y entregables de remediación
+
+```powershell
+python scripts/loto_assessment_core.py remediate assessment.json --output remediation
+python scripts/loto_assessment_core.py build-deliverable assessment.updated.json --output deliverable --root .
+python scripts/loto_assessment_core.py doctor --output .loto-local/env-capabilities.json --root .
+```
+
+`remediate` crea una nota declarativa de remediación y una lista de comandos de re-test por hallazgo, además de `remediation.json`. Nunca ejecuta los comandos y usa marcadores cuando la evaluación no identifica un host o puerto autorizado. `build-deliverable` escribe la evaluación importada, el informe ejecutivo Markdown y un PDF local; después intenta recrear `MANIFEST.sha256.json` mediante la herramienta PowerShell local. Si falla, lo informa en lugar de ocultarlo. `doctor` registra sistema operativo, herramientas del PATH, rutas de catálogos y disponibilidad de los directorios canónico/espejo, sin guardar evidencia ni secretos. Revise los archivos generados y la autorización antes de usarlos.
+
+## 10. Assessment
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Test-Assessment.ps1 -Path assessment.json

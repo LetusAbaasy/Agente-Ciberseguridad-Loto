@@ -1,0 +1,33 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Loto: synchronize rules and verify manifest",
+      "type": "shell",
+      "windows": {
+        "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"${workspaceFolder}\\scripts\\Sync-LotoClineRules.ps1\"; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"${workspaceFolder}\\scripts\\Test-LotoClineSync.ps1\"; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"${workspaceFolder}\\scripts\\Update-Manifest.ps1\" -Mode Verify"
+      },
+      "linux": {
+        "command": "pwsh -NoProfile -File '${workspaceFolder}/scripts/Sync-LotoClineRules.ps1' && pwsh -NoProfile -File '${workspaceFolder}/scripts/Test-LotoClineSync.ps1' && pwsh -NoProfile -File '${workspaceFolder}/scripts/Update-Manifest.ps1' -Mode Verify"
+      },
+      "osx": {
+        "command": "pwsh -NoProfile -File '${workspaceFolder}/scripts/Sync-LotoClineRules.ps1' && pwsh -NoProfile -File '${workspaceFolder}/scripts/Test-LotoClineSync.ps1' && pwsh -NoProfile -File '${workspaceFolder}/scripts/Update-Manifest.ps1' -Mode Verify"
+      },
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "shared", "clear": true },
+      "runOptions": { "runOn": "folderOpen",
+        "instanceLimit": 1
+      }
+    },
+    {
+      "label": "Loto: verify package manifest",
+      "type": "shell",
+      "windows": {
+        "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"${workspaceFolder}\\scripts\\Update-Manifest.ps1\" -Mode Verify"
+      },
+      "linux": { "command": "pwsh -NoProfile -File '${workspaceFolder}/scripts/Update-Manifest.ps1' -Mode Verify" },
+      "osx": { "command": "pwsh -NoProfile -File '${workspaceFolder}/scripts/Update-Manifest.ps1' -Mode Verify" },
+      "problemMatcher": []
+    }
+  ]
+}
