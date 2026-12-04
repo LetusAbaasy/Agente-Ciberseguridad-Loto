@@ -230,6 +230,8 @@ Expected result: `status` is `validated`. The assessment uses schema 1.1. The va
 
 ## 10. Ingestion and automatic generation
 
+The Python `import` command is experimental: it emits only a new assessment JSON and checks its schema, not the complete semantic rules in `Test-Assessment.ps1`. Existing assessment 1.1 inputs are rejected until equivalent semantic validation is implemented. Parsing is local and passive; unusual URLs can be redacted more conservatively than in PowerShell, and entity declarations are rejected even when unused. The Python Nmap parser requires a host name and `name`, `product`, and `version` attributes for open-port services, reflecting the current strict PowerShell importer; some valid Nmap exports therefore cannot be imported. Input size, XML depth and record limits still apply. The Python and PowerShell implementations have not established complete format or error parity.
+
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\New-SecurityAssessment.ps1 -InputPath .\results\scanner.xml -OutputDirectory "$env:LOCALAPPDATA\AgenteCiberseguridadLoto\assessments\case-001" -InputFormat auto -Classification Confidencial
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Test-SecurityAssessment.ps1

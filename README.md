@@ -112,6 +112,14 @@ For analyst collaboration, the [collaboration specification](docs/COLABORACION.m
 
 The importer does not run the tool that produced a file. It processes only the specified local file. Portable correlation and dashboard helpers are available without external packages:
 
+The experimental Python importer reads local scanner exports without PowerShell:
+
+```sh
+python3 scripts/loto_assessment_core.py import scan.xml --format nmap --output /path/to/private/assessment.json
+```
+
+The output file must be new and outside the public package or inside `.loto-local`. The importer checks the assessment schema, but does not yet perform the full PowerShell semantic validation; it rejects existing assessment inputs for that reason. It does not create the PowerShell importer's complete report, PDF, or encrypted backup. Keep the input and output private and review all results.
+
 ```powershell
 python scripts\loto_assessment_core.py dashboard assessment.json --output assessment-dashboard.html
 python scripts\loto_assessment_core.py correlate assessment.json --output assessment-correlated.json
@@ -129,6 +137,17 @@ To install the blocking hook template, configure Git to use `.githooks` and revi
 git config core.hooksPath .githooks
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .githooks\pre-commit.ps1 -Root .
 ```
+
+For Linux and macOS, the executable `.githooks/pre-commit` uses Python 3.10 or later:
+
+```sh
+git config core.hooksPath .githooks
+python3 scripts/loto_cline_sync.py sync --root . --plan
+python3 scripts/loto_cline_sync.py sync --root .
+python3 scripts/loto_cline_sync.py manifest --mode Create --root .
+```
+
+Review changes before creating the manifest. The hook synchronizes and checks the **working tree**, not the staged Git index; it neither stages files nor guarantees the committed content matches the manifest. Git hooks can be bypassed.
 
 The VS Code task **Loto: synchronize rules and verify manifest** runs at folder open and is also available manually. It does not run on save. A failed parity or manifest check blocks the hook/task workflow; regenerate the manifest only after reviewing the intended package changes.
 

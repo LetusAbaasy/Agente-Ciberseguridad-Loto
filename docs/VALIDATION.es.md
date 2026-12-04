@@ -244,6 +244,8 @@ Resultado esperado: `status` igual a `validated`. El assessment usa el esquema 1
 
 ## 10. Ingesta y generación automática
 
+El comando Python `import` es experimental: genera solo un assessment JSON nuevo y comprueba su esquema, no todas las reglas semánticas de `Test-Assessment.ps1`. Rechaza assessments 1.1 existentes hasta disponer de una validación semántica equivalente. El análisis es local y pasivo; puede redactar URL inusuales de forma más conservadora que PowerShell y rechaza declaraciones de entidad incluso si no se usan. El analizador Nmap de Python requiere nombre del host y los atributos `name`, `product` y `version` de servicios en puertos abiertos, como el importador PowerShell actual; algunas exportaciones válidas de Nmap no se pueden importar. Se aplican límites de tamaño, profundidad XML y registros. No se ha establecido paridad completa de formatos ni errores.
+
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/New-SecurityAssessment.ps1 -InputPath ./resultados/scanner.xml -OutputDirectory "$env:LOCALAPPDATA/AgenteCiberseguridadLoto/assessments/caso-001" -InputFormat auto -Classification Confidencial
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Test-SecurityAssessment.ps1

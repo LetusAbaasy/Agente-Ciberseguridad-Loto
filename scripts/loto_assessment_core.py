@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Portable, dependency-free assessment dashboard and deliverable tooling."""
 import argparse, hashlib, html, json, pathlib, platform, re, shutil, subprocess, sys
+sys.dont_write_bytecode = True
 CVE=re.compile(r'^CVE-\d{4}-\d{4,19}$',re.I); CWE=re.compile(r'^CWE-\d{1,6}$',re.I); ATTACK=re.compile(r'^T\d{4}(?:\.\d{3})?$',re.I)
 
 
@@ -145,7 +146,22 @@ def main(argv=None):
     q=sub.add_parser('build-deliverable'); q.add_argument('input'); q.add_argument('-o','--output',default='deliverable'); q.add_argument('--root',default='.')
     q=sub.add_parser('doctor'); q.add_argument('-o','--output',default='-'); q.add_argument('--root',default='.')
     q=sub.add_parser('env-capabilities'); q.add_argument('-o','--output',default='-')
+    q=sub.add_parser('import', help='Importar un archivo local a assessment 1.1')
+    q.add_argument('input'); q.add_argument('-o', '--output', required=True)
+    q.add_argument('--format', choices=('auto', 'assessment', 'json', 'csv', 'sarif', 'nmap', 'openvas', 'nessus', 'burp', 'wazuh', 'bloodhound', 'legion', 'zap', 'nuclei', 'trivy', 'ioc', 'email'), default='auto')
+    q.add_argument('--classification', choices=('Pública', 'Interna', 'Confidencial', 'Restringida'), default='Confidencial')
+    q.add_argument('--environment', choices=('advisory', 'lab', 'development', 'test', 'production', 'forensic'), default='advisory')
+    q.add_argument('--max-records', type=int, default=50000)
     a=p.parse_args(argv)
+    if a.cmd == 'import':
+        try:
+            from loto_assessment_import import import_file
+            result = import_file(a.input, a.output, a.format, a.classification, a.environment, a.max_records)
+        except (OSError, ValueError) as error:
+            print(f'Error de importación: {error}', file=sys.stderr)
+            return 1
+        write_result('-', result)
+        return 0
     if a.cmd=='env-capabilities':
         write_result(a.output, env_capabilities()); return
     if a.cmd=='doctor':
@@ -174,4 +190,4 @@ def main(argv=None):
         write_result('-',result)
     else:
         e=validate(d,a.catalog); write_result(a.output,{'status':'validated' if not e else 'invalid','errors':e}); sys.exit(bool(e))
-if __name__=='__main__': main()
+if __name__=='__main__': sys.exit(main())

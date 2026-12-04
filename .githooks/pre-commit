@@ -1,0 +1,37 @@
+#!/bin/sh
+set -eu
+
+HOOK_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd) || {
+    printf '%s\n' 'Loto pre-commit: cannot locate hook directory.' >&2
+    exit 1
+}
+ROOT=$(CDPATH= cd -- "$HOOK_DIR/.." && pwd) || {
+    printf '%s\n' 'Loto pre-commit: cannot locate repository root.' >&2
+    exit 1
+}
+
+if ! command -v python3 >/dev/null 2>&1; then
+    printf '%s\n' 'Loto pre-commit: Python 3 is required; commit blocked.' >&2
+    exit 1
+fi
+
+SYNC="$ROOT/scripts/loto_cline_sync.py"
+if [ ! -f "$SYNC" ]; then
+    printf '%s\n' 'Loto pre-commit: missing scripts/loto_cline_sync.py; commit blocked.' >&2
+    exit 1
+fi
+
+if ! python3 "$SYNC" sync --root "$ROOT"; then
+    printf '%s\n' 'Loto pre-commit: .github -> .clinerules synchronization failed; commit blocked.' >&2
+    exit 1
+fi
+if ! python3 "$SYNC" parity --root "$ROOT"; then
+    printf '%s\n' 'Loto pre-commit: Cline rule parity failed; commit blocked.' >&2
+    exit 1
+fi
+if ! python3 "$SYNC" manifest --mode Verify --root "$ROOT"; then
+    printf '%s\n' 'Loto pre-commit: manifest verification failed; run python3 scripts/loto_cline_sync.py manifest --mode Create --root . from the repository root and review changes; commit blocked.' >&2
+    exit 1
+fi
+
+printf '%s\n' 'Loto pre-commit: working-tree synchronization, parity, and manifest verified (staged index is not checked).'

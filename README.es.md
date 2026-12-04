@@ -111,6 +111,14 @@ Para trabajo entre analistas, [la especificación de colaboración](docs/COLABOR
 
 El importador no ejecuta la herramienta que produjo el archivo. Solo procesa el archivo local indicado:
 
+El importador Python experimental procesa exportaciones locales sin PowerShell:
+
+```sh
+python3 scripts/loto_assessment_core.py import escaneo.xml --format nmap --output /ruta/privada/assessment.json
+```
+
+El archivo de salida debe ser nuevo y estar fuera del paquete público o dentro de `.loto-local`. El importador comprueba el esquema, pero todavía no realiza la validación semántica completa de PowerShell; por ello rechaza assessments existentes como entrada. No genera el informe, PDF ni respaldo cifrado del importador PowerShell. Mantenga privados la entrada y el resultado y revise los hallazgos.
+
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\New-SecurityAssessment.ps1 `
   -InputPath "$env:USERPROFILE\Downloads\salida-nmap.xml" `
@@ -133,6 +141,17 @@ python scripts\loto_assessment_core.py doctor --output .loto-local\env-capabilit
 `remediate` genera instrucciones declarativas y comandos de re-test, pero nunca los ejecuta. `build-deliverable` consume directamente el JSON descargado del dashboard y actualiza el manifiesto mediante las herramientas locales disponibles. `doctor` registra capacidades locales sin ejecutar escáneres ni consultas externas.
 
 La tarea de VS Code **Loto: synchronize rules and verify manifest** se ejecuta al abrir la carpeta y también puede invocarse manualmente; no se dispara al guardar. Para usar el hook bloqueante configure `git config core.hooksPath .githooks` y revise cada cambio antes de regenerar el manifiesto.
+
+En Linux y macOS, `.githooks/pre-commit` utiliza Python 3.10 o posterior:
+
+```sh
+git config core.hooksPath .githooks
+python3 scripts/loto_cline_sync.py sync --root . --plan
+python3 scripts/loto_cline_sync.py sync --root .
+python3 scripts/loto_cline_sync.py manifest --mode Create --root .
+```
+
+Revise los cambios antes de crear el manifiesto. El hook sincroniza y comprueba el **árbol de trabajo**, no el índice preparado: no prepara archivos ni garantiza que el commit coincida con el manifiesto. Los hooks de Git pueden omitirse.
 
 ## Seguridad y límites operativos
 
