@@ -5,6 +5,8 @@ param(
     [string]$Workspace,
     [ValidateSet('es', 'en')]
     [string]$Language,
+    [ValidateSet('Lab', 'Production')]
+    [string]$Profile = 'Production',
     [switch]$ChangeWorkspace
 )
 
@@ -74,15 +76,20 @@ foreach ($template in @($templates) + @($examples)) {
 }
 $switchWorkspace = $false
 $configuredLanguage = 'es'
+$configuredProfile = 'Production'
 if (Test-Path -LiteralPath $configPath) {
     try { $config = [IO.File]::ReadAllText($configPath) | ConvertFrom-Json } catch { throw "Configuración de espacio de trabajo inválida: $configPath" }
     if ($null -eq $config -or $null -eq $config.PSObject.Properties['schema_version'] -or $null -eq $config.PSObject.Properties['workspace'] -or
-        $config.schema_version -ne '1.0' -or [string]::IsNullOrWhiteSpace([string]$config.workspace) -or -not [IO.Path]::IsPathRooted([string]$config.workspace)) {
+        $config.schema_version -notin @('1.0', '1.1') -or [string]::IsNullOrWhiteSpace([string]$config.workspace) -or -not [IO.Path]::IsPathRooted([string]$config.workspace)) {
         throw "Configuración de espacio de trabajo inválida: $configPath"
     }
     if ($null -ne $config.PSObject.Properties['language']) {
         if ($config.language -cnotin @('es', 'en')) { throw "Idioma de espacio de trabajo inválido: $configPath" }
         $configuredLanguage = $config.language
+    }
+    if ($null -ne $config.PSObject.Properties['profile']) {
+        if ($config.profile -cnotin @('Lab', 'Production')) { throw "Perfil de espacio de trabajo inválido: $configPath" }
+        $configuredProfile = $config.profile
     }
     if (-not [string]::Equals([IO.Path]::GetFullPath([string]$config.workspace).TrimEnd('\'), $workspacePath.TrimEnd('\'), [StringComparison]::OrdinalIgnoreCase)) {
         if (-not $ChangeWorkspace) { throw "Ya hay un espacio de trabajo configurado en $configPath; no se cambiará automáticamente." }
@@ -91,8 +98,12 @@ if (Test-Path -LiteralPath $configPath) {
 }
 
 if (-not $PSBoundParameters.ContainsKey('Language')) { $Language = $configuredLanguage }
+if (-not $PSBoundParameters.ContainsKey('Profile')) { $Profile = $configuredProfile }
 if ((Test-Path -LiteralPath $configPath) -and -not $switchWorkspace -and $Language -ne $configuredLanguage) {
     throw 'El espacio ya tiene otro idioma de carpetas; no se cambiará automáticamente.'
+}
+if ((Test-Path -LiteralPath $configPath) -and -not $switchWorkspace -and $Profile -ne $configuredProfile -and -not $PSBoundParameters.ContainsKey('Profile')) {
+    throw 'El espacio ya tiene otro perfil configurado; selecciona explícitamente -Profile para cambiarlo.'
 }
 $folderNames = if ($Language -eq 'en') {
     @{ Templates = 'templates'; Authorizations = 'authorizations'; Results = 'results'; Inventory = 'inventory' }
@@ -214,7 +225,7 @@ if ($PSCmdlet.ShouldProcess($workspacePath, 'Inicializar espacio de trabajo Loto
         }
     }
     if ($switchWorkspace -or -not (Test-Path -LiteralPath $configPath)) {
-        $content = [ordered]@{ schema_version = '1.0'; workspace = $workspacePath; language = $Language } | ConvertTo-Json
+        $content = [ordered]@{ schema_version = '1.1'; workspace = $workspacePath; language = $Language; profile = $Profile; audit_required = $true } | ConvertTo-Json
         [IO.File]::WriteAllText($configPath, $content + "`r`n", (New-Object Text.UTF8Encoding($false)))
     }
 }
@@ -223,6 +234,8 @@ if ($PSCmdlet.ShouldProcess($workspacePath, 'Inicializar espacio de trabajo Loto
     status = if ($WhatIfPreference) { 'planned' } elseif ($dfirConflicts.Count -gt 0) { 'initialized_with_conflicts' } else { 'initialized' }
     workspace = $workspacePath
     language = $Language
+    profile = $Profile
+    authorization_mode = if ($Profile -eq 'Lab') { 'controlled_lab_no_interactive_authorization' } else { 'production_authorization_required' }
     configuration = $configPath
     templates = $templateDir
     authorizations = $authorizationDir

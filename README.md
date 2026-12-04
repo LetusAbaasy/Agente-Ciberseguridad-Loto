@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <strong>10 agents</strong> · <strong>17 skills</strong> · <strong>Windows PowerShell 5.1</strong> · <strong>Apache-2.0 for original material</strong>
+  <strong>10 agents</strong> · <strong>17 skills</strong> · <strong>PowerShell 7+ / Python estándar</strong> · <strong>Apache-2.0 for original material</strong>
 </p>
 
 Agente Ciberseguridad Loto is a self-contained package for AppSec, SOC, DFIR, network security, and Red/Purple Team exercises. `.github/agents` and `.github/skills` are canonical; `.clinerules/agents` and `.clinerules/skills` are generated mirrors for Cline.
@@ -22,8 +22,9 @@ The project prioritizes local analysis and traceable evidence. Its instructions 
 ### Requirements
 
 - Visual Studio Code with GitHub Copilot Chat or Cline configured to use the workspace.
-- Windows PowerShell 5.1 for the included installer and validators.
-- Python, Node.js, PowerShell modules, and additional dependencies are not required for the package scripts.
+- PowerShell 7+ or Python 3.10+ (standard library only) for the portable assessment tools.
+- Windows PowerShell 5.1 remains a compatibility path for legacy installer and validator scripts.
+- Node.js, PowerShell modules, and additional dependencies are not required for the package scripts.
 
 ### Use agents with Copilot or Cline
 
@@ -109,7 +110,25 @@ For analyst collaboration, the [collaboration specification](docs/COLABORACION.m
 
 ### Import an existing result
 
-The importer does not run the tool that produced a file. It processes only the specified local file:
+The importer does not run the tool that produced a file. It processes only the specified local file. Portable correlation and dashboard helpers are available without external packages:
+
+```powershell
+python scripts\loto_assessment_core.py dashboard assessment.json --output assessment-dashboard.html
+python scripts\loto_assessment_core.py correlate assessment.json --output assessment-correlated.json
+python scripts\loto_assessment_core.py validate-refs assessment.json --output reference-validation.json --catalog .loto-local\catalogs\cve.json
+```
+
+The dashboard is a single offline HTML file: it does not open a server or load network resources. Review-state changes are exported as a new JSON download and must be validated before distribution.
+
+Initialize a workspace with an explicit governance profile:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Initialize-LotoWorkspace.ps1 -Workspace "$env:USERPROFILE\security-case" -Profile Lab
+```
+
+`Lab` is intended only for an isolated, declared CTF/lab scope: it removes interactive authorization friction while retaining audit metadata and does not authorize activity against external targets. `Production` preserves the existing authorization flow.
+
+The importer processes only the specified local file:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\New-SecurityAssessment.ps1 `
