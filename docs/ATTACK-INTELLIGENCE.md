@@ -1,75 +1,77 @@
-# Inteligencia de grupos APT y TTP MITRE ATT&CK
+[English](ATTACK-INTELLIGENCE.md) | [Español](ATTACK-INTELLIGENCE.es.md)
 
-**Clasificación de distribución:** Pública
+# APT Group and TTP Intelligence Using MITRE ATT&CK
 
-## Objetivo
+**Distribution classification:** Public
 
-El Agente Ciberseguridad Loto puede investigar grupos APT, alias, software y técnicas, y validar mapeos contra una colección oficial MITRE ATT&CK STIX 2.1. La función sirve para reportes, terminal, JSON, incidentes, hunting, reglas y ejercicios Purple Team.
+## Objective
 
-La fuente pública preferida es `mitre-attack/attack-stix-data`. El paquete no incluye una copia del dataset para evitar datos obsoletos, dependencia de red y crecimiento innecesario. Un operador autorizado puede preservar localmente el bundle de Enterprise, Mobile o ICS, registrar procedencia y fecha, calcular SHA-256 y usar los scripts offline.
+The Loto Cybersecurity Agent can investigate APT groups, aliases, software, and techniques, and validate mappings against an official MITRE ATT&CK STIX 2.1 collection. The function supports reports, terminal output, JSON, incidents, hunting, rules, and Purple Team exercises.
 
-## Flujo
+The preferred public source is `mitre-attack/attack-stix-data`. The package does not include a copy of the dataset to avoid stale data, network dependence, and unnecessary growth. An authorized operator may preserve an Enterprise, Mobile, or ICS bundle locally, record provenance and date, calculate a SHA-256 hash, and use the offline scripts.
 
-1. Obtener la colección STIX mediante una herramienta HTTPS aprobada del host o un canal corporativo.
-2. Registrar repositorio, dominio, versión o fecha, archivo, tamaño, SHA-256 y fecha de consulta.
-3. Buscar el grupo por nombre, alias o `G####`.
-4. Resolver únicamente relaciones STIX `uses` vigentes hacia técnicas `T####` o subtécnicas `T####.###`.
-5. Correlacionar cada relación con evidencia del caso; ATT&CK no prueba por sí solo la atribución.
-6. Elaborar los pasos 1 a 10 de cada TTP por separado.
-7. Validar el JSON del mapeo contra el mismo bundle y conservar el resultado.
-8. Aplicar validación defensiva, revisión humana y manifiesto antes de distribuir.
+## Workflow
 
-## Búsqueda local
+1. Obtain the STIX collection using an approved host HTTPS tool or corporate channel.
+2. Record the repository, domain, version or date, file, size, SHA-256, and consultation date.
+3. Search for the group by name, alias, or `G####`.
+4. Resolve only current STIX `uses` relationships to `T####` techniques or `T####.###` sub-techniques.
+5. Correlate each relationship with case evidence; ATT&CK by itself does not prove attribution.
+6. Produce steps 1 through 10 for each TTP separately.
+7. Validate the mapping JSON against the same bundle and retain the result.
+8. Apply defensive validation, human review, and a manifest before distribution.
+
+## Local search
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .github\skills\threat-actor-intelligence\scripts\Search-AttackStix.ps1 -BundlePath .\evidencia-publica\enterprise-attack.json -Query APT29 -ObjectType group -IncludeTechniques
 ```
 
-La salida incluye hash del bundle, objeto del grupo, aliases, estado y técnicas relacionadas. El script no consulta Internet.
+The output includes the bundle hash, group object, aliases, status, and related techniques. The script does not access the Internet.
 
-## Validación del mapeo
+## Mapping validation
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .github\skills\threat-actor-intelligence\scripts\Test-AttackMapping.ps1 -Path .\evidencia-publica\mapeo.json -BundlePath .\evidencia-publica\enterprise-attack.json
 ```
 
-El formato está documentado en `.github/skills/threat-actor-intelligence/schemas/attack-mapping.schema.json`. La validación comprueba:
+The format is documented in `.github/skills/threat-actor-intelligence/schemas/attack-mapping.schema.json`. Validation checks:
 
-- hash exacto del bundle;
-- grupo y técnica existentes y vigentes;
-- nombres e identificadores canónicos;
-- relación activa grupo → técnica;
-- tácticas declaradas;
-- evidencia no vacía;
-- estado `validated`;
-- diez pasos consecutivos y sus fases;
-- revisión humana obligatoria.
+- exact bundle hash;
+- that the group and technique exist and are current;
+- canonical names and identifiers;
+- an active group → technique relationship;
+- declared tactics;
+- non-empty evidence;
+- status `validated`;
+- ten consecutive steps and their phases;
+- mandatory human review.
 
-## Secuencia requerida por TTP
+## Required sequence for each TTP
 
-Cada técnica debe presentar exactamente esta secuencia:
+Each technique must present exactly this sequence:
 
-1. Contexto.
-2. Precondiciones.
-3. Procedimiento observado.
-4. Evidencia.
-5. Telemetría.
-6. Detección.
-7. Prevención y mitigación.
-8. Validación segura.
-9. Contención, reversa y recuperación.
-10. Resultado y riesgo residual.
+1. Context.
+2. Preconditions.
+3. Observed procedure.
+4. Evidence.
+5. Telemetry.
+6. Detection.
+7. Prevention and mitigation.
+8. Safe validation.
+9. Containment, rollback, and recovery.
+10. Outcome and residual risk.
 
-Los campos desconocidos se registran como `no determinado`; nunca se completan con suposiciones silenciosas.
+Unknown fields are recorded as `not determined`; they are never filled with silent assumptions.
 
-## Interpretación
+## Interpretation
 
-- **Objeto de grupo validado:** MITRE mantiene ese objeto en la colección consultada.
-- **Relación validada:** el bundle contiene una relación vigente `uses` entre grupo y técnica.
-- **TTP del incidente validado:** además existe evidencia del caso que sustenta el comportamiento.
-- **Atribución validada:** una fuente primaria identificable atribuye la actividad; sigue siendo una afirmación de esa fuente.
-- **Cobertura validada:** una regla o control fue probado contra telemetría real o sintética apropiada; una etiqueta ATT&CK no basta.
+- **Validated group object:** MITRE maintains that object in the collection consulted.
+- **Validated relationship:** the bundle contains a current `uses` relationship between the group and technique.
+- **Validated incident TTP:** the case evidence also supports the behavior.
+- **Validated attribution:** an identifiable primary source attributes the activity; it remains a claim of that source.
+- **Validated coverage:** a rule or control was tested against appropriate real or synthetic telemetry; an ATT&CK label alone is insufficient.
 
-## Límites
+## Limits
 
-No se permite descarga automática de repositorios, malware o PoC. No se envía evidencia interna a servicios externos. Las colecciones ATT&CK cambian y deben fecharse. Una técnica relacionada con un grupo no demuestra que se haya usado en un incidente concreto. La emulación requiere laboratorio aislado o autorización específica.
+Automatic downloading of repositories, malware, or proof-of-concept code is not permitted. Internal evidence is not sent to external services. ATT&CK collections change and must be dated. A technique associated with a group does not demonstrate use in a specific incident. Emulation requires an isolated laboratory or specific authorization.

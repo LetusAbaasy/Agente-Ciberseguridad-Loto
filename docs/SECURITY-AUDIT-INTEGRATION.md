@@ -1,51 +1,53 @@
-# Evaluación de integración: Cloudflare security-audit-skill
+[English](SECURITY-AUDIT-INTEGRATION.md) | [Español](SECURITY-AUDIT-INTEGRATION.es.md)
 
-**Clasificación de distribución:** Pública  
-**Decisión:** referencia compatible como metodología; no se incorpora ni ejecuta código de terceros.
+# Integration Assessment: Cloudflare `security-audit-skill`
 
-## Fuentes revisadas
+**Distribution classification:** Public  
+**Decision:** Compatible as a methodology reference; third-party code is neither incorporated nor executed.
 
-- Repositorio [`cloudflare/security-audit-skill`](https://github.com/cloudflare/security-audit-skill), revisado en el commit [`c1c8a8c1471069fb0e188eeaff69b8e8db6564a8`](https://github.com/cloudflare/security-audit-skill/commit/c1c8a8c1471069fb0e188eeaff69b8e8db6564a8).
-- [README del skill](https://github.com/cloudflare/security-audit-skill/blob/c1c8a8c1471069fb0e188eeaff69b8e8db6564a8/README.md), instrucciones de `security-audit`, [esquema de findings](https://github.com/cloudflare/security-audit-skill/blob/c1c8a8c1471069fb0e188eeaff69b8e8db6564a8/skills/security-audit/report-schema.json), validador del ledger de cobertura y [LICENSE MIT](https://github.com/cloudflare/security-audit-skill/blob/c1c8a8c1471069fb0e188eeaff69b8e8db6564a8/LICENSE).
-- Artículo de arquitectura de Cloudflare: [Build your own vulnerability harness](https://blog.cloudflare.com/build-your-own-vulnerability-harness/), publicado el 18 de junio de 2026.
+## Sources reviewed
 
-La revisión fue estática: se consultaron metadatos públicos, documentación, esquema, licencia y fuentes de validación del commit indicado. No se clonó ni ejecutó código externo, no se instaló el skill y no se auditó un objetivo.
+- [`cloudflare/security-audit-skill`](https://github.com/cloudflare/security-audit-skill), reviewed at commit [`c1c8a8c1471069fb0e188eeaff69b8e8db6564a8`](https://github.com/cloudflare/security-audit-skill/commit/c1c8a8c1471069fb0e188eeaff69b8e8db6564a8).
+- The skill [`README`](https://github.com/cloudflare/security-audit-skill/blob/c1c8a8c1471069fb0e188eeaff69b8e8db6564a8/README.md), `security-audit` instructions, [`findings schema`](https://github.com/cloudflare/security-audit-skill/blob/c1c8a8c1471069fb0e188eeaff69b8e8db6564a8/skills/security-audit/report-schema.json), coverage-ledger validator, and [MIT license](https://github.com/cloudflare/security-audit-skill/blob/c1c8a8c1471069fb0e188eeaff69b8e8db6564a8/LICENSE).
+- Cloudflare architecture article: [Build your own vulnerability harness](https://blog.cloudflare.com/build-your-own-vulnerability-harness/), published June 18, 2026.
 
-El repositorio incluye pruebas para sus validadores, pero no se ejecutaron localmente. GitHub Actions muestra un workflow CodeQL activo y un resultado exitoso para el commit revisado en el [run 46115527656](https://github.com/cloudflare/security-audit-skill/actions/runs/46115527656). No se encontró un workflow de pruebas para esos validadores; el resultado CodeQL no equivale a que sus tests hayan pasado.
+The review was static: public metadata, documentation, schema, license, and validation sources for the identified commit were consulted. External code was not cloned or executed, the skill was not installed, and no target was audited.
 
-## Comparación
+The repository includes tests for its validators, but they were not run locally. GitHub Actions shows an active CodeQL workflow and a successful result for the reviewed commit in [run 46115527656](https://github.com/cloudflare/security-audit-skill/actions/runs/46115527656). No test workflow was found for those validators; the CodeQL result does not mean its tests passed.
 
-| Aspecto | Agente Ciberseguridad Loto | Cloudflare security-audit-skill |
+## Comparison
+
+| Aspect | Loto Cybersecurity Agent | Cloudflare `security-audit-skill` |
 |---|---|---|
-| Enfoque | Perfiles Blue, Red, Purple, AppSec, DFIR y red; governance, autorización, expedientes y procesos defensivos. | Auditoría de código de un repositorio: reconocimiento, cobertura, hunting, validación independiente y reportes estructurados. |
-| Estado | Paquete orientado a VS Code/Copilot con plantillas, scripts locales y gates humanos; no inicia escaneos activos. | Skill de coding-agent que coordina agentes y produce ledger de cobertura y registros de hallazgos con estados diferenciados. |
-| Validación | PowerShell local, JSON/plantillas y procedimientos con revisión humana. | Validadores Node.js sin dependencias para el esquema de findings y el ledger, además de verificación independiente de candidatos. |
-| Ejecución | La instalación y validación del paquete no requieren Node ni ejecutan código objetivo. | La ejecución de builds, pruebas, procesos y fixtures objetivo exige un sandbox impuesto por el sistema operativo, sin red externa, con entorno saneado y límites de recursos/escritura. |
-| Escala | Orquestación de perfiles para tareas de ciberseguridad y procesos documentales. | El skill se centra en un repositorio; el harness del artículo añade persistencia, reanudación, cola, deduplicación y trazabilidad entre repositorios. |
+| Focus | Blue, Red, Purple, AppSec, DFIR, and network profiles; governance, authorization, records, and defensive processes. | Code audit for a repository: reconnaissance, coverage, hunting, independent validation, and structured reports. |
+| Status | Package oriented to VS Code/Copilot with templates, local scripts, and human gates; it does not initiate active scans. | Coding-agent skill that coordinates agents and produces a coverage ledger and finding logs with differentiated statuses. |
+| Validation | Local PowerShell, JSON/templates, and procedures with human review. | Dependency-free Node.js validators for the findings schema and ledger, plus independent verification of candidates. |
+| Execution | Package installation and validation do not require Node.js or execute target code. | Builds, tests, processes, and target fixtures require an OS-enforced sandbox, no external network, a sanitized environment, and resource/write limits. |
+| Scale | Profile orchestration for cybersecurity tasks and documentary processes. | The skill focuses on one repository; the article's harness adds persistence, resumption, queues, deduplication, and cross-repository traceability. |
 
-Son complementarios, no equivalentes: Cloudflare ofrece profundidad en auditoría de código y verificación de findings; Loto abarca además respuesta, gobierno operativo, documentación y perfiles especializados.
+They are complementary, not equivalent: Cloudflare offers depth in code auditing and findings verification; Loto also covers response, operational governance, documentation, and specialized profiles.
 
-## Decisión de integración
+## Integration decision
 
-No conviene copiar el repositorio completo dentro del paquete base en este momento:
+It is not advisable to copy the entire repository into the base package at this time:
 
-1. Añadiría una dependencia de Node.js y un flujo de coding-agent con subagentes, en conflicto con el objetivo actual de instalación autocontenida con Windows PowerShell 5.1.
-2. No se debe ejecutar código del objetivo sin el sandbox estricto que exige el skill. La validación local actual de Loto no implementa ni certifica esas garantías de aislamiento.
-3. Las políticas y el alcance difieren: el skill está diseñado para encontrar fallos de código; Loto mantiene aprobación, clasificación y límites para actividades del entorno de la organización.
-4. El repositorio está bajo MIT y el material original de Loto bajo Apache-2.0. Una distribución combinada debe conservar por separado los avisos y licencias correspondientes; MIT permite reutilización bajo sus términos, pero no transfiere titularidad.
+1. It would add a Node.js dependency and a coding-agent workflow with subagents, conflicting with the current goal of a self-contained Windows PowerShell 5.1 installation.
+2. Target code must not be executed without the strict sandbox required by the skill. Loto's current local validation neither implements nor certifies those isolation guarantees.
+3. Policies and scope differ: the skill is designed to find code defects; Loto maintains approval, classification, and limits for organization-environment activities.
+4. The repository is MIT licensed and Loto's original material is Apache-2.0 licensed. A combined distribution must retain applicable notices and licenses separately; MIT permits reuse under its terms but does not transfer ownership.
 
-La integración útil ahora es adoptar ideas, no importar su implementación: cobertura explícita, estados `confirmed` / `needs_validation` / `rejected`, evidencia trazable, schema-check determinista y un verificador independiente. Loto ya exige revisión humana y evidencia, pero no afirma que estos controles conviertan un análisis en auditoría exhaustiva.
+Useful integration at present is to adopt ideas, not import the implementation: explicit coverage, `confirmed` / `needs_validation` / `rejected` states, traceable evidence, deterministic schema checks, and an independent verifier. Loto already requires human review and evidence, but it does not claim that these controls convert an analysis into a comprehensive audit.
 
-## ¿Hace falta un harness?
+## Is a harness needed?
 
-No para el uso actual. El artículo recomienda empezar con un skill y añadir un harness cuando la falta de persistencia, reanudación, seguimiento de cobertura o análisis entre repositorios sea un problema demostrado. Loto aún no ejecuta auditorías autónomas recurrentes ni mantiene una flota de repositorios que necesite esa infraestructura.
+Not for current use. The article recommends starting with a skill and adding a harness when lack of persistence, resumption, coverage tracking, or cross-repository analysis becomes a demonstrated problem. Loto does not yet run recurring autonomous audits or maintain a fleet of repositories requiring that infrastructure.
 
-Reconsiderarlo solo si se solicitan auditorías repetibles de código fuente con estado durable y volumen suficiente. Antes de ejecutar una futura prueba de concepto se requerirían, como mínimo:
+Reconsider it only if repeatable source-code audits with durable state and sufficient volume are requested. Before running a future proof of concept, at minimum the following would be required:
 
-- sandbox OS-enforced verificado, con red deshabilitada, recursos limitados, entorno saneado y escritura aislada por agente;
-- ledger persistente con identificadores estables, procedencia del commit, límites de presupuesto y estados de ejecución recuperables;
-- validador determinista separado del agente que propone hallazgos y verificación independiente de cada finding confirmado;
-- separación de hallazgos confirmados, pendientes y refutados, más revisión y aprobación humanas;
-- revisión de privacidad, licencias, retención y seguridad de la base de datos de auditoría.
+- verified OS-enforced sandbox, disabled network, limited resources, sanitized environment, and write isolation per agent;
+- persistent ledger with stable identifiers, commit provenance, budget limits, and recoverable execution states;
+- deterministic validator separate from the agent proposing findings, and independent verification of each confirmed finding;
+- separation of confirmed, pending, and refuted findings, plus human review and approval;
+- privacy, licensing, retention, and audit-database security review.
 
-La recomendación es mantener el enlace como referencia metodológica y reevaluar la integración si aparece esa necesidad. No se incluye contenido de Cloudflare en este paquete.
+The recommendation is to keep the link as a methodological reference and reassess integration if that need emerges. No Cloudflare content is included in this package.

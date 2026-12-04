@@ -1,9 +1,11 @@
-# Controles para prueba activa
+[English](ACTIVE-SCAN-CONTROLS.md) | [Español](ACTIVE-SCAN-CONTROLS.es.md)
 
-**Clasificación de distribución:** Pública
+# Active Testing Controls
 
-El flujo de [`SCAN-REQUEST-PROCEDURE.md`](./SCAN-REQUEST-PROCEDURE.md) permite que el agente ejecute herramientas mediante el canal elegido, no requiere ejecución manual y no fija una allowlist documental de herramientas.
+**Distribution classification:** Public
 
-Antes de actuar verifica la autorización aplicable al objetivo, el registro reutilizable y los permisos del host. Respeta las condiciones y límites de la autorización; solicita confirmación explícita antes de cambios de configuración, instalaciones o borrados. El usuario instala las herramientas externas DFIR y proporciona sus rutas; Vagrant y VirtualBox pueden instalarse para laboratorios con confirmación. No desactives ni modifiques firewalls para facilitar la actividad. No eludas denegaciones cambiando de canal.
+The [`SCAN-REQUEST-PROCEDURE.md`](./SCAN-REQUEST-PROCEDURE.md) workflow allows the agent to execute tools through the selected channel; it does not require manual execution and does not establish a documentary allowlist of tools.
 
-El validador del registro comprueba únicamente su estructura y vigencia declarada. No acredita firma, identidad, revocación, alcance o propiedad del objetivo.
+Before acting, verify the authorization applicable to the target, the reusable record, and host permissions. Follow the authorization's conditions and limits; request explicit confirmation before configuration changes, installations, or deletions. The user installs external DFIR tools and provides their paths; Vagrant and VirtualBox may be installed for laboratories with confirmation. Do not disable or modify firewalls to facilitate the activity. Do not bypass denials by changing channels.
+
+The record validator checks only its structure and declared validity. It does not establish a signature, identity, revocation, scope, or ownership of the target.

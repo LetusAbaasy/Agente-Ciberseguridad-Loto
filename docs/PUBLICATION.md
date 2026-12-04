@@ -1,3 +1,5 @@
+[English](PUBLICATION.md) | [Español](PUBLICATION.es.md)
+
 # Public distribution and attribution
 
 **Current repository classification:** Confidencial; private use only

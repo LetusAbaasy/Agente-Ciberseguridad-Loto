@@ -1,3 +1,5 @@
+[English](CONTRIBUTING.md) | [Español](CONTRIBUTING.es.md)
+
 # Contributing
 
 Thank you for considering a contribution to Agente de Ciberseguridad Loto.

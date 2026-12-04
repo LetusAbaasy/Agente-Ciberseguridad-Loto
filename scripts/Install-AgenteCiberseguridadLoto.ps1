@@ -28,7 +28,7 @@ foreach ($name in @('.github','governance','docs','scripts')) {
         throw "Falta la carpeta del paquete: $name"
     }
 }
-foreach ($name in @('README.md','assessment.json','LICENSE','NOTICE','CITATION.cff','CONTRIBUTING.md','MANIFEST.sha256.json','.gitignore')) {
+foreach ($name in @('README.md','README.es.md','assessment.json','LICENSE','NOTICE','CITATION.cff','CONTRIBUTING.md','CONTRIBUTING.es.md','MANIFEST.sha256.json','.gitignore')) {
     if (-not (Test-Path -LiteralPath (Join-Path $packageRoot $name) -PathType Leaf)) {
         throw "Falta el archivo del paquete: $name"
     }
@@ -57,7 +57,7 @@ foreach ($name in @('.github','governance','docs','scripts')) {
         if (-not $item.PSIsContainer) { $packageFiles.Add($item) }
     }
 }
-foreach ($name in @('README.md','assessment.json','LICENSE','NOTICE','CITATION.cff','CONTRIBUTING.md','MANIFEST.sha256.json','.gitignore')) {
+foreach ($name in @('README.md','README.es.md','assessment.json','LICENSE','NOTICE','CITATION.cff','CONTRIBUTING.md','CONTRIBUTING.es.md','MANIFEST.sha256.json','.gitignore')) {
     $item = Get-Item -LiteralPath (Join-Path $packageRoot $name) -Force
     Assert-SafeItem -Item $item
     $packageFiles.Add($item)

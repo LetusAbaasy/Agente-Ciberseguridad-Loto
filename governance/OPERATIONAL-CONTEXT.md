@@ -1,20 +1,22 @@
-# Contexto operativo Agente Ciberseguridad Loto
+[English](OPERATIONAL-CONTEXT.md) | [Español](OPERATIONAL-CONTEXT.es.md)
 
-**Clasificación de distribución:** Pública
+# Operational Context for the Loto Cybersecurity Agent
 
-Antes de preparar o ejecutar cualquier prueba, documentar una matriz inequívoca de origen a target.
+**Distribution classification:** Public
 
-| Campo | Valor requerido |
+Before preparing or executing a test, document an unambiguous source-to-target matrix.
+
+| Field | Required value |
 |---|---|
-| Origen | Equipo, VM, WSL o contenedor exacto; propietario e identificador |
-| Target | Activo exacto, entorno, propietario, hostname e IP aprobados |
-| Ruta | Interfaces, NAT, VPN, proxy, DNS y controles intermedios |
-| Acción | Valor exacto aprobado y técnica asociada |
-| Herramienta | Producto, versión, hash o procedencia aprobada |
-| Ventana | Inicio, fin y zona horaria |
-| Límites | Tasa, concurrencia, presupuesto, duración y volumen |
-| Telemetría | Logs, SIEM/EDR/WAF/NGFW y responsable que observa |
-| Parada | Criterios, autoridad, canal y estado seguro |
-| Reversa | Respaldo, pasos, responsable y comprobación |
+| Source | Exact workstation, VM, WSL instance, or container; owner and identifier |
+| Target | Exact approved asset, environment, owner, hostname, and IP address |
+| Route | Interfaces, NAT, VPN, proxy, DNS, and intermediate controls |
+| Action | Exact approved value and associated technique |
+| Tool | Product, approved version, hash, or provenance |
+| Window | Start, end, and time zone |
+| Limits | Rate, concurrency, budget, duration, and volume |
+| Telemetry | Logs, SIEM/EDR/WAF/NGFW, and person responsible for monitoring |
+| Stop | Criteria, authority, channel, and safe state |
+| Rollback | Backup, steps, responsible person, and verification |
 
-No se debe cruzar de Windows a WSL, VM o contenedor, ni cambiar interfaz, IP, NAT, proxy, DNS o destino, sin actualizar y volver a aprobar la matriz. Producción exige aprobación explícita adicional. Ante discrepancias, detener y preservar el estado y los registros.
+Do not move from Windows to WSL, VM, or container, or change an interface, IP, NAT, proxy, DNS, or destination, without updating and reapproving the matrix. Production requires additional explicit approval. In case of discrepancies, stop and preserve the state and records.

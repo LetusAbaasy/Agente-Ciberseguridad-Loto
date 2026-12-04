@@ -1,148 +1,150 @@
-# Informe de auditoría del Agente Ciberseguridad Loto
+[English](AUDIT-REPORT.md) | [Español](AUDIT-REPORT.es.md)
 
-**Clasificación del informe histórico:** Pública; el proyecto actual es Confidencial y privado.  
-**Alcance:** referencia local `.github` en modo solo lectura y paquete `Agente-Ciberseguridad-Loto`.  
-**Método:** inventario, comparación de hashes, revisión de referencias, minimización, sustitución de dependencias y validación offline.  
-**Consulta pública de esta actualización:** se verificó mediante herramientas seguras del host la organización `mitre-attack` y los repositorios `attack-stix-data` y `attack-data-model`; no se descargó ni incorporó la colección STIX.
+# Loto Cybersecurity Agent Audit Report
 
-> Este informe registra auditorías anteriores. El proyecto privado actual incluye Mindmaps de terceros con autorización de copia privada declarada por el operador, índices y observaciones Kali. Las afirmaciones y recuentos siguientes describen el estado anterior, no una aprobación de publicación actual. Véanse [LIMITATIONS.md](LIMITATIONS.md) y [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+**Historical report classification:** Public; the current project is Confidential and private.  
+**Scope:** local `.github` reference in read-only mode and `Agente-Ciberseguridad-Loto` package.  
+**Method:** inventory, hash comparison, reference review, minimization, dependency substitution, and offline validation.  
+**Public lookup for this update:** the `mitre-attack` organization and `attack-stix-data` and `attack-data-model` repositories were verified using safe host tools; the STIX collection was neither downloaded nor incorporated.
 
-## Estado actual del proyecto
+> This report records previous audits. The current private project includes third-party Mindmaps with the operator's declared authorization for private copying, indexes, and Kali observations. The statements and counts below describe the previous state, not approval for current publication. See [LIMITATIONS.md](LIMITATIONS.md) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
-El estado actual, distinto de las verificaciones históricas enumeradas abajo, contiene 10 perfiles y 17 habilidades. Incluye importadores adicionales, perfiles GRC/CTI/CloudSec, habilidades Cloud/Active Directory/Cumplimiento, diagnóstico e inventario, traspasos, respaldo portátil, comparación histórica, inteligencia local y puente WSL preparado.
+## Current project state
 
-La carga real en VS Code/Copilot, la integración completa del hook, la ejecución automática de adaptadores de escaneo, las descargas recurrentes reales y la portabilidad Linux/macOS no están aprobadas ni verificadas por las afirmaciones de este informe. Consulte [README.md](../README.md), [VALIDATION.md](VALIDATION.md) y [LIMITATIONS.md](LIMITATIONS.md) para el estado operativo vigente.
+The current state, distinct from the historical checks listed below, contains 10 profiles and 17 skills. It includes additional importers, GRC/CTI/CloudSec profiles, Cloud/Active Directory/compliance skills, diagnostics and inventory, handoffs, portable backup, historical comparison, local intelligence, and a prepared WSL bridge.
 
-## Actualización del proyecto privado
+Actual loading in VS Code/Copilot, complete hook integration, automatic execution of scan adapters, recurring real downloads, and Linux/macOS portability are not approved or verified by this report. Consult [VALIDATION.md](VALIDATION.md) and [LIMITATIONS.md](LIMITATIONS.md) for the current operational state.
 
-- Se incorporaron 505 archivos Mindmap autorizados para copia privada, sin el historial Git de origen. Se contrastaron sus SHA-256 con los originales.
-- La habilidad `mindmap-knowledge` incluye un índice portable de la colección, 52 fichas y dos instantáneas de 159 referencias WSL cada una. Los índices se verifican contra sus fuentes locales.
-- La extracción OCR de Mindmaps conserva 3.753 fragmentos de 425 fuentes; tres archivos sin extensión se registraron como no compatibles. Se migró desde un índice antiguo sin hashes: la línea base comprueba cambios posteriores, pero no garantiza correspondencia histórica del OCR; es necesario revisar los originales.
-- La validación estructural local comprobó 104 PDF con pypdf y 317 imágenes con Pillow. Tres imágenes adicionales excedieron el límite de píxeles de Pillow; se verificaron sus bloques y CRC PNG sin decodificarlas. Otras seis generaron advertencias por tamaño. Estas pruebas no son una revisión visual ni una garantía de ausencia de contenido malicioso.
-- `wsl-operations` proporciona una alternativa cuando el MCP no expone una capacidad, sin permitir eludir denegaciones ni las puertas de governance. En esa revisión histórica, los siete agentes la referenciaban.
-- La instalación y la carga efectiva en un host Copilot, los derechos de distribución distintos del uso privado declarado y la vigencia de las observaciones WSL requieren revisión humana.
+## Private-project update
 
-## Estado histórico de preparación pública
+- 505 Mindmap files authorized for private copying were incorporated, excluding the original Git history. Their SHA-256 hashes were compared with the originals.
+- The `mindmap-knowledge` skill includes a portable collection index, 52 cards, and two snapshots of 159 WSL references each. Indexes are verified against their local sources.
+- OCR extraction preserves 3,753 fragments from 425 sources; three extensionless files were recorded as unsupported. It was migrated from an older index without hashes: the baseline detects later changes but does not guarantee historical OCR correspondence; originals must be reviewed.
+- Local structural validation checked 104 PDF files with pypdf and 317 images with Pillow. Three additional images exceeded Pillow's pixel limit; their blocks and PNG CRCs were verified without decoding. Six others generated size warnings. These tests are neither visual review nor proof of absence of malicious content.
+- `wsl-operations` provides an alternative when MCP does not expose a capability, without bypassing denials or governance gates. In that historical review, seven agents referenced it.
+- Installation and effective loading on a Copilot host, distribution rights beyond declared private use, and validity of WSL observations require human review.
 
-El paquete fuente se prepara para distribución Pública bajo Apache-2.0. `NOTICE`, `CITATION.cff` y `docs/PUBLICATION.md` atribuyen el material original a Sergio Martinez (`@LetusAbaasy`) y enlazan el repositorio. Esa licencia solo cubre material original con derechos verificables; no convierte avisos o agradecimientos en permiso para redistribuir material ajeno.
+## Historical public-preparation state
 
-En esa revisión, la colección local Mindmap no mostró una licencia verificable y se excluyeron sus archivos y metadatos del paquete público previsto. La copia privada actual se rige por la autorización declarada y las limitaciones indicadas al inicio de este informe.
+The source package is prepared for Public distribution under Apache-2.0. `NOTICE`, `CITATION.cff`, and `docs/PUBLICATION.md` attribute original material to Sergio Martinez (`@LetusAbaasy`) and link the repository. That license covers only original material with verifiable rights; it does not turn notices or acknowledgments into permission to redistribute third-party material.
 
-Los expedientes producidos con las plantillas deben clasificarse por su contenido y pueden ser Confidenciales o Restringidos. Que el repositorio fuente sea Público no reduce los controles sobre esos expedientes.
+In that review, the local Mindmap collection had no verifiable license, so its files and metadata were excluded from the planned public package. The current private copy is governed by the operator's declared authorization and the limitations stated at the beginning of this report.
 
-La comparación con Cloudflare `security-audit-skill` está registrada en [`SECURITY-AUDIT-INTEGRATION.md`](SECURITY-AUDIT-INTEGRATION.md). Es complementario para auditorías profundas de código, pero no se importa: añade Node.js y requiere un sandbox del sistema operativo que este paquete no proporciona. El harness persistente no es necesario para el flujo actual.
+Records produced using templates must be classified according to their content and may be Confidential or Restricted. Source-repository Public status does not reduce controls over those records.
 
-## Resumen de auditoría histórica
+The comparison with Cloudflare `security-audit-skill` is recorded in [`SECURITY-AUDIT-INTEGRATION.md`](SECURITY-AUDIT-INTEGRATION.md). It is complementary for deep code audits but was not imported: it adds Node.js and requires an operating-system sandbox that this package does not provide. The persistent harness is unnecessary for the current workflow.
 
-La auditoría inicial registró siete agentes y siete habilidades. El addendum del 2026-11-26 documenta una octava habilidad referenciada. Se añadió inteligencia de grupos APT y TTP con validación contra MITRE ATT&CK STIX, esquema de diez pasos por técnica y scripts offline sin incorporar un dataset obsoleto. Se reemplazaron dependencias de Python, Node, navegador, feeds remotos y rutas fuera del paquete por scripts PowerShell 5.1, fuentes locales y rutas relativas. Además, se incorporó una acta general numerada, un ejemplo especializado OWASP ZAP sintético y siete plantillas OOXML del ciclo controlado, governance local y validadores offline. La última ampliación versiona el assessment como 1.1 y estructura todos los campos de identificación, riesgo, activo, reproducción, explotación, remediación y gobernanza por hallazgo. La observación de que Copilot era el único host compatible corresponde a esa auditoría histórica: el commit `5ab6c29` añadió después archivos para Cline. El propietario reporta haber probado manualmente Cline con LM Studio, Hugging Face y Nemotron 3 Nano 4B; esa prueba no valida automáticamente hooks ni controles de privacidad. Microsoft Word no se requiere para validar los DOCX.
+## Historical audit summary
 
-## Hallazgos y tratamiento
+The initial audit recorded seven agents and seven skills. The 2026-11-26 addendum documents an eighth referenced skill. APT group and TTP intelligence was added with validation against MITRE ATT&CK STIX, a ten-step schema per technique, and offline scripts without incorporating an obsolete dataset. Python, Node, browser, remote-feed, and out-of-package-path dependencies were replaced with PowerShell 5.1 scripts, local sources, and relative paths. It also added a numbered general authorization record, a synthetic OWASP ZAP specialist example, seven OOXML templates for the controlled cycle, local governance, and offline validators. The latest expansion versions the assessment as 1.1 and structures every finding identification, risk, asset, reproduction, exploitation, remediation, and governance field. The observation that Copilot was the only compatible host corresponds to that historical audit: commit `5ab6c29` later added Cline files. The owner reports manually testing Cline with LM Studio, Hugging Face, and Nemotron 3 Nano 4B; that test does not automatically validate hooks or privacy controls. Microsoft Word is not required to validate DOCX files.
 
-| ID | Severidad | Hecho | Tratamiento |
+## Findings and treatment
+
+| ID | Severity | Fact | Treatment |
 |---|---:|---|---|
-| LOTO-001 | Media | El canvas original importa un SDK Node sin manifiesto reproducible ni versión fijada. | Excluido; no es necesario para los siete agentes. |
-| LOTO-002 | Media | El material Mindmap local no declaraba una licencia verificable. | En preparación para publicación se excluyeron los archivos y metadatos derivados; se conservaron controles operativos originales y una generación de inventario local opcional. |
-| LOTO-003 | Media | Instalación y validación requerían Python; la exportación PDF requería navegador. | Reemplazados por scripts Windows PowerShell 5.1; se añadió exportación PDF local sin navegador, Office ni conversor externo. |
-| LOTO-004 | Media | La habilidad de vulnerabilidades requiere fuentes actuales, pero el modo exclusivamente local impedía validar datos ausentes del paquete. | Implementada resolución escalonada local → documentación empaquetada → fuente Pública externa; limita egress a identificadores Públicos mediante HTTPS y falla cerrado sin evidencia primaria. |
-| LOTO-005 | Baja | El assessment y documentación contenían rutas absolutas del equipo de origen. | Convertidos a identificadores `local:` y rutas relativas internas. |
-| LOTO-006 | Baja | No existía instalador sin sobrescritura predeterminada. | Añadido preflight de conflictos, `-WhatIf` y `-Force` explícito. |
-| LOTO-007 | Informativa | Plantillas de skills contienen marcadores didácticos. | El validador los detecta y clasifica como advertencias intencionales. |
-| LOTO-008 | Alta | Faltaba un ciclo documental completo para solicitud, alcance, ejecución, evidencia, hallazgos y cierre. | Se añadieron siete plantillas Word, índice y matriz de uso. |
-| LOTO-009 | Alta | Un DOCX podía confundirse con autorización suficiente para una prueba activa. | Se exige adicionalmente `scan-request.template.yml`, registro local y puertas governance; solo `nmap-tcp-connect-version` y `httpx-probe` están inicialmente habilitados. |
-| LOTO-010 | Media | No había validación DOCX sin Office. | Se añadió validación ZIP/OOXML, XML, ausencia de macros y campos mínimos con PowerShell/.NET local. |
-| LOTO-011 | Media | La referencia local `.github` no contenía el YAML/governance esperado. | Se creó una versión package-native mínima; su adopción como fuente canónica queda pendiente de decisión humana. |
-| LOTO-012 | Alta | El agente mencionaba ATT&CK, pero no podía buscar grupos APT, comprobar relaciones grupo → técnica ni exigir una secuencia uniforme por TTP. | Se añadió `threat-actor-intelligence`, esquema JSON, buscador STIX local, validador de mapeos y Paso 1 a Paso 10 por cada técnica en reportes, terminal, hunting, incidentes y ejercicios. |
-| LOTO-013 | Media | Los agentes no contaban con una capa común para diagramas, mapas mentales, gráficos o analítica comportamental agregada. | Se añadió `data-visualization`, plantillas Mermaid, esquema JSON, generador SVG local para cinco formatos y controles de privacidad, calidad y trazabilidad. |
-| LOTO-014 | Informativa | El análisis de auditoría de código no dispone de un ledger persistente propio ni de validación independiente estructurada para findings. | Se evaluó Cloudflare `security-audit-skill`; se documentaron compatibilidad, límites y motivos para mantenerlo como referencia opcional, sin importar código o cambiar dependencias. |
-| LOTO-015 | Media | El esquema y el informe de hallazgos no estructuraban CAPEC, SSVC, ATT&CK por hallazgo, ajuste de severidad, contexto completo del activo, explotación ni campos de gobernanza. | Se migró el assessment a 1.1 con bloques obligatorios, valores desconocidos justificados, validación de referencias y pruebas negativas; el informe Word ahora contiene todas las secciones solicitadas. |
+| LOTO-001 | Medium | The original canvas imports a Node SDK without a reproducible manifest or pinned version. | Excluded; unnecessary for the seven agents. |
+| LOTO-002 | Medium | The local Mindmap material did not declare a verifiable license. | Excluded files and derived metadata during public-preparation work; retained original operational controls and optional local inventory generation. |
+| LOTO-003 | Medium | Installation and validation required Python; PDF export required a browser. | Replaced with Windows PowerShell 5.1 scripts; added local PDF export without browser, Office, or external converter. |
+| LOTO-004 | Medium | Vulnerability intelligence requires current sources, but exclusively local mode could not validate package-absent data. | Implemented staged resolution: local → packaged documentation → external Public source; limited egress to Public identifiers over HTTPS and failed closed without primary evidence. |
+| LOTO-005 | Low | Assessment and documentation contained absolute paths from the source machine. | Converted to `local:` identifiers and internal relative paths. |
+| LOTO-006 | Low | No installer existed without a default-overwrite behavior. | Added conflict preflight, `-WhatIf`, and explicit `-Force`. |
+| LOTO-007 | Informational | Skill templates contain instructional placeholders. | Validator detects and classifies them as intentional warnings. |
+| LOTO-008 | High | No complete documentary cycle existed for request, scope, execution, evidence, findings, and closure. | Added seven Word templates, index, and usage matrix. |
+| LOTO-009 | High | A DOCX could be mistaken for sufficient authorization for an active test. | Added `scan-request.template.yml`, local record, and governance gates; only `nmap-tcp-connect-version` and `httpx-probe` are initially enabled. |
+| LOTO-010 | Medium | No DOCX validation existed without Office. | Added ZIP/OOXML, XML, macro-absence, and minimum-field validation with local PowerShell/.NET. |
+| LOTO-011 | Medium | The local `.github` reference lacked the expected YAML/governance. | Created a minimal package-native version; its adoption as canonical source awaits human decision. |
+| LOTO-012 | High | The agent mentioned ATT&CK but could not search APT groups, verify group → technique relationships, or require uniform TTP sequences. | Added `threat-actor-intelligence`, JSON schema, local STIX search, mapping validator, and steps 1–10 for every technique in reports, terminal, hunting, incidents, and exercises. |
+| LOTO-013 | Medium | Agents lacked a common layer for diagrams, mind maps, charts, or aggregated behavioral analytics. | Added `data-visualization`, Mermaid templates, JSON schema, local SVG generator for five formats, and privacy, quality, and traceability controls. |
+| LOTO-014 | Informational | Code-audit analysis lacked a persistent ledger and structured independent findings validation. | Assessed Cloudflare `security-audit-skill`; documented compatibility, limits, and reasons to retain it as an optional reference without importing code or changing dependencies. |
+| LOTO-015 | Medium | The findings schema and report did not structure CAPEC, SSVC, per-finding ATT&CK, severity adjustment, complete asset context, exploitation, or governance fields. | Migrated assessment to 1.1 with mandatory blocks, justified unknown values, reference validation, and negative tests; the Word report now contains all requested sections. |
 
-## Componentes del paquete histórico
+## Historical package components
 
-- 7 definiciones bajo `.github/agents`.
-- 11 habilidades bajo `.github/skills`, incluidas tres habilidades SOC de triage, desofuscación estática y revisión especialista.
-- esquema de assessment, esquema ATT&CK y controles operativos originales. No se distribuyen catálogos ni inventarios Mindmap sin permiso verificable.
-- scripts PowerShell para instalación, generación OOXML, exportación PDF, visualizaciones SVG, validación de paquete/assessment/reglas/DOCX/governance/SOC, manifiesto y generación de inventario local.
-- README, INSTALL, VALIDATION, LIMITATIONS, AUDIT-REPORT, índice de plantillas, assessment y manifiesto.
-- El acta de autorización modernizada, un ejemplo OWASP ZAP sintético y 7 plantillas DOCX OOXML nuevas.
-- plantilla `scan-request.template.yml` y cuatro documentos governance.
-- licencia, avisos, cita sugerida, guía de publicación y evaluación de integración con Cloudflare.
-- generador OOXML y validadores DOCX/governance PowerShell.
+- 7 definitions under `.github/agents`.
+- 11 skills under `.github/skills`, including three SOC triage, static deobfuscation, and specialist-review skills.
+- Assessment schema, ATT&CK schema, and original operational controls. Mindmap catalogs and inventories are not distributed without verifiable permission.
+- PowerShell scripts for installation, OOXML generation, PDF export, SVG visualizations, package/assessment/rules/DOCX/governance/SOC validation, manifesting, and local inventory generation.
+- README, INSTALL, VALIDATION, LIMITATIONS, AUDIT-REPORT, template index, assessment, and manifest.
+- Modernized authorization record, synthetic OWASP ZAP example, and 7 new OOXML DOCX templates.
+- `scan-request.template.yml` template and four governance documents.
+- License, notices, citation, publication guide, and Cloudflare integration assessment.
+- OOXML generator and DOCX/governance PowerShell validators.
 
-El inventario exacto, tamaño y SHA-256 se encuentra en `MANIFEST.sha256.json`.
+The exact inventory, size, and SHA-256 values are in `MANIFEST.sha256.json`.
 
-## Verificación histórica del paquete Público
+## Historical verification of the Public package
 
-Validado con Windows PowerShell 5.1.26100.9818:
+Validated with Windows PowerShell 5.1.26100.9818:
 
-- `Test-Package.ps1`: `validated`; 7 agentes, 11 habilidades, 74 archivos, 21 scripts PowerShell, 0 archivos Python/Node y 0 errores. Las advertencias restantes son marcadores didácticos documentados de `SKILL.md`.
-- `Test-Assessment.ps1`: `validated`, sin errores ni advertencias.
-- El paquete ejecutó y validó `Test-Governance.ps1`, `Test-MindmapKnowledge.ps1`, `Test-Docx.ps1`, `Test-PdfExport.ps1`, `Test-Visualization.ps1` y `Test-SocTriage.ps1`.
-- `Update-Manifest.ps1`: el SHA-256 se verificó para 73 archivos del árbol de trabajo; clasificación `Pública`, revisión humana requerida, sin rutas `.git` ni metadatos Mindmap derivados.
-- El parser de Windows PowerShell 5.1 aceptó los 21 scripts.
-- Se añadió un workflow de GitHub Actions para ejecutar la validación en Windows PowerShell; no se ha ejecutado remotamente desde este árbol local.
-- La revisión Cloudflare fue estática y fijada a un commit. GitHub reportó CodeQL exitoso para ese commit, pero no se ejecutaron los tests Node del proyecto externo.
+- `Test-Package.ps1`: `validated`; 7 agents, 11 skills, 74 files, 21 PowerShell scripts, 0 Python/Node files, and 0 errors. Remaining warnings are documented instructional markers in `SKILL.md`.
+- `Test-Assessment.ps1`: `validated`, with no errors or warnings.
+- The package ran and validated `Test-Governance.ps1`, `Test-MindmapKnowledge.ps1`, `Test-Docx.ps1`, `Test-PdfExport.ps1`, `Test-Visualization.ps1`, and `Test-SocTriage.ps1`.
+- `Update-Manifest.ps1`: SHA-256 verified for 73 working-tree files; `Pública` classification, human review required, no `.git` paths or derived Mindmap metadata.
+- Windows PowerShell 5.1 parser accepted all 21 scripts.
+- A GitHub Actions workflow was added to run validation on Windows PowerShell; it was not run remotely from this local tree.
+- The Cloudflare review was static and pinned to a commit. GitHub reported successful CodeQL for that commit, but the external project's Node.js tests were not executed.
 
-El esquema 1.1 exige por hallazgo identificadores CVE/CWE/OWASP/CAPEC, CVSS/EPSS/KEV, SSVC, activo y controles, ATT&CK, análisis y evidencia, inteligencia de exploit, alcance y falsos positivos, riesgo inherente/ajustado/residual, remediación y retest, owner/SLA/estado/ticket, cumplimiento y trazabilidad. Los valores que no pueden afirmarse se registran con estado y justificación; no se rellenan con datos ficticios.
+The 1.1 schema requires for each finding CVE/CWE/OWASP/CAPEC identifiers, CVSS/EPSS/KEV, SSVC, asset and controls, ATT&CK, analysis and evidence, exploit intelligence, scope and false positives, inherent/adjusted/residual risk, remediation and retest, owner/SLA/status/ticket, compliance, and traceability. Assertions that cannot be made are recorded with status and justification; they are not populated with fictional data.
 
-La carga real en VS Code/Copilot, la revisión visual de los DOCX y la inspección humana del historial Git y de los releases antes de publicar siguen pendientes.
+Actual loading in VS Code/Copilot, visual DOCX review, and human inspection of Git history and releases before publication remain pending.
 
-## Exclusiones justificadas en el paquete histórico
+## Justified exclusions in the historical package
 
-- Dependencia Node/SDK de la extensión experimental: excluida del paquete autocontenido.
-- scripts Python: runtime adicional innecesario.
-- renderizado HTML/CSS y contenido remoto: se excluyen navegador, Office y conversores externos; el renderizador nativo incluido produce un PDF moderno desde Markdown, sin ejecutar HTML ni cargar recursos externos.
-- colección STIX ATT&CK persistente: se excluye para evitar datos obsoletos y mantener portabilidad; el operador puede suministrar un bundle oficial fechado y hasheado.
-- archivos y metadatos Mindmap: se excluyen por falta de una licencia verificable.
-- cualquier dato personal, secreto, evidencia, archivo general o contenido Restringido: fuera de alcance y no copiado.
+- Experimental extension Node/SDK dependency: excluded from the self-contained package.
+- Python scripts: unnecessary additional runtime.
+- HTML/CSS rendering and remote content: browser, Office, and external converters excluded; the included native renderer produces a modern PDF from Markdown without executing HTML or loading external resources.
+- Persistent ATT&CK STIX collection: excluded to avoid stale data and preserve portability; the operator may supply a dated and hashed official bundle.
+- Mindmap files and metadata: excluded due to lack of a verifiable license.
+- Personal data, secrets, evidence, general files, or Restricted content: out of scope and not copied.
 
-## Validación histórica del paquete anterior
+## Historical validation of the previous package
 
-Los resultados que siguen documentan un estado previo y no representan la validación del proyecto privado actual. Usa el flujo vigente de [`VALIDATION.md`](VALIDATION.md) y el workflow de GitHub Actions para comprobar el estado de cada cambio.
+The following results document a prior state and do not represent validation of the current private project. Use the current [`VALIDATION.md`](VALIDATION.md) workflow and GitHub Actions workflow to check each change.
 
-- análisis sintáctico: 17 scripts PowerShell sin errores;
-- exportación PDF: PDF 1.4 multipágina, encabezado corporativo, clasificación, jerarquía tipográfica, listas, citas, tablas, bloques de código, acentos, pie, `startxref` y SHA-256 validados sin dependencias externas;
-- visualización: barras, líneas, circular, mapa de calor y embudo SVG validados; XML seguro, clasificación, fuente, ausencia de recursos externos, hash y prueba negativa de matriz inconsistente;
-- assessment: validado sin errores;
-- catálogo e inventario Mindmap: se probaron localmente y se excluyeron del paquete público de aquel estado por falta de una licencia verificable;
-- instalador: 28 archivos copiados a destino temporal, incluidos los componentes PDF y la habilidad completa de visualización dentro de `.github`;
-- conflicto: segunda instalación sin `-Force` terminó con error y no cambió el recuento;
-- validador de paquete: 7 agentes, 7 habilidades, 0 archivos Python, 0 archivos Node y 0 errores;
-- inteligencia ATT&CK: bundle oficial Enterprise ATT&CK de 55.277.605 bytes y SHA-256 `539A843A7B53ED9749740B2123DDDAE3726B1A4831841C32ACA740B011B910B5`; búsqueda de APT29/G0016 recuperó 66 técnicas; mapeo G0016 → T1003.002 con diez pasos validado; prueba negativa falló cerrado;
-- 10 DOCX: estructura ZIP/OOXML y XML principal verificados; 7 plantillas nuevas con campos mínimos y sin macros;
-- 2 copias exactas: SHA-256 coincidente con sus originales externos al momento de copia;
-- governance: nombre YAML exacto, archivos y claves mínimas verificados;
-- manifiesto: creado y verificado después de cerrar los cambios.
+- Syntax analysis: 17 PowerShell scripts with no errors.
+- PDF export: multipage PDF 1.4, corporate header, classification, typographic hierarchy, lists, quotes, tables, code blocks, accents, footer, `startxref`, and SHA-256 validated without external dependencies.
+- Visualization: SVG bar, line, pie, heatmap, and funnel validated; safe XML, classification, source, absence of external resources, hash, and negative inconsistent-heatmap test.
+- Assessment: validated with no errors.
+- Mindmap catalog and inventory: locally tested and excluded from the Public package of that state due to lack of verifiable license.
+- Installer: 28 files copied to a temporary destination, including PDF components and complete visualization skill under `.github`.
+- Conflict: second installation without `-Force` failed and left the count unchanged.
+- Package validator: 7 agents, 7 skills, 0 Python files, 0 Node.js files, 0 errors.
+- ATT&CK intelligence: 55,277,605-byte official Enterprise ATT&CK bundle and SHA-256 `539A843A7B53ED9749740B2123DDDAE3726B1A4831841C32ACA740B011B910B5`; APT29/G0016 search returned 66 techniques; G0016 → T1003.002 ten-step mapping validated; negative test failed closed.
+- 10 DOCX: ZIP/OOXML and main XML verified; 7 new templates with minimum fields and no macros.
+- 2 exact copies: SHA-256 matched external originals at copy time.
+- Governance: exact YAML name, files, and minimum keys verified.
+- Manifest: created and verified after changes were finalized.
 
-La prueba funcional en VS Code/Copilot, la revisión visual en Microsoft Word y la aprobación de la fuente canónica de governance quedan pendientes del equipo destino.
+Functional testing in VS Code/Copilot, visual review in Microsoft Word, and approval of the canonical governance source remain pending with the target team.
 
-## Confianza y riesgo residual
+## Confidence and residual risk
 
-- **Alta:** inventario, rutas relativas, JSON, scripts PowerShell, enlaces y hashes.
-- **Media:** comportamiento del instalador en entornos Windows corporativos con políticas particulares.
-- **No validada localmente:** carga de los agentes en la versión corporativa de Copilot.
+- **High:** inventory, relative paths, JSON, PowerShell scripts, links, and hashes.
+- **Medium:** installer behavior in corporate Windows environments with specific policies.
+- **Not locally validated:** loading agents in the corporate Copilot version.
 
-La revisión de cada release Público, la sobrescritura, el uso productivo, las pruebas activas y la aceptación de riesgo requieren decisión humana.
+Review of every Public release, overwrite behavior, production use, active tests, and risk acceptance require human decision.
 
-## Addendum: conocimiento operativo de HexStrike
+## Addendum: HexStrike operational knowledge
 
-**Fecha:** 2026-11-26  
-**Clasificación:** Pública  
-**Fuente pública consultada:** `0x4m4/hexstrike-ai`, v6.0, commit `d689933ff579d839c676c82b231f8e98326c5f04`; revisión estática de README, cliente MCP, servidor Flask y dependencias.
-**Confianza:** Alta para el comportamiento visible en ese commit; exposición, configuración y versión del runtime no determinadas por la revisión de código.
+**Date:** 2026-11-26  
+**Classification:** Public  
+**Public source consulted:** `0x4m4/hexstrike-ai`, v6.0, commit `d689933ff579d839c676c82b231f8e98326c5f04`; static review of README, MCP client, Flask server, and dependencies.  
+**Confidence:** High for behavior visible in that commit; exposure, configuration, and runtime version were not determined by code review.
 
-- Se añadió la octava habilidad `.github/skills/hexstrike-operations/SKILL.md` para arquitectura, uso MCP, API REST, interpretación de salud, discrepancias entre upstream y runtime, despliegue e implementación segura.
-- Agente Ciberseguridad Loto, Red Team y AppSec la referencian para tareas relacionadas con HexStrike.
-- La habilidad registra como hechos del snapshot el bind de Flask a `0.0.0.0`, el endpoint de comando genérico ejecutado con `shell=True`, funciones de ejecución Python y gestión de archivos/procesos, y la ausencia de middleware de autenticación observado en los archivos revisados. La exposición de una instancia real no se verificó; el impacto depende de su red y configuración.
-- La governance de este paquete continúa deshabilitando HexStrike para acciones activas. La habilidad no habilita scans ni sustituye autorización humana.
-- `Test-Package.ps1` detecta `ReparsePoint` y no se debilita la política del validador para ignorar enlaces.
-- Una copia local hidratada del paquete pasó `Test-Package.ps1`: 7 agentes, 8 habilidades, 64 archivos, cero errores; solo quedaron advertencias de marcadores didácticos ya previstos en otras habilidades. El manifiesto de esa copia se verificó y, tras copiarlo al paquete OneDrive, una comparación directa de tamaño y SHA-256 confirmó 63/63 archivos. La ejecución oficial del validador directamente sobre la carpeta OneDrive continúa limitada por sus atributos `ReparsePoint`.
+- Added the eighth skill `.github/skills/hexstrike-operations/SKILL.md` for architecture, MCP use, REST API, health interpretation, upstream/runtime discrepancies, deployment, and safe implementation.
+- Loto, Red Team, and AppSec reference it for HexStrike-related tasks.
+- The skill records snapshot facts: Flask bound to `0.0.0.0`, generic command endpoint executed with `shell=True`, Python execution and file/process-management functions, and absence of authentication middleware in reviewed files. Exposure of a real instance was not verified; impact depends on network and configuration.
+- This package's governance continues to disable HexStrike for active actions. The skill does not enable scans or replace human authorization.
+- `Test-Package.ps1` detects `ReparsePoint` and the validator policy is not weakened to ignore links.
+- A hydrated local package copy passed `Test-Package.ps1`: 7 agents, 8 skills, 64 files, zero errors; only expected instructional-marker warnings remained. The copy's manifest was verified, and after copying it to the OneDrive package, direct size/SHA-256 comparison confirmed 63/63 files. Official validator execution directly on the OneDrive folder remains limited by `ReparsePoint` attributes.
 
-## Addendum histórico: SOC Triage y análisis estático seguro
+## Historical addendum: SOC triage and safe static analysis
 
-- Se integraron `soc-incident-triage`, `safe-threat-deobfuscation` y `soc-specialist-committee` como skills locales. El coordinador y Blue Team los enrutan por tipo de solicitud; DFIR usa el análisis estático únicamente sobre copias autorizadas.
-- Las utilidades `Extract-StaticIndicators.ps1` y `Measure-SocSeverity.ps1` son PowerShell 5.1 local: análisis estático limitado a texto inerte y puntaje de apoyo con siete factores ponderados. No ejecutan muestras, consultan red ni emiten el contenido decodificado.
-- Se agregaron pruebas SOC de transformaciones y extracción de indicadores, límites, entrada malformada y las cinco bandas del puntaje; las perspectivas del comité no se presentan como participación real de especialistas y no sustituyen decisiones humanas.
-- El coordinador exige el orden desofuscación estática → triage → comité para casos completos con contenido sospechoso; `Test-Package.ps1` valida las referencias y ese orden.
-- El enriquecimiento remoto permanece opcional, de solo lectura y solo para indicadores públicos; no se cargan artefactos ni se exponen datos internos.
-- `Test-SocTriage.ps1` validó 30 casos de utilidad y límites; `Test-Assessment.ps1` validó el assessment sin errores.
-- La copia local hidratada pasó `Test-Package.ps1`: 7 agentes, 11 habilidades, 70 archivos, 20 scripts PowerShell, cero Python/Node y cero errores; las advertencias corresponden únicamente a marcadores didácticos ya previstos. La ejecución sobre la carpeta OneDrive continúa limitada por sus atributos `ReparsePoint`, rechazados por diseño.
+- `soc-incident-triage`, `safe-threat-deobfuscation`, and `soc-specialist-committee` were integrated as local skills. The coordinator and Blue Team route by request type; DFIR uses static analysis only on authorized copies.
+- `Extract-StaticIndicators.ps1` and `Measure-SocSeverity.ps1` are local PowerShell 5.1 tools: static analysis limited to inert text and a support score with seven weighted factors. They do not execute samples, use the network, or emit decoded content.
+- SOC tests were added for transformations and indicator extraction, limits, malformed input, and five score bands; committee perspectives are not presented as real specialist participation and do not replace human decisions.
+- The coordinator requires static deobfuscation → SOC triage → committee for complete cases with suspicious content; `Test-Package.ps1` validates references and that order.
+- Remote enrichment remains optional, read-only, and limited to Public indicators; artifacts are not uploaded and internal data is not exposed.
+- `Test-SocTriage.ps1` validated 30 utility and limit cases; `Test-Assessment.ps1` validated the assessment with no errors.
+- A hydrated local copy passed `Test-Package.ps1`: 7 agents, 11 skills, 70 files, 20 PowerShell scripts, zero Python/Node, and zero errors; warnings correspond only to anticipated instructional markers. Execution on the OneDrive folder remains limited by `ReparsePoint` attributes, rejected by design.

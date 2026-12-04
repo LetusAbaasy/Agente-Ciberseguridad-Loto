@@ -1,3 +1,5 @@
+[English](THIRD-PARTY-NOTICES.md) | [Español](THIRD-PARTY-NOTICES.es.md)
+
 # Third-party notices and source provenance
 
 **Repository distribution classification:** Confidencial; private use only

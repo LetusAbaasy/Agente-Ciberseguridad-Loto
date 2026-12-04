@@ -1,123 +1,124 @@
-# Índice y matriz de plantillas
+[English](PLANTILLAS.md) | [Español](PLANTILLAS.es.md)
 
-**Clasificación de distribución:** Pública  
-**Ubicación:** `docs/plantillas-word/`
+# Template Index and Matrix
 
-Los DOCX de ejemplo son formularios de apoyo sujetos a revisión y firmas humanas. No constituyen autorización ejecutable automática. Las copias diligenciadas pueden contener información sensible y deben clasificarse y compartirse según su contenido.
+**Distribution classification:** Public  
+**Location:** `docs/plantillas-word/`
 
-Todas las plantillas generadas usan como base el conjunto de estilos OWASP ZAP:
-Aptos, títulos y encabezados azules, espaciado uniforme y tablas con encabezado azul claro.
+The example DOCX files are support forms subject to human review and signatures. They do not constitute automatic executable authorization. Completed copies may contain sensitive information and must be classified and shared according to their content.
 
-## Guía rápida: qué completar para un escaneo activo
+All generated templates use the OWASP ZAP style set as a base: Aptos, blue titles and headings, uniform spacing, and tables with a light-blue header.
 
-Esta sección describe el expediente documental cuando la organización o la tarea lo requieran; no es obligatorio para cada uso del flujo coordinado. El procedimiento vigente está en [`SCAN-REQUEST-PROCEDURE.md`](../governance/SCAN-REQUEST-PROCEDURE.md).
+## Quick guide: what to complete for an active scan
 
-Sigue este orden. Los campos entre corchetes son instrucciones que deben reemplazarse; no dejes marcadores ni campos vacíos. Escribe **“No aplica”** solo cuando realmente corresponda. No incluyas contraseñas, tokens ni secretos. Si no conoces un dato necesario, deja la solicitud pendiente y consúltalo con el propietario o aprobador; no inventes valores.
+This section describes the documentary record when the organization or task requires it; it is not mandatory for every use of the coordinated workflow. The current procedure is [`SCAN-REQUEST-PROCEDURE.md`](../governance/SCAN-REQUEST-PROCEDURE.md).
 
-### Si no sabes qué completar
+Follow this order. Fields in brackets are instructions to replace; do not leave markers or blank fields. Write **“Not applicable”** only where it truly applies. Do not include passwords, tokens, or secrets. If a required datum is unknown, leave the request pending and consult the owner or approver; do not invent values.
 
-Para la ejecución por WSL o HexStrike consulta el registro reutilizable y el flujo de [`SCAN-REQUEST-PROCEDURE.md`](../governance/SCAN-REQUEST-PROCEDURE.md). La plantilla se entrega deshabilitada; no acredita autorización de activos.
+### If you do not know what to complete
 
-Describe en una frase lo que necesitas y aclara si buscas orientación/laboratorio o una prueba activa sobre un activo real. El agente debe guiarte en lenguaje sencillo, preguntar solo por el siguiente dato que falte y explicar quién puede confirmarlo; no debe pedirte que llenes todas las claves del YAML de una vez. El flujo y sus estados están en [`governance/SCAN-REQUEST-PROCEDURE.md`](../governance/SCAN-REQUEST-PROCEDURE.md).
+For execution through WSL or HexStrike, consult the reusable record and workflow in [`SCAN-REQUEST-PROCEDURE.md`](../governance/SCAN-REQUEST-PROCEDURE.md). The template is delivered disabled; it does not establish authorization for assets.
 
-**Qué archivo necesitas:** si ya existe una autorización aplicable, el agente debe revisarla sin exigir otra copia. Para ejecutar mediante Loto se requiere el registro reutilizable `execution-authorization.json` y una autorización del objetivo. El responsable puede confirmarla explícitamente en el chat cuando la política aplicable lo permita; el agente documenta la decisión atribuida sin afirmar que autenticó su identidad. El YAML y las actas se usan cuando la organización o la tarea los exijan; correos y otros adjuntos no son obligatorios por defecto. El agente no inventa firmas ni aprobaciones.
+Describe in one sentence what you need and whether you seek guidance/a laboratory or an active test against a real asset. The agent should guide you in plain language, ask only for the next missing datum, and explain who can confirm it; it should not ask you to fill every YAML key at once. The workflow and states are in [`governance/SCAN-REQUEST-PROCEDURE.md`](../governance/SCAN-REQUEST-PROCEDURE.md).
 
-**Si pides los dos archivos:** el agente prepara `execution-authorization.json` y `scan-request.yaml` en la carpeta de autorizaciones del espacio configurado. Usa el objetivo y horario que ya indicaste, te pregunta solo los datos que falten y deja pendientes los campos desconocidos; no tienes que editar las plantillas manualmente. El JSON queda deshabilitado y el YAML en borrador hasta contar con las aprobaciones y revisiones pertinentes. Si ya hay borradores, el agente explica los cambios y los actualiza tras tu confirmación, sin alterar unilateralmente una aprobación existente. Consulta el paso a paso en [`SCAN-REQUEST-PROCEDURE.md`](../governance/SCAN-REQUEST-PROCEDURE.md#preparación-guiada-del-json-y-el-yaml).
+**Which file do you need:** if an applicable authorization already exists, the agent should review it without requiring another copy. Execution through Loto requires the reusable `execution-authorization.json` record and authorization for the target. The responsible person may confirm this explicitly in chat when applicable policy permits; the agent documents the attributed decision without claiming to authenticate identity. YAML and minutes are used when the organization or task requires them; email and other attachments are not mandatory by default. The agent does not invent signatures or approvals.
 
-La plantilla YAML se entrega en `manual-only` y con `synthetic_only: true`. Si un expediente aplicable conserva esas restricciones, no supongas que autoriza ejecutar por el agente ni tratar datos reales. Con decisión explícita del responsable y confirmación de los cambios, el agente puede actualizar un borrador para reflejar ejecución autorizada; no cambia por sí mismo un expediente aprobado.
+**If you request both files:** the agent prepares `execution-authorization.json` and `scan-request.yaml` in the authorizations folder of the configured workspace. It uses the target and schedule already stated, asks only for missing data, and leaves unknown fields pending; you do not need to edit templates manually. JSON remains disabled and YAML remains draft until relevant approvals and reviews are in place. If drafts already exist, the agent explains changes and updates them after confirmation, without unilaterally altering an existing approval. Consult the step-by-step procedure in [`SCAN-REQUEST-PROCEDURE.md`](../governance/SCAN-REQUEST-PROCEDURE.md#guided-preparation-of-json-and-yaml).
 
-No pegues en el chat IP internas, dominios no públicos, datos personales, documentos firmados ni secretos. Usa marcadores como `TARGET_AUTORIZADO` y completa los valores reales en el expediente local aprobado. La preparación de un **borrador para revisión humana** no valida firmas ni inicia actividad; la ejecución posterior sigue el procedimiento coordinado. Si falta información necesaria para esa actividad o el alcance es ambiguo, queda pendiente hasta aclararlo.
+The YAML template is delivered in `manual-only` mode with `synthetic_only: true`. If an applicable record retains those restrictions, do not assume it authorizes execution by the agent or handling of real data. With explicit owner decision and confirmation of changes, the agent may update a draft to reflect authorized execution; it does not change an approved record by itself.
 
-### Antes de solicitar aprobación
+Do not paste internal IP addresses, non-public domains, personal data, signed documents, or secrets into chat. Use placeholders such as `AUTHORIZED_TARGET` and enter real values only in the approved local record. Preparing a **draft for human review** does not validate signatures or initiate activity; later execution follows the coordinated procedure. If information required for that activity is missing or scope is ambiguous, it remains pending until clarified.
 
-1. **01 – Acta:** completa código e identificador, organización, solicitante/autorizador, contacto de emergencia, fecha y vigencia con zona horaria, entorno, modalidad, intensidad, estándares, credenciales o roles de prueba, firmas y estado. En **objetivos permitidos**, indica cada URL/IP y puerto exactos; registra también exclusiones y terceros. No marques el acta como aprobada sin la decisión y firma del responsable.
-2. **02 – Reglas y alcance:** confirma origen, destino exacto, método y técnica, límites medibles (solicitudes, concurrencia, presupuesto y duración), exclusiones, terceros y responsable. Define los criterios de parada.
-3. **03 – Plan técnico:** complétalo después de aprobar el alcance. Para cada herramienta indica nombre, proveedor, versión, fase, técnica, impacto, límites, evidencia esperada y reversa. Incluye los riesgos operativos y espera aprobación humana antes de cualquier actividad activa.
-4. **Solicitud YAML, cuando sea requerida:** copia `governance/scan-request.template.yml` al expediente local del ciclo y completa sus claves con el responsable. Asegúrate de que coincidan el ID y vigencia de la autorización, los activos y exclusiones, el origen, la ventana con zona horaria, las técnicas/herramientas y sus límites, la telemetría, parada segura, rollback, evidencias, registro de acción y revisión humana. Un DOCX o texto libre no sustituyen un YAML si la organización exige específicamente ese expediente.
+### Before requesting approval
 
-### Antes de iniciar
+1. **01 — Authorization record:** complete code and identifier, organization, requester/authorizer, emergency contact, date and validity with time zone, environment, modality, intensity, standards, credentials or test roles, signatures, and status. Under **permitted targets**, state every exact URL/IP and port; also record exclusions and third parties. Do not mark the record approved without the responsible person's decision and signature.
+2. **02 — Rules and scope:** confirm origin, exact destination, method and technique, measurable limits (requests, concurrency, budget, and duration), exclusions, third parties, and responsible person. Define stopping criteria.
+3. **03 — Technical plan:** complete it after scope approval. For each tool, state name, provider, version, phase, technique, impact, limits, expected evidence, and rollback. Include operational risks and await human approval before active activity.
+4. **YAML request, when required:** copy `governance/scan-request.template.yml` into the local record for the cycle and complete its keys with the responsible person. Ensure the authorization ID and validity, assets and exclusions, origin, time-zone window, techniques/tools and limits, telemetry, safe stop, rollback, evidence, action log, and human review agree. A DOCX or free text does not replace YAML if the organization specifically requires that record.
 
-- Confirma que el acta está aprobada, firmada y vigente; que el alcance de 02 coincide con el YAML; y que el plan 03 y la solicitud YAML recibieron revisión humana.
-- Las condiciones de ejecución se definen en [`SCAN-REQUEST-PROCEDURE.md`](../governance/SCAN-REQUEST-PROCEDURE.md); respeta además los requisitos de la organización.
-- Si falta un dato, hay discrepancias o no hay aprobación, **no inicies el escaneo**.
+### Before starting
 
-### Durante y después
+- Confirm that the authorization record is approved, signed, and valid; that 02 agrees with YAML; and that plan 03 and the YAML request received human review.
+- Execution conditions are defined in [`SCAN-REQUEST-PROCEDURE.md`](../governance/SCAN-REQUEST-PROCEDURE.md); also respect organizational requirements.
+- If any datum is missing, discrepancies exist, or approval is absent, **do not start the scan**.
 
-- **04 – Registro de ejecución:** documenta acciones y resultados durante la actividad aprobada.
-- **05 – Evidencia:** completa un registro por cada evidencia recolectada, con hash y cadena de custodia.
-- **06 – Informe:** completa después del análisis, incluyendo hallazgos, recomendaciones y riesgo residual.
-- **07 – Cierre:** documenta parada, reversa, revocaciones y aceptación del cierre.
+### During and after
 
-## Copias exactas incorporadas
+- **04 — Execution record:** document actions and results during approved activity.
+- **05 — Evidence:** complete one record for each piece of evidence collected, with hash and chain of custody.
+- **06 — Report:** complete after analysis, including findings, recommendations, and residual risk.
+- **07 — Closure:** document stop, rollback, revocations, and closure acceptance.
 
-| Documento | Uso orientativo |
+## Included exact copies
+
+| Document | Advisory use |
 |---|---|
-| `Ejemplo_Autorizacion_Prueba_Seguridad_OWASP_ZAP_Completa.docx` | Referencia especializada para contexto OWASP ZAP; contiene datos sintéticos y no autoriza ejecución. |
+| `Ejemplo_Autorizacion_Prueba_Seguridad_OWASP_ZAP_Completa.docx` | Specialized OWASP ZAP context reference; contains synthetic data and does not authorize execution. |
 
-La copia OWASP ZAP se conserva como referencia especializada; su contenido sintético no autoriza ejecución y su hash forma parte de `MANIFEST.sha256.json`.
+The OWASP ZAP copy is retained as a specialized reference; its synthetic content does not authorize execution, and its hash is part of `MANIFEST.sha256.json`.
 
-## Plantillas de ciclo controlado
+## Controlled-cycle templates
 
-| Plantilla | Cuándo usarla | Salida/puerta de control |
+| Template | When to use | Output/control gate |
 |---|---|---|
-| `02_Reglas_Enfrentamiento_Matriz_Alcance.docx` | Antes del diseño o ejecución técnica. | Origen-target, técnicas, límites, terceros, exclusiones y parada segura inequívocos. |
-| `03_Plan_Tecnico_Fases_Herramientas.docx` | Después de aprobar alcance y antes de preparar herramientas. | Fases, herramienta/proveedor/versión, telemetría, rollback y evidencia esperada. |
-| `04_Registro_Ejecucion_Action_Record.docx` | Durante toda actividad aprobada. | Trazabilidad cronológica de acciones, resultados, desviaciones y decisiones. |
-| `05_Registro_Evidencia_Cadena_Custodia.docx` | Cuando se recolecte cualquier evidencia. | Identificación, adquisición, SHA-256, ubicación, transferencias, retención y disposición. |
-| `06_Informe_Hallazgos_Remediacion.docx` | Tras analizar resultados. | Hechos e inferencias separados, confianza, recomendaciones, responsables y riesgo residual. |
-| `07_Cierre_Reversa_Revocacion.docx` | Al finalizar, detener, revocar o abortar. | Reversa validada, accesos/excepciones revocados, monitoreo y aceptación de cierre. |
-| `01_Acta_Autorizacion_Pruebas_Penetracion_Vulnerabilidades.docx` | Acta única de autorización de pruebas y análisis de vulnerabilidades. | Código de registro, alcance, reglas de contingencia y firmas; diligenciable sin datos privados por defecto. |
+| `02_Reglas_Enfrentamiento_Matriz_Alcance.docx` | Before technical design or execution. | Origin-to-target, techniques, limits, third parties, exclusions, and safe stop are unambiguous. |
+| `03_Plan_Tecnico_Fases_Herramientas.docx` | After scope approval and before tool preparation. | Phases, tool/provider/version, telemetry, rollback, and expected evidence. |
+| `04_Registro_Ejecucion_Action_Record.docx` | Throughout approved activity. | Chronological trace of actions, results, deviations, and decisions. |
+| `05_Registro_Evidencia_Cadena_Custodia.docx` | Whenever evidence is collected. | Identification, acquisition, SHA-256, location, transfers, retention, and disposition. |
+| `06_Informe_Hallazgos_Remediacion.docx` | After analyzing results. | Facts separated from inference, confidence, recommendations, owners, and residual risk. |
+| `07_Cierre_Reversa_Revocacion.docx` | When finishing, stopping, revoking, or aborting. | Verified rollback, revoked access/exceptions, monitoring, and closure acceptance. |
+| `01_Acta_Autorizacion_Pruebas_Penetracion_Vulnerabilidades.docx` | Single authorization record for vulnerability testing and penetration analysis. | Registration code, scope, contingency rules, and signatures; can be completed without private data by default. |
 
-## Matriz por fase
+## Phase matrix
 
-Esta matriz describe el expediente documental cuando se requiera, no documentos obligatorios para cada ejecución coordinada.
+This matrix describes the documentary record when required; it does not make those documents mandatory for every coordinated execution.
 
-| Fase | Documento obligatorio | Documento condicional |
+| Phase | Mandatory document | Conditional document |
 |---|---|---|
-| Solicitud | 01_Acta_Autorizacion_Pruebas_Penetracion_Vulnerabilidades | Referencias preexistentes, si aplican al servicio |
-| Aprobación y alcance | 01_Acta_Autorizacion_Pruebas_Penetracion_Vulnerabilidades + 02 | `scan-request.template.yml` si se propone prueba activa |
-| Preparación técnica | 02 + 03 | 05 para preparar custodia |
-| Ejecución controlada | 04 | 05 por cada evidencia; YAML vigente cuando el expediente lo requiera |
-| Análisis y remediación | 06 | 05 si se transfieren o transforman evidencias |
-| Cierre, reversa o revocación | 07 | 06 actualizado con validación de remediación |
+| Request | 01_Acta_Autorizacion_Pruebas_Penetracion_Vulnerabilidades | Pre-existing references, if applicable to the service |
+| Approval and scope | 01_Acta_Autorizacion_Pruebas_Penetracion_Vulnerabilidades + 02 | `scan-request.template.yml` if active testing is proposed |
+| Technical preparation | 02 + 03 | 05 to prepare chain of custody |
+| Controlled execution | 04 | 05 for each evidence item; current YAML when the record requires it |
+| Analysis and remediation | 06 | 05 if evidence is transferred or transformed |
+| Closure, rollback, or revocation | 07 | 06 updated with remediation validation |
 
-## Control adicional cuando se exige el expediente completo
+## Additional control for a complete record
 
-Si la organización o la tarea exige el expediente completo, se solicita además:
+If the organization or task requires the complete record, additionally request:
 
-- `governance/scan-request.template.yml` copiado y diligenciado en el expediente local del ciclo;
-- registro local conforme a `governance/GOVERNANCE.md`;
-- cumplimiento de `governance/SCAN-REQUEST-PROCEDURE.md` y `governance/ACTIVE-SCAN-CONTROLS.md`;
-- cumplimiento del alcance y las condiciones autorizadas para la acción;
-- revisión humana y firmas antes de cualquier ejecución manual.
+- `governance/scan-request.template.yml`, copied and completed in the local cycle record;
+- local record conforming to `governance/GOVERNANCE.md`;
+- compliance with `governance/SCAN-REQUEST-PROCEDURE.md` and `governance/ACTIVE-SCAN-CONTROLS.md`;
+- compliance with the scope and authorized conditions for the action;
+- human review and signatures before any manual execution.
 
-Una validación de estructura, un hash correcto o un DOCX firmado no inicia herramientas ni sustituye la decisión del propietario/aprobador.
+A structural validation, a correct hash, or a signed DOCX does not initiate tools or replace the owner/approver's decision.
 
-## Modelo general de alcance autorizado
+## General authorized-scope model
 
-Las plantillas 01, 02, 03, 04 y 06 usan campos genéricos. La acta general debe diligenciarse con:
+Templates 01, 02, 03, 04, and 06 use generic fields. The general authorization record must be completed with:
 
-- Código de registro.
-- Organización y autorizador responsable.
-- URL, IP, puerto y activo objetivo.
-- Entorno y naturaleza de la evaluación.
-- Objetivos excluidos y infraestructura de terceros.
-- Contacto técnico y de emergencia.
-- Intensidad, concurrencia y modalidad de prueba.
-- Credenciales o roles disponibles.
-- Marcos de referencia aprobados.
-- Vigencia, firmas y responsable de revocación.
+- Registration code.
+- Organization and responsible authorizer.
+- Target URL, IP, port, and asset.
+- Environment and nature of the assessment.
+- Excluded targets and third-party infrastructure.
+- Technical and emergency contact.
+- Intensity, concurrency, and testing mode.
+- Available credentials or roles.
+- Approved reference frameworks.
+- Validity, signatures, and revocation owner.
 
-Antes de ejecutar una prueba, el expediente debe presentar el plan, las herramientas y los riesgos operativos y esperar aprobación humana. Las restricciones incluyen la prohibición de DoS/DDoS, fuerza bruta, phishing, ingeniería social, persistencia, malware, movimiento lateral, modificación o extracción real de datos, terceros no autorizados y explotación más allá de la evidencia mínima.
+Before executing a test, the record must present the plan, tools, and operational risks and await human approval. Restrictions include prohibitions on DoS/DDoS, brute force, phishing, social engineering, persistence, malware, lateral movement, real modification or extraction of data, unauthorized third parties, and exploitation beyond minimal evidence.
 
-La metodología inicia con resolución y validación del alcance, reconocimiento pasivo y descubrimiento activo de bajo impacto. Las acciones agresivas, incluida la generación de payloads o modificación de datos, requieren aprobación adicional explícita. Las herramientas propuestas no se ejecutan ni se habilitan automáticamente.
+The methodology starts with resolution and scope validation, passive reconnaissance, and low-impact active discovery. Aggressive actions, including payload generation or data modification, require additional explicit approval. Proposed tools are neither executed nor enabled automatically.
 
-Cada hallazgo debe tener ID interno único y título; CVE, CWE, OWASP (Web/API/Mobile/LLM) y CAPEC cuando correspondan, con fuente y fecha; CVSS v3.1/v4.0 con vector completo; EPSS score 0–1 y porcentaje de probabilidad a 30 días, percentil, fecha y fuente; KEV con estado, fecha de consulta, incorporación y vencimiento; decisión SSVC (Act, Attend, Track* o Track), versión, stakeholder y factores; y severidad inherente, ajustada y riesgo residual razonados.
+Every finding must have a unique internal ID and title; CVE, CWE, OWASP (Web/API/Mobile/LLM), and CAPEC where applicable, with source and date; CVSS v3.1/v4.0 with full vector; EPSS score 0–1 and 30-day probability percentage, percentile, date, and source; KEV status, consultation date, addition date, and due date; SSVC decision (`Act`, `Attend`, `Track*`, or `Track`), version, stakeholder, and factors; and reasoned inherent, adjusted, and residual severity and risk.
 
-Vincula cada hallazgo con el activo: hostname/IP/URL/endpoint/repositorio/contenedor/componente y versión; ambiente, exposición, criticidad de negocio, categorías de datos y controles compensatorios. Incluye MITRE ATT&CK con táctica, técnica/subtécnica y fuente. Registra descripción y causa, impacto técnico y de negocio, privilegios/configuración/prerrequisitos, reproducción mínima numerada, entorno y aprobación; evidencia saneada con referencias, fechas y hashes; estado de PoC público, exploit automatizado/Metasploit y campaña activa; probabilidad, alcance, confianza y descarte de falsos positivos.
+Link each finding to the asset: hostname/IP/URL/endpoint/repository/container/component and version; environment, exposure, business criticality, data categories, and compensating controls. Include MITRE ATT&CK tactic, technique/sub-technique, and source. Record description and cause, technical and business impact, privileges/configuration/prerequisites, numbered minimal reproduction, environment and approval; sanitized evidence with references, dates, and hashes; public PoC status, automated/Metasploit exploit status, and active campaign status; probability, scope, confidence, and false-positive elimination.
 
-Para remediar, especifica corrección, workaround, esfuerzo y riesgo de implementación, ventana requerida y retest con criterio y resultado esperado. Registra owner/equipo, SLA/política y fecha compromiso, estado (abierto, en progreso, mitigado, riesgo aceptado o reabierto), ticket, método/herramientas/versiones, fuentes y mapeo normativo (ISO 27001, PCI-DSS, NIST u otro) diferenciando orientación de evaluación formal. El esquema versionado [assessment.schema.json](../.github/skills/defensive-validation/schemas/assessment.schema.json) exige la presencia de estos bloques y permite expresar campos sin evidencia como `not_determined` o `not_applicable`, siempre con justificación. No interpretes “no listado” en KEV como “sin explotación” ni calcules riesgo residual solo con CVSS.
+For remediation, specify correction, workaround, effort and implementation risk, required window, and retest with criteria and expected outcome. Record owner/team, SLA/policy and commitment date, status (open, in progress, mitigated, risk accepted, or reopened), ticket, method/tools/versions, sources, and normative mapping (ISO 27001, PCI-DSS, NIST, or other), distinguishing guidance from formal assessment. The versioned [assessment.schema.json](../.github/skills/defensive-validation/schemas/assessment.schema.json) requires these blocks and allows fields without evidence to be expressed as `not_determined` or `not_applicable`, always with justification. Do not interpret “not listed” in KEV as “not exploited,” nor calculate residual risk only from CVSS.
 
-## Validación local
+## Local validation
 
-`Test-Docx.ps1` comprueba ZIP/OOXML, XML principal, ausencia de macros y campos mínimos en las siete plantillas nuevas. No interpreta firmas, no valida la veracidad de los datos y no acredita autorización.
+`Test-Docx.ps1` checks ZIP/OOXML structure, main XML, absence of macros, and minimum fields in the seven new templates. It does not interpret signatures, validate truthfulness of data, or establish authorization.

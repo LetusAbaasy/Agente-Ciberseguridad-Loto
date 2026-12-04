@@ -1,43 +1,45 @@
-# Laboratorios con Vagrant y VirtualBox
+[English](VAGRANT-LABS.md) | [Español](VAGRANT-LABS.es.md)
 
-Use un host Windows con Vagrant y Oracle VirtualBox. El agente comprueba ejecutables con `scripts\Test-LotoLabPrerequisites.ps1`. Si alguno no aparece, puede comprobar una ubicación proporcionada con `-VagrantPath` o `-VBoxManagePath`; las carpetas no se buscan recursivamente. Si falta, puede instalar Vagrant o VirtualBox mediante `scripts\Install-LotoLabPrerequisite.ps1` y winget después de revisar versión, fuente, licencias y obtener confirmación. `-WhatIf` previsualiza la operación. Winget, UAC, los acuerdos o un reinicio pueden requerir intervención; la presencia no garantiza versión ni funcionamiento.
+# Vagrant and VirtualBox Laboratories
 
-El agente puede inventariar VM registradas y boxes locales sin iniciarlas:
+Use a Windows host with Vagrant and Oracle VirtualBox. The agent checks executables with `scripts\Test-LotoLabPrerequisites.ps1`. If either is unavailable, it can check a user-provided location with `-VagrantPath` or `-VBoxManagePath`; folders are not searched recursively. If needed, it may install Vagrant or VirtualBox with `scripts\Install-LotoLabPrerequisite.ps1` and winget after reviewing the version, source, licenses, and obtaining confirmation. `-WhatIf` previews the operation. Winget, UAC, agreements, or a restart may require intervention; presence does not guarantee a compatible version or working installation.
 
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Get-LotoLabInventory.ps1 -Directory $carpetaDeVM
-```
-
-La búsqueda de Vagrantfile se limita a la carpeta y sus hijos directos; no ejecuta esos archivos. Vagrant lista solo boxes instaladas, no todas las imágenes disponibles.
-
-Para cada VM activa, el inventario informa las IPv4 declaradas por sus propiedades de invitado (`ipv4`) y su estado: `reported`, `unavailable`, `not_running` o `query_failed`. Puede requerir Guest Additions; no se muestran datos antiguos de VM apagadas ni se consultan IPv6. Una IP NAT puede no ser accesible desde WSL: la conectividad requiere comprobación independiente autorizada. Las IP son datos internos y no se envían a servicios externos.
-
-Si una VM Linux administrada por Vagrant no publica sus direcciones, el agente puede, con aprobación explícita, revisar su Vagrantfile y consultar sus interfaces por SSH:
+The agent can inventory registered VMs and local boxes without starting them:
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Get-LotoVagrantGuestIPv4.ps1 -Directory $laboratorio -Machine $maquina
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Get-LotoLabInventory.ps1 -Directory $vmFolder
 ```
 
-El comando exige una VM VirtualBox activa, acceso SSH y `ip` en el invitado; no enciende máquinas. Vagrant carga el Vagrantfile y plugins locales, por lo que deben ser confiables. La consulta muestra también loopback y redes internas como Docker, sin demostrar acceso desde WSL. No está implementada para invitados Windows.
+Vagrantfile discovery is limited to the specified folder and its direct children; the agent does not execute those files. Vagrant lists only installed boxes, not every image available.
 
-Para consultar un listado en línea, desde un directorio vacío y confiable, use `vagrant cloud search --provider virtualbox --limit 10 --no-auth ubuntu` o cambie `ubuntu` por `windows`. Esta búsqueda transmite el término a Vagrant Cloud; los resultados no acreditan confianza, compatibilidad o licencia. Revise las fuentes y solicite confirmación antes de cualquier descarga.
+For each running VM, inventory reports the IPv4 address declared by guest properties (`ipv4`) and its state: `reported`, `unavailable`, `not_running`, or `query_failed`. Guest Additions may be required. It does not show stale data for stopped VMs or query IPv6. A NAT IP may not be reachable from WSL; connectivity requires separately authorized verification. IP addresses are internal data and are not sent to external services.
 
-El agente solicita una carpeta nueva vacía y prepara una especificación JSON local con esta forma. El nombre de la box es ilustrativo: antes de usarlo seleccione una box real confiable, compatible con VirtualBox y autorizada.
+If a Vagrant-managed Linux VM does not publish its addresses, the agent may, with explicit approval, inspect its Vagrantfile and query its interfaces over SSH:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Get-LotoVagrantGuestIPv4.ps1 -Directory $lab -Machine $machine
+```
+
+The command requires a running VirtualBox VM, SSH access, and `ip` inside the guest; it does not start machines. Vagrant loads the Vagrantfile and local plugins, so they must be trustworthy. The query also shows loopback and internal networks such as Docker, but does not demonstrate access from WSL. It is not implemented for Windows guests.
+
+To query an online listing, from an empty, trusted directory, use `vagrant cloud search --provider virtualbox --limit 10 --no-auth ubuntu` or replace `ubuntu` with `windows`. This search transmits the term to Vagrant Cloud; the results do not establish trust, compatibility, or licensing. Review sources and request confirmation before downloading anything.
+
+The agent asks for a new, empty folder and prepares a local JSON specification in this form. The box name is illustrative: before use, select a real, trusted box that is compatible with VirtualBox and authorized.
 
 ```json
 {
   "machines": [
-    { "name": "ubuntu-lab", "box": "proveedor/ubuntu", "box_version": "1.0", "os": "ubuntu", "memory_mb": 2048, "cpus": 2 },
-    { "name": "windows-lab", "box": "proveedor/windows", "box_version": "1.0", "os": "windows", "memory_mb": 4096, "cpus": 2 }
+    { "name": "ubuntu-lab", "box": "provider/ubuntu", "box_version": "1.0", "os": "ubuntu", "memory_mb": 2048, "cpus": 2 },
+    { "name": "windows-lab", "box": "provider/windows", "box_version": "1.0", "os": "windows", "memory_mb": 4096, "cpus": 2 }
   ]
 }
 ```
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\New-LotoVagrantLab.ps1 -Directory $laboratorio -SpecPath $especificacion -WhatIf
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\New-LotoVagrantLab.ps1 -Directory $laboratorio -SpecPath $especificacion
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\New-LotoVagrantLab.ps1 -Directory $lab -SpecPath $specification -WhatIf
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\New-LotoVagrantLab.ps1 -Directory $lab -SpecPath $specification
 ```
 
-La generación no descarga ni inicia máquinas. Tras revisar el plan y aprobar descargas de boxes de sistemas operativos, licencias y efectos, el agente ejecuta `vagrant up --provider virtualbox` desde el laboratorio y consulta el inventario para mostrar las IPv4 disponibles. Esa aprobación no autoriza instalar herramientas DFIR o plugins adicionales. El contenido de una box o Vagrantfile puede ejecutar código; utilice fuentes verificadas. Windows requiere licencia e imagen compatibles con WinRM.
+Generation does not download or start machines. After reviewing the plan and approving operating-system box downloads, licenses, and effects, the agent runs `vagrant up --provider virtualbox` from the laboratory and queries inventory to display available IPv4 addresses. That approval does not authorize installing additional DFIR tools or plugins. Box or Vagrantfile content may execute code; use verified sources. Windows requires a license and image compatible with WinRM.
 
-VirtualBox usa NAT de forma predeterminada; no garantiza comunicación entre VM ni desde WSL. El Vagrantfile generado no agrega red puente ni host-only y deshabilita la carpeta compartida predeterminada, pero una box puede incluir su propia configuración. Vagrant normalmente añade puertos locales para SSH o WinRM; revise el comportamiento de la versión y box reales. El agente debe validar conectividad y solicitar aprobación antes de añadir redes o puertos. La carpeta de discos es la predeterminada de VirtualBox y puede diferir de la del Vagrantfile; no se cambia globalmente. Los archivos generados deben guardarse en el espacio de trabajo elegido; los recursos de VM permanecen bajo control del usuario.
+VirtualBox uses NAT by default and does not guarantee communication between VMs or from WSL. The generated Vagrantfile does not add bridged or host-only networking and disables the default shared folder, but a box may include its own configuration. Vagrant normally adds local ports for SSH or WinRM; review the behavior of the actual version and box. The agent must validate connectivity and request approval before adding networks or ports. The disk folder is VirtualBox's default and may differ from the Vagrantfile's folder; it is not changed globally. Generated files must be saved in the selected workspace; VM resources remain under the user's control.

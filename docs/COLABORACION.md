@@ -1,29 +1,31 @@
-# Colaboración segura entre analistas
+[English](COLABORACION.md) | [Español](COLABORACION.es.md)
 
-Este documento especifica un flujo; Loto no crea repositorios, cuentas, servicios compartidos ni permisos. Su adopción depende de una plataforma, clasificación y política aprobadas por la organización. No habilita ejecución sobre objetivos.
+# Safe Collaboration between Analysts
 
-## Separar información y responsabilidades
+This document specifies a workflow; Loto does not create repositories, accounts, shared services, or permissions. Adoption depends on a platform, classification, and policy approved by the organization. It does not enable execution against targets.
 
-1. El responsable del caso establece alcance, clasificación, propietarios, participantes, retención y ubicaciones aprobadas. Evita secretos y datos personales innecesarios.
-2. Usa un repositorio privado únicamente para contenido cuya clasificación permita esa plataforma: plantillas, metodología, reglas saneadas y referencias mínimas. Un repositorio privado no garantiza cifrado apropiado, borrado completo ni cumplimiento de retención. No incluyas por defecto evidencias, credenciales, archivos de memoria, inventarios internos ni informes sensibles.
-3. Conserva evidencias y entregables sensibles en almacenamiento compartido cifrado aprobado para su clasificación, con control de acceso por identidad y rol, privilegio mínimo y registro de acceso. El cifrado del respaldo portable de Loto protege la copia, no los originales; su contraseña y recuperación deben gestionarse mediante un mecanismo organizativo seguro.
-4. Asigna roles reales: propietario de caso, analista, revisor, custodio y aprobador cuando corresponda. Separa autor, revisor y aprobador si la política lo exige. Define altas, bajas, caducidad de acceso, revocación, cuentas de servicio, rotación y protección de claves.
+## Separate information and responsibilities
 
-## Flujo propuesto
+1. The case owner establishes scope, classification, owners, participants, retention, and approved locations. Avoid unnecessary secrets and personal data.
+2. Use a private repository only for content whose classification permits use of that platform: templates, methodology, sanitized rules, and minimal references. A private repository does not guarantee appropriate encryption, complete deletion, or retention compliance. By default, do not include evidence, credentials, memory files, internal inventories, or sensitive reports.
+3. Store sensitive evidence and deliverables in encrypted shared storage approved for their classification, with identity- and role-based access control, least privilege, and access logging. Loto's portable backup encryption protects the copy, not the originals; its password and recovery process must be managed through a secure organizational mechanism.
+4. Assign real roles: case owner, analyst, reviewer, custodian, and approver as applicable. Separate author, reviewer, and approver if policy requires it. Define provisioning, deprovisioning, access expiry, revocation, service accounts, key rotation, and key protection.
 
-1. Crea un identificador de caso y un registro mínimo con clasificación, responsable, alcance, fechas, versión y referencias a evidencias autorizadas. Las referencias no deben contener rutas, tokens o nombres sensibles cuando se compartan con destinatarios no autorizados.
-2. El analista conserva la evidencia original sin alterarla y documenta procedencia, hora, custodio y SHA-256. Un hash detecta cambios, pero no autentica origen ni constituye firma o cadena de custodia legal por sí solo.
-3. El trabajo pasa entre perfiles mediante delegación nativa cuando el host la demuestre o mediante el traspaso local de Loto cuando aplique. El traspaso actual usa ACL locales de Windows y no cifra ni coordina por sí solo una carpeta compartida entre equipos; no presentarlo como mecanismo colaborativo seguro.
-4. Red y Blue pueden preparar cambios separados para revisión. El repositorio conserva revisiones y comentarios, pero un nombre de autor, un commit o su hash no prueba identidad ni aprobación. Usa los mecanismos institucionales de identidad, aprobación y firma si se requieren.
-5. Antes de ejecutar una acción, el responsable autorizado aprueba objetivo, método, origen, límites, canal y ventana. El registro común solo comprueba campos y vigencia declarada. Un revisor o agente no puede aprobar por otra persona ni resolver automáticamente contradicciones del alcance.
-6. Publica el informe y su manifiesto en una ubicación autorizada, vincula las revisiones pertinentes y conserva las decisiones y resultados reales. Evita sobrescribir evidencia o informes anteriores; ante conflictos conserva ambas versiones y solicita resolución al responsable.
-7. El custodio revisa accesos, expiración y respaldo, verifica restauración en una ubicación aprobada y documenta la decisión de conservar o eliminar cada conjunto. No hagas purga automática sin política y autorización aplicables.
+## Proposed workflow
 
-## Requisitos para una futura implementación
+1. Create a case identifier and a minimal record containing classification, owner, scope, dates, version, and references to authorized evidence. When shared with unauthorized recipients, references must not contain sensitive paths, tokens, or names.
+2. The analyst preserves the original evidence unchanged and documents provenance, time, custodian, and SHA-256. A hash detects changes but neither authenticates origin nor constitutes a signature or legal chain of custody by itself.
+3. Work moves between profiles through native delegation when the host demonstrates it, or through Loto's local handoff where applicable. The current handoff uses Windows local ACLs and does not by itself encrypt or coordinate a shared folder across systems; do not present it as a secure collaborative mechanism.
+4. Network and Blue teams may prepare separate changes for review. The repository retains reviews and comments, but an author name, commit, or hash does not prove identity or approval. Use institutional identity, approval, and signing mechanisms where required.
+5. Before executing an action, the authorized owner approves the target, method, source, limits, channel, and window. The common record only checks declared fields and validity. A reviewer or agent cannot approve on another person's behalf or automatically resolve scope contradictions.
+6. Publish the report and manifest at an authorized location, link relevant reviews, and preserve actual decisions and results. Avoid overwriting previous evidence or reports; on conflicts, preserve both versions and request resolution from the owner.
+7. The custodian reviews access, expiry, and backup, verifies restoration at an approved location, and documents whether to retain or delete each set. Do not purge automatically without applicable policy and authorization.
 
-- Autenticación verificable y autorización por caso y clasificación; cifrado de transporte y almacenamiento con gestión y recuperación de claves.
-- Registro de acceso y decisiones resistente a alteraciones, sincronización consistente, control de concurrencia y manejo de versiones conflictivas.
-- Minimización, límites de acceso, notificación de errores y procedimientos de revocación y recuperación.
-- Pruebas de permisos y aislamiento entre casos, filtración accidental, acceso revocado, conflictos, restauración y disponibilidad antes de producción.
+## Requirements for a future implementation
 
-El diseño y las decisiones dependen de la plataforma elegida y de la revisión del propietario, seguridad y privacidad. Ninguna de estas propiedades se obtiene automáticamente por usar Git o cifrar un archivo.
+- Verifiable authentication and case- and classification-based authorization; transport and storage encryption with key management and recovery.
+- Tamper-resistant access and decision logs, consistent synchronization, concurrency control, and conflicting-version handling.
+- Minimization, access limits, error notification, and revocation and recovery procedures.
+- Permission and isolation testing between cases, accidental disclosure, revoked access, conflicts, restoration, and availability before production.
+
+Design and decisions depend on the selected platform and review by the owner, security, and privacy functions. None of these properties is obtained automatically by using Git or encrypting a file.

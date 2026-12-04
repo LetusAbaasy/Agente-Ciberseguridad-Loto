@@ -1,10 +1,10 @@
 {
     "manifest_version":  "1.0",
-    "generated_at":  "2026-12-03T04:39:18.2265295+00:00",
+    "generated_at":  "2026-12-04T01:57:08.7992425+00:00",
     "classification":  "Confidencial",
     "root_name":  "Agente-Ciberseguridad-Loto",
     "hash_algorithm":  "SHA-256",
-    "file_count":  1959,
+    "file_count":  1976,
     "files":  [
                   {
                       "path":  ".clinerules/agents/agente-ciberseguridad-loto.agent.md",
@@ -68,43 +68,43 @@
                   },
                   {
                       "path":  ".clinerules/hooks/PostToolUse.ps1",
-                      "size_bytes":  382,
-                      "sha256":  "793911B429EB39CC4F4038A4F6129A62779CA2382E71B81211CE2E750E9C5F13"
+                      "size_bytes":  399,
+                      "sha256":  "1E2AC6FD5AB7BD66002AEEC2D6360DDEB10AA3E62AEA0DEAB1096900A32361CD"
                   },
                   {
                       "path":  ".clinerules/hooks/PreCompact.ps1",
-                      "size_bytes":  380,
-                      "sha256":  "F95F7D104558744B82363D0F619BEB43DF4A61FC29D1B7F4A7FD20CC905B779F"
+                      "size_bytes":  397,
+                      "sha256":  "76685B40E9784E4F578DA9ED3700FA55AF1425ACBA550337BECACC836EAAB7DB"
                   },
                   {
                       "path":  ".clinerules/hooks/PreToolUse.ps1",
-                      "size_bytes":  380,
-                      "sha256":  "A30F8FAED0E97A0EEE0239D08B88BBEA6C8D02295A9ABF556FC523E102FAF16C"
+                      "size_bytes":  397,
+                      "sha256":  "1E571A6E3AF757D79BC6AE8179054FD70B38C700CA6E570F86C25BA38736B57D"
                   },
                   {
                       "path":  ".clinerules/hooks/TaskCancel.ps1",
-                      "size_bytes":  380,
-                      "sha256":  "43BD1BB5584DCE2FB5C4E2741AA24FF7801FB45E045CDC0E08FC8381E2FBE034"
+                      "size_bytes":  397,
+                      "sha256":  "8A6A65D1CEAAB9BD29093A259E52F4C87887D5937C1EEC00029B6F502C1E384C"
                   },
                   {
                       "path":  ".clinerules/hooks/TaskComplete.ps1",
-                      "size_bytes":  384,
-                      "sha256":  "BE8C650031601F73AD12BD083CE68B3F7B835F7B4C634EBCFA95B8DF87370963"
+                      "size_bytes":  401,
+                      "sha256":  "C7E4F537CDF8FAEB2E424FBF7287891DA0E070B68DE61B5935735D77A5E9BC8E"
                   },
                   {
                       "path":  ".clinerules/hooks/TaskResume.ps1",
-                      "size_bytes":  380,
-                      "sha256":  "9219F497ACC2B050C3BCBE9FAEE2CE4E266FA41B9A7A7A2B6A287042698628E6"
+                      "size_bytes":  397,
+                      "sha256":  "4D7F2CF76FAE86B2D51832B46042415D2CC7DE356BBB7ED5D77CDED1017314F7"
                   },
                   {
                       "path":  ".clinerules/hooks/TaskStart.ps1",
-                      "size_bytes":  378,
-                      "sha256":  "8BFF235CF2E518650866B0891A0B093AA96FB96487EEF9440773314A3E1976E5"
+                      "size_bytes":  395,
+                      "sha256":  "B93DE99A0A424DD3543F02A3215CE5014BC7F8D5696D5E06B87644AE4F9941D2"
                   },
                   {
                       "path":  ".clinerules/hooks/UserPromptSubmit.ps1",
-                      "size_bytes":  392,
-                      "sha256":  "BDEE4D8C79D6FC4CE2E918B34EC0463E83282592755C16C71C1A0C1D92DC8913"
+                      "size_bytes":  409,
+                      "sha256":  "A34F7B02CF2E07F2DE23DE91BEF4911AE41564AAD0938382CE17DCDF03A4E90C"
                   },
                   {
                       "path":  ".clinerules/skills/active-directory-analysis/SKILL.md",
@@ -987,22 +987,22 @@
                       "sha256":  "6F6C6B0EE23B4A449C0672605F8F8E17E242733BF34E68493541072D523B9393"
                   },
                   {
-                      "path":  ".clinerules/skills/mindmap-knowledge/knowledge/mindmaps/HTB/Tunneling/HTB Pivoting, Tunneling \u0026  Port Forwarding Cheat Sheet HD Normal.png",
+                      "path":  ".clinerules/skills/mindmap-knowledge/knowledge/mindmaps/HTB/Tunneling/HTB Tunneling - HD Normal.png",
                       "size_bytes":  182567,
                       "sha256":  "7F3B9302D953F74459258B400B25AA9B0F05275E6D45939EDE8233CB3CBF66B3"
                   },
                   {
-                      "path":  ".clinerules/skills/mindmap-knowledge/knowledge/mindmaps/HTB/Tunneling/HTB Pivoting, Tunneling \u0026  Port Forwarding Cheat Sheet HD.png",
+                      "path":  ".clinerules/skills/mindmap-knowledge/knowledge/mindmaps/HTB/Tunneling/HTB Tunneling - HD.png",
                       "size_bytes":  765916,
                       "sha256":  "3D195DB80E03C9F6E3CE32A3195EEDEAAA3FFC4DA8EFD11E3AA4B14AFDD6BAA0"
                   },
                   {
-                      "path":  ".clinerules/skills/mindmap-knowledge/knowledge/mindmaps/HTB/Tunneling/HTB Pivoting, Tunneling \u0026  Port Forwarding Cheat Sheet UHD.png",
+                      "path":  ".clinerules/skills/mindmap-knowledge/knowledge/mindmaps/HTB/Tunneling/HTB Tunneling - UHD.png",
                       "size_bytes":  2172534,
                       "sha256":  "BCBE96A74CF9D4891CAEDBF3E298C85FE86970FC79CFF50EFBBBEC3FC2084A41"
                   },
                   {
-                      "path":  ".clinerules/skills/mindmap-knowledge/knowledge/mindmaps/HTB/Tunneling/HTB Pivoting, Tunneling \u0026  Port Forwarding Cheat Sheet.pdf",
+                      "path":  ".clinerules/skills/mindmap-knowledge/knowledge/mindmaps/HTB/Tunneling/HTB Tunneling.pdf",
                       "size_bytes":  145636,
                       "sha256":  "2CAE6B8F951E16BEFFA7B4C44CE4FE25FC084584034E90C7F2B6222CB98FE0E9"
                   },
@@ -2698,8 +2698,8 @@
                   },
                   {
                       "path":  ".clinerules/skills/mindmap-knowledge/knowledge/mindmaps-index.json",
-                      "size_bytes":  6094554,
-                      "sha256":  "2C14E2CD0CA02B96C5F3AFE260B093133C58A173203CD9E4B6460B70D00C1E52"
+                      "size_bytes":  6094152,
+                      "sha256":  "7BCF03C6132DEA8499626FC55D95854725DC6CD6D82D7D8A6FAD64E39C71F623"
                   },
                   {
                       "path":  ".clinerules/skills/mindmap-knowledge/knowledge/operational-controls.json",
@@ -5622,22 +5622,22 @@
                       "sha256":  "6F6C6B0EE23B4A449C0672605F8F8E17E242733BF34E68493541072D523B9393"
                   },
                   {
-                      "path":  ".github/skills/mindmap-knowledge/knowledge/mindmaps/HTB/Tunneling/HTB Pivoting, Tunneling \u0026  Port Forwarding Cheat Sheet HD Normal.png",
+                      "path":  ".github/skills/mindmap-knowledge/knowledge/mindmaps/HTB/Tunneling/HTB Tunneling - HD Normal.png",
                       "size_bytes":  182567,
                       "sha256":  "7F3B9302D953F74459258B400B25AA9B0F05275E6D45939EDE8233CB3CBF66B3"
                   },
                   {
-                      "path":  ".github/skills/mindmap-knowledge/knowledge/mindmaps/HTB/Tunneling/HTB Pivoting, Tunneling \u0026  Port Forwarding Cheat Sheet HD.png",
+                      "path":  ".github/skills/mindmap-knowledge/knowledge/mindmaps/HTB/Tunneling/HTB Tunneling - HD.png",
                       "size_bytes":  765916,
                       "sha256":  "3D195DB80E03C9F6E3CE32A3195EEDEAAA3FFC4DA8EFD11E3AA4B14AFDD6BAA0"
                   },
                   {
-                      "path":  ".github/skills/mindmap-knowledge/knowledge/mindmaps/HTB/Tunneling/HTB Pivoting, Tunneling \u0026  Port Forwarding Cheat Sheet UHD.png",
+                      "path":  ".github/skills/mindmap-knowledge/knowledge/mindmaps/HTB/Tunneling/HTB Tunneling - UHD.png",
                       "size_bytes":  2172534,
                       "sha256":  "BCBE96A74CF9D4891CAEDBF3E298C85FE86970FC79CFF50EFBBBEC3FC2084A41"
                   },
                   {
-                      "path":  ".github/skills/mindmap-knowledge/knowledge/mindmaps/HTB/Tunneling/HTB Pivoting, Tunneling \u0026  Port Forwarding Cheat Sheet.pdf",
+                      "path":  ".github/skills/mindmap-knowledge/knowledge/mindmaps/HTB/Tunneling/HTB Tunneling.pdf",
                       "size_bytes":  145636,
                       "sha256":  "2CAE6B8F951E16BEFFA7B4C44CE4FE25FC084584034E90C7F2B6222CB98FE0E9"
                   },
@@ -7333,8 +7333,8 @@
                   },
                   {
                       "path":  ".github/skills/mindmap-knowledge/knowledge/mindmaps-index.json",
-                      "size_bytes":  6094554,
-                      "sha256":  "2C14E2CD0CA02B96C5F3AFE260B093133C58A173203CD9E4B6460B70D00C1E52"
+                      "size_bytes":  6094152,
+                      "sha256":  "7BCF03C6132DEA8499626FC55D95854725DC6CD6D82D7D8A6FAD64E39C71F623"
                   },
                   {
                       "path":  ".github/skills/mindmap-knowledge/knowledge/operational-controls.json",
@@ -9337,39 +9337,74 @@
                       "sha256":  "46B403FD4D8E056D87FB52D932ED03B63051AD084F673D03AF0DCBE185495991"
                   },
                   {
+                      "path":  "CONTRIBUTING.es.md",
+                      "size_bytes":  1789,
+                      "sha256":  "98B572BE8903CD75F192C4B9B446B67D234260B9E3770A391F58631773F80DF2"
+                  },
+                  {
                       "path":  "CONTRIBUTING.md",
-                      "size_bytes":  1627,
-                      "sha256":  "9CE072B43499951EDFA0669D5C03FAD1B53EF70A5C7265ED864B37C71B9EB1EC"
+                      "size_bytes":  1690,
+                      "sha256":  "7B316E743525A671EBB0349649768973230B47E8FB256BAA5AC18425EFD1E840"
+                  },
+                  {
+                      "path":  "docs/ATTACK-INTELLIGENCE.es.md",
+                      "size_bytes":  4006,
+                      "sha256":  "40818DAB6C9EE48E18F779DCB3598767315BC356F4C0A20591E53CCDB8DFA6F8"
                   },
                   {
                       "path":  "docs/ATTACK-INTELLIGENCE.md",
-                      "size_bytes":  3929,
-                      "sha256":  "701868C8264E2758B678F6FABEEB58E66EE0EAB7970AB4ED22E08EC291A631EA"
+                      "size_bytes":  3933,
+                      "sha256":  "C9CBD7F67BC6D7D16F452BBEAB3535205EE0B38B03DB2F131CE0C5989A5A293A"
+                  },
+                  {
+                      "path":  "docs/AUDIT-REPORT.es.md",
+                      "size_bytes":  19703,
+                      "sha256":  "48BCAA92EA86191EAF6AE4F4083478E2951D8883D3478BC443307DA63D1973E4"
                   },
                   {
                       "path":  "docs/AUDIT-REPORT.md",
-                      "size_bytes":  19616,
-                      "sha256":  "17E34B1E855FA959286317798ADADC8E222FE6719C3578716590523EB43C5E13"
+                      "size_bytes":  18032,
+                      "sha256":  "50329561B713B568C7F1CA57AFDFB0492C777C316C1BDB24DCEF89912344B51D"
+                  },
+                  {
+                      "path":  "docs/COLABORACION.es.md",
+                      "size_bytes":  4390,
+                      "sha256":  "02A8169820B1953D37534E2957F9788D3850D9CA0EAF1B8285060E3D3513D855"
                   },
                   {
                       "path":  "docs/COLABORACION.md",
-                      "size_bytes":  4327,
-                      "sha256":  "3F37013096A9D57D5869490EBC605EEC50C37D7416369A07DCF62505A323CA30"
+                      "size_bytes":  4188,
+                      "sha256":  "1B3118CC31B39FF4D9A241F2813AFE13AB32A5E552B2FB7D5F520186EFA1B4E4"
+                  },
+                  {
+                      "path":  "docs/INSTALL.es.md",
+                      "size_bytes":  23260,
+                      "sha256":  "4A142E3A90B44FF3BE072C10CD47218974A3AB0DF2319532DABD366C6788BF40"
                   },
                   {
                       "path":  "docs/INSTALL.md",
-                      "size_bytes":  23200,
-                      "sha256":  "F8CB9C97E1E7326A7CC15AC9C82C93870F809765CBDE9D95F14A9B68178E0593"
+                      "size_bytes":  21782,
+                      "sha256":  "4FDC3EC90E51CE5E3A648461CDB98069D1A1B20AA0258F5722B7E00F97DC8DAF"
+                  },
+                  {
+                      "path":  "docs/LIMITATIONS.es.md",
+                      "size_bytes":  15176,
+                      "sha256":  "23AB77B0C014A5E1C57CC1C45EF2E0B22C456F8913A1104E122E47D3AC7B0908"
                   },
                   {
                       "path":  "docs/LIMITATIONS.md",
-                      "size_bytes":  15115,
-                      "sha256":  "E80F47ACB459CBFB7780BE2E2263D5473B0792E71E6F1C93810A5009115C7035"
+                      "size_bytes":  14228,
+                      "sha256":  "6189E52A0C3B8F2F425EAAB120AE909F46641E80D0628F76502F8AF9FDE9A983"
+                  },
+                  {
+                      "path":  "docs/PLANTILLAS.es.md",
+                      "size_bytes":  13503,
+                      "sha256":  "2E7DEBB09B0982B00815C0E3D9879B44EA79E8CC4B07FD7785CFFCD9F58C6B47"
                   },
                   {
                       "path":  "docs/PLANTILLAS.md",
-                      "size_bytes":  13429,
-                      "sha256":  "E2B4975D72EE4540F6CD3B8C4A89FC93EDA234DD9413AE889D240895CC1B34EF"
+                      "size_bytes":  12948,
+                      "sha256":  "F76B18072F10958CBE82E09CD82B8101D2045118E15EF0233C22EA4D76D8ED00"
                   },
                   {
                       "path":  "docs/plantillas-word/01_Acta_Autorizacion_Pruebas_Penetracion_Vulnerabilidades.docx",
@@ -9412,34 +9447,64 @@
                       "sha256":  "BDC88A083427F00502BFC8C257CFB44C0498017CF4F4CB94A616166DD905FCDE"
                   },
                   {
+                      "path":  "docs/PUBLICATION.es.md",
+                      "size_bytes":  3056,
+                      "sha256":  "3F1BD5C62D5F227342807643FFA0A0CFF123D77235D4C144980687A79EEB4EE7"
+                  },
+                  {
                       "path":  "docs/PUBLICATION.md",
-                      "size_bytes":  2879,
-                      "sha256":  "B068FAB907442122C6B9AE37B4261BE164911D908AEFAE44DFE8B678666DC911"
+                      "size_bytes":  2940,
+                      "sha256":  "BA5613EE4CA3960700674A56AB4C7E3E9CE774112C41331981740ACAFA161E44"
+                  },
+                  {
+                      "path":  "docs/SECURITY-AUDIT-INTEGRATION.es.md",
+                      "size_bytes":  6213,
+                      "sha256":  "9E9BC102E9D8A3761B231DBDC5893519CD3EFD80489D6B79C705CA1FB2CFE3CA"
                   },
                   {
                       "path":  "docs/SECURITY-AUDIT-INTEGRATION.md",
-                      "size_bytes":  6122,
-                      "sha256":  "2A3409B194F896D31347248D054764AE3D4B438CD3B034F801F1CE358B1478DF"
+                      "size_bytes":  5844,
+                      "sha256":  "5F3DB669F537039D9A3F87F067B7C82CD68D532C4C71F9BCE941B455ECE7441D"
+                  },
+                  {
+                      "path":  "docs/THIRD-PARTY-NOTICES.es.md",
+                      "size_bytes":  2522,
+                      "sha256":  "999AE89B75756D3C81BE81438A583DEB1EFB157A830A69D4B6F440B992414A6E"
                   },
                   {
                       "path":  "docs/THIRD-PARTY-NOTICES.md",
-                      "size_bytes":  2407,
-                      "sha256":  "7E96721E54A78FDEB876550C1A1305059E64CD9C0D0338CEEF56CD1B83F89C3A"
+                      "size_bytes":  2484,
+                      "sha256":  "E3A34EAB04E6310A57FF4A3E89E26D85A8806B994ABDEBDBF404EDDDB7112678"
+                  },
+                  {
+                      "path":  "docs/VAGRANT-LABS.es.md",
+                      "size_bytes":  4677,
+                      "sha256":  "A5B64C2A6DE624D7ADFFF929FE3DFE6265A224F56FC7C07F9A3EC858E1E90E65"
                   },
                   {
                       "path":  "docs/VAGRANT-LABS.md",
-                      "size_bytes":  4614,
-                      "sha256":  "C96762B47A67863752A94FD80DE01E79E1BBB2A6E37127061CB35956BCB79BD0"
+                      "size_bytes":  4529,
+                      "sha256":  "2C615E121E1165F04AA09F5DD088B4319FD3D6477ECF06C10A5EC96FE376F6B5"
+                  },
+                  {
+                      "path":  "docs/VALIDATION.es.md",
+                      "size_bytes":  48283,
+                      "sha256":  "C07272536F2F01BF55E09995A0E9ED2328C38983B5B5E0C504A956F59459F9B5"
                   },
                   {
                       "path":  "docs/VALIDATION.md",
-                      "size_bytes":  48215,
-                      "sha256":  "C59B26073906EBDE3DB87D7F62335E96935C3311EADF49667D715CD8704D607E"
+                      "size_bytes":  42276,
+                      "sha256":  "B5FF6C94FC366DDFC2AF42D1E4FD92A02D3DB8C2FDD127C5E7DD4A40F449A74C"
+                  },
+                  {
+                      "path":  "governance/ACTIVE-SCAN-CONTROLS.es.md",
+                      "size_bytes":  1082,
+                      "sha256":  "C3C63B38C86B3C6DC2430F859C8C7DA1634334DF15D1A3A83842FABAFF3A6E3C"
                   },
                   {
                       "path":  "governance/ACTIVE-SCAN-CONTROLS.md",
-                      "size_bytes":  1002,
-                      "sha256":  "B75D95FD2F2C88259223F58FC91BD88C806AA465AC98AC1550C497CBEEF0FEE4"
+                      "size_bytes":  1045,
+                      "sha256":  "98E1C637671C0ED3CE4C35603BAC4F2AD4BF5E1A61A5BC3E97637FEDC81F88CA"
                   },
                   {
                       "path":  "governance/execution-authorization.template.json",
@@ -9447,9 +9512,14 @@
                       "sha256":  "A54E6BE3635F41752D8C5A090E58162F9F5B2B3A0912FD89958AFE344204B89C"
                   },
                   {
+                      "path":  "governance/GOVERNANCE.es.md",
+                      "size_bytes":  1225,
+                      "sha256":  "ED39881861DC743F569A5FBBDE06F47FC62CC2846850FC27D18FDA8F490A02DD"
+                  },
+                  {
                       "path":  "governance/GOVERNANCE.md",
-                      "size_bytes":  1165,
-                      "sha256":  "5EA80052FB56DF33522DC1F3E3CF770A633DD093FB5727D4FBF1CB59270FC277"
+                      "size_bytes":  1174,
+                      "sha256":  "4BA09F7B23029A6BC81F1FA429FEBA64D9F6BD0B106A1AB4099AE54A345E3BF8"
                   },
                   {
                       "path":  "governance/observability-authorization.template.json",
@@ -9457,9 +9527,14 @@
                       "sha256":  "2DE23E207F36CE583179F0E63CB499EB2FD9101F97F07D9D64A54FDBBB70D4C5"
                   },
                   {
+                      "path":  "governance/OPERATIONAL-CONTEXT.es.md",
+                      "size_bytes":  1238,
+                      "sha256":  "101A0A1CD018429F9DF0F1BF5D0B3F20F5E8ACAB592F319ED5ED4F347D974307"
+                  },
+                  {
                       "path":  "governance/OPERATIONAL-CONTEXT.md",
-                      "size_bytes":  1161,
-                      "sha256":  "B5797F925E9F74DBD8BFED7851A3BFC5246FC27F7165DE1BB6FC1C4BE7E84AF1"
+                      "size_bytes":  1250,
+                      "sha256":  "7C8340AE407A4296469C7D8E1754E373F6F1A5E7FEE2A214F19AACD8CA12173B"
                   },
                   {
                       "path":  "governance/scan-request.template.yml",
@@ -9467,9 +9542,14 @@
                       "sha256":  "FBAB38FD8901E0F508EA8D3F8BD17468A1095B6F491A1238FA6EED72093E3994"
                   },
                   {
+                      "path":  "governance/SCAN-REQUEST-PROCEDURE.es.md",
+                      "size_bytes":  10329,
+                      "sha256":  "F623A6D771168F678AA5C1A8C38FEE6C73DA10419624679F68C6E05FE38CDA39"
+                  },
+                  {
                       "path":  "governance/SCAN-REQUEST-PROCEDURE.md",
-                      "size_bytes":  10246,
-                      "sha256":  "BD1A542EADCF65404D0CFC4949C00BE99872C11A071A664B3F7A9F1B16941D46"
+                      "size_bytes":  9741,
+                      "sha256":  "43030C9D27A1A80AA6EA3A64F65791A782AB2BC23DD70D67841C04F3C5F3BCD9"
                   },
                   {
                       "path":  "governance/wsl-execution-request.template.json",
@@ -9487,9 +9567,14 @@
                       "sha256":  "2C81677F2E4EA0B3AB93524374B156A0562EDF8E877831156EFD158858C6075E"
                   },
                   {
+                      "path":  "README.es.md",
+                      "size_bytes":  18421,
+                      "sha256":  "9D9F7F2CBC80354AD3400AE6B56C95064B9ADF0E77A9873D68AFCE8351A3683C"
+                  },
+                  {
                       "path":  "README.md",
-                      "size_bytes":  18313,
-                      "sha256":  "BD368BCA57F1275BDB866207168E2DE9234FAE0EBA5EC6981D22A689CFCFCCCC"
+                      "size_bytes":  17347,
+                      "sha256":  "A13D61735DC0D5648A83E5F7ABCB4F1C8320032BD22445C0EEE1B1C512BF1767"
                   },
                   {
                       "path":  "scripts/Compare-SecurityAssessments.ps1",
@@ -9523,8 +9608,8 @@
                   },
                   {
                       "path":  "scripts/Install-AgenteCiberseguridadLoto.ps1",
-                      "size_bytes":  6140,
-                      "sha256":  "DA45980CFA00A9AE9EC9F8118FE293CB19ACB566A1082CBBF5DEAD54425199F9"
+                      "size_bytes":  6212,
+                      "sha256":  "31513C6758F710B7D28698F45863B5BB69CDDF6C9008D14FE32A9B1A1A1EAAA2"
                   },
                   {
                       "path":  "scripts/Install-LotoLabPrerequisite.ps1",
@@ -9673,8 +9758,8 @@
                   },
                   {
                       "path":  "scripts/Test-Governance.ps1",
-                      "size_bytes":  7786,
-                      "sha256":  "D476635E611C96931B79A3ED97CC86641D4E8A1501CD769C98ABF6245D8393B1"
+                      "size_bytes":  8397,
+                      "sha256":  "81DFC52086A17F768D967E4108E9EA34F84EA029B311832B12157FE2638F48A3"
                   },
                   {
                       "path":  "scripts/Test-LotoClineSync.ps1",
@@ -9763,8 +9848,8 @@
                   },
                   {
                       "path":  "scripts/Test-Package.ps1",
-                      "size_bytes":  32595,
-                      "sha256":  "501677031F82F0D6D9DA43D97AB16708ED35AF3A6F34CE9DF1B7C944E1501E03"
+                      "size_bytes":  33200,
+                      "sha256":  "511401830E2DA121DD8D5C457B8414DC7EA5A38598D50E207B2F9D6E9E29F0C1"
                   },
                   {
                       "path":  "scripts/Test-PdfExport.ps1",

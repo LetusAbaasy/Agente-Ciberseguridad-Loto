@@ -1,0 +1,74 @@
+[English](LIMITATIONS.md) | [Español](LIMITATIONS.es.md)
+
+# Limitaciones y pendientes humanos
+
+**Clasificación de distribución:** Confidencial; proyecto privado
+
+## Limitaciones técnicas
+
+- La carga efectiva de agentes y habilidades depende de la versión y configuración de VS Code, GitHub Copilot o Cline. El propietario del proyecto reporta una prueba manual de Cline con LM Studio, Hugging Face y Nemotron 3 Nano 4B; no se conocen versiones ni parámetros y el paquete no puede reproducir automáticamente la configuración local.
+- `.github/agents` y `.github/skills` son la fuente canónica. El sincronizador genera sus espejos Cline; la prueba de paridad detecta deriva, pero no acredita que el host cargue cada perfil o habilidad. La invocación real depende de las capacidades, permisos y configuración del host.
+- La delegación nativa depende del host y el resumen local depende de escritura y ACL de Windows; los bloqueos y revisiones solo coordinan procesos que usan `Invoke-LotoHandoff.ps1`. Las comprobaciones de ruta no son atómicas frente a modificaciones externas concurrentes. El resumen no cifra archivos, no garantiza que estén libres de secretos y solo puede guardarse en un destino aprobado.
+- El filtro `Test-LotoExternalIndicator.ps1` no intercepta ni bloquea llamadas arbitrarias del host. `public_confirmed` es una clasificación aportada por el operador o agente, no una prueba independiente de procedencia o autorización; la clasificación correcta y los dominios internos configurados deben comprobarse antes de pedir aprobación.
+- El puente WSL ejecuta argumentos separados, pero no es sandbox: no verifica que el programa respete el objetivo, los límites declarados o el formato de salida. Interrumpir `wsl.exe` no garantiza detener procesos dentro de WSL. Las aprobaciones, versiones y origen son declaraciones, no autenticación; la integración MCP y la tarea de un clic no están implementadas.
+- El hook de Copilot intenta filtrar solo `web_fetch` cuando el host lo ejecuta; no intercepta shell, procesos, otros MCP ni herramientas diferentes. La plantilla Cline `PreToolUse.ps1` devuelve `cancel: false` y no implementa filtrado de salida. La prueba reportada de inferencia con Cline/LM Studio/Hugging Face no valida los hooks. Antes de cada consulta externa hay que clasificar y minimizar datos, mostrar indicador y destino y obtener aprobación aplicable; la sintaxis no prueba procedencia pública. Un timeout del hook de Copilot puede permitir la llamada; no es un firewall.
+- `Invoke-LotoPublicQuery.ps1` solo cubre GET HTTPS de un indicador como parámetro; no intercepta otras herramientas ni sustituye controles de salida del host. La comprobación DNS previa no fija la dirección utilizada por HTTP y puede cambiar antes de la conexión; TLS valida el nombre del proveedor. La ruta de la fuente y su procedencia deben revisarse antes de enviar, y la respuesta puede contener contenido no confiable.
+- El diagnóstico indica definiciones presentes, no agentes cargados, y solo incorpora salud HexStrike cuando el host proporciona su respuesta. Puede reutilizar hasta 16 rutas DFIR guardadas con ACL privada; una unidad desconectada se informa. El informe contiene rutas y no establece ACL ni cifrado. El espacio disponible y la lectura del directorio no garantizan permiso de escritura.
+- El índice de inventario duplica el texto en un JSON local con ACL privada, no cifrado. Acepta UTF-8 de TXT, LOG, CSV, JSON, XML y EML, con límites de tamaño y cobertura parcial. Comprueba el texto encontrado frente a la fuente actual, pero no autentica el índice completo ni garantiza detectar omisiones o cambios concurrentes. No ejecuta archivos ni envía contenidos.
+- El respaldo portable usa `age` y un formato Loto propio. El archivo cifrado se verifica mediante descifrado y hashes; además de las pruebas sintéticas con plugin, se verificó una copia real y su restauración con entrada interactiva en Windows. Restaurar escribe contenido descifrado en una carpeta temporal con ACL privada, que se renombra al completar; no preserva ACL originales, flujos alternos ni todos los metadatos NTFS. No protege el original ni garantiza coherencia frente a cambios externos concurrentes. Si la ubicación aprobada no admite la ACL necesaria, falla. La protección depende de la contraseña y su conservación; una contraseña vacía puede provocar que `age` genere y muestre una.
+- Los traspasos se guardan en la carpeta privada del caso y se marcan para purga tras la retención aplicable, 30 días de inactividad por defecto. La purga requiere confirmación y no elimina informes ni evidencia. El respaldo DPAPI existente protege solo la copia local, depende del mismo usuario/equipo y no protege el original ni sustituye un respaldo recuperable independiente.
+- Windows PowerShell 5.1 se usa para la instalación autocontenida y validación en Windows. Copiar solo agentes o habilidades deja fuera sus dependencias; no se ha validado un instalador para otros sistemas.
+- Las herramientas mencionadas por los perfiles —SIEM, EDR, firewalls, AXIOM, FTK, ZAP, Burp y otras— no se incluyen. Deben validarse localmente antes de afirmar sintaxis o capacidad.
+- La copia privada incluye Mindmaps de terceros e índice OCR porque el operador declaró autorización para copiarlos al proyecto privado. No se verificó licencia pública; antes de distribuir debe confirmarse el alcance de los derechos.
+- El inventario local registra rutas, tamaños y hashes; no contiene los comandos de las fuentes, no copia su contenido y no garantiza que estén completos o vigentes.
+- La sintaxis exacta debe confirmarse con la versión y ayuda instaladas. Ningún catálogo puede garantizar que “no se escape” un comando cuando las herramientas evolucionan.
+- La búsqueda local consulta fichas e instantáneas incluidas. El hash solo confirma si la ficha local coincide con el índice, no que la instalación remota conserve la misma versión. Los índices no garantizan cobertura de todos los comandos de Kali o Parrot.
+- El índice Mindmap se migró desde una versión sin hashes: la línea base actual no verifica que la extracción OCR histórica corresponda al original actual. Las nuevas extracciones registran el hash de la fuente y el método por fragmento; la procedencia histórica sigue siendo `unknown`. Compruebe siempre el archivo o página antes de citar.
+- Algunas imágenes Mindmap superan el límite preventivo de tamaño de Pillow: seis generan advertencias y tres exceden el límite de error predeterminado. Su tamaño no demuestra que sean maliciosas, pero la decodificación u OCR pueden consumir mucha memoria; no desactive límites sin evaluar recursos y riesgos.
+- El inventario WSL opcional registra referencias de herramientas, versiones y hashes de manuales disponibles, pero no copia los manuales ni consulta todas las variantes de nombres. Usa Python 3, `man` y `dpkg-query` de la distribución indicada; no prueba disponibilidad en otra distribución ni garantiza un tutorial para las herramientas sin manual local.
+- La inteligencia de vulnerabilidades no contiene feeds vigentes. Busca en orden fuentes locales, documentación empaquetada y fuentes Públicas externas; falla cerrado cuando el host no ofrece consulta web segura o las fuentes primarias no confirman el dato.
+- La actualización pública de KEV, EPSS y NVD requiere aprobación; su programación Windows es experimental y solo se ha probado mediante simulación. El enriquecimiento local no autentica al proveedor ni confirma afectación; la comprobación DNS no impide toda posible condición de carrera en la resolución.
+- `scripts/New-SecurityAssessment.ps1` convierte assessment 1.1 JSON, JSON con `findings[]`/`indicators[]`, CSV de columnas estándar, SARIF, Nmap XML, Nessus, Burp XML, alertas Wazuh JSON/JSONL, subconjuntos BloodHound JSON v5/v6, JSON headless Legion explícito, OpenVAS/GVM XML, OWASP ZAP JSON, Nuclei JSONL, vulnerabilidades Trivy JSON, texto de IoCs y EML. La cobertura de variantes es parcial y se han probado ejemplos sintéticos. Trivy con secretos, configuraciones o licencias se rechaza; no interpreta automáticamente cualquier PDF/DOCX o formato privado.
+- Un XML de Nmap válido sin puertos abiertos u otros registros importables es rechazado actualmente en vez de convertirse en un assessment vacío. La ausencia no demuestra seguridad, cierre, cobertura ni ausencia de vulnerabilidades; hasta implementar una representación conservadora debe conservarse y revisarse como evidencia separada.
+- El importador es pasivo y local: no lanza escáneres, no visita URL/targets ni consulta proveedores de IoC. Para cualquier lookup externo se exige confirmación por consulta y solo se puede enviar el indicador Público autorizado.
+- El generador admite salidas fuera del paquete o dentro de `.loto-local`, rechaza otras rutas internas y enlaces y admite CLOUD disponible localmente. `.loto-local` se excluye del manifiesto del proyecto y del instalador; `.gitignore` no cifra ni garantiza privacidad. El respaldo opcional cifra solo la copia con DPAPI del usuario y equipo actuales; no protege el original ni ofrece recuperación independiente del equipo. Permisos, retención y ubicación aprobada siguen dependiendo del sistema y del operador.
+- CVSS v3.1 se calcula desde un vector base completo y se compara con el score de entrada. CVSS v4.0 se importa desde una fuente; EPSS y KEV requieren valores de origen o consulta externa aprobada. ATT&CK/SSVC no se deducen de un texto por sí solos. El riesgo ajustado, owner y SLA requieren contexto y políticas del propietario.
+- La revisión EML se limita a encabezados/resultados disponibles y extracción local de indicadores. No verifica que un buzón exista, no envía correo, no consulta DNS automáticamente y no determina por sí sola que un mensaje sea malicioso.
+- El inventario DFIR identifica candidatos por extensión, no todos los programas ni sus contenidos comprimidos, licencias, firmas o funcionamiento. Su salida contiene rutas privadas. El análisis local DFIR extrae metadatos, texto UTF-8, encabezados EML o eventos EVTX limitados; no procesa MIME completo, PCAP, imágenes E01/RAW, RAM ni formatos privados comerciales. EVTX se ha probado con un lector simulado; la compatibilidad real depende del registro y de Windows. Ninguna de estas operaciones cifra resultados ni sustituye cadena de custodia.
+- La recuperación de inventarios DFIR solo restaura JSON previamente guardados en `.loto-local/dfir-reports`; no sincroniza modificaciones externas, no restaura programas ni incluye datos en instalaciones independientes, Git o el manifiesto. Hay que proteger y respaldar esa carpeta privada por separado.
+- El paquete no incorpora una colección MITRE ATT&CK persistente. La búsqueda reproducible de grupos y TTP requiere un bundle STIX 2.1 oficial preservado por el operador con fecha y SHA-256, o una consulta HTTPS segura del host a las fuentes oficiales.
+- Una relación ATT&CK confirma una asociación en la colección consultada; no demuestra por sí sola atribución en un incidente, ejecución observada ni cobertura defensiva.
+- Los scripts ATT&CK validan estructura, objetos, relaciones, tácticas y secuencia de diez pasos; no sustituyen revisión analítica, telemetría del caso ni validación de detecciones en SIEM/EDR.
+- Cada análisis de vulnerabilidades genera un PDF moderno desde Markdown con el exportador PowerShell incluido. Renderiza encabezado, clasificación, títulos, párrafos, listas, citas, código, tablas y paginación con fuentes PDF estándar y codificación WinAnsi. No incorpora imágenes remotas, HTML arbitrario, fuentes externas ni accesibilidad PDF/UA etiquetada.
+- Mermaid depende del renderizador disponible en VS Code/Copilot; cuando el host no lo renderice, la fuente sigue siendo válida y revisable, pero debe exportarse con una herramienta corporativa aprobada.
+- El generador SVG local admite barras, líneas, circular, mapa de calor y embudo. No implementa paneles interactivos, telemetría web, seguimiento individual, mapas geográficos ni renderizado UML formal.
+- La validación de reglas es estructural; no sustituye compilación ni pruebas en la plataforma real.
+- La búsqueda de secretos y marcadores es heurística y requiere revisión humana.
+- El manifiesto SHA-256 no constituye firma digital ni cadena de custodia legal.
+- El manifiesto, el instalador, el validador del paquete, el indexador y el generador aceptan puntos CLOUD disponibles localmente y rechazan enlaces; otras herramientas conservan controles propios y pueden rechazarlos. Las comprobaciones de ruta no son atómicas frente a cambios concurrentes.
+- La validación DOCX confirma estructura OOXML y campos visibles mínimos; no comprueba identidad, firmas, autoridad del aprobador, exactitud del contenido ni vigencia.
+- El validador YAML comprueba una plantilla estática mínima y no sustituye un parser YAML completo ni el registro del ciclo.
+- El acta general es una plantilla modernizada con campos vacíos y no acredita autorización por sí sola. El ejemplo OWASP ZAP conserva datos sintéticos y no autoriza ejecución.
+- Ningún DOCX o YAML ejecuta Nmap, HTTPX, Nuclei, HexStrike u otra herramienta; una prueba activa requiere expediente vigente y controles de governance.
+
+## Componentes excluidos
+
+- Canvas experimental: requiere Node y un SDK no versionado en el origen.
+- Scripts Python originales: reemplazados por PowerShell 5.1 para evitar otro runtime.
+- Los repositorios de terceros y sus historiales Git no se incluyen; sí se incluyen imágenes y PDF Mindmap autorizados únicamente para este uso privado.
+- Datos personales, secretos, evidencia, archivos generales de Descargas y contenido Restringido.
+- Feeds, catálogos remotos persistentes, colecciones ATT&CK, conectores, binarios y paquetes externos. La consulta puntual de fuentes Públicas depende de las herramientas web seguras del host.
+
+## Decisiones humanas pendientes
+
+1. Revisar y aprobar cada publicación Pública del paquete.
+2. Confirmar compatibilidad con la versión corporativa de VS Code/Copilot.
+3. Revisar los conflictos antes de usar `-Force` durante una instalación.
+4. Revisar cualquier ampliación del catálogo por licencia, originalidad y clasificación.
+5. Aprobar las herramientas web y dominios de fuentes Públicas que pueden usarse cuando no exista evidencia local o empaquetada suficiente.
+6. Validar reglas y cambios en las plataformas reales antes de producción.
+7. Designar propietario, solicitante, aprobador, custodio y revisor para cada ciclo.
+8. Aprobar ubicación, acceso, retención, distribución y eliminación de expedientes Confidenciales.
+9. Definir el mecanismo corporativo válido de firma/aprobación y revocación.
+10. Aprobar límites, ventana, telemetría, parada segura y rollback antes de cualquier prueba activa.
+11. Decidir si los documentos governance creados en el paquete serán la fuente canónica, dado que no se encontró una plantilla preexistente en la referencia local `.github`.

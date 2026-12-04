@@ -80,16 +80,23 @@ if (Test-Path -LiteralPath $yamlPath -PathType Leaf) {
     if ($tabTest -notcontains 'tab_indentation') { $errors.Add('tab_indentation_negative_test') }
 }
 $procedurePath = Join-Path $governance 'SCAN-REQUEST-PROCEDURE.md'
+$procedureEsPath = Join-Path $governance 'SCAN-REQUEST-PROCEDURE.es.md'
 $agentPath = Join-Path $rootPath '.github\agents\agente-ciberseguridad-loto.agent.md'
-if ((Test-Path -LiteralPath $procedurePath -PathType Leaf) -and (Test-Path -LiteralPath $agentPath -PathType Leaf)) {
-    $procedureText = [IO.File]::ReadAllText($procedurePath)
+if ((Test-Path -LiteralPath $procedurePath -PathType Leaf) -and (Test-Path -LiteralPath $procedureEsPath -PathType Leaf) -and (Test-Path -LiteralPath $agentPath -PathType Leaf)) {
+    $procedureText = [IO.File]::ReadAllText($procedureEsPath)
+    $procedureEnglishText = [IO.File]::ReadAllText($procedurePath)
     $agentText = [IO.File]::ReadAllText($agentPath)
     foreach ($requirement in @('usuario elige WSL o HexStrike','no autentica al aprobador','no modificar el firewall','no concede derechos sobre sistemas de terceros')) {
         if ($procedureText.IndexOf($requirement,[StringComparison]::OrdinalIgnoreCase) -lt 0) { $errors.Add("execution_procedure:$requirement") }
     }
+    foreach ($requirement in @('user chooses WSL or HexStrike','authenticate approval','Do not modify firewalls','does not grant rights over third-party systems')) {
+        if ($procedureEnglishText.IndexOf($requirement,[StringComparison]::OrdinalIgnoreCase) -lt 0) { $errors.Add("execution_procedure_en:$requirement") }
+    }
     foreach ($requirement in @('execution-coordination','usuario elige WSL o HexStrike','no exige ejecución manual')) {
         if ($agentText.IndexOf($requirement,[StringComparison]::OrdinalIgnoreCase) -lt 0) { $errors.Add("execution_agent:$requirement") }
     }
+} else {
+    $errors.Add('missing_execution_procedure_language_variant')
 }
 $result = [ordered]@{
     status = if ($errors.Count -eq 0) { 'validated' } else { 'failed' }

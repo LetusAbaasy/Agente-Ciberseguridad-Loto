@@ -1,137 +1,139 @@
 # Agente Ciberseguridad Loto
 
+**English** | [Español](README.es.md)
+
 <p align="center">
-  <strong>Agentes especializados de ciberseguridad para VS Code: GitHub Copilot y Cline</strong><br>
-  Flujos locales, basados en evidencia y con revisión humana.
+  <strong>Specialized cybersecurity agents for VS Code: GitHub Copilot and Cline</strong><br>
+  Local, evidence-based workflows with human review.
 </p>
 
 <p align="center">
-  <strong>10 agentes</strong> · <strong>17 habilidades</strong> · <strong>Windows PowerShell 5.1</strong> · <strong>Apache-2.0 para material original</strong>
+  <strong>10 agents</strong> · <strong>17 skills</strong> · <strong>Windows PowerShell 5.1</strong> · <strong>Apache-2.0 for original material</strong>
 </p>
 
-Agente Ciberseguridad Loto es un paquete autocontenido para apoyar tareas de AppSec, SOC, DFIR, seguridad de red y ejercicios Red/Purple Team. `.github/agents` y `.github/skills` son la fuente canónica; `.clinerules/agents` y `.clinerules/skills` son espejos generados para Cline.
+Agente Ciberseguridad Loto is a self-contained package for AppSec, SOC, DFIR, network security, and Red/Purple Team exercises. `.github/agents` and `.github/skills` are canonical; `.clinerules/agents` and `.clinerules/skills` are generated mirrors for Cline.
 
-El proyecto prioriza el análisis local y la evidencia trazable. Sus instrucciones no acreditan autorización, no sustituyen a los responsables humanos y no ejecutan escaneos por sí solas.
+The project prioritizes local analysis and traceable evidence. Its instructions do not establish authorization, replace responsible human decision-makers, or launch scans by themselves.
 
-**Proyecto público:** esta copia contiene Mindmaps de terceros autorizados para uso privado y observaciones históricas del Kali del operador. Los derechos de publicación y redistribución de los Mindmaps están pendientes de confirmación; los créditos no sustituyen esa autorización. Revise derechos, datos y permisos antes de distribuir esta copia. Apache-2.0 no cubre el material de terceros.
+**Publication notice:** this copy includes third-party Mindmaps authorized for private use and historical Kali observations. Public distribution and redistribution rights for the Mindmaps have not been confirmed. Credits do not replace permission. Review rights, data, and permissions before distributing this copy. Apache-2.0 does not cover third-party material. See [the publication guidance](docs/PUBLICATION.md) and [third-party notices](docs/THIRD-PARTY-NOTICES.md).
 
-## Inicio rápido
+## Quick start
 
-### Requisitos
+### Requirements
 
-- Visual Studio Code con GitHub Copilot Chat o Cline configurado para usar el workspace.
-- Windows PowerShell 5.1 para el instalador y los validadores incluidos.
-- No se requieren Python, Node.js, módulos de PowerShell ni dependencias adicionales para los scripts del paquete.
+- Visual Studio Code with GitHub Copilot Chat or Cline configured to use the workspace.
+- Windows PowerShell 5.1 for the included installer and validators.
+- Python, Node.js, PowerShell modules, and additional dependencies are not required for the package scripts.
 
-### Usar agentes con Copilot o Cline
+### Use agents with Copilot or Cline
 
-Abra directamente este proyecto como workspace en VS Code. Copilot usa las definiciones de `.github`; Cline usa el espejo de `.clinerules`. No edite ambas copias: actualice `.github` y regenere el espejo cuando cambien los agentes o habilidades:
+Open this project directly as a workspace in VS Code. Copilot uses `.github`; Cline uses the `.clinerules` mirror. Do not edit both copies: update `.github` and regenerate the mirror when agents or skills change:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Sync-LotoClineRules.ps1 -WhatIf
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Sync-LotoClineRules.ps1
 ```
 
-La sincronización conserva los hooks propios de Cline. La configuración de proveedores y modelos se realiza localmente en Cline/LM Studio; no guarde tokens ni preferencias locales en el repositorio. El propietario del proyecto reporta una prueba manual satisfactoria con Cline, LM Studio, Hugging Face y Nemotron 3 Nano 4B; no se proporcionaron versiones, cuantización ni parámetros.
+Synchronization preserves Cline-specific hooks. Configure providers and models locally in Cline/LM Studio; do not store tokens or local preferences in the repository. The project owner reports a successful manual test with Cline, LM Studio, Hugging Face, and Nemotron 3 Nano 4B; versions, quantization, and parameters were not provided.
 
-### Instalación opcional en otro workspace (Copilot)
+### Optional installation in another workspace (Copilot)
 
-Desde la raíz del paquete, ejecute primero una vista previa y luego la instalación en el workspace de destino:
+From the package root, preview the operation, then install into the target workspace:
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Install-AgenteCiberseguridadLoto.ps1 -Workspace "$env:USERPROFILE\source\workspace-seguridad" -WhatIf
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Install-AgenteCiberseguridadLoto.ps1 -Workspace "$env:USERPROFILE\source\workspace-seguridad"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Install-AgenteCiberseguridadLoto.ps1 -Workspace "$env:USERPROFILE\source\workspace-security" -WhatIf
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Install-AgenteCiberseguridadLoto.ps1 -Workspace "$env:USERPROFILE\source\workspace-security"
 ```
 
-El instalador coloca los perfiles en `.github` y una copia autocontenida del paquete en `.github/loto`, sin copiar archivos a la raíz del workspace. Abra ese workspace en VS Code y seleccione **Agente Ciberseguridad Loto** o uno de los perfiles especializados. La copia incluye contenido privado y requiere espacio adicional; no la publique sin revisar derechos. Para reversa y uso del compendio local, consulte [docs/INSTALL.md](docs/INSTALL.md).
+The installer places profiles in `.github` and a self-contained package copy in `.github/loto`; it does not copy files to the workspace root. Open that workspace in VS Code and select **Agente Ciberseguridad Loto** or a specialized profile. The copy contains private material and requires additional disk space; review rights before publishing it. For rollback and the local reference catalog, see [installation](docs/INSTALL.md).
 
-### Probar una solicitud
+### Try a request
 
-Describa el objetivo y el contexto disponible en Copilot Chat o Cline. Por ejemplo:
+Describe the goal and available context in Copilot Chat or Cline. For example:
 
-- “Revisa este resultado SARIF y separa los hallazgos confirmados de los pendientes.”
-- “Ayúdame a priorizar esta alerta SOC con la evidencia que adjunto.”
-- “¿Cómo se usa Nmap?” — consulta educativa; no debe crear hallazgos artificiales.
+- “Review this SARIF result and separate confirmed findings from pending ones.”
+- “Help prioritize this SOC alert using the evidence I provide.”
+- “How do I use Nmap?” — an educational query; it should not create artificial findings.
 
-Cuando una tarea de seguridad produzca observaciones, los perfiles aplican el flujo común de validación y generación. El host debe permitir crear archivos y ejecutar PowerShell para producir el paquete; si no, el agente debe indicarlo y no afirmar que generó los informes.
+When a security task produces observations, profiles follow the shared validation and report-generation workflow. The host must allow file creation and PowerShell execution to produce the package; otherwise the agent must say so and must not claim it generated reports.
 
-La suite comprueba que los perfiles enlacen al procedimiento común y que el espejo de Cline coincida con la fuente canónica. Esas comprobaciones estructurales no prueban la carga en cada host ni sustituyen sus permisos y controles.
+The test suite checks that profiles link to the shared procedure and that the Cline mirror matches the canonical source. These structural checks do not prove that every host loads the profiles or replace host permissions and controls.
 
-### Guía paso a paso
+### Guided workflow
 
-Indique lo que desea hacer; el agente explica el siguiente paso y pregunta únicamente por la información necesaria que aún falte. Una consulta pública, revisar evidencia del servidor y enviar tráfico a un activo son actividades distintas: el agente debe indicar qué hará y qué puede concluir, sin afirmar acceso o pruebas que no realizó.
+Describe what you want to do; the agent explains the next step and asks only for missing information. A public lookup, reviewing server evidence, and sending traffic to an asset are different activities. The agent must state what it will do and what it can conclude without claiming access or tests it did not perform.
 
-Para ejecutar una acción mediante Loto, reutilice la autorización aplicable, el registro común `execution-authorization.json` y el canal WSL o HexStrike elegido. Si falta una condición o hay una contradicción, el agente debe señalarla y ayudar a preparar la aclaración para el responsable. El YAML y las actas son opcionales salvo que los exija la organización o la tarea; el registro validado no autentica por sí solo la aprobación ni autoriza objetivos. Consulte [la guía de plantillas](docs/PLANTILLAS.md) y [el procedimiento de ejecución](governance/SCAN-REQUEST-PROCEDURE.md).
+To execute an action through Loto, use the applicable authorization, the shared `execution-authorization.json` record, and the selected WSL or HexStrike channel. If a condition is missing or contradictory, the agent should identify it and help prepare a clarification for the responsible person. YAML and meeting records are optional unless required by the organization or task; a validated record does not independently authenticate approval or authorize targets. See the [request templates](docs/PLANTILLAS.md) and [execution procedure](governance/SCAN-REQUEST-PROCEDURE.md).
 
-### Inventario local
+### Local inventory
 
-Guarde en `inventario` del espacio de trabajo archivos útiles para sus consultas: avisos CVE, correos, imágenes, textos o exportaciones de CMDB. Para espacios en inglés la carpeta se llama `inventory`. Los agentes pueden consultar localmente los archivos pertinentes cuando la tarea lo requiera, sin ejecutar su contenido ni enviarlo fuera; la lectura depende de los formatos y herramientas disponibles. Si un archivo no puede interpretarse, el agente debe indicarlo y puede solicitar una versión legible.
+Store useful query files in the workspace's `inventory` folder, such as CVE advisories, emails, images, text, or CMDB exports. In Spanish-language workspaces the folder is named `inventario`. Agents can consult relevant files locally when needed, without executing their contents or sending them outside the workspace; reading depends on available formats and tools. If a file cannot be interpreted, the agent must say so and may request a readable version.
 
-El inventario no verifica ni indexa automáticamente los archivos, no acredita autorizaciones y no cifra ni controla permisos. El usuario decide qué guardar y cómo protegerlo; evite secretos y datos innecesarios. Los archivos de un espacio existente se conservan al crear esta carpeta.
+The inventory does not automatically verify or index files, establish authorization, encrypt data, or control permissions. Users decide what to store and how to protect it; avoid secrets and unnecessary data. Existing workspace files are preserved when the folder is created.
 
-## Perfiles especializados
+## Specialized profiles
 
-| Perfil | Enfoque |
+| Profile | Focus |
 |---|---|
-| Agente Ciberseguridad Loto | Coordinación, vulnerabilidades, hardening, cumplimiento y respuesta |
-| AppSec | Código, aplicaciones, APIs, OWASP, ZAP y Burp |
-| Blue Team | SOC, triage, hunting, detección y respuesta |
-| DFIR | Preservación, cadena de custodia, timeline y análisis forense |
-| Red Team | Emulación autorizada y laboratorios controlados |
-| Purple Team | Cobertura ATT&CK/D3FEND y validación conjunta |
-| Seguridad de Red | Firewalls, segmentación, DNS, VPN y WiFi |
-| GRC / Auditoría | Políticas, matrices de riesgo y controles de cumplimiento |
-| Threat Intelligence (CTI) | Campañas, actores y correlación defensiva |
-| CloudSec / DevSecOps | Cloud, Terraform, Kubernetes y CI/CD |
+| Agente Ciberseguridad Loto | Coordination, vulnerabilities, hardening, compliance, and response |
+| AppSec | Code, applications, APIs, OWASP, ZAP, and Burp |
+| Blue Team | SOC, triage, hunting, detection, and response |
+| DFIR | Preservation, chain of custody, timelines, and forensics |
+| Red Team | Authorized emulation and controlled labs |
+| Purple Team | ATT&CK/D3FEND coverage and joint validation |
+| Network Security | Firewalls, segmentation, DNS, VPN, and Wi-Fi |
+| GRC / Audit | Policies, risk matrices, and compliance controls |
+| Threat Intelligence (CTI) | Campaigns, actors, and defensive correlation |
+| CloudSec / DevSecOps | Cloud, Terraform, Kubernetes, and CI/CD |
 
-El coordinador usa delegación nativa cuando el host la ofrece. Para continuar un caso entre perfiles puede conservar un resumen mínimo protegido en la carpeta del caso, sin pedir al usuario que repita el contexto. Una selección de perfil no demuestra por sí sola que se haya delegado. Consulte [la guía de orquestación](.github/skills/agent-orchestration/SKILL.md).
+The coordinator uses native delegation when the host provides it. A minimal protected case summary can preserve context between profiles without asking the user to repeat it. Selecting a profile does not by itself prove delegation. See the [orchestration guide](.github/skills/agent-orchestration/SKILL.md).
 
-Para trabajo entre analistas, [la especificación de colaboración](docs/COLABORACION.md) separa contenido compartible y evidencia sensible; no instala ni habilita una plataforma compartida.
+For analyst collaboration, the [collaboration specification](docs/COLABORACION.md) separates shareable content from sensitive evidence; it does not install or enable a shared platform.
 
-## Capacidades principales
+## Main capabilities
 
-- **Assessment y reportes:** esquema 1.1 con CVE/CWE, OWASP/CAPEC, CVSS, EPSS, KEV, SSVC, ATT&CK, activos, evidencia, riesgo residual, remediación y gobernanza por hallazgo.
-- **Importación local:** assessment 1.1 JSON, JSON con `findings[]`/`indicators[]`, CSV estándar, SARIF, Nmap XML, Nessus `.nessus` XML, Burp XML, alertas Wazuh JSON/JSONL, objetos y relaciones parciales de BloodHound JSON v5/v6, JSON headless de Legion (selección explícita), OpenVAS/GVM XML, OWASP ZAP JSON, Nuclei JSONL, vulnerabilidades Trivy JSON, texto de IoCs y EML. Los importadores omiten algunos campos y tienen límites de tamaño y cantidad; consulte [la validación](docs/VALIDATION.md).
-- **Comparación histórica:** compara dos assessments locales sin modificarlos; señala coincidencias candidatas, observaciones nuevas, resultados no observados y ambigüedades. Un resultado ausente no demuestra cierre. Consulte [la validación](docs/VALIDATION.md#comparación-histórica-local).
-- **Inteligencia offline:** correlaciona CVE con copias locales de KEV, EPSS y NVD sin enviar datos. Incluye actualización aprobada y programación Windows experimental, probadas con transporte y tareas simuladas; consulte [la validación](docs/VALIDATION.md#consulta-offline-de-copias-kev-epss-y-nvd).
-- **Puente WSL:** prepara y ejecuta solicitudes estructuradas aprobadas, captura salidas y hashes y conserva los errores. Incluye un adaptador preparatorio Nmap TCP connect; el puente se probó con una utilidad sintética sin red, no con escaneos. No aísla procesos ni valida por sí mismo el alcance. HexStrike sigue usando las herramientas MCP del host. Consulte [la validación](docs/VALIDATION.md#puente-wsl-estructurado).
-- **Paquete verificable:** assessment JSON, informe Markdown, PDF y manifiesto SHA-256, sujeto a revisión humana.
-- **Conocimiento operativo:** búsqueda local de Mindmaps autorizados, inteligencia de vulnerabilidades y análisis de ATT&CK/STIX con limitaciones documentadas.
-- **SOC y DFIR:** triage, extracción estática de indicadores, preservación de evidencia y procedimientos trazables.
-- **Cloud, Active Directory y cumplimiento:** guías locales para configuración cloud e IaC, exportaciones AD y evaluación de controles; no prueban estado desplegado ni certifican conformidad.
-- **Visualización local:** Mermaid y gráficos SVG para diagramas, tendencias, mapas de calor y embudos.
-- **Gobernanza de pruebas:** plantillas y gates para alcance, aprobación, límites, parada segura y reversa.
-- **Continuidad y privacidad:** resúmenes locales con revisión y bloqueo por caso; filtro local de indicadores antes de solicitar aprobación para consultas externas. El filtro no intercepta automáticamente las herramientas del host; la clasificación, minimización, destino visible y aprobación siguen aplicando a cada consulta externa.
-- **Diagnóstico e inventario:** reporte local de espacio, WSL, herramientas y definiciones de perfiles; índice local consultable de documentos de texto compatibles. El HTML y el índice pueden contener información sensible.
+- **Assessments and reports:** schema 1.1 with CVE/CWE, OWASP/CAPEC, CVSS, EPSS, KEV, SSVC, ATT&CK, assets, evidence, residual risk, remediation, and per-finding governance.
+- **Local import:** assessment 1.1 JSON; JSON with `findings[]`/`indicators[]`; standard CSV; SARIF; Nmap XML; Nessus `.nessus` XML; Burp XML; Wazuh JSON/JSONL alerts; partial BloodHound JSON v5/v6 objects and relationships; explicitly selected Legion headless JSON; OpenVAS/GVM XML; OWASP ZAP JSON; Nuclei JSONL; Trivy JSON vulnerabilities; IoC text; and EML. Importers omit some fields and have size/count limits; see [validation](docs/VALIDATION.md).
+- **Historical comparison:** compares two local assessments without modifying them and reports candidate matches, new observations, unobserved results, and ambiguities. A missing result does not prove closure. See [validation](docs/VALIDATION.md#historical-local-comparison).
+- **Offline intelligence:** correlates CVEs with local KEV, EPSS, and NVD copies without sending data. Approved updates and experimental Windows scheduling were tested with simulated transport and tasks; see [validation](docs/VALIDATION.md#offline-kev-epss-and-nvd-copies).
+- **WSL bridge:** prepares and runs approved structured requests, captures output and hashes, and preserves errors. It includes a preparatory Nmap TCP-connect adapter; the bridge was tested with a synthetic utility without network access, not with scans. It does not isolate processes or validate scope by itself. HexStrike continues to use the host's MCP tools. See [validation](docs/VALIDATION.md#structured-wsl-bridge).
+- **Verifiable package:** assessment JSON, Markdown report, PDF, and SHA-256 manifest, subject to human review.
+- **Operational knowledge:** local search of privately authorized Mindmaps, vulnerability intelligence, and ATT&CK/STIX analysis with documented limitations.
+- **SOC and DFIR:** triage, static indicator extraction, evidence preservation, and traceable procedures.
+- **Cloud, Active Directory, and compliance:** local guides for cloud and IaC configuration, AD exports, and control assessments; they do not prove deployed state or certify compliance.
+- **Local visualization:** Mermaid and SVG charts for diagrams, trends, heatmaps, and funnels.
+- **Test governance:** templates and gates for scope, approval, limits, safe stopping, and rollback.
+- **Continuity and privacy:** reviewed local case summaries and a local indicator filter before requesting approval for external lookups. The filter does not automatically intercept host tools; classification, minimization, visible destination, and approval still apply to every external query.
+- **Diagnostics and inventory:** local reports on disk space, WSL, tools, and profile definitions; a local index for supported text documents. HTML reports and indexes may contain sensitive information.
 
-### Importar un resultado existente
+### Import an existing result
 
-El importador no ejecuta la herramienta que produjo el archivo. Solo procesa el archivo local indicado:
+The importer does not run the tool that produced a file. It processes only the specified local file:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\New-SecurityAssessment.ps1 `
-  -InputPath "$env:USERPROFILE\Downloads\salida-nmap.xml" `
-  -OutputDirectory "$env:LOCALAPPDATA\AgenteCiberseguridadLoto\assessments\caso-001" `
+  -InputPath "$env:USERPROFILE\Downloads\nmap-output.xml" `
+  -OutputDirectory "$env:LOCALAPPDATA\AgenteCiberseguridadLoto\assessments\case-001" `
   -InputFormat auto `
   -Classification Confidencial
 ```
 
-La carpeta de salida debe estar vacía y fuera del paquete, o dentro de `.loto-local` si el usuario elige conservar el caso en la copia local del proyecto. El script rechaza otras rutas internas y enlaces; admite archivos CLOUD disponibles localmente. `.loto-local` se excluye del manifiesto del proyecto y del instalador; ignorar archivos en Git no los cifra ni controla sus permisos. Con `-BackupEvidence` se crea una copia cifrada local; no cifra el expediente original ni sustituye un respaldo recuperable fuera del equipo. Consulte [docs/VALIDATION.md](docs/VALIDATION.md) para formatos, valores calculados y limitaciones.
+The output folder must be empty and outside the package, or inside `.loto-local` if the user chooses to keep the case in the local project copy. The script rejects other internal paths and links; locally available cloud files are supported. `.loto-local` is excluded from the project manifest and installer; Git ignore rules do not encrypt files or control their permissions. `-BackupEvidence` creates a local encrypted copy; it does not encrypt the original case file or replace a recoverable backup outside the device. See [validation](docs/VALIDATION.md) for formats, calculated values, and limitations.
 
-## Seguridad y límites operativos
+## Security and operational limits
 
-- Los importadores son pasivos: no lanzan escáneres, no envían tráfico a objetivos y no consultan reputación externa.
-- Cada consulta externa de un indicador requiere confirmación; no se deben enviar informes, evidencia, datos internos, credenciales ni datos personales.
-- CVSS v3.1 se calcula cuando existe un vector completo. CVSS v4, EPSS y KEV requieren datos de origen o consulta aprobada; ATT&CK, SSVC, riesgo residual, owner y SLA requieren evidencia y contexto.
-- No se interpreta automáticamente cualquier PDF/DOCX o formato privado. Cuando falten datos, se deben declarar pendientes y conservar la revisión humana.
-- El manifiesto SHA-256 detecta cambios en los archivos incluidos, pero no es firma digital ni cadena de custodia legal.
-- Esta copia del paquete es Confidencial por su contenido; los expedientes creados durante su uso pueden tener otra clasificación.
+- Importers are passive: they do not launch scanners, send traffic to targets, or query external reputation services.
+- Every external indicator lookup requires confirmation. Do not send reports, evidence, internal data, credentials, or personal data.
+- CVSS v3.1 is calculated when a complete vector is available. CVSS v4, EPSS, and KEV require source data or an approved query; ATT&CK, SSVC, residual risk, owner, and SLA require evidence and context.
+- Arbitrary PDF/DOCX and private formats are not automatically interpreted. Missing information must be reported as pending, with human review preserved.
+- The SHA-256 manifest detects changes to included files; it is not a digital signature or legal chain of custody.
+- This package copy is Confidential because of its contents; case files created during use may have a different classification.
 
-Consulte [docs/LIMITATIONS.md](docs/LIMITATIONS.md), [governance/GOVERNANCE.md](governance/GOVERNANCE.md) y [governance/ACTIVE-SCAN-CONTROLS.md](governance/ACTIVE-SCAN-CONTROLS.md) antes de usarlo con datos sensibles o preparar actividad activa.
+Review [limitations](docs/LIMITATIONS.md), [governance](governance/GOVERNANCE.md), and [active-test controls](governance/ACTIVE-SCAN-CONTROLS.md) before using sensitive data or preparing active activity.
 
-## Validación local
+## Local validation
 
-Desde la raíz del paquete:
+From the package root:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Test-Package.ps1
@@ -143,44 +145,44 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Test-LotoClineSy
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Update-Manifest.ps1 -Mode Verify
 ```
 
-Los validadores usan datos sintéticos y funcionan localmente. La validación estructural no demuestra eficacia de detección ni concede autorización. El flujo de CI está definido en [.github/workflows/validate.yml](.github/workflows/validate.yml).
+Validators use synthetic data and run locally. Structural validation does not prove detection effectiveness or grant authorization. CI is defined in [`.github/workflows/validate.yml`](.github/workflows/validate.yml).
 
-El diagnóstico recuerda las carpetas DFIR autorizadas, incluidas rutas a unidades extraíbles aprobadas, el índice consulta archivos locales y la pasarela prepara consultas públicas. La ruta se conserva en `%LOCALAPPDATA%\AgenteCiberseguridadLoto\diagnostics` con ACL privada; no demuestra que la unidad esté conectada ni protege su contenido. El respaldo portable cifrado con `age` permite verificar y restaurar en una carpeta nueva; requiere una consola interactiva y una contraseña robusta conservada de forma segura. Se verificó una copia real y su restauración con contraseña introducida interactivamente en Windows. Los comandos, limitaciones y el protocolo pendiente del host están en [docs/VALIDATION.md](docs/VALIDATION.md).
+The diagnostic remembers authorized DFIR folders, including approved removable-drive paths; the index queries local files and the gateway prepares public lookups. The path is stored under `%LOCALAPPDATA%\AgenteCiberseguridadLoto\diagnostics` with a private ACL; it does not prove the drive is connected or protect its contents. The encrypted portable backup using `age` can be verified and restored to a new folder; it requires an interactive console and a strong password kept securely. A real copy and restore were verified on Windows with an interactively entered password. Commands, limitations, and the host protocol still pending are documented in [validation](docs/VALIDATION.md).
 
-El hook de privacidad de Copilot intenta filtrar solo `web_fetch` cuando el host lo ejecuta; no intercepta procesos, shell, otros MCP ni herramientas diferentes. La plantilla `PreToolUse.ps1` de Cline devuelve `cancel: false` y no es un control de salida. Antes de cada consulta externa clasifique y minimice datos, muestre el indicador y destino y solicite la aprobación aplicable; la sintaxis no demuestra procedencia pública.
+The Copilot privacy hook attempts to inspect only `web_fetch` URLs when the host runs it; it does not intercept processes, shell, other MCP servers, or other tools. Cline's `PreToolUse.ps1` template returns `cancel: false` and is not an outbound control. Before every external query, classify and minimize the data, show the indicator and destination, and obtain applicable approval; syntax does not prove public provenance.
 
-## Documentación y estructura
+## Documentation and project structure
 
-| Recurso | Propósito |
+| Resource | Purpose |
 |---|---|
-| [.github/agents/](.github/agents/) | Agente principal y nueve perfiles especializados |
-| [.github/skills/](.github/skills/) | Habilidades, esquemas, procedimientos y utilidades |
-| [.clinerules/agents/](.clinerules/agents/) | Espejo generado de agentes para Cline |
-| [.clinerules/skills/](.clinerules/skills/) | Espejo generado de habilidades para Cline |
-| [governance/](governance/) | Reglas de gobierno y solicitudes de pruebas activas |
-| [docs/INSTALL.md](docs/INSTALL.md) | Instalación, Mindmaps locales y reversa |
-| [docs/VALIDATION.md](docs/VALIDATION.md) | Validadores, assessment e importación de resultados |
-| [docs/LIMITATIONS.md](docs/LIMITATIONS.md) | Límites técnicos y decisiones humanas pendientes |
-| [docs/PLANTILLAS.md](docs/PLANTILLAS.md) | Índice de plantillas Word y criterios de uso |
-| [docs/ATTACK-INTELLIGENCE.md](docs/ATTACK-INTELLIGENCE.md) | Búsqueda y validación de ATT&CK/STIX |
-| [docs/COLABORACION.md](docs/COLABORACION.md) | Flujo propuesto para colaboración segura, sin despliegue |
-| [docs/SECURITY-AUDIT-INTEGRATION.md](docs/SECURITY-AUDIT-INTEGRATION.md) | Compatibilidad y evaluación del harness |
-| [assessment.json](assessment.json) | Assessment 1.1 de ejemplo |
-| [MANIFEST.sha256.json](MANIFEST.sha256.json) | Hashes del paquete, excluyendo el propio manifiesto |
+| [`.github/agents/`](.github/agents/) | Main agent and nine specialized profiles |
+| [`.github/skills/`](.github/skills/) | Skills, schemas, procedures, and utilities |
+| [`.clinerules/agents/`](.clinerules/agents/) | Generated Cline agent mirror |
+| [`.clinerules/skills/`](.clinerules/skills/) | Generated Cline skills mirror |
+| [`governance/`](governance/) | Governance and active-test requests |
+| [`docs/INSTALL.md`](docs/INSTALL.md) | Installation, local Mindmaps, and rollback |
+| [`docs/VALIDATION.md`](docs/VALIDATION.md) | Validators, assessments, and result imports |
+| [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md) | Technical limits and pending human decisions |
+| [`docs/PLANTILLAS.md`](docs/PLANTILLAS.md) | Word template index and usage criteria |
+| [`docs/ATTACK-INTELLIGENCE.md`](docs/ATTACK-INTELLIGENCE.md) | ATT&CK/STIX search and validation |
+| [`docs/COLABORACION.md`](docs/COLABORACION.md) | Proposed secure collaboration workflow; no deployment |
+| [`docs/SECURITY-AUDIT-INTEGRATION.md`](docs/SECURITY-AUDIT-INTEGRATION.md) | Harness compatibility and assessment |
+| [`assessment.json`](assessment.json) | Example assessment 1.1 |
+| [`MANIFEST.sha256.json`](MANIFEST.sha256.json) | Package hashes, excluding the manifest itself |
 
-Esta copia incluye Mindmaps autorizados para uso privado, índices y referencias históricas de Kali. El OCR debe contrastarse con el original y la sintaxis con la instalación real. Consulte [docs/PUBLICATION.md](docs/PUBLICATION.md).
+This copy includes Mindmaps authorized for private use, indexes, and historical Kali references. OCR must be checked against the original and syntax against the actual installation. See [publication guidance](docs/PUBLICATION.md).
 
-Para preguntas sobre herramientas, la habilidad Mindmap puede consultar un segundo índice privado de fichas locales verificadas. La existencia de una ficha o paquete inventariado no garantiza la versión actual ni constituye un manual completo; la sintaxis debe contrastarse con el entorno real. Consulte [docs/INSTALL.md](docs/INSTALL.md).
+For tool questions, the Mindmap skill can consult a second private index of locally verified reference cards. A card or inventoried package does not guarantee the current version or provide a complete manual; verify syntax against the actual environment. See [installation](docs/INSTALL.md).
 
-De forma opcional, `scripts/Export-WslToolReferences.ps1` inventaría nombres de herramientas y referencias a manuales en una distribución WSL Debian/Kali; requiere Python 3, `man` y `dpkg-query` dentro de esa distribución. No ejecuta las herramientas ni copia manuales. Las dependencias opcionales de WSL no son necesarias para los validadores del paquete.
+Optionally, `scripts/Export-WslToolReferences.ps1` inventories tool names and manual references in a WSL Debian/Kali distribution; it requires Python 3, `man`, and `dpkg-query` inside that distribution. It does not run tools or copy manuals. Optional WSL dependencies are not required by package validators.
 
-## Contribuir
+## Contributing
 
-Revise [CONTRIBUTING.md](CONTRIBUTING.md), ejecute las validaciones anteriores y actualice el manifiesto cuando cambie el contenido distribuible. Las contribuciones no deben agregar secretos, evidencia, datos personales ni material de terceros sin licencia y atribución verificables.
+Review [CONTRIBUTING.md](CONTRIBUTING.md), run the validations above, and update the manifest when distributable content changes. Contributions must not add secrets, evidence, personal data, or third-party material without verifiable licensing and attribution.
 
-## Créditos
+## Credits
 
-- **Autoría:** Sergio Martinez — [@LetusAbaasy](https://github.com/LetusAbaasy).
-- **Repositorio:** [Agente-Ciberseguridad-Loto](https://github.com/LetusAbaasy/Agente-Ciberseguridad-Loto).
-- **Mindmaps:** [Mindmap](https://github.com/Ignitetechnologies/Mindmap), de [Hacking Articles](https://www.hackingarticles.in/) — Raj Chandel's Blog.
-- **Licencia:** [Apache-2.0](LICENSE) para el material original. Consulte [NOTICE](NOTICE), [CITATION.cff](CITATION.cff) y los [avisos de terceros](docs/THIRD-PARTY-NOTICES.md).
+- **Author:** Sergio Martinez — [@LetusAbaasy](https://github.com/LetusAbaasy).
+- **Repository:** [Agente-Ciberseguridad-Loto](https://github.com/LetusAbaasy/Agente-Ciberseguridad-Loto).
+- **Mindmaps:** [Mindmap](https://github.com/Ignitetechnologies/Mindmap), by [Hacking Articles](https://www.hackingarticles.in/) — Raj Chandel's Blog.
+- **License:** [Apache-2.0](LICENSE) for original material. See [NOTICE](NOTICE), [CITATION.cff](CITATION.cff), and [third-party notices](docs/THIRD-PARTY-NOTICES.md).

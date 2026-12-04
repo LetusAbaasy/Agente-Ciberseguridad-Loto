@@ -1,20 +1,22 @@
-# Instalación local
+[English](INSTALL.md) | [Español](INSTALL.es.md)
 
-**Clasificación de distribución:** Confidencial; proyecto privado
+# Local Installation
 
-## Prerrequisito funcional
+**Distribution classification:** Confidential; private project
 
-- Visual Studio Code y GitHub Copilot Chat o Cline configurado para usar el workspace.
+## Functional prerequisites
 
-Para el instalador y los validadores en Windows se utiliza Windows PowerShell 5.1 sin módulos adicionales.
+- Visual Studio Code and GitHub Copilot Chat or Cline configured to use the workspace.
 
-## Uso directo con Copilot
+The Windows installer and validators use Windows PowerShell 5.1 without additional modules.
 
-Abra la raíz de este proyecto como workspace en VS Code. Los agentes, habilidades, governance, documentación y scripts ya están incluidos y conservan sus rutas relativas; no es necesario copiarlos a otro directorio. Confirme que los diez perfiles aparecen en Copilot Chat.
+## Direct use with Copilot
 
-## Uso directo con Cline
+Open this project's root as a workspace in VS Code. Agents, skills, governance, documentation, and scripts are already included and retain their relative paths; copying them to another directory is unnecessary. Confirm that all ten profiles appear in Copilot Chat.
 
-Abra la raíz del proyecto como workspace y use las definiciones de `.clinerules/agents` y `.clinerules/skills`. El contenido compartido se mantiene en `.github/agents` y `.github/skills`; después de modificarlas, actualice el espejo con:
+## Direct use with Cline
+
+Open the project root as a workspace and use the definitions in `.clinerules/agents` and `.clinerules/skills`. Shared content remains in `.github/agents` and `.github/skills`; after editing it, update the mirror with:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Sync-LotoClineRules.ps1 -WhatIf
@@ -22,186 +24,186 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Sync-LotoClineRu
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Test-LotoClineSync.ps1
 ```
 
-El propietario del proyecto reporta una prueba manual satisfactoria con Cline, LM Studio, un modelo de Hugging Face y Nemotron 3 Nano 4B. Configure proveedor, endpoint/modelo y credenciales en las preferencias locales del host; no añada tokens, endpoints privados ni archivos de configuración personales al repositorio. No se registraron versiones ni parámetros del ensayo, y esta prueba de inferencia no valida el hook de privacidad.
+The project owner reports a successful manual test with Cline, LM Studio, a Hugging Face model, and Nemotron 3 Nano 4B. Configure provider, endpoint/model, and credentials in the host's local preferences; do not add tokens, private endpoints, or personal configuration files to the repository. No versions or parameters for the test were recorded, and this inference test does not validate the privacy hook.
 
-## Instalación opcional para Copilot con PowerShell
+## Optional Copilot installation with PowerShell
 
-Desde la raíz del paquete:
-
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Install-AgenteCiberseguridadLoto.ps1 -Workspace ".\workspace-destino"
-```
-
-Comportamiento predeterminado:
-
-- comprueba todos los conflictos antes de copiar;
-- si cualquier archivo destino ya existe, cancela sin modificar el workspace;
-- crea únicamente carpetas internas necesarias;
-- instala agentes, habilidades y workflows en `.github`, y una copia completa del paquete en `.github/loto`;
-- no escribe fuera de `.github` en el workspace. El paquete duplicado ocupa espacio adicional y contiene material privado: revise permisos y exclúyalo de publicaciones no autorizadas.
-
-Vista previa sin cambios:
+From the package root:
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Install-AgenteCiberseguridadLoto.ps1 -Workspace ".\workspace-destino" -WhatIf
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Install-AgenteCiberseguridadLoto.ps1 -Workspace ".\target-workspace"
 ```
 
-`-Force` permite sobrescribir conflictos, pero requiere revisión humana, respaldo o control de versiones y plan de reversa. No es el valor predeterminado.
+Default behavior:
 
-## Instalación manual para Copilot
+- checks every conflict before copying;
+- cancels without modifying the workspace if any destination file already exists;
+- creates only necessary internal folders;
+- installs agents, skills, and workflows in `.github`, and a complete package copy in `.github/loto`;
+- does not write outside `.github` in the workspace. The duplicated package consumes additional space and contains private material: review permissions and exclude it from unauthorized publications.
 
-En Windows use el instalador para mantener juntas las referencias y la copia del paquete. Copiar solo `.github/agents` o `.github/skills` no es una instalación completa. Después, abra o recargue el workspace y confirme que aparecen los diez perfiles. Para otros entornos no se ha validado un procedimiento automático de instalación.
+Preview without changes:
 
-## Consulta local del compendio Mindmap
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Install-AgenteCiberseguridadLoto.ps1 -Workspace ".\target-workspace" -WhatIf
+```
 
-La habilidad incluye la colección autorizada para este proyecto privado, su índice y las fichas e instantáneas Kali. El instalador copia estos datos en las habilidades y en el paquete `.github/loto`; revise espacio, permisos y derechos del workspace destino. No publique ni redistribuya el contenido sin autorización adicional. Las rutas de `governance`, `docs` y `scripts` de los agentes instalados se resuelven desde `.github/loto`, no desde el directorio de trabajo de la terminal.
+`-Force` permits overwriting conflicts, but requires human review, backup or version control, and a rollback plan. It is not the default.
 
-Consulte los índices portables incluidos:
+## Manual installation for Copilot
+
+On Windows, use the installer to keep references and the package copy together. Copying only `.github/agents` or `.github/skills` is not a complete installation. Then open or reload the workspace and confirm that all ten profiles appear. An automatic installation procedure has not been validated for other environments.
+
+## Local Mindmap compendium lookup
+
+The skill includes the collection authorized for this private project, its index, and Kali cards and snapshots. The installer copies this data into skills and `.github/loto`; review destination space, permissions, and rights. Do not publish or redistribute the content without additional authorization. The agent's `governance`, `docs`, and `scripts` paths resolve from `.github/loto`, not from the terminal working directory.
+
+Consult the included portable indexes:
 
 ```powershell
 $skill = ".github\skills\mindmap-knowledge"
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$skill\scripts\Search-Mindmap.ps1" -Query "como usar httpx" -IndexPath "$skill\knowledge\tool-references\guides-index.json"
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$skill\scripts\Search-Mindmap.ps1" -Query "como usar nmap" -IndexPath "$skill\knowledge\tool-references\wsl-v2-index.json"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$skill\scripts\Search-Mindmap.ps1" -Query "how to use httpx" -IndexPath "$skill\knowledge\tool-references\guides-index.json"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$skill\scripts\Search-Mindmap.ps1" -Query "how to use nmap" -IndexPath "$skill\knowledge\tool-references\wsl-v2-index.json"
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$skill\scripts\Search-Mindmap.ps1" -Query "nmap" -IndexPath "$skill\knowledge\mindmaps-index.json"
 ```
 
-El índice de Mindmaps se migró de una versión sin hashes. La línea base comprueba cambios posteriores, pero no demuestra que la extracción OCR histórica coincida con la fuente actual; abra el archivo original y confirme su contenido. `wsl-v1-index.json` se conserva para comparación histórica; las rutas, versiones y hashes WSL no garantizan el estado actual.
+The Mindmap index was migrated from a version without hashes. The baseline checks later changes but does not prove that historical OCR extraction matches the current source; open the original file and confirm its content. `wsl-v1-index.json` is retained for historical comparison; WSL paths, versions, and hashes do not guarantee current state.
 
-Para regenerar los índices de fichas e instantáneas incluidas después de modificarlas:
+To regenerate the included card and snapshot indexes after editing:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .github\skills\mindmap-knowledge\scripts\Update-ToolReferenceIndexes.ps1
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Update-Manifest.ps1 -Mode Create -Classification Confidencial
 ```
 
-Para regenerar además el índice Mindmap desde los archivos originales, conserve una copia de respaldo y añada `-RebuildMindmaps`. Debe tener Tesseract y Poppler disponibles o indicar `-TesseractPath`, `-PdfInfoPath`, `-PdfToTextPath` y `-PdfToPpmPath`. Revise los archivos omitidos y regenere el manifiesto después.
+To regenerate the Mindmap index from the original files, keep a backup copy and add `-RebuildMindmaps`. Tesseract and Poppler must be available or specified with `-TesseractPath`, `-PdfInfoPath`, `-PdfToTextPath`, and `-PdfToPpmPath`. Review omitted files and regenerate the manifest afterward.
 
-Los siguientes comandos son para crear índices adicionales de otras colecciones autorizadas, fuera del proyecto; no sustituyen automáticamente el índice incluido.
+The following commands create additional indexes for other authorized collections outside the project; they do not replace the included index automatically.
 
-Requisitos locales para extraer texto de PDF e imágenes:
+Local requirements for extracting text from PDFs and images:
 
-- Tesseract OCR, con los datos de idioma requeridos (por ejemplo, `eng` o `eng+spa`).
-- Poppler (`pdfinfo`, `pdftotext` y `pdftoppm`) para PDF y páginas escaneadas.
-- Windows PowerShell 5.1; no se requieren módulos de PowerShell adicionales.
+- Tesseract OCR, with required language data (for example, `eng` or `eng+spa`);
+- Poppler (`pdfinfo`, `pdftotext`, and `pdftoppm`) for PDFs and scanned pages;
+- Windows PowerShell 5.1; no additional PowerShell modules are required.
 
-Los ejecutables deben estar en `PATH` o se pueden indicar mediante los parámetros `-TesseractPath`, `-PdfInfoPath`, `-PdfToTextPath` y `-PdfToPpmPath`. El usuario los instala desde una fuente aprobada y facilita sus rutas; los scripts no acceden a Internet ni descargan dependencias.
+Executables must be in `PATH` or supplied with `-TesseractPath`, `-PdfInfoPath`, `-PdfToTextPath`, and `-PdfToPpmPath`. The user installs them from an approved source and provides paths; scripts do not access the Internet or download dependencies.
 
-Al instalar el paquete o inicializar el espacio, la salida incluye `OcrDependencies` u `ocr_dependencies`: comprueba los cuatro ejecutables y el modelo `eng` en el entorno Windows actual, sin instalar ni bloquear el uso del proyecto si faltan. Para comprobar también español:
+When installing the package or initializing the workspace, output includes `OcrDependencies` or `ocr_dependencies`: it checks the four executables and the `eng` model in the current Windows environment without installing or blocking project use if they are missing. To also check Spanish:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .github\skills\mindmap-knowledge\scripts\Test-MindmapEnvironment.ps1 -DependenciesOnly -OcrLanguages eng+spa
 ```
 
-El diagnóstico consulta los ejecutables disponibles en `PATH` y los idiomas de Tesseract; no prueba la calidad de OCR ni garantiza que se necesiten todos los programas para cada archivo. Imágenes requieren Tesseract; PDF con texto requieren `pdfinfo` y `pdftotext`, y PDF escaneados también `pdftoppm` y Tesseract. WSL y Windows tienen instalaciones independientes. Tras instalar o cambiar variables de entorno, reinicie VS Code o abra una terminal nueva. La [documentación oficial de Tesseract](https://tesseract-ocr.github.io/tessdoc/Installation.html) explica sus modelos y enlaza el instalador Windows de UB Mannheim.
+Diagnostics inspect executables available in `PATH` and Tesseract languages; they do not test OCR quality or guarantee that every program is needed for every file. Images require Tesseract; text PDFs require `pdfinfo` and `pdftotext`, while scanned PDFs also require `pdftoppm` and Tesseract. WSL and Windows have separate installations. After installing or changing environment variables, restart VS Code or open a new terminal. [Tesseract's official documentation](https://tesseract-ocr.github.io/tessdoc/Installation.html) explains models and links the UB Mannheim Windows installer.
 
-Genere el índice fuera del repositorio y de la carpeta fuente:
+Generate the index outside the repository and source folder:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .github\skills\mindmap-knowledge\scripts\Build-MindmapIndex.ps1 -SourceRoot "$env:USERPROFILE\Downloads\Mindmap" -OutputPath "$env:LOCALAPPDATA\AgenteCiberseguridadLoto\mindmap\mindmap-content-index.json" -OcrLanguages eng
 ```
 
-Busque los términos de interés; los resultados incluyen ruta y página cuando existe:
+Search terms of interest; results include path and page when available:
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .github\skills\mindmap-knowledge\scripts\Search-Mindmap.ps1 -Query "nmap detección de servicios" -IndexPath "$env:LOCALAPPDATA\AgenteCiberseguridadLoto\mindmap\mindmap-content-index.json"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .github\skills\mindmap-knowledge\scripts\Search-Mindmap.ps1 -Query "nmap service detection" -IndexPath "$env:LOCALAPPDATA\AgenteCiberseguridadLoto\mindmap\mindmap-content-index.json"
 ```
 
-Las fichas locales de herramientas verificadas pueden mantenerse en una carpeta privada independiente del compendio y consultarse con su propio índice:
+Local verified-tool cards can be kept in a private folder separate from the compendium and queried with their own index:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .github\skills\mindmap-knowledge\scripts\Build-MindmapIndex.ps1 -SourceRoot "$env:LOCALAPPDATA\AgenteCiberseguridadLoto\knowledge\kali-guides" -OutputPath "$env:LOCALAPPDATA\AgenteCiberseguridadLoto\knowledge\kali-guides-index.json"
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .github\skills\mindmap-knowledge\scripts\Search-Mindmap.ps1 -Query "como usar httpx" -IndexPath "$env:LOCALAPPDATA\AgenteCiberseguridadLoto\knowledge\kali-guides-index.json"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .github\skills\mindmap-knowledge\scripts\Search-Mindmap.ps1 -Query "how to use httpx" -IndexPath "$env:LOCALAPPDATA\AgenteCiberseguridadLoto\knowledge\kali-guides-index.json"
 ```
 
-Estas rutas externas son opcionales y distintas de las fichas incluidas. La búsqueda presenta el hash indexado y `source_integrity`: una fuente modificada o ausente no debe citarse como vigente. Un hash coincidente solo verifica el archivo local, no la versión instalada de una herramienta remota. Las fichas con fecha deben contrastarse con el entorno real y mantenerse privadas. No interprete como instalado todo nombre incluido en una lista de herramientas de Kali o Parrot.
+These external paths are optional and distinct from included cards. Search output presents the indexed hash and `source_integrity`; a modified or missing source must not be cited as current. A matching hash verifies only the local file, not the version of a remote tool installation. Dated cards must be compared with the real environment and kept private. Do not interpret every name in a Kali or Parrot tool list as installed.
 
-Para inventariar el listado de herramientas solicitado en una distribución Debian/Kali activa de WSL, con Python 3, `man` y `dpkg-query` instalados en esa distribución, genere un nuevo directorio privado vacío:
+To inventory tools requested in an active Debian/Kali WSL distribution, with Python 3, `man`, and `dpkg-query` installed in that distribution, generate a new private empty directory:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Export-WslToolReferences.ps1 -Distribution kali-linux -OutputDirectory "$env:LOCALAPPDATA\AgenteCiberseguridadLoto\knowledge\kali-wsl-references-v2"
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .github\skills\mindmap-knowledge\scripts\Build-MindmapIndex.ps1 -SourceRoot "$env:LOCALAPPDATA\AgenteCiberseguridadLoto\knowledge\kali-wsl-references-v2" -OutputPath "$env:LOCALAPPDATA\AgenteCiberseguridadLoto\knowledge\kali-wsl-references-v2-index.json"
 ```
 
-El primer comando rechaza un directorio ya existente: para una nueva instantánea use otro nombre y conserve o archive la anterior; indique la nueva ruta al consultar. La recopilación usa metadatos de paquetes, `man -w` y hashes de manuales y documentos de paquete disponibles; no ejecuta las herramientas ni copia sus manuales. Las fichas son referencias fechadas, no tutoriales completos. Consulte las fuentes disponibles en WSL al responder y contraste sus hashes; si no hay fuente adecuada o la herramienta no se encuentra bajo ese nombre, declárelo. El índice es específico de la distribución consultada y no demuestra cobertura de Parrot.
+The first command rejects an existing directory: use another name for a new snapshot and preserve or archive the previous one; provide the new path when searching. Collection uses package metadata, `man -w`, and hashes of available manuals and package documents; it does not execute tools or copy manuals. Cards are dated references, not complete tutorials. Consult sources available in WSL when responding and compare hashes; if no suitable source exists or the tool is not found under that name, say so. The index is specific to the consulted distribution and does not prove Parrot coverage.
 
-Después de añadir o modificar fuentes, actualice solo las entradas afectadas (comparación SHA-256). La copia anterior del índice se conserva como respaldo con sufijo `.bak.YYYYMMDDTHHMMSSfffZ`:
+After adding or modifying sources, update only affected entries (SHA-256 comparison). The previous index copy is preserved as a `.bak.YYYYMMDDTHHMMSSfffZ` backup:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .github\skills\mindmap-knowledge\scripts\Update-MindmapIndex.ps1 -SourceRoot "$env:USERPROFILE\Downloads\Mindmap"
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .github\skills\mindmap-knowledge\scripts\Test-MindmapEnvironment.ps1 -SourceRoot "$env:USERPROFILE\Downloads\Mindmap"
 ```
 
-La primera actualización de un índice antiguo v1 crea una línea base de hashes sin reindexar sus documentos ni detectar cambios históricos. Las fuentes desaparecidas se conservan dentro del índice y se reportan; no se borran los originales. Si un archivo modificado supera los límites o no puede procesarse, la actualización falla sin reemplazar el índice anterior. El diagnóstico local muestra dependencias, idiomas OCR, antigüedad y discrepancias; no instala ni descarga herramientas.
+The first update of an old v1 index creates a hash baseline without reindexing documents or detecting historical changes. Missing sources remain inside the index and are reported; originals are not deleted. If a modified file exceeds limits or cannot be processed, update fails without replacing the previous index. Local diagnostics show dependencies, OCR languages, age, and discrepancies; they do not install or download tools.
 
-Los índices contienen texto derivado y se clasifican como Confidenciales: la copia incluida está autorizada solo para el proyecto privado; no la publique ni distribuya sin revisión de derechos. La OCR puede perder etiquetas, flechas y relaciones visuales; abra el archivo original para confirmar el contexto. La cobertura está limitada a los materiales existentes en la colección. La búsqueda no ejecuta comandos ni otorga autorización; para una sintaxis exacta, contraste con la ayuda de la versión instalada.
+Indexes contain derived text and are classified Confidential: the included copy is authorized only for the private project; do not publish or distribute it without rights review. OCR may lose labels, arrows, and visual relationships; open the original file to confirm context. Coverage is limited to existing collection materials. Search does not execute commands or grant authorization; for exact syntax, compare against the installed version's help.
 
-## Consulta externa controlada
+## Controlled external lookup
 
-- Los controles operativos originales están incluidos y se consultan con `Search-Catalog.ps1`. El índice derivado Mindmap incluido es solo para el proyecto privado.
-- Para lectura de primera mano sin extraer texto, use el inventario de metadatos opcional desde una carpeta Mindmap **legalmente autorizada**, fuera tanto del paquete como de la carpeta fuente:
+- The original operational controls are included and queried with `Search-Catalog.ps1`. The included derived Mindmap index is for the private project only.
+- For firsthand reading without text extraction, use the optional metadata inventory from a **legally authorized** Mindmap folder outside both the package and source folder:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .github\skills\mindmap-knowledge\scripts\Update-MindmapInventory.ps1 -SourceRoot "$env:USERPROFILE\Downloads\Mindmap" -OutputPath "$env:LOCALAPPDATA\AgenteCiberseguridadLoto\mindmap\inventory.json"
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .github\skills\mindmap-knowledge\scripts\Search-Catalog.ps1 -Query "wireshark" -InventoryPath "$env:LOCALAPPDATA\AgenteCiberseguridadLoto\mindmap\inventory.json"
 ```
 
-- El script registra rutas, tamaños y hashes; no copia ni analiza imágenes o PDF. La colección consultada no declara licencia de redistribución. No agregue estos metadatos al repositorio público.
-- La inteligencia de vulnerabilidades busca primero fuentes locales, después habilidades/documentación empaquetadas y finalmente fuentes Públicas de Internet cuando el host dispone de una herramienta web segura.
-- La habilidad `data-visualization` queda instalada dentro de `.github` y puede generar Mermaid o SVG local. Para SVG use su JSON de entrada y `New-DataVisualization.ps1`; no requiere navegador ni transmite datos.
-- El paquete no incluye navegador, cliente API ni feeds. La consulta externa depende del host y debe usar HTTPS, limitarse a identificadores Públicos y priorizar CNA/fabricante, CVE, CERT/CSIRT, KEV y EPSS oficiales.
-- Las herramientas mencionadas por los agentes no forman parte del paquete. Su ausencia limita ejecución, no la carga de los perfiles.
-- No agregue secretos, evidencia o datos personales al paquete ni los incluya en consultas externas. Esta copia del paquete es Confidencial; cada expediente de trabajo debe clasificarse por el contenido que incorpore.
+- The script records paths, sizes, and hashes; it does not copy or analyze images or PDFs. The consulted collection declares no redistribution license. Do not add this metadata to a public repository.
+- Vulnerability intelligence searches local sources first, then packaged skills/documentation, and finally Public Internet sources when the host has safe web tooling.
+- The `data-visualization` skill is installed under `.github` and can generate Mermaid or local SVG. For SVG, use its input JSON and `New-DataVisualization.ps1`; it requires no browser or data transmission.
+- The package does not include a browser, API client, or feeds. External lookup depends on the host and must use HTTPS, be limited to Public identifiers, and prioritize official CNA/vendor, CVE, CERT/CSIRT, KEV, and EPSS sources.
+- Tools mentioned by agents are not part of the package. Their absence limits execution, not profile loading.
+- Do not add secrets, evidence, or personal data to the package or external queries. This package copy is Confidential; each work record must be classified according to its content.
 
-## Alternativa WSL a HexStrike
+## WSL alternative to HexStrike
 
-El usuario elige WSL o HexStrike y los agentes aplican `execution-coordination`. El objetivo y la acción deben estar autorizados; no se eluden denegaciones cambiando de canal. Instalar el proyecto no instala Kali ni herramientas en WSL.
+The user chooses WSL or HexStrike and agents apply `execution-coordination`. The target and action must be authorized; denials are not bypassed by changing channels. Installing the project does not install Kali or tools in WSL.
 
-Configura y aprueba previamente el registro común descrito en [`SCAN-REQUEST-PROCEDURE.md`](../governance/SCAN-REQUEST-PROCEDURE.md). La plantilla se entrega deshabilitada y no autoriza destinos; el validador comprueba solo la estructura y vigencia declarada.
+Configure and approve the common record described in [`SCAN-REQUEST-PROCEDURE.md`](../governance/SCAN-REQUEST-PROCEDURE.md). The template is delivered disabled and does not authorize destinations; the validator checks only structure and declared validity.
 
-Al iniciar con un saludo como «Hola», el agente principal se presenta brevemente e inicia la guía: reutiliza el espacio configurado o pregunta dónde crearlo si todavía no existe. La ubicación elegida contiene plantillas y ejemplos ficticios, autorizaciones, resultados e inventario; el proyecto conserva su ruta y el idioma de carpetas en `.loto-local\workspace.json`. Dentro del proyecto el espacio debe estar bajo `.loto-local`; también puede estar fuera. `.loto-local` se excluye del instalador y del manifiesto del paquete y se ignora en Git, pero no se cifra ni limita sus permisos automáticamente.
+Starting with a greeting such as “Hello,” the main agent introduces itself briefly and starts guidance: it reuses the configured workspace or asks where to create it if none exists. The selected location contains templates and fictional examples, authorizations, results, and inventory; the project retains its path and folder language in `.loto-local\workspace.json`. Inside the project, the workspace must be under `.loto-local`; it may also be outside. `.loto-local` is excluded from the installer and package manifest and ignored by Git, but is neither encrypted nor have its permissions restricted automatically.
 
-Una carpeta absoluta externa es válida aunque se encuentre en la misma unidad que el proyecto; no tiene que estar dentro de `.loto-local`. Se necesitan permisos de escritura; se rechazan enlaces y se admiten puntos CLOUD disponibles localmente. Si el agente sigue solicitando una subcarpeta interna, compruebe que esté usando la versión actual del paquete y recargue VS Code; una instalación previa contiene copias independientes que deben actualizarse.
+An absolute external folder is valid even on the same drive as the project; it does not need to be inside `.loto-local`. Write permission is required; links are rejected and locally available CLOUD points are accepted. If the agent continues to request an internal subfolder, verify that it is using the current package and reload VS Code; an earlier installation contains independent copies that must be updated.
 
-Después de elegir el espacio, el agente pregunta qué se desea hacer si la tarea aún no está indicada y explica las plantillas relevantes. Guía cada paso en lenguaje sencillo y pide solo el siguiente dato necesario. Puede acompañar el llenado usando respuestas proporcionadas por el usuario, sin firmar ni inventar autorizaciones. No se requiere plantilla para una consulta informativa. Los permisos del host, la disponibilidad de herramientas y la autorización del objetivo siguen siendo necesarios cuando corresponda.
+After workspace selection, the agent asks what to do if the task is not yet stated and explains relevant templates. It guides every step in plain language and requests only the next necessary datum. It may assist completion using answers supplied by the user, but does not sign or invent authorizations. A template is not required for an informational query. Host permissions, tool availability, and target authorization remain necessary where applicable.
 
-El agente usa el idioma explícitamente elegido o lo infiere del saludo si es claro; si no lo es, pregunta. Explica la elección antes de crear las carpetas. En español se llaman `plantillas`, `autorizaciones`, `resultados`, `inventario`; en inglés, `templates`, `authorizations`, `results`, `inventory`. Dentro de `inventario` o `inventory` también crea `dfir`. Todos los nombres de estas carpetas están en minúsculas. El idioma guardado determina las rutas posteriores, aunque la conversación cambie de idioma. Los nombres y contenidos de las plantillas no se traducen. En uso manual, `-Language es` o `-Language en` selecciona las carpetas; si se omite para un espacio nuevo, se usa español.
+The agent uses the explicitly chosen language or infers it from a clear greeting; if unclear, it asks. It explains the choice before creating folders. In Spanish, folders are named `plantillas`, `autorizaciones`, `resultados`, `inventario`; in English, `templates`, `authorizations`, `results`, `inventory`. Under `inventario` or `inventory`, it also creates `dfir`. Every folder name is lowercase. The stored language determines later paths even if the conversation changes language. Template names and content are not translated. In manual use, `-Language es` or `-Language en` selects folders; if omitted for a new workspace, Spanish is used.
 
-En la carpeta de plantillas se copian los siete formularios DOCX, las tres plantillas JSON/YAML y los ejemplos Mermaid. En autorizaciones se copia un DOCX diligenciado con un caso ficticio de OWASP ZAP; allí permanecen las aprobaciones y expedientes reales. En resultados los agentes guardan por caso los informes, registros de ejecución, salidas, evidencias saneadas y hashes, salvo que el usuario indique otra ubicación. Los ejemplos no son aprobaciones. El registro JSON se entrega deshabilitado y el agente guía su llenado con datos reales.
+The template folder receives seven DOCX forms, three JSON/YAML templates, and Mermaid examples. Authorizations receive a completed DOCX with a fictional OWASP ZAP case; real approvals and authorization records remain there. In results, agents store case reports, execution logs, outputs, sanitized evidence, and hashes, unless the user indicates another location. Examples are not approvals. The JSON record is delivered disabled and the agent guides completion with real data.
 
-En `inventario` o `inventory` el usuario puede guardar documentos, correos, imágenes o exportaciones CMDB para consultas locales. Solo se leen archivos pertinentes y compatibles con las herramientas disponibles; el agente informa errores y no ejecuta su contenido. No hay indexación, verificación, cifrado ni gestión de permisos automáticos; controle los datos sensibles y sus accesos.
+Under `inventario` or `inventory`, the user may save documents, emails, images, or CMDB exports for local queries. Only relevant files compatible with available tools are read; the agent reports errors and does not execute content. There is no automatic indexing, verification, encryption, or permission management; control sensitive data and access.
 
-Al volver a inicializar un espacio existente se agregan los archivos faltantes sin sobrescribir ni borrar los anteriores; las copias antiguas permanecen donde estaban. Una carpeta de inventario existente con mayúsculas se renombra a minúsculas, conservando su contenido. Si un caso necesita evidencias, se puede crear una subcarpeta dentro de su carpeta de resultados, sin imponer carpetas adicionales a todos los usuarios.
+Reinitializing an existing workspace adds missing files without overwriting or deleting prior ones; old copies remain where they were. An existing inventory folder with uppercase characters is renamed to lowercase while preserving its content. If a case requires evidence, a subfolder may be created inside its results folder, without imposing additional folders on every user.
 
-Para cambiar posteriormente el espacio, pídaselo al agente y confirme la nueva ruta: el inicializador admite `-ChangeWorkspace`. No mueve ni elimina los archivos del espacio anterior.
+To change the workspace later, ask the agent and confirm the new path: the initializer accepts `-ChangeWorkspace`. It does not move or delete files from the previous workspace.
 
-## Laboratorios locales
+## Local laboratories
 
-Para inventariar máquinas de VirtualBox y boxes Vagrant y preparar laboratorios Ubuntu o Windows, consulte [VAGRANT-LABS.md](./VAGRANT-LABS.md). Con confirmación, el agente puede instalar Vagrant y VirtualBox si faltan y desplegar las máquinas. Las herramientas DFIR externas las instala el usuario y proporciona sus rutas.
+To inventory VirtualBox machines and Vagrant boxes and prepare Ubuntu or Windows laboratories, see [VAGRANT-LABS.md](./VAGRANT-LABS.md). With confirmation, the agent may install Vagrant and VirtualBox if missing and deploy machines. The user installs external DFIR tools and provides their paths.
 
-## Análisis forense local
+## Local forensic analysis
 
-El perfil DFIR pregunta únicamente por los datos faltantes: objetivo, autorización, copia verificada, formato, destino y herramienta. Antes de ejecutar software externo solicita confirmación para la operación concreta; consulte los controles de [`dfir-evidence`](../.github/skills/dfir-evidence/SKILL.md).
+The DFIR profile asks only for missing data: target, authorization, verified copy, format, destination, and tool. Before executing external software, it requests confirmation for the specific operation; see [`dfir-evidence`](../.github/skills/dfir-evidence/SKILL.md) controls.
 
-`scripts\New-DfirToolInventory.ps1` inventaría candidatos por extensión sin ejecutar programas ni abrir comprimidos. Con `-Paths` se indican rutas absolutas autorizadas y con `-OutputPath` un archivo nuevo fuera de las fuentes; `-MaxDepth` y `-MaxFiles` limitan el recorrido, y `-ReadVersion` y `-ComputeHash` son opcionales. `partial`, incidencias y directorios omitidos deben revisarse. El inventario puede revelar nombres y rutas privadas: la carpeta no cifra ni configura permisos.
+`scripts\New-DfirToolInventory.ps1` inventories candidates by extension without executing programs or opening archives. `-Paths` specifies authorized absolute paths and `-OutputPath` specifies a new file outside sources; `-MaxDepth` and `-MaxFiles` limit traversal, while `-ReadVersion` and `-ComputeHash` are optional. `partial`, incidents, and omitted directories require review. The inventory may reveal private names and paths: the folder does not encrypt or configure permissions.
 
-El inicializador restaura informes JSON guardados previamente en `.loto-local\dfir-reports` del proyecto a `inventario\dfir` o `inventory\dfir`, sin copiar ejecutables ni sobrescribir archivos. Si un archivo existente difiere, devuelve `initialized_with_conflicts` y su ruta. El agente guarda allí primero los nuevos informes recuperables y después ejecuta el inicializador para copiarlos al espacio. No se sincronizan automáticamente las modificaciones externas ni se respaldan resultados de otras carpetas. `.loto-local` no se cifra y está excluida de Git, del manifiesto y del instalador; una instalación independiente no recibe automáticamente esos informes.
+The initializer restores previously saved JSON reports in the project's `.loto-local\dfir-reports` to `inventario\dfir` or `inventory\dfir`, without copying executables or overwriting files. If an existing file differs, it returns `initialized_with_conflicts` and its path. The agent saves new restorable reports there first and then runs the initializer to copy them to the workspace. External modifications are not synchronized automatically, and results in other folders are not backed up. `.loto-local` is unencrypted and excluded from Git, manifest, and installer; a standalone installation does not receive those reports automatically.
 
-`scripts\Invoke-DfirFileInspection.ps1` acepta `-InputPath`, `-OutputPath` y `-Format metadata|text|eml|evtx`. Opera sobre una copia de archivo, no sobrescribe la salida y registra SHA-256 antes y después; admite `-WhatIf`. Texto y EML requieren UTF-8 y no pueden superar 10 MiB. EML solo exporta encabezados sin decodificar; EVTX usa `Get-WinEvent` y `-MaxEvents` entre 1 y 1.000 (100 predeterminado). PCAP, E01/RAW, RAM y formatos comerciales necesitan herramientas externas compatibles y aprobación; no son analizados por este script. No se ha comprobado el lector EVTX con todos los archivos o versiones de Windows.
+`scripts\Invoke-DfirFileInspection.ps1` accepts `-InputPath`, `-OutputPath`, and `-Format metadata|text|eml|evtx`. It operates on a file copy, does not overwrite output, and records SHA-256 before and after; it accepts `-WhatIf`. Text and EML require UTF-8 and cannot exceed 10 MiB. EML exports headers only without decoding; EVTX uses `Get-WinEvent` and `-MaxEvents` from 1 to 1,000 (100 by default). PCAP, E01/RAW, RAM, and commercial formats require compatible external tools and approval; they are not analyzed by this script. The EVTX reader has not been tested with every file or Windows version.
 
-## Uso de SOC Triage
+## SOC triage use
 
-Agente Ciberseguridad Loto enruta alertas y respuesta al skill `soc-incident-triage` y al perfil Blue Team. Para texto inerte y extracción de indicadores usa `safe-threat-deobfuscation`; DFIR participa cuando haya evidencia que preservar. El `soc-specialist-committee` estructura una revisión con disensos antes de decisiones de alto impacto, pero no ejecuta acciones ni sustituye la aprobación humana.
+The Loto Cybersecurity Agent routes alerts and response to `soc-incident-triage` and the Blue Team profile. For inert text and indicator extraction, use `safe-threat-deobfuscation`; DFIR participates when evidence must be preserved. `soc-specialist-committee` structures a review with disagreements before high-impact decisions, but it does not execute actions or replace human approval.
 
-En un caso técnico completo con contenido sospechoso, el orden es desofuscación estática → triage SOC → comité antes de la recomendación de alto impacto. Sin contenido sospechoso, inicia directamente con triage. Para una petición puntual —por ejemplo, clasificar una alerta— el skill correspondiente puede usarse sin invocar todos los demás.
+For a complete technical case with suspicious content, the order is static deobfuscation → SOC triage → committee before a high-impact recommendation. Without suspicious content, begin directly with triage. For a point request—for example, classifying an alert—the corresponding skill may be used without invoking every other skill.
 
-Las utilidades `Extract-StaticIndicators.ps1` y `Measure-SocSeverity.ps1` funcionan localmente con PowerShell 5.1. No requieren Python, no ejecutan muestras y no usan red. Trata IOCs como candidatos y el puntaje como orientación; usa la matriz institucional, registra incertidumbre y revisa `docs/VALIDATION.md` antes de probarlas.
+`Extract-StaticIndicators.ps1` and `Measure-SocSeverity.ps1` run locally with PowerShell 5.1. They require no Python, execute no samples, and use no network. Treat IOCs as candidates and the score as guidance; use the institutional matrix, record uncertainty, and review `docs/VALIDATION.md` before testing.
 
-## Plantillas Word y governance
+## Word templates and governance
 
-No se requiere Microsoft Word para verificar el paquete. Los DOCX son OOXML estándar y se validan con `scripts/Test-Docx.ps1`. Word puede usarse posteriormente para diligenciar una copia de trabajo aprobada.
+Microsoft Word is not required to verify the package. DOCX files are standard OOXML and are validated with `scripts\Test-Docx.ps1`. Word may later be used to complete an approved working copy.
 
-Conserve `docs/plantillas-word` y `governance` juntos. Las plantillas se usan cuando la organización o la tarea lo requieran; no son necesarias para cada ejecución coordinada. Consulte [`SCAN-REQUEST-PROCEDURE.md`](../governance/SCAN-REQUEST-PROCEDURE.md). La instalación del paquete no concede autorización sobre activos.
+Keep `docs/plantillas-word` and `governance` together. Templates are used when the organization or task requires them; they are not necessary for every coordinated execution. Consult [`SCAN-REQUEST-PROCEDURE.md`](../governance/SCAN-REQUEST-PROCEDURE.md). Package installation grants no authorization over assets.
 
-## Reversa
+## Rollback
 
-Si se instaló en un workspace nuevo, cierre VS Code y elimine únicamente los archivos copiados bajo `.github`, incluida la copia `.github/loto`. Si existían archivos previos o se utilizó `-Force`, restaure el respaldo o revierta mediante control de versiones. La reversa requiere revisión del propietario del workspace.
+If installed in a new workspace, close VS Code and remove only copied files under `.github`, including `.github/loto`. If prior files existed or `-Force` was used, restore the backup or revert through version control. Rollback requires review by the workspace owner.

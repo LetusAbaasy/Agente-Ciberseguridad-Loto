@@ -1,9 +1,11 @@
-# Governance local para pruebas controladas
+[English](GOVERNANCE.md) | [Español](GOVERNANCE.es.md)
 
-**Clasificación de distribución:** Pública
+# Local governance for controlled testing
 
-La fuente común para ejecución por WSL o HexStrike es [`SCAN-REQUEST-PROCEDURE.md`](./SCAN-REQUEST-PROCEDURE.md). Los agentes consultan la misma habilidad de coordinación. El usuario elige el canal y el agente puede ejecutar usando las herramientas disponibles, sujeto a autorización del objetivo y permisos del host.
+**Distribution classification:** Public
 
-El registro reutilizable documenta una aprobación declarada; su validación estructural no demuestra identidad, firmas, revocación ni derechos sobre terceros. Los cambios, instalaciones y borrados requieren confirmación explícita de la operación. El usuario instala las herramientas externas DFIR y proporciona sus rutas; Vagrant y VirtualBox pueden instalarse para laboratorios con confirmación. Las políticas institucionales, las aprobaciones requeridas y las denegaciones prevalecen.
+The common source for execution through WSL or HexStrike is [`SCAN-REQUEST-PROCEDURE.md`](./SCAN-REQUEST-PROCEDURE.md). Agents consult the same coordination skill. The user selects the channel, and the agent may execute using the tools available, subject to target authorization and host permissions.
 
-Los expedientes, DOCX y YAML se usan cuando la organización o la tarea los exijan; las plantillas no crean autorización ni ejecutan herramientas. El usuario decide la ubicación de los resultados y evidencia, con custodia y permisos adecuados.
+The reusable record documents a declared approval; its structural validation does not demonstrate identity, signatures, revocation, or rights over third-party systems. Changes, installations, and deletions require explicit confirmation of the operation. The user installs external DFIR tools and provides their paths; Vagrant and VirtualBox may be installed for laboratories with confirmation. Institutional policies, required approvals, and host denials take precedence.
+
+Records, DOCX files, and YAML files are used when the organization or task requires them; the templates do not create authorization or execute tools. The user decides the location of results and evidence, with appropriate custody and permissions.
