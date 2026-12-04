@@ -95,6 +95,7 @@ Para trabajo entre analistas, [la especificación de colaboración](docs/COLABOR
 - **Assessment y reportes:** esquema 1.1 con CVE/CWE, OWASP/CAPEC, CVSS, EPSS, KEV, SSVC, ATT&CK, activos, evidencia, riesgo residual, remediación y gobernanza por hallazgo.
 - **Importación local:** assessment 1.1 JSON, JSON con `findings[]`/`indicators[]`, CSV estándar, SARIF, Nmap XML, Nessus `.nessus` XML, Burp XML, alertas Wazuh JSON/JSONL, objetos y relaciones parciales de BloodHound JSON v5/v6, JSON headless de Legion (selección explícita), OpenVAS/GVM XML, OWASP ZAP JSON, Nuclei JSONL, vulnerabilidades Trivy JSON, texto de IoCs y EML. Los importadores omiten algunos campos y tienen límites de tamaño y cantidad; consulte [la validación](docs/VALIDATION.es.md).
 - **Comparación histórica:** compara dos assessments locales sin modificarlos; señala coincidencias candidatas, observaciones nuevas, resultados no observados y ambigüedades. Un resultado ausente no demuestra cierre. Consulte [la validación](docs/VALIDATION.es.md#comparación-histórica-local).
+- **Cierre de caso:** inspección heurística de todos los archivos, manifiesto verificado y respaldo cifrado con `age`; requiere Windows y revisión humana, y bloquea formatos no inspeccionables. Consulte [la validación](docs/VALIDATION.es.md#cierre-de-caso-con-respaldo-cifrado).
 - **Inteligencia offline:** correlaciona CVE con copias locales de KEV, EPSS y NVD sin enviar datos. Incluye actualización aprobada y programación Windows experimental, probadas con transporte y tareas simuladas; consulte [la validación](docs/VALIDATION.es.md#consulta-offline-de-copias-kev-epss-y-nvd).
 - **Puente WSL:** prepara y ejecuta solicitudes estructuradas aprobadas, captura salidas y hashes y conserva los errores. Incluye un adaptador preparatorio Nmap TCP connect; el puente se probó con una utilidad sintética sin red, no con escaneos. No aísla procesos ni valida por sí mismo el alcance. HexStrike sigue usando las herramientas MCP del host. Consulte [la validación](docs/VALIDATION.es.md#puente-wsl-estructurado).
 - **Codebase Memory MCP:** documenta la configuración en VS Code, la indexación local, la validación pasiva, las consultas del grafo y sus limitaciones en [la habilidad de Codebase Memory](.github/skills/codebase-memory-operations/SKILL.md).
@@ -133,6 +134,7 @@ Para el flujo completo desde el dashboard offline:
 
 ```powershell
 python scripts\loto_assessment_core.py dashboard assessment.json --output assessment-dashboard.html
+python scripts\loto_assessment_core.py diff old.json new.json --output diff-dashboard.html
 python scripts\loto_assessment_core.py remediate assessment.json --output remediation
 python scripts\loto_assessment_core.py build-deliverable assessment.updated.json
 python scripts\loto_assessment_core.py doctor --output .loto-local\env-capabilities.json

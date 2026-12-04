@@ -289,6 +289,22 @@ For Legion, `-InputFormat legion` explicitly accepts the `hosts[]` and `screensh
 
 Candidate matching requires exactly one asset of type host, IP, or URL with unambiguous identifier, exactly one alias, and the same declared method. `AUTO-*` identifiers are not used as historical identity. Duplicates and insufficient data remain pending. It records environment, scope identifier, and method changes but does not verify scan coverage or real asset identity: IP, names, or URLs may be reused. New observations do not prove a new vulnerability; absent ones are **not observed**, never automatically closed. Even if imported state says `closed`, evidence and coverage must be verified separately. Consult `scripts\Test-SecurityAssessmentComparison.ps1` for synthetic tests.
 
+With Python 3.12 or later, `python scripts\loto_assessment_core.py diff old.json new.json --output diff-dashboard.html` generates a self-contained local HTML dashboard with counts and details for candidate matches, new observations, unobserved results, ambiguities, pending identities, and declared closures. Output inherits the more restrictive classification: choose an approved location; it is not encrypted. Existing files are not overwritten. The CLI checks schema 1.1, basic finding references, and date order, but not every semantic rule in `Test-Assessment.ps1`. The result does not certify coverage or closure. One synthetic case was compared with the PowerShell comparer; this does not establish parity for every input.
+
+### Case sealing with encrypted backup
+
+On Windows, with Python 3.12 or later, PowerShell, `age.exe`, and an interactive console:
+
+```powershell
+python scripts\loto_assessment_core.py seal-case $approvedCase --classification Confidencial
+```
+
+The command inspects every case file as a potential report. It supports UTF-8 text with `.txt`, `.md`, `.json`, `.jsonl`, `.csv`, `.xml`, `.html`, `.htm`, `.yaml`, `.yml`, and `.log` extensions, up to 16 MiB per file. It blocks suspected secrets or local paths, unreadable text, unsafe links, and every uninspectable format, including PDF and images; binary evidence is not silently omitted. This search is heuristic: false positives are possible and not every secret or path is detected. It does not replace human review or authorize distribution.
+
+Classification must be supplied when no 1.1 assessments exist in the case; otherwise the most restrictive assessment or supplied classification is used. A declared classification does not itself protect data. If inspection passes, the command creates and verifies `MANIFEST.sha256.json` and invokes the existing `age` backup, which decrypts and verifies its archive. By default the archive is `case-001.age` beside the case; `--output` selects another new file outside the case and project package, or inside `.loto-local`. Use approved destinations only; existing manifests and backups are not overwritten. Resolve an existing manifest through human review before sealing.
+
+Enter a **nonempty** password directly in the console and retain it using the approved process; verification asks for it again. The backup uses `LOTO-ARCHIVE-001`, not ZIP; restoration requires `Invoke-LotoWorkspaceBackup.ps1`. Originals are not encrypted. An interruption or error can leave a manifest or partial encrypted file: preserve them for review and do not treat them as a successful seal. Hashes and manifests do not prove provenance or legal chain of custody; checks are not atomic against every concurrent change. Human review remains necessary.
+
 ### Offline KEV, EPSS, and NVD copies
 
 With Python 3.12 or later, `python scripts\loto_offline_intelligence.py --assessment <assessment.json> --kev <kev.json> --epss <epss.csv.gz> --nvd <nvd-page.json or nvd.sqlite> --output <new.json>` correlates CVEs against one or more local copies without network or assessment modification. For NVD it accepts a CVE 2.0 API page or the updater SQLite database; it extracts only identifier, dates, and status, not CVSS or affectedness. The output folder must exist, be separate from inputs, and be approved for the classification. The result contains hashes, dates, and matches; by default a copy older than seven days is expired, adjustable with `--max-age-days`. Future, absent, or expired data remains undetermined. A hash detects changes but does not authenticate the provider; a match does not confirm affectedness.

@@ -152,7 +152,33 @@ def main(argv=None):
     q.add_argument('--classification', choices=('Pública', 'Interna', 'Confidencial', 'Restringida'), default='Confidencial')
     q.add_argument('--environment', choices=('advisory', 'lab', 'development', 'test', 'production', 'forensic'), default='advisory')
     q.add_argument('--max-records', type=int, default=50000)
+    q=sub.add_parser('diff', help='Comparar dos assessments locales')
+    q.add_argument('previous'); q.add_argument('current'); q.add_argument('-o', '--output', required=True)
+    q=sub.add_parser('seal-case', help='Inspeccionar y respaldar un caso con age')
+    q.add_argument('case'); q.add_argument('-o', '--output')
+    q.add_argument('--classification', choices=('Pública', 'Interna', 'Confidencial', 'Restringida'))
     a=p.parse_args(argv)
+    if a.cmd == 'diff':
+        try:
+            from loto_assessment_diff import compare, write_dashboard
+            result = compare(a.previous, a.current)
+            write_dashboard(result, a.output, a.previous, a.current)
+        except (OSError, ValueError, UnicodeError) as error:
+            print(f'Error de comparación: {error}', file=sys.stderr)
+            return 1
+        write_result('-', {'status': 'generated', 'dashboard': a.output, 'classification': result['classification'],
+                           'human_review_required': True})
+        return 0
+    if a.cmd == 'seal-case':
+        from loto_case_seal import seal_case
+        from loto_cline_sync import SyncError
+        try:
+            result = seal_case(a.case, a.output, a.classification)
+        except (OSError, ValueError, SyncError) as error:
+            print(f'Error de sellado: {error}', file=sys.stderr)
+            return 1
+        write_result('-', result)
+        return 0
     if a.cmd == 'import':
         try:
             from loto_assessment_import import import_file

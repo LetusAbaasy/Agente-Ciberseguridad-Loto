@@ -96,6 +96,7 @@ For analyst collaboration, the [collaboration specification](docs/COLABORACION.m
 - **Assessments and reports:** schema 1.1 with CVE/CWE, OWASP/CAPEC, CVSS, EPSS, KEV, SSVC, ATT&CK, assets, evidence, residual risk, remediation, and per-finding governance.
 - **Local import:** assessment 1.1 JSON; JSON with `findings[]`/`indicators[]`; standard CSV; SARIF; Nmap XML; Nessus `.nessus` XML; Burp XML; Wazuh JSON/JSONL alerts; partial BloodHound JSON v5/v6 objects and relationships; explicitly selected Legion headless JSON; OpenVAS/GVM XML; OWASP ZAP JSON; Nuclei JSONL; Trivy JSON vulnerabilities; IoC text; and EML. Importers omit some fields and have size/count limits; see [validation](docs/VALIDATION.md).
 - **Historical comparison:** compares two local assessments without modifying them and reports candidate matches, new observations, unobserved results, and ambiguities. A missing result does not prove closure. See [validation](docs/VALIDATION.md#historical-local-comparison).
+- **Case sealing:** heuristic inspection of every file, verified manifest, and encrypted `age` backup; requires Windows and human review and blocks uninspectable formats. See [validation](docs/VALIDATION.md#case-sealing-with-encrypted-backup).
 - **Offline intelligence:** correlates CVEs with local KEV, EPSS, and NVD copies without sending data. Approved updates and experimental Windows scheduling were tested with simulated transport and tasks; see [validation](docs/VALIDATION.md#offline-kev-epss-and-nvd-copies).
 - **WSL bridge:** prepares and runs approved structured requests, captures output and hashes, and preserves errors. It includes a preparatory Nmap TCP-connect adapter; the bridge was tested with a synthetic utility without network access, not with scans. It does not isolate processes or validate scope by itself. HexStrike continues to use the host's MCP tools. See [validation](docs/VALIDATION.md#structured-wsl-bridge).
 - **Codebase Memory MCP:** documents VS Code configuration, local indexing, passive validation, graph queries, and limitations in the [Codebase Memory skill](.github/skills/codebase-memory-operations/SKILL.md).
@@ -122,6 +123,7 @@ The output file must be new and outside the public package or inside `.loto-loca
 
 ```powershell
 python scripts\loto_assessment_core.py dashboard assessment.json --output assessment-dashboard.html
+python scripts\loto_assessment_core.py diff old.json new.json --output diff-dashboard.html
 python scripts\loto_assessment_core.py correlate assessment.json --output assessment-correlated.json
 python scripts\loto_assessment_core.py validate-refs assessment.json --output reference-validation.json --catalog .loto-local\catalogs\cve.json
 python scripts\loto_assessment_core.py remediate assessment.json --output remediation

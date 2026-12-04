@@ -60,6 +60,8 @@ $requiredFiles += @('.github/skills/wsl-operations/SKILL.md','.github/skills/min
 $requiredFiles += @('scripts/Test-SocTriage.ps1','.github/skills/soc-incident-triage/SKILL.md','.github/skills/soc-incident-triage/scripts/Measure-SocSeverity.ps1','.github/skills/safe-threat-deobfuscation/SKILL.md','.github/skills/safe-threat-deobfuscation/scripts/Extract-StaticIndicators.ps1','.github/skills/soc-specialist-committee/SKILL.md')
 $requiredFiles += '.github/skills/hexstrike-operations/SKILL.md'
 $standardModules = @('abc','argparse','ast','base64','binascii','calendar','collections','concurrent','contextlib','copy','csv','dataclasses','datetime','decimal','difflib','enum','fnmatch','functools','getpass','glob','gzip','hashlib','heapq','hmac','html','http','importlib','inspect','io','ipaddress','itertools','json','logging','lzma','math','mimetypes','multiprocessing','operator','os','pathlib','pickle','platform','plistlib','pprint','queue','random','re','secrets','shlex','shutil','signal','socket','sqlite3','ssl','statistics','string','struct','subprocess','sys','tarfile','tempfile','textwrap','threading','time','traceback','types','typing','unicodedata','unittest','urllib','uuid','venv','warnings','wave','weakref','xml','zipfile','zoneinfo','__future__')
+$standardModules += @('ctypes','errno','stat')
+$localPythonModules = @(Get-ChildItem -LiteralPath (Join-Path $rootPath 'scripts') -Filter '*.py' -File | ForEach-Object BaseName)
 
 function Add-Error([string]$Message) { $errors.Add($Message) }
 function Add-Warning([string]$Message) { $warnings.Add($Message) }
@@ -293,7 +295,7 @@ foreach ($file in $files) {
         foreach ($match in $pythonImport.Matches($text)) {
             $module = if ($match.Groups[1].Success) { $match.Groups[1].Value } else { $match.Groups[2].Value }
             $top = $module.Split('.')[0]
-            if ($standardModules -notcontains $top) { Add-Error "nonstandard_python_import:$($relative):$module" }
+            if ($standardModules -notcontains $top -and $localPythonModules -notcontains $top) { Add-Error "nonstandard_python_import:$($relative):$module" }
         }
     }
     if ($relative -ne 'scripts/Test-Package.ps1' -and -not $derivedMindmapIndex -and ($file.Extension -in @('.js','.mjs') -or $nodeRequirement.IsMatch($text))) { Add-Error "node_requirement:$relative" }
