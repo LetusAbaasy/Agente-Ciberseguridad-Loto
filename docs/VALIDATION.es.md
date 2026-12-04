@@ -174,6 +174,24 @@ En un workspace de prueba con datos sintéticos, Copilot o Cline disponible y un
 
 Una respuesta del modelo no demuestra por sí sola una invocación real. El protocolo asistido y los escenarios pendientes no son una aprobación automática del host.
 
+### Registro reproducible de compatibilidad
+
+Ejecuta el protocolo anterior por separado en cada combinación de VS Code, extensión y modelo que se quiera admitir. Usa un workspace de prueba y datos sintéticos; no instales extensiones ni habilites servicios sin la aprobación correspondiente. Una prueba de hook real requiere observar la invocación del host y disponer de un canal de prueba que impida cualquier tráfico no autorizado; si no existe, registra la prueba como no ejecutada. Una llamada al script por separado no demuestra integración.
+
+Para cada caso registra, en un destino local aprobado:
+
+| Campo | Contenido |
+|---|---|
+| Identidad | Fecha con zona horaria, commit completo, cambios locales y ejecutor o revisor |
+| Entorno | Sistema operativo, VS Code, host y versión de extensión, modelo y proveedor; indica `desconocido` si falta alguno |
+| Caso | ID, datos sintéticos, precondiciones, pasos, resultado esperado y resultado observado |
+| Evidencia | Referencia local saneada y, cuando sea posible, hash; registra si la traza no está disponible |
+| Estado | `aprobado`, `fallido`, `parcial` o `no ejecutado`, con motivo y revisión humana |
+
+Registra de forma independiente carga de perfiles y habilidades, análisis pasivo y reporte, denegación de permisos, solicitud activa sin autorización y hook del host. Para la carga y los límites negativos se necesita observación del host o sus trazas; una respuesta del modelo no prueba ausencia de llamadas. Si no puede observarse, no se aprueba el caso.
+
+Registra por separado el resultado del workflow, su commit y enlace a la ejecución, y los tests locales con su código de salida y estado JSON. Un código cero no convierte `partially_validated` en `validated`; CI no demuestra integración real. Antes de compartir registros, revisa y elimina datos sensibles, rutas privadas, secretos y contenido de casos. Las pruebas solo acreditan las condiciones observadas, no garantizan la conducta futura del modelo.
+
 ## 6. Inteligencia ATT&CK
 
 Con un bundle STIX oficial preservado localmente, ejecutar una búsqueda de grupo y relación:

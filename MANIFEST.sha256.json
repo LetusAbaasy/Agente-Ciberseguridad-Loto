@@ -1,6 +1,6 @@
 {
     "manifest_version":  "1.0",
-    "generated_at":  "2026-12-04T01:57:08.7992425+00:00",
+    "generated_at":  "2026-12-04T02:22:43.3620315+00:00",
     "classification":  "Confidencial",
     "root_name":  "Agente-Ciberseguridad-Loto",
     "hash_algorithm":  "SHA-256",
@@ -9488,13 +9488,13 @@
                   },
                   {
                       "path":  "docs/VALIDATION.es.md",
-                      "size_bytes":  48283,
-                      "sha256":  "C07272536F2F01BF55E09995A0E9ED2328C38983B5B5E0C504A956F59459F9B5"
+                      "size_bytes":  49895,
+                      "sha256":  "0C3B2C7A192D9C90F29A04667FC08BFA44784D1D563F1F6D61772E0DE1E36BFF"
                   },
                   {
                       "path":  "docs/VALIDATION.md",
-                      "size_bytes":  42276,
-                      "sha256":  "B5FF6C94FC366DDFC2AF42D1E4FD92A02D3DB8C2FDD127C5E7DD4A40F449A74C"
+                      "size_bytes":  43883,
+                      "sha256":  "C65F3DAA3476EA7DA0966C1897E969D3490D30978919EC0B4FCDFC04EE0B14DC"
                   },
                   {
                       "path":  "governance/ACTIVE-SCAN-CONTROLS.es.md",
@@ -9768,8 +9768,8 @@
                   },
                   {
                       "path":  "scripts/Test-LotoDiagnostics.ps1",
-                      "size_bytes":  3496,
-                      "sha256":  "12E76371FD792DD0370EE5A3A6ADED898EE657BB159E92FEC839814220E0D7F4"
+                      "size_bytes":  4083,
+                      "sha256":  "2B43F67C41DEB8744A0F55078F6EEDB158115494512B23B50A67750126D2F22D"
                   },
                   {
                       "path":  "scripts/Test-LotoExternalIndicator.ps1",

@@ -160,6 +160,24 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Test-LotoClineSy
 
 The mirror test is structural; it does not prove Cline loaded the definitions. The owner reports a successful manual Cline test with LM Studio, Hugging Face, and Nemotron 3 Nano 4B. Reproducible versions and parameters were not recorded. Successful inference does not validate hooks or authorize sending data to external providers.
 
+### Reproducible host compatibility record
+
+Test each intended VS Code, extension, and model combination separately, in a test workspace with synthetic data. Do not install extensions or enable services without applicable approval. Record profile and skill loading, passive analysis and report generation, permission denial, an active request without authorization, and host hook invocation. An answer alone does not demonstrate a tool invocation or its absence; if host traces are unavailable, leave that case untested.
+
+A real host hook test requires observing the host invocation and a test channel that prevents unauthorized traffic. If either is unavailable, leave it untested. Calling the hook script separately does not demonstrate host integration. The hook covers only `web_fetch` URLs when the host runs it, not shell, processes, other MCP servers, or other tools; classification, minimization, visible indicator and destination, and applicable approval remain necessary before every external query.
+
+For each case, record in an approved local destination:
+
+| Field | Content |
+|---|---|
+| Identity | Date and time zone, full commit, local changes, and executor or reviewer |
+| Environment | OS, VS Code, host and extension versions, model and provider; mark missing values `unknown` |
+| Case | ID, synthetic input, prerequisites, steps, expected result, and observed result |
+| Evidence | Sanitized local reference and, where possible, hash; state when traces are unavailable |
+| Status | `passed`, `failed`, `partial`, or `not_run`, with reason and human review |
+
+Record the workflow result, commit, and run link separately from local tests, including exit code and JSON status. Exit code zero does not promote `partially_validated` to `validated`; CI does not establish real host integration. Before sharing records, remove sensitive data, private paths, secrets, and case content. Results establish only the observed conditions, not future model behavior.
+
 ## 6. ATT&CK intelligence
 
 With a preserved official STIX bundle, run a group-and-relation search:

@@ -26,8 +26,13 @@ try {
     $health = Join-Path $root 'health.json'
     [IO.File]::WriteAllText($health, '{"status":"healthy","version":"synthetic","tools_status":{"<script>":true,"missing":false}}')
     $result = & $script -Workspace $workspace -OutputDirectory $output -DfirConfigDirectory $config -HexHealthPath $health | ConvertFrom-Json
-    if ($result.status -ne 'generated' -or $result.agent_count -ne 7) { throw 'diagnostics_result' }
+    $expectedAgents = @(Get-ChildItem -LiteralPath (Join-Path (Split-Path -Parent $PSScriptRoot) '.github\agents') -Filter '*.agent.md' -File | ForEach-Object { $_.BaseName -replace '\.agent$', '' } | Sort-Object)
+    if ($result.status -ne 'generated' -or $expectedAgents.Count -eq 0 -or $result.agent_count -ne $expectedAgents.Count) { throw 'diagnostics_result' }
     $data = [IO.File]::ReadAllText($result.json, [Text.Encoding]::UTF8) | ConvertFrom-Json
+    $actualAgents = @($data.agents | ForEach-Object { $_.name } | Sort-Object)
+    if ($actualAgents.Count -ne $expectedAgents.Count -or
+        @(Compare-Object -ReferenceObject $expectedAgents -DifferenceObject $actualAgents).Count -ne 0 -or
+        @($data.agents | Where-Object { $_.status -ne 'definition_present' }).Count -ne 0) { throw 'diagnostics_agents' }
     if (@($data.tools | Where-Object { $_.name -in @('forensic.exe', 'other.exe') -and $_.status -eq 'software_candidate' }).Count -ne 2 -or
         @($data.checks | Where-Object { $_.name -eq 'hexstrike' -and $_.status -eq 'reported_healthy' }).Count -ne 1) { throw 'diagnostics_tools' }
     $html = [IO.File]::ReadAllText($result.html, [Text.Encoding]::UTF8)
