@@ -1,0 +1,63 @@
+---
+title: Funcionamiento detallado del Agente Ciberseguridad Loto
+---
+flowchart TB
+    U[Usuario / VS Code<br/>plantea una necesidad] --> S[Solicitud estructurada]
+    S --> ALC{Alcance y autorización}
+    ALC -->|Denegado o incompleto| STOP[Detener y solicitar aclaración]
+    ALC -->|Aprobado| C[Coordinador Loto]
+    C --> AG[Agente especializado]
+
+    subgraph AGENTES[Agentes especializados]
+      APP[AppSec]
+      BLUE[Blue Team]
+      DFIR[DFIR]
+      RED[Red Team autorizado]
+      PURPLE[Purple Team]
+      NET[Seguridad de Red]
+      GRC[GRC / Auditoría]
+      CTI[Threat Intelligence]
+      CLOUD[CloudSec / DevSecOps]
+    end
+    AG --> AGENTES
+
+    subgraph SKILLS[Skills aplicables]
+      ORQ[Orquestación y coordinación]
+      VAL[Validación defensiva]
+      EVI[Evidencia y trazabilidad]
+      VIS[Visualización y reportes]
+      OPS[Operación WSL / HexStrike]
+    end
+    AGENTES --> SKILLS
+
+    SKILLS --> CANAL{Canal autorizado}
+    CANAL -->|WSL| WSL1[Identificar distribución, proveedor y versión]
+    WSL1 --> WSL2[Usar rutas verificadas y argumentos separados]
+    WSL2 --> WSL3[Ejecutar una fase con límites y monitorización]
+    WSL3 --> WSL4[Registrar canal, comando redactado y resultado]
+
+    CANAL -->|HexStrike MCP| HX1[VS Code → hexstrike_mcp.py<br/>MCP / stdio]
+    HX1 --> HX2[Wrapper MCP → servidor Flask<br/>HTTP local o de laboratorio]
+    HX2 --> HX3[Handler de herramienta tipada]
+    HX3 --> HX4[Verificar alcance, timeout y efectos laterales]
+    HX4 --> HX5[Ejecutar solo la herramienta aprobada]
+
+    WSL4 --> SAN[Saneamiento y minimización de resultados]
+    HX5 --> SAN
+    SAN --> HASH[Hash de evidencia]
+    HASH --> INF[Informe y trazabilidad]
+    INF --> REV[Revisión humana y decisión]
+    REV --> CIERRE[Cierre o nueva iteración controlada]
+
+    classDef input fill:#122f4d,stroke:#ffc857,color:#fff;
+    classDef control fill:#3f2d63,stroke:#ae78ff,color:#fff;
+    classDef agent fill:#183e32,stroke:#67e08f,color:#fff;
+    classDef tool fill:#102f45,stroke:#4bdcd9,color:#fff;
+    classDef output fill:#173f5f,stroke:#529cff,color:#fff;
+    classDef stop fill:#4a252b,stroke:#ff7070,color:#fff;
+    class U,S input;
+    class ALC,C,CANAL control;
+    class AG,APP,BLUE,DFIR,RED,PURPLE,NET,GRC,CTI,CLOUD,ORQ,VAL,EVI,VIS,OPS agent;
+    class WSL1,WSL2,WSL3,WSL4,HX1,HX2,HX3,HX4,HX5 tool;
+    class SAN,HASH,INF,REV,CIERRE output;
+    class STOP stop;

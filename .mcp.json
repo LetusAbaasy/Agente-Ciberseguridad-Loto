@@ -1,0 +1,33 @@
+{
+	"mcpServers": {
+		"codebase-memory": {
+			"type": "stdio",
+			"command": "wsl.exe",
+			"args": [
+				"-d",
+				"kali-linux",
+				"--",
+				"/home/loto/.local/bin/codebase-memory-mcp"
+			],
+			"tools": [
+				"*"
+			]
+		},
+		"hexstrike-ai": {
+			"type": "stdio",
+			"command": "wsl.exe",
+			"args": [
+				"-d",
+				"kali-linux",
+				"--",
+				"/opt/hexstrike-ai/hexstrike-env/bin/python3",
+				"/opt/hexstrike-ai/hexstrike_mcp.py",
+				"--server",
+				"http://172.25.112.99:8888"
+			],
+			"tools": [
+				"*"
+			]
+		}
+	}
+}
