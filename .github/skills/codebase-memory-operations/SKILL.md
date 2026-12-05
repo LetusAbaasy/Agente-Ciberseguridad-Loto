@@ -25,10 +25,7 @@ En la instalación validada del proyecto:
 - Transporte: MCP `stdio`.
 - Protocolo negociado durante la validación: `2025-03-26`.
 - Interfaz local observada: `http://127.0.0.1:9749/` (CBM Lens).
-- Ruta Windows del proyecto: `C:\Users\sergiodan.martinez\OneDrive - Universidad del rosario\Descargas\Seguridad Informatica\Agente-Ciberseguridad-Loto`.
-- Ruta equivalente en WSL: `/mnt/c/Users/sergiodan.martinez/OneDrive - Universidad del rosario/Descargas/Seguridad Informatica/Agente-Ciberseguridad-Loto`.
-
-Estas versiones y rutas son observaciones de la instalación local, no una garantía de que otra máquina o distribución tenga el mismo estado. Verifica el ejecutable, la versión y la ruta antes de una nueva operación.
+Estos datos son observaciones de una instalación, no una garantía de que otra máquina o distribución tenga el mismo estado. Reutiliza el workspace actual y verifica su ruta, el ejecutable y la versión antes de una nueva operación; no presupongas rutas de otro usuario.
 
 ## Configuración en VS Code
 
@@ -68,11 +65,7 @@ Ejemplo de proyecto observado en CBM Lens:
 http://127.0.0.1:9749/?project=Agente-Ciberseguridad-Loto&workspace=galaxy
 ```
 
-Ruta usada en WSL:
-
-```text
-/mnt/c/Users/sergiodan.martinez/OneDrive - Universidad del rosario/Descargas/Seguridad Informatica/Agente-Ciberseguridad-Loto
-```
+Usa la ruta equivalente en WSL del proyecto actual, comprobada en el entorno; no reutilices una ruta histórica de otra instalación.
 
 La indexación validada produjo `5579` nodos y `7498` relaciones, con estado `ready`. También indicó `watch.watched: false` por `not_session_project`; por tanto, no se debe asumir actualización automática. El índice puede requerir una nueva indexación después de cambios importantes.
 

@@ -97,13 +97,28 @@ class ParserTests(unittest.TestCase):
         with self.assertRaises(parsers.ImportParserError):
             parsers.parse_input(self.write("n.nessus", '<!DOCTYPE a><NessusClientData_v2/>'), "nessus")
 
-    def test_nmap_missing_service_attributes_is_rejected(self):
-        incomplete = ('<nmaprun><host><address addr="192.0.2.1" addrtype="ipv4"/>'
-                      '<hostnames><hostname name="lab.example"/></hostnames><ports>'
-                      '<port protocol="tcp" portid="443"><state state="open"/>'
-                      '<service name="https"/></port></ports></host></nmaprun>')
-        with self.assertRaises(parsers.ImportParserError):
-            parsers.parse_input(self.write("incomplete.xml", incomplete), "nmap")
+    def test_nmap_optional_fields_and_table_guess(self):
+        xml = ('<nmaprun><host><address addr="192.0.2.1" addrtype="ipv4"/><ports>'
+               '<port protocol="tcp" portid="22"><state state="open"/><service name="ssh" method="table"/></port>'
+               '<port protocol="tcp" portid="80"><state state="open"/><service name="http" product="Example"/></port>'
+               '<port protocol="tcp" portid="443"><state state="open"/></port>'
+               '<port protocol="tcp" portid="25"><state state="closed"/></port></ports></host>'
+               '<host><address addr="192.0.2.2" addrtype="ipv4"/><hostnames/></host></nmaprun>')
+        _, records, _ = parsers.parse_input(self.write("minimal.xml", xml), "nmap")
+        self.assertEqual(len(records), 3)
+        self.assertEqual(records[0]["asset"], "192.0.2.1")
+        self.assertIn("servicio estimado por tabla de puertos: ssh", records[0]["description"])
+        self.assertIn("producto: no determinado; versión: no determinada", records[0]["description"])
+        self.assertIn("producto: Example; versión: no determinada", records[1]["description"])
+        self.assertIn("servicio reportado: no determinado", records[2]["description"])
+
+    def test_nmap_rejects_open_port_without_target_or_protocol(self):
+        for xml in (
+            '<nmaprun><host><ports><port protocol="tcp" portid="22"><state state="open"/></port></ports></host></nmaprun>',
+            '<nmaprun><host><address addr="192.0.2.1" addrtype="ipv4"/><ports><port portid="22"><state state="open"/></port></ports></host></nmaprun>',
+        ):
+            with self.subTest(xml=xml), self.assertRaises(parsers.ImportParserError):
+                parsers.parse_input(self.write("invalid.xml", xml), "nmap")
 
     def test_csv_accepts_large_field_within_input_limit(self):
         content = "title,asset,description\nExample,lab.example," + ("x" * 140000)

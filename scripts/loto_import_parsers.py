@@ -444,8 +444,6 @@ def _attr(element, name):
 
 def _parse_nmap(root, out):
     for host in _children(root, "host"):
-        if not _children(host, "address") or _child(host, "hostnames") is None or _child(host, "ports") is None:
-            raise ImportParserError("Nmap: faltan address, hostnames o ports en un host.")
         if any("addrtype" not in node.attrib for node in _children(host, "address")):
             raise ImportParserError("Nmap: la dirección requiere addrtype.")
         address = ""
@@ -454,24 +452,27 @@ def _parse_nmap(root, out):
                 address = _attr(node, "addr")
                 break
         names = _children(_child(host, "hostnames"), "hostname")
-        if not names or "name" not in names[0].attrib:
-            raise ImportParserError("Nmap: falta el nombre del host.")
         hostname = _attr(names[0], "name") if names else ""
         target = hostname if hostname else address
         for port in _children(_child(host, "ports"), "port"):
-            if _child(port, "state") is None or "state" not in _child(port, "state").attrib:
+            if not _attr(_child(port, "state"), "state"):
                 raise ImportParserError("Nmap: falta el estado de un puerto.")
             if _attr(_child(port, "state"), "state").lower() != "open":
                 continue
+            if not target:
+                raise ImportParserError("Nmap: host con puerto abierto sin dirección IP ni hostname.")
             service = _child(port, "service")
-            if (any(key not in port.attrib for key in ("portid", "protocol")) or service is None
-                    or any(key not in service.attrib for key in ("name", "product", "version"))):
-                raise ImportParserError("Nmap: el servicio abierto requiere name, product y version.")
+            if any(not _attr(port, key) for key in ("portid", "protocol")):
+                raise ImportParserError("Nmap: puerto abierto sin puerto o protocolo.")
             name, product, version = _attr(service, "name"), _attr(service, "product"), _attr(service, "version")
             portid, protocol = _attr(port, "portid"), _attr(port, "protocol")
-            label = name if name else "unknown service"
-            description = (f"Nmap reportó el puerto {portid}/{protocol} abierto; servicio: {label}; "
-                           f"producto/versión detectados: {product} {version}.").strip()
+            label = name or "no determinado"
+            product_label = product or "no determinado"
+            version_label = version or "no determinada"
+            service_description = ("servicio estimado por tabla de puertos"
+                                   if _attr(service, "method") == "table" else "servicio reportado")
+            description = (f"Nmap reportó el puerto {portid}/{protocol} abierto; {service_description}: {label}; "
+                           f"producto: {product_label}; versión: {version_label}.")
             out.add(title=f"Servicio detectado: {target}:{portid}/{protocol}", asset=target,
                     severity="informational", description=description,
                     source_record=f"port:{portid}/{protocol}", record_type="service-observation")

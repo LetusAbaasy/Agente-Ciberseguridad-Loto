@@ -97,6 +97,26 @@ Exposición de servicio,example.test,high,Hallazgo sintético de prueba,Aplicar 
     if ($nmapResult.assessment.asset_context[0].environment -ne 'lab') { throw 'nmap_environment_not_preserved' }
     $nmapAutoResult = Invoke-Case -Name 'nmap-auto-dtd' -Format 'auto' -Content $nmap -Extension 'xml'
     if (@($nmapAutoResult.assessment.findings).Count -ne 1) { throw 'nmap_auto_dtd_import' }
+    $nmapMinimal = '<nmaprun><host><address addr="192.0.2.20" addrtype="ipv4"/><ports>' +
+        '<port protocol="tcp" portid="22"><state state="open"/><service name="ssh" method="table"/></port>' +
+        '<port protocol="tcp" portid="80"><state state="open"/><service name="http" product="Example"/></port>' +
+        '<port protocol="tcp" portid="443"><state state="open"/></port>' +
+        '<port protocol="tcp" portid="25"><state state="closed"/></port></ports></host>' +
+        '<host><address addr="192.0.2.21" addrtype="ipv4"/><hostnames/></host></nmaprun>'
+    $nmapMinimalResult = Invoke-Case -Name 'nmap-optional-fields' -Format 'nmap' -Content $nmapMinimal -Extension 'xml'
+    $minimalFindings = @($nmapMinimalResult.assessment.findings)
+    if ($minimalFindings.Count -ne 3 -or $nmapMinimalResult.assessment.asset_context[0].ip -ne '192.0.2.20') { throw 'nmap_optional_fields_or_address_fallback' }
+    $minimalFacts = @($minimalFindings | ForEach-Object { $_.facts -join ' ' })
+    if ($minimalFacts[0] -notmatch 'servicio estimado por tabla de puertos: ssh' -or
+        $minimalFacts[0] -notmatch 'producto: no determinado; versión: no determinada' -or
+        $minimalFacts[1] -notmatch 'producto: Example; versión: no determinada' -or
+        $minimalFacts[2] -notmatch 'servicio reportado: no determinado') { throw 'nmap_optional_service_fields_misrepresented' }
+    $nmapInvalidInput = Join-Path $tempRoot 'nmap-no-target.xml'
+    Write-Fixture -Path $nmapInvalidInput -Content '<nmaprun><host><ports><port protocol="tcp" portid="22"><state state="open"/></port></ports></host></nmaprun>'
+    $nmapInvalidRejected = $false
+    try { $null = & $generator -InputPath $nmapInvalidInput -OutputDirectory (Join-Path $tempRoot 'nmap-no-target-output') -InputFormat nmap 2>&1 }
+    catch { if ($_.Exception.Message -match 'sin dirección IP ni hostname') { $nmapInvalidRejected = $true } else { throw } }
+    if (-not $nmapInvalidRejected) { throw 'nmap_missing_target_not_rejected' }
     $nmapEntityInput = Join-Path $tempRoot 'nmap-entity.xml'
     Write-Fixture -Path $nmapEntityInput -Content '<!DOCTYPE nmaprun [<!ENTITY xxe SYSTEM "file:///nonexistent">]><nmaprun><host><address addr="&xxe;" addrtype="ipv4"/></host></nmaprun>'
     $nmapEntityRejected = $false

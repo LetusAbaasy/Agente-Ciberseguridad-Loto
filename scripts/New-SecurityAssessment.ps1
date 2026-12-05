@@ -697,21 +697,34 @@ function Parse-TrivyJson {
 
 function Parse-Nmap {
     param([xml]$Document)
-    foreach ($hostNode in @($Document.nmaprun.host)) {
-        $address = [string](@($hostNode.address | Where-Object { $_.addrtype -in @('ipv4', 'ipv6') } | Select-Object -First 1).addr)
-        $hostname = [string](@($hostNode.hostnames.hostname | Select-Object -First 1).name)
+    foreach ($hostNode in @($Document.SelectNodes('/nmaprun/host'))) {
+        $addressNode = $hostNode.SelectSingleNode("address[@addrtype='ipv4' or @addrtype='ipv6']")
+        $hostnameNode = $hostNode.SelectSingleNode('hostnames/hostname')
+        $address = if ($null -ne $addressNode) { $addressNode.GetAttribute('addr') } else { '' }
+        $hostname = if ($null -ne $hostnameNode) { $hostnameNode.GetAttribute('name') } else { '' }
         $target = if ($hostname) { $hostname } else { $address }
-        foreach ($port in @($hostNode.ports.port)) {
-            if ([string]$port.state.state -ne 'open') { continue }
-            $service = [string]$port.service.name
-            $product = [string]$port.service.product
-            $version = [string]$port.service.version
-            $label = if ($service) { $service } else { 'unknown service' }
-            $description = "Nmap reportó el puerto $($port.portid)/$($port.protocol) abierto; servicio: $label; producto/versión detectados: $product $version.".Trim()
-            Add-ParsedRecord -Title "Servicio detectado: $target`:$($port.portid)/$($port.protocol)" -Asset $target `
+        foreach ($port in @($hostNode.SelectNodes('ports/port'))) {
+            $stateNode = $port.SelectSingleNode('state')
+            if ($null -eq $stateNode -or -not $stateNode.GetAttribute('state')) { throw 'Puerto Nmap sin estado.' }
+            if ($stateNode.GetAttribute('state') -ne 'open') { continue }
+            if (-not $target) { throw 'Host Nmap con puerto abierto sin dirección IP ni hostname.' }
+            $serviceNode = $port.SelectSingleNode('service')
+            $service = if ($null -ne $serviceNode) { $serviceNode.GetAttribute('name') } else { '' }
+            $product = if ($null -ne $serviceNode) { $serviceNode.GetAttribute('product') } else { '' }
+            $version = if ($null -ne $serviceNode) { $serviceNode.GetAttribute('version') } else { '' }
+            $method = if ($null -ne $serviceNode) { $serviceNode.GetAttribute('method') } else { '' }
+            $label = if ($service) { $service } else { 'no determinado' }
+            $productLabel = if ($product) { $product } else { 'no determinado' }
+            $versionLabel = if ($version) { $version } else { 'no determinada' }
+            $serviceDescription = if ($method -eq 'table') { 'servicio estimado por tabla de puertos' } else { 'servicio reportado' }
+            $portId = $port.GetAttribute('portid')
+            $protocol = $port.GetAttribute('protocol')
+            if (-not $portId -or -not $protocol) { throw 'Puerto Nmap abierto sin puerto o protocolo.' }
+            $description = "Nmap reportó el puerto $portId/$protocol abierto; ${serviceDescription}: $label; producto: $productLabel; versión: $versionLabel."
+            Add-ParsedRecord -Title "Servicio detectado: $target`:$portId/$protocol" -Asset $target `
                 -Severity 'informational' -Description $description -Recommendation '' -Cve $null -Cwe $null `
                 -CvssScore $null -CvssVersion '' -CvssVector '' -EpssScore $null -EpssPercentile $null `
-                -EpssDate '' -KevStatus '' -SourceRecord "port:$($port.portid)/$($port.protocol)" -RecordType 'service-observation'
+                -EpssDate '' -KevStatus '' -SourceRecord "port:$portId/$protocol" -RecordType 'service-observation'
         }
     }
 }

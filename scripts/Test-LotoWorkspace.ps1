@@ -32,6 +32,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'initialization_failed' }
     $result = ($raw -join "`n") | ConvertFrom-Json
     if ($result.status -ne 'initialized') { throw 'initialization_status' }
+    if ($result.authorization_mode -ne 'production_authorization_required') { throw 'production_authorization_mode' }
     if ($result.ocr_dependencies.status -notin @('ready', 'attention_required') -or
         @($result.ocr_dependencies.checks | Where-Object { $_.name -in @('tesseract','pdfinfo','pdftotext','pdftoppm','ocr_languages') }).Count -ne 5) { throw 'ocr_diagnostic_missing' }
     $originalPath = $env:PATH
@@ -77,6 +78,21 @@ try {
     if ($LASTEXITCODE -ne 0 -or [IO.File]::ReadAllText($template) -ne 'preserve' -or (Get-FileHash -LiteralPath $example -Algorithm SHA256).Hash -ne $exampleHash) { throw 'existing_template_overwritten' }
     if ([IO.File]::ReadAllText($inventoryFile) -ne 'preserve inventory') { throw 'existing_inventory_overwritten' }
     if ([IO.File]::ReadAllText($dfirFile) -ne 'preserve dfir') { throw 'existing_dfir_overwritten' }
+    $config = Join-Path $package '.loto-local\workspace.json'
+    $settings = Get-Content -LiteralPath $config -Raw | ConvertFrom-Json
+    $settings | Add-Member -NotePropertyName 'custom_setting' -NotePropertyValue 'preserved'
+    [IO.File]::WriteAllText($config, ($settings | ConvertTo-Json), (New-Object Text.UTF8Encoding($false)))
+    $null = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $initializer -Workspace $workspace -Profile Lab -WhatIf
+    if ($LASTEXITCODE -ne 0 -or (Get-Content -LiteralPath $config -Raw | ConvertFrom-Json).profile -ne 'Production') { throw 'profile_whatif_changed_config' }
+    $raw = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $initializer -Workspace $workspace -Profile Lab
+    $result = ($raw -join "`n") | ConvertFrom-Json
+    $settings = Get-Content -LiteralPath $config -Raw | ConvertFrom-Json
+    if ($LASTEXITCODE -ne 0 -or $result.profile -ne 'Lab' -or $result.authorization_mode -ne 'lab_authorization_required' -or
+        $settings.profile -ne 'Lab' -or $settings.custom_setting -ne 'preserved' -or $settings.audit_required -ne $true) { throw 'profile_change_not_saved_or_fields_lost' }
+    $raw = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $initializer -Workspace $workspace
+    if ($LASTEXITCODE -ne 0 -or (($raw -join "`n") | ConvertFrom-Json).profile -ne 'Lab') { throw 'saved_profile_not_reused' }
+    $null = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $initializer -Workspace $workspace -Profile Production
+    if ($LASTEXITCODE -ne 0 -or (Get-Content -LiteralPath $config -Raw | ConvertFrom-Json).profile -ne 'Production') { throw 'profile_change_back_failed' }
     Rename-Item -LiteralPath (Join-Path $workspace 'inventario') -NewName 'inventory-case-fixture'
     Rename-Item -LiteralPath (Join-Path $workspace 'inventory-case-fixture') -NewName 'Inventario'
     $null = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $initializer -Workspace $workspace -WhatIf
@@ -126,6 +142,9 @@ try {
     [IO.File]::WriteAllText($config, ([ordered]@{ schema_version = '1.0'; workspace = $different } | ConvertTo-Json), (New-Object Text.UTF8Encoding($false)))
     $raw = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $initializer -Workspace $different
     if ($LASTEXITCODE -ne 0 -or (($raw -join "`n") | ConvertFrom-Json).language -ne 'es') { throw 'legacy_config_language' }
+    $null = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $initializer -Workspace $different -Profile Lab
+    $settings = Get-Content -LiteralPath $config -Raw | ConvertFrom-Json
+    if ($LASTEXITCODE -ne 0 -or $settings.profile -ne 'Lab' -or $settings.schema_version -ne '1.0') { throw 'legacy_profile_change_failed' }
     $english = Join-Path $temp 'english'
     $raw = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $initializer -Workspace $english -Language en -ChangeWorkspace
     if ($LASTEXITCODE -ne 0) { throw 'english_workspace_failed' }
@@ -180,7 +199,7 @@ try {
     $result = ($raw -join "`n") | ConvertFrom-Json
     if ($LASTEXITCODE -ne 0 -or $result.status -ne 'initialized_with_conflicts' -or
         $result.dfir_reports_conflicts.Count -ne 1 -or [IO.File]::ReadAllText((Join-Path $restored 'tools.json')) -ne '{"local":true}') { throw 'dfir_report_conflict_not_reported' }
-    [ordered]@{ status = 'validated'; checks = @('whatif','template_creation','no_approval_created','existing_files_preserved','lowercase_folder_names','inventory_creation','dfir_creation_and_preservation','dfir_conflict','dfir_upgrade_whatif','dfir_report_restore','dfir_report_recreation','dfir_report_conflict','dfir_executables_excluded','inventory_preserved','inventory_case_whatif','inventory_case_migration','inventory_conflict','legacy_inventory_upgrade','workspace_conflict','explicit_workspace_change','relative_path_rejected','legacy_config','english_folders','saved_language_reused','language_conflict'); errors = @() } | ConvertTo-Json
+    [ordered]@{ status = 'validated'; checks = @('whatif','template_creation','no_approval_created','existing_files_preserved','profile_change_and_reuse','profile_whatif','profile_fields_preserved','legacy_profile_change','authorization_mode','lowercase_folder_names','inventory_creation','dfir_creation_and_preservation','dfir_conflict','dfir_upgrade_whatif','dfir_report_restore','dfir_report_recreation','dfir_report_conflict','dfir_executables_excluded','inventory_preserved','inventory_case_whatif','inventory_case_migration','inventory_conflict','legacy_inventory_upgrade','workspace_conflict','explicit_workspace_change','relative_path_rejected','legacy_config','english_folders','saved_language_reused','language_conflict'); errors = @() } | ConvertTo-Json
 } catch {
     [ordered]@{ status = 'failed'; errors = @($_.Exception.Message) } | ConvertTo-Json
     exit 1

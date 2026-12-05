@@ -43,6 +43,8 @@ $requiredSkills += 'wsl-operations'
 $requiredSkills += 'execution-coordination'
 $requiredSkills += 'vagrant-lab'
 $requiredSkills += @('cloud-security','active-directory-analysis','compliance-assessment')
+$requiredSkills += 'codebase-memory-operations'
+$requiredFiles += '.github/skills/codebase-memory-operations/SKILL.md'
 $requiredFiles += @('.github/skills/cloud-security/SKILL.md','.github/skills/active-directory-analysis/SKILL.md','.github/skills/compliance-assessment/SKILL.md')
 $requiredFiles += @('scripts/Get-LotoLabInventory.ps1','scripts/Test-LotoLabInventory.ps1','scripts/Get-LotoVagrantGuestIPv4.ps1','scripts/Test-LotoVagrantGuestIPv4.ps1','scripts/New-LotoVagrantLab.ps1','scripts/Test-LotoVagrantLab.ps1','scripts/Test-LotoLabPrerequisites.ps1','scripts/Install-LotoLabPrerequisite.ps1','scripts/Test-LotoLabPrerequisiteFlow.ps1','docs/VAGRANT-LABS.md')
 $requiredFiles += @('scripts/Test-ExecutionAuthorization.ps1','scripts/Test-ExecutionCoordination.ps1','scripts/Initialize-LotoWorkspace.ps1','scripts/Test-LotoWorkspace.ps1','governance/execution-authorization.template.json','.github/skills/execution-coordination/SKILL.md')
@@ -102,6 +104,7 @@ foreach ($agentName in $requiredAgents) {
     if (Test-Path -LiteralPath $agentPath -PathType Leaf) {
         $agentText = [IO.File]::ReadAllText($agentPath)
         if ($agentText.IndexOf('mindmap-knowledge',[StringComparison]::OrdinalIgnoreCase) -lt 0) { Add-Error "mindmap_agent_reference:$agentName" }
+        if ($agentText.IndexOf('guía proactiva de [`execution-coordination`]',[StringComparison]::OrdinalIgnoreCase) -lt 0) { Add-Error "proactive_guidance_reference:$agentName" }
     }
 }
 
@@ -194,7 +197,7 @@ if (Test-Path -LiteralPath $wslSkillPath -PathType Leaf) {
 $coordinationPath = Join-Path $skillsPath 'execution-coordination\SKILL.md'
 if (Test-Path -LiteralPath $mainAgentPath -PathType Leaf) {
     $welcomeText = [IO.File]::ReadAllText($mainAgentPath)
-    foreach ($requirement in @('## Bienvenida y primer uso','primer mensaje es solo un saludo','si falta, pregunta dónde desea crearlo','reutilízalo sin solicitar de nuevo la ruta','primer mensaje ya contiene una tarea','pide solo el siguiente dato necesario')) {
+    foreach ($requirement in @('## Bienvenida y primer uso','primer mensaje es solo un saludo','si falta, pregunta dónde desea crearlo','reutilízalo sin solicitar de nuevo la ruta','primer mensaje ya contiene una tarea','pide solo las decisiones necesarias')) {
         if ($welcomeText.IndexOf($requirement,[StringComparison]::OrdinalIgnoreCase) -lt 0) { Add-Error "welcome_wizard:$requirement" }
     }
 }

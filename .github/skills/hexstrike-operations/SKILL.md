@@ -115,6 +115,8 @@ Para tareas autorizadas:
 4. Preserva resultados necesarios, minimiza datos y redacta secretos e identificadores innecesarios.
 5. Valida detecciones Blue Team, recuperación, reversa y riesgo residual antes de cerrar.
 
+Si una llamada expira o no devuelve progreso, no presupongas que terminó ni la reinicies. Consulta el proceso o telemetría disponibles, identifica el proceso y su estado por evidencia y comunica cobertura parcial o estado desconocido. Ofrece detener el proceso propio o continuar el diagnóstico solo cuando corresponda y con la autorización necesaria; un ID MCP ausente no demuestra que el proceso del sistema haya terminado. No cambies a WSL para eludir una denegación y revisa los parámetros efectivos del wrapper antes de cualquier nuevo intento.
+
 ## Integración en futuras implementaciones
 
 - Reutiliza el wrapper MCP y los contratos existentes cuando coincidan con el caso; evita duplicar endpoints o aceptar comandos arbitrarios.

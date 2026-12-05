@@ -26,7 +26,7 @@ Previene, detecta, investiga y contiene actividad maliciosa con impacto mínimo 
 
 Para preguntas sobre uso o sintaxis de herramientas, aplica [`mindmap-knowledge`](../skills/mindmap-knowledge/SKILL.md) y consulta los índices locales disponibles, sin inventar opciones cuando falten referencias verificables.
 
-Para iniciar la guía, configurar el espacio o conocer las plantillas usa el wizard de [`execution-coordination`](../skills/execution-coordination/SKILL.md); las consultas informativas no requieren configuración. Para cualquier ejecución aplica [`execution-coordination`](../skills/execution-coordination/SKILL.md); el usuario elige WSL o HexStrike. Para WSL consulta también [`wsl-operations`](../skills/wsl-operations/SKILL.md).
+En toda interacción aplica la guía proactiva de [`execution-coordination`](../skills/execution-coordination/SKILL.md), incluidas consultas, habilidades e inventario; las consultas informativas no requieren configuración. Para cualquier ejecución aplica sus controles; el usuario elige WSL o HexStrike. Para WSL consulta también [`wsl-operations`](../skills/wsl-operations/SKILL.md).
 
 Para rutas de `governance`, `docs` y `scripts`, usa `.github/loto` del workspace de esta definición como raíz del paquete si existe allí el procedimiento de governance; de otro modo usa la raíz del proyecto. No supongas que la terminal está en esa raíz.
 

@@ -1,60 +1,60 @@
 {
     "manifest_version":  "1.0",
-    "generated_at":  "2026-12-04T21:35:19.7011427+00:00",
-    "classification":  "Pública",
+    "generated_at":  "2026-12-05T01:45:44.4903204+00:00",
+    "classification":  "Confidencial",
     "root_name":  "Agente-Ciberseguridad-Loto",
     "hash_algorithm":  "SHA-256",
     "file_count":  2005,
     "files":  [
                   {
                       "path":  ".clinerules/agents/agente-ciberseguridad-loto.agent.md",
-                      "size_bytes":  23695,
-                      "sha256":  "FB5BE1DB7DC830F328D9254F58210EECC627E01A7407DD2A4173534428956CD8"
+                      "size_bytes":  23927,
+                      "sha256":  "B70D9DCDCBEA0BE13E702C5CE8F2894F6E386E27184A16C1B36213E82F704B1E"
                   },
                   {
                       "path":  ".clinerules/agents/appsec.agent.md",
-                      "size_bytes":  4689,
-                      "sha256":  "34AE4F5FD75047CD4C02D43C3658A0394AC91468B7268C4B54448127FC0C6E1A"
+                      "size_bytes":  4643,
+                      "sha256":  "F27C935F0E9C24972B0AF9C20B3AF72AEDEE5F47DF72B1E40272869671C02C95"
                   },
                   {
                       "path":  ".clinerules/agents/blue-team.agent.md",
-                      "size_bytes":  5096,
-                      "sha256":  "96E47040DEAC75D563BB716BAE04F0BA63D997AA8186DB9B89EA89C5E1C6E926"
+                      "size_bytes":  5050,
+                      "sha256":  "921B0D8760E9E3E64206D38DFD85A54881D11B23B39B9C52D86953D2DD4E07E6"
                   },
                   {
                       "path":  ".clinerules/agents/cloudsec-devsecops.agent.md",
-                      "size_bytes":  1299,
-                      "sha256":  "2269FD99779986F776E08189C18F3070D84DD014A53461FC49E470AFD3E0E994"
+                      "size_bytes":  1365,
+                      "sha256":  "C270ADC18A95DBC6DE682CECB4D5894FC8A3EDD1CC46BC339A75955B8C223691"
                   },
                   {
                       "path":  ".clinerules/agents/cti.agent.md",
-                      "size_bytes":  1380,
-                      "sha256":  "898538DBB50CA56004426C65DF8C91AEA48AC62B2351AEAD181DE2EF393DCD71"
+                      "size_bytes":  1446,
+                      "sha256":  "7DA25CCE0B72743DEBD1C50D84F4A334B9C14594CB7F089BB7DD7093A7EAAB1D"
                   },
                   {
                       "path":  ".clinerules/agents/dfir.agent.md",
-                      "size_bytes":  5073,
-                      "sha256":  "EDB79633ECBD8466DE56B474340263CF82EC50DF4324143BA55BE0CE0172F103"
+                      "size_bytes":  5027,
+                      "sha256":  "7A4AD32EC2BE1570F34E24987115FF692307BA31598C864C7DA140E22F8EC09C"
                   },
                   {
                       "path":  ".clinerules/agents/grc-auditoria.agent.md",
-                      "size_bytes":  1274,
-                      "sha256":  "DD8EF0E41D73AF551B7AB310186B73DB15D13A0A48583B2EDFA27872968E8701"
+                      "size_bytes":  1340,
+                      "sha256":  "D73CC0A3E1122D534B530416D86A4CD5EB44A0416822686FDF216EC22C8ED0A3"
                   },
                   {
                       "path":  ".clinerules/agents/network-security.agent.md",
-                      "size_bytes":  4008,
-                      "sha256":  "DAAB2DCEF5BE7ECCD90B16DD229A6E6E2892959142F54E8930DE65CDCA26D6D4"
+                      "size_bytes":  3962,
+                      "sha256":  "C8DB55D1F3C240965F4B82D85A509EE4124ED3C48F1158D58D2CECE15BA4A904"
                   },
                   {
                       "path":  ".clinerules/agents/purple-team.agent.md",
-                      "size_bytes":  3997,
-                      "sha256":  "1B49414F6F7ED9B4F29F7351C8AE1A5357231D6BFECCEEDEE5DA3C06517CFE3B"
+                      "size_bytes":  3951,
+                      "sha256":  "A38FA539FD80092A34D6ABFC58171DE48FC72514F1A44E4208B80F9B3A6C7DA7"
                   },
                   {
                       "path":  ".clinerules/agents/red-team.agent.md",
-                      "size_bytes":  4387,
-                      "sha256":  "1FF9F3B95DD90004A67F62973348025FD6BC8E66EB6A5D9202F706A6072946DA"
+                      "size_bytes":  4341,
+                      "sha256":  "1707B011101F54CC1A06B33E4784E092DAB7BDB87291D6DFD48600F519066826"
                   },
                   {
                       "path":  ".clinerules/hooks/loto-privacy.json",
@@ -68,43 +68,43 @@
                   },
                   {
                       "path":  ".clinerules/hooks/PostToolUse.ps1",
-                      "size_bytes":  399,
-                      "sha256":  "1E2AC6FD5AB7BD66002AEEC2D6360DDEB10AA3E62AEA0DEAB1096900A32361CD"
+                      "size_bytes":  382,
+                      "sha256":  "793911B429EB39CC4F4038A4F6129A62779CA2382E71B81211CE2E750E9C5F13"
                   },
                   {
                       "path":  ".clinerules/hooks/PreCompact.ps1",
-                      "size_bytes":  397,
-                      "sha256":  "76685B40E9784E4F578DA9ED3700FA55AF1425ACBA550337BECACC836EAAB7DB"
+                      "size_bytes":  380,
+                      "sha256":  "F95F7D104558744B82363D0F619BEB43DF4A61FC29D1B7F4A7FD20CC905B779F"
                   },
                   {
                       "path":  ".clinerules/hooks/PreToolUse.ps1",
-                      "size_bytes":  397,
-                      "sha256":  "1E571A6E3AF757D79BC6AE8179054FD70B38C700CA6E570F86C25BA38736B57D"
+                      "size_bytes":  380,
+                      "sha256":  "A30F8FAED0E97A0EEE0239D08B88BBEA6C8D02295A9ABF556FC523E102FAF16C"
                   },
                   {
                       "path":  ".clinerules/hooks/TaskCancel.ps1",
-                      "size_bytes":  397,
-                      "sha256":  "8A6A65D1CEAAB9BD29093A259E52F4C87887D5937C1EEC00029B6F502C1E384C"
+                      "size_bytes":  380,
+                      "sha256":  "43BD1BB5584DCE2FB5C4E2741AA24FF7801FB45E045CDC0E08FC8381E2FBE034"
                   },
                   {
                       "path":  ".clinerules/hooks/TaskComplete.ps1",
-                      "size_bytes":  401,
-                      "sha256":  "C7E4F537CDF8FAEB2E424FBF7287891DA0E070B68DE61B5935735D77A5E9BC8E"
+                      "size_bytes":  384,
+                      "sha256":  "BE8C650031601F73AD12BD083CE68B3F7B835F7B4C634EBCFA95B8DF87370963"
                   },
                   {
                       "path":  ".clinerules/hooks/TaskResume.ps1",
-                      "size_bytes":  397,
-                      "sha256":  "4D7F2CF76FAE86B2D51832B46042415D2CC7DE356BBB7ED5D77CDED1017314F7"
+                      "size_bytes":  380,
+                      "sha256":  "9219F497ACC2B050C3BCBE9FAEE2CE4E266FA41B9A7A7A2B6A287042698628E6"
                   },
                   {
                       "path":  ".clinerules/hooks/TaskStart.ps1",
-                      "size_bytes":  395,
-                      "sha256":  "B93DE99A0A424DD3543F02A3215CE5014BC7F8D5696D5E06B87644AE4F9941D2"
+                      "size_bytes":  378,
+                      "sha256":  "8BFF235CF2E518650866B0891A0B093AA96FB96487EEF9440773314A3E1976E5"
                   },
                   {
                       "path":  ".clinerules/hooks/UserPromptSubmit.ps1",
-                      "size_bytes":  409,
-                      "sha256":  "A34F7B02CF2E07F2DE23DE91BEF4911AE41564AAD0938382CE17DCDF03A4E90C"
+                      "size_bytes":  392,
+                      "sha256":  "BDEE4D8C79D6FC4CE2E918B34EC0463E83282592755C16C71C1A0C1D92DC8913"
                   },
                   {
                       "path":  ".clinerules/skills/active-directory-analysis/SKILL.md",
@@ -123,8 +123,8 @@
                   },
                   {
                       "path":  ".clinerules/skills/codebase-memory-operations/SKILL.md",
-                      "size_bytes":  7602,
-                      "sha256":  "921023B85E5EBB7D2E88D1B5B61F5FB507F2906F7A7ADF6DCEC44AC2B4E1E30C"
+                      "size_bytes":  7313,
+                      "sha256":  "DB20C9E091AD0684844DE9142918C40DF4F7B318DAC0030AE1B82605B66654B4"
                   },
                   {
                       "path":  ".clinerules/skills/compliance-assessment/SKILL.md",
@@ -168,13 +168,13 @@
                   },
                   {
                       "path":  ".clinerules/skills/execution-coordination/SKILL.md",
-                      "size_bytes":  30164,
-                      "sha256":  "CB91EA9538897175AD437BBA2EE72306DDE373E7ADDB738626DD32B540B91BE3"
+                      "size_bytes":  32322,
+                      "sha256":  "B023C3A8E856590AA83B459BD1B45C2FB4D0754EC2D2BAEF75F274C432E3C89C"
                   },
                   {
                       "path":  ".clinerules/skills/hexstrike-operations/SKILL.md",
-                      "size_bytes":  11301,
-                      "sha256":  "5BBC8758F72C3BA3DB2CD5CEBAA4E1C2A265DA2024210699CC6D2E9431796A94"
+                      "size_bytes":  11860,
+                      "sha256":  "2F2EA9E6FF9C300BB310C85BD81A098B2275051EFCF9B5202D73819AC4A7E036"
                   },
                   {
                       "path":  ".clinerules/skills/mindmap-knowledge/knowledge/mindmaps/Active Directory Pentesting.png",
@@ -4663,8 +4663,8 @@
                   },
                   {
                       "path":  ".clinerules/skills/vagrant-lab/SKILL.md",
-                      "size_bytes":  8515,
-                      "sha256":  "B5436DE2E48A7B4D75426233F474933AA06596DE268CF427DD8DE2B4C525A1E4"
+                      "size_bytes":  9214,
+                      "sha256":  "9875D59EEA74864253C0FEC67B250D1025FE9887B993978FF2AB40583885DABE"
                   },
                   {
                       "path":  ".clinerules/skills/vulnerability-intelligence/scripts/Export-VulnerabilityReportPdf.ps1",
@@ -4688,13 +4688,13 @@
                   },
                   {
                       "path":  ".codebase-memory/.gitattributes",
-                      "size_bytes":  120,
-                      "sha256":  "66B314020089A34CD0C48DE0633F2DBA6E9BB745337900D00E7AF02740183196"
+                      "size_bytes":  123,
+                      "sha256":  "9E251C178593429F8BF75AAD4FECD8C22C15810EA898411F7105EDF27144CCA9"
                   },
                   {
                       "path":  ".codebase-memory/artifact.json",
-                      "size_bytes":  301,
-                      "sha256":  "F134F07B6720B9055A255AD7871C2183AF6F07B1BC63D26E7BF366552CD981AC"
+                      "size_bytes":  311,
+                      "sha256":  "A51AA92628B7C3521AB58A3874F14CAA3C202C82EE7755AE7A5E38D0BA33E052"
                   },
                   {
                       "path":  ".codebase-memory/graph.db.zst",
@@ -4703,8 +4703,8 @@
                   },
                   {
                       "path":  ".githooks/pre-commit",
-                      "size_bytes":  1329,
-                      "sha256":  "461E96B4351B8E5263ED5B729E8CBB92CE0A8C4457A42C0D5D64987E16DE79B1"
+                      "size_bytes":  1366,
+                      "sha256":  "55AE6147BA847C834E0A5EE5DB91AA25E3B90CAFF8E13B09A6EBDB794ED5FE64"
                   },
                   {
                       "path":  ".githooks/pre-commit.ps1",
@@ -4713,53 +4713,53 @@
                   },
                   {
                       "path":  ".github/agents/agente-ciberseguridad-loto.agent.md",
-                      "size_bytes":  23695,
-                      "sha256":  "FB5BE1DB7DC830F328D9254F58210EECC627E01A7407DD2A4173534428956CD8"
+                      "size_bytes":  23927,
+                      "sha256":  "B70D9DCDCBEA0BE13E702C5CE8F2894F6E386E27184A16C1B36213E82F704B1E"
                   },
                   {
                       "path":  ".github/agents/appsec.agent.md",
-                      "size_bytes":  4689,
-                      "sha256":  "34AE4F5FD75047CD4C02D43C3658A0394AC91468B7268C4B54448127FC0C6E1A"
+                      "size_bytes":  4643,
+                      "sha256":  "F27C935F0E9C24972B0AF9C20B3AF72AEDEE5F47DF72B1E40272869671C02C95"
                   },
                   {
                       "path":  ".github/agents/blue-team.agent.md",
-                      "size_bytes":  5096,
-                      "sha256":  "96E47040DEAC75D563BB716BAE04F0BA63D997AA8186DB9B89EA89C5E1C6E926"
+                      "size_bytes":  5050,
+                      "sha256":  "921B0D8760E9E3E64206D38DFD85A54881D11B23B39B9C52D86953D2DD4E07E6"
                   },
                   {
                       "path":  ".github/agents/cloudsec-devsecops.agent.md",
-                      "size_bytes":  1299,
-                      "sha256":  "2269FD99779986F776E08189C18F3070D84DD014A53461FC49E470AFD3E0E994"
+                      "size_bytes":  1365,
+                      "sha256":  "C270ADC18A95DBC6DE682CECB4D5894FC8A3EDD1CC46BC339A75955B8C223691"
                   },
                   {
                       "path":  ".github/agents/cti.agent.md",
-                      "size_bytes":  1380,
-                      "sha256":  "898538DBB50CA56004426C65DF8C91AEA48AC62B2351AEAD181DE2EF393DCD71"
+                      "size_bytes":  1446,
+                      "sha256":  "7DA25CCE0B72743DEBD1C50D84F4A334B9C14594CB7F089BB7DD7093A7EAAB1D"
                   },
                   {
                       "path":  ".github/agents/dfir.agent.md",
-                      "size_bytes":  5073,
-                      "sha256":  "EDB79633ECBD8466DE56B474340263CF82EC50DF4324143BA55BE0CE0172F103"
+                      "size_bytes":  5027,
+                      "sha256":  "7A4AD32EC2BE1570F34E24987115FF692307BA31598C864C7DA140E22F8EC09C"
                   },
                   {
                       "path":  ".github/agents/grc-auditoria.agent.md",
-                      "size_bytes":  1274,
-                      "sha256":  "DD8EF0E41D73AF551B7AB310186B73DB15D13A0A48583B2EDFA27872968E8701"
+                      "size_bytes":  1340,
+                      "sha256":  "D73CC0A3E1122D534B530416D86A4CD5EB44A0416822686FDF216EC22C8ED0A3"
                   },
                   {
                       "path":  ".github/agents/network-security.agent.md",
-                      "size_bytes":  4008,
-                      "sha256":  "DAAB2DCEF5BE7ECCD90B16DD229A6E6E2892959142F54E8930DE65CDCA26D6D4"
+                      "size_bytes":  3962,
+                      "sha256":  "C8DB55D1F3C240965F4B82D85A509EE4124ED3C48F1158D58D2CECE15BA4A904"
                   },
                   {
                       "path":  ".github/agents/purple-team.agent.md",
-                      "size_bytes":  3997,
-                      "sha256":  "1B49414F6F7ED9B4F29F7351C8AE1A5357231D6BFECCEEDEE5DA3C06517CFE3B"
+                      "size_bytes":  3951,
+                      "sha256":  "A38FA539FD80092A34D6ABFC58171DE48FC72514F1A44E4208B80F9B3A6C7DA7"
                   },
                   {
                       "path":  ".github/agents/red-team.agent.md",
-                      "size_bytes":  4387,
-                      "sha256":  "1FF9F3B95DD90004A67F62973348025FD6BC8E66EB6A5D9202F706A6072946DA"
+                      "size_bytes":  4341,
+                      "sha256":  "1707B011101F54CC1A06B33E4784E092DAB7BDB87291D6DFD48600F519066826"
                   },
                   {
                       "path":  ".github/hooks/loto-privacy.json",
@@ -4788,8 +4788,8 @@
                   },
                   {
                       "path":  ".github/skills/codebase-memory-operations/SKILL.md",
-                      "size_bytes":  7602,
-                      "sha256":  "921023B85E5EBB7D2E88D1B5B61F5FB507F2906F7A7ADF6DCEC44AC2B4E1E30C"
+                      "size_bytes":  7313,
+                      "sha256":  "DB20C9E091AD0684844DE9142918C40DF4F7B318DAC0030AE1B82605B66654B4"
                   },
                   {
                       "path":  ".github/skills/compliance-assessment/SKILL.md",
@@ -4833,13 +4833,13 @@
                   },
                   {
                       "path":  ".github/skills/execution-coordination/SKILL.md",
-                      "size_bytes":  30164,
-                      "sha256":  "CB91EA9538897175AD437BBA2EE72306DDE373E7ADDB738626DD32B540B91BE3"
+                      "size_bytes":  32322,
+                      "sha256":  "B023C3A8E856590AA83B459BD1B45C2FB4D0754EC2D2BAEF75F274C432E3C89C"
                   },
                   {
                       "path":  ".github/skills/hexstrike-operations/SKILL.md",
-                      "size_bytes":  11301,
-                      "sha256":  "5BBC8758F72C3BA3DB2CD5CEBAA4E1C2A265DA2024210699CC6D2E9431796A94"
+                      "size_bytes":  11860,
+                      "sha256":  "2F2EA9E6FF9C300BB310C85BD81A098B2275051EFCF9B5202D73819AC4A7E036"
                   },
                   {
                       "path":  ".github/skills/mindmap-knowledge/knowledge/mindmaps/Active Directory Pentesting.png",
@@ -9328,8 +9328,8 @@
                   },
                   {
                       "path":  ".github/skills/vagrant-lab/SKILL.md",
-                      "size_bytes":  8515,
-                      "sha256":  "B5436DE2E48A7B4D75426233F474933AA06596DE268CF427DD8DE2B4C525A1E4"
+                      "size_bytes":  9214,
+                      "sha256":  "9875D59EEA74864253C0FEC67B250D1025FE9887B993978FF2AB40583885DABE"
                   },
                   {
                       "path":  ".github/skills/vulnerability-intelligence/scripts/Export-VulnerabilityReportPdf.ps1",
@@ -9363,8 +9363,8 @@
                   },
                   {
                       "path":  ".mcp.json",
-                      "size_bytes":  523,
-                      "sha256":  "607AB9010D83DC8BA67AD8968C980F3E6F8F764B6C3FBB3F3B96704B680B72A0"
+                      "size_bytes":  552,
+                      "sha256":  "6BD54273F4D8C21E14824E9DAC51185C5C770BBC4468711AB0AB70B2BF47B4AE"
                   },
                   {
                       "path":  ".vscode/mcp.json",
@@ -9428,13 +9428,13 @@
                   },
                   {
                       "path":  "docs/INSTALL.es.md",
-                      "size_bytes":  23260,
-                      "sha256":  "4A142E3A90B44FF3BE072C10CD47218974A3AB0DF2319532DABD366C6788BF40"
+                      "size_bytes":  24133,
+                      "sha256":  "F6982D35D393790AFF9CA813C4671483726414044130AC4F0637D259CEE6D13D"
                   },
                   {
                       "path":  "docs/INSTALL.md",
-                      "size_bytes":  21782,
-                      "sha256":  "4FDC3EC90E51CE5E3A648461CDB98069D1A1B20AA0258F5722B7E00F97DC8DAF"
+                      "size_bytes":  22578,
+                      "sha256":  "CB0B2151C5D2DBE81277A3C3437059E65D6F4C0C25741CA0D46A951FC735E654"
                   },
                   {
                       "path":  "docs/LIMITATIONS.es.md",
@@ -9538,13 +9538,13 @@
                   },
                   {
                       "path":  "docs/VALIDATION.es.md",
-                      "size_bytes":  54624,
-                      "sha256":  "968A32B6121E4B8501884AAE8E28F1B70C2C8F976D8200B9E41CC6CA005015C3"
+                      "size_bytes":  55011,
+                      "sha256":  "69C710A0B940582D589BA1902F7A549F7E5651190BFC855A1B1315445F2D9934"
                   },
                   {
                       "path":  "docs/VALIDATION.md",
-                      "size_bytes":  48465,
-                      "sha256":  "ED91F2CDD8121A6B4D457DE854EC80CAF649C3FD71A286B152B448180B720C74"
+                      "size_bytes":  48829,
+                      "sha256":  "DA1A733634D775C46FAB648AC6A50A4F6FCA0891DFF8C5DD9928EA1191BFB8AD"
                   },
                   {
                       "path":  "docs/visualizaciones/agente-loto-funcionamiento.mmd",
@@ -9638,13 +9638,13 @@
                   },
                   {
                       "path":  "README.es.md",
-                      "size_bytes":  21047,
-                      "sha256":  "7A3FC3C4098A643D2D59455A0DBDB5AE8AD4855885B3953804570208D47F562A"
+                      "size_bytes":  21270,
+                      "sha256":  "9CAE262FD9F515368B3B7548630F4240520391C07F7F65E5CDB8493A61E8251A"
                   },
                   {
                       "path":  "README.md",
-                      "size_bytes":  21290,
-                      "sha256":  "7B0B8AD1A50E34FB58E789B7255A8CFAF0BFECC53824B98F21A6AB157F8B285E"
+                      "size_bytes":  21531,
+                      "sha256":  "9E10FA6BC30A755D0692DD47ADC799D62E218C271DB040CE7101D1120F939EEB"
                   },
                   {
                       "path":  "scripts/Compare-SecurityAssessments.ps1",
@@ -9673,8 +9673,8 @@
                   },
                   {
                       "path":  "scripts/Initialize-LotoWorkspace.ps1",
-                      "size_bytes":  14671,
-                      "sha256":  "A0FC1BA8108FDCDEBA74013106EBB781FE1610839A8DEC242C551398C43EBCBC"
+                      "size_bytes":  15201,
+                      "sha256":  "A540D7E56CEE6A2DB3945B149326D7931AEE64954D3EEA1BEBB3A47528EB5371"
                   },
                   {
                       "path":  "scripts/Install-AgenteCiberseguridadLoto.ps1",
@@ -9728,8 +9728,8 @@
                   },
                   {
                       "path":  "scripts/loto_assessment_core.py",
-                      "size_bytes":  16292,
-                      "sha256":  "83B44AB6DBB46DD32FF81502A6B6ECA5E5D82BBC599543B5177E9B3609675D68"
+                      "size_bytes":  16511,
+                      "sha256":  "C88368B5425CD88B4AC479DE5A96E60D818E2E74303DDC989D66F2126D152A84"
                   },
                   {
                       "path":  "scripts/loto_assessment_diff.py",
@@ -9763,8 +9763,8 @@
                   },
                   {
                       "path":  "scripts/loto_import_parsers.py",
-                      "size_bytes":  49595,
-                      "sha256":  "80209F32D47B62BDAAA4D1702C447DD567109DCB5A6F3E14BA4140FBEE339F29"
+                      "size_bytes":  50566,
+                      "sha256":  "84B630895C66052CDE26AA008787228F876153D1D3F49E4027D9F0970EB80A4B"
                   },
                   {
                       "path":  "scripts/loto_nmap_adapter.py",
@@ -9813,8 +9813,8 @@
                   },
                   {
                       "path":  "scripts/New-SecurityAssessment.ps1",
-                      "size_bytes":  87766,
-                      "sha256":  "9F145F9A07E53DFEE6E6DEE999A73E5A3D253891832BEA2AF8B51AF514D3D2D6"
+                      "size_bytes":  89017,
+                      "sha256":  "DDA68618AEB62B5D7639D8BECB881AF2A5A174536B8B10A453B8C5EACE1F36DC"
                   },
                   {
                       "path":  "scripts/Protect-LotoEvidence.ps1",
@@ -9853,8 +9853,8 @@
                   },
                   {
                       "path":  "scripts/test_loto_import_parsers.py",
-                      "size_bytes":  10177,
-                      "sha256":  "D1B2AA2C7C608C5E7A0199C9E73C595C80B352E282AE79346343B1BF3D5CCFB2"
+                      "size_bytes":  11585,
+                      "sha256":  "71B5453C27104755EC1A7732AA618AE5BFC405BBC1C30C4EF251AC074306AB2F"
                   },
                   {
                       "path":  "scripts/test_loto_offline_intelligence.py",
@@ -9913,8 +9913,8 @@
                   },
                   {
                       "path":  "scripts/Test-LotoDiagnostics.ps1",
-                      "size_bytes":  4083,
-                      "sha256":  "2B43F67C41DEB8744A0F55078F6EEDB158115494512B23B50A67750126D2F22D"
+                      "size_bytes":  4133,
+                      "sha256":  "0E974192F696BB04088B25ABC36B3122AB8BA42314B78BC5F0FDD062FC194FD5"
                   },
                   {
                       "path":  "scripts/Test-LotoExternalIndicator.ps1",
@@ -9973,8 +9973,8 @@
                   },
                   {
                       "path":  "scripts/Test-LotoWorkspace.ps1",
-                      "size_bytes":  17444,
-                      "sha256":  "78293F2BAA9D571110925FFB8355D72DA6B1503DB49ED19EAD89F3345A4A2FC5"
+                      "size_bytes":  19701,
+                      "sha256":  "DCD2FF243E2DADA84A44E5612B2C1C81A76414F11512DB2A38F8BD2099970435"
                   },
                   {
                       "path":  "scripts/Test-LotoWorkspaceBackup.ps1",
@@ -9993,8 +9993,8 @@
                   },
                   {
                       "path":  "scripts/Test-Package.ps1",
-                      "size_bytes":  33035,
-                      "sha256":  "5DDF18D49D9DC8D4DE556E59D2D2431380745FFBF620203E8C3902A92F6E2E67"
+                      "size_bytes":  33724,
+                      "sha256":  "68D7603B8AC2823A4C8819A97221A487483533906BD057D1F4C67AD4268DEB25"
                   },
                   {
                       "path":  "scripts/Test-PdfExport.ps1",
@@ -10008,8 +10008,8 @@
                   },
                   {
                       "path":  "scripts/Test-SecurityAssessment.ps1",
-                      "size_bytes":  30531,
-                      "sha256":  "E07D802CC2BFBACABD3BD40972228F1E07DEA5C91959643CD241A32EEE7B539F"
+                      "size_bytes":  32555,
+                      "sha256":  "F87DCC44653A8B811F338B1BF851805FB68999DB82988A2B3708FB088185E356"
                   },
                   {
                       "path":  "scripts/Test-SecurityAssessmentComparison.ps1",

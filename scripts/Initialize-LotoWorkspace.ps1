@@ -227,6 +227,15 @@ if ($PSCmdlet.ShouldProcess($workspacePath, 'Inicializar espacio de trabajo Loto
     if ($switchWorkspace -or -not (Test-Path -LiteralPath $configPath)) {
         $content = [ordered]@{ schema_version = '1.1'; workspace = $workspacePath; language = $Language; profile = $Profile; audit_required = $true } | ConvertTo-Json
         [IO.File]::WriteAllText($configPath, $content + "`r`n", (New-Object Text.UTF8Encoding($false)))
+    } elseif ($PSBoundParameters.ContainsKey('Profile') -and
+        ($null -eq $config.PSObject.Properties['profile'] -or $configuredProfile -cne $Profile)) {
+        if ($null -eq $config.PSObject.Properties['profile']) {
+            $config | Add-Member -NotePropertyName 'profile' -NotePropertyValue $Profile
+        } else {
+            $config.profile = $Profile
+        }
+        $content = $config | ConvertTo-Json -Depth 100
+        [IO.File]::WriteAllText($configPath, $content + "`r`n", (New-Object Text.UTF8Encoding($false)))
     }
 }
 
@@ -235,7 +244,7 @@ if ($PSCmdlet.ShouldProcess($workspacePath, 'Inicializar espacio de trabajo Loto
     workspace = $workspacePath
     language = $Language
     profile = $Profile
-    authorization_mode = if ($Profile -eq 'Lab') { 'controlled_lab_no_interactive_authorization' } else { 'production_authorization_required' }
+    authorization_mode = if ($Profile -eq 'Lab') { 'lab_authorization_required' } else { 'production_authorization_required' }
     configuration = $configPath
     templates = $templateDir
     authorizations = $authorizationDir

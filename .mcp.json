@@ -23,7 +23,7 @@
 				"/opt/hexstrike-ai/hexstrike-env/bin/python3",
 				"/opt/hexstrike-ai/hexstrike_mcp.py",
 				"--server",
-				"http://172.25.112.99:8888"
+				"http://127.0.0.1:8888"
 			],
 			"tools": [
 				"*"
