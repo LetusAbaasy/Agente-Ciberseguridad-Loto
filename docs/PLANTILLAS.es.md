@@ -3,7 +3,7 @@
 # Índice y matriz de plantillas
 
 **Clasificación de distribución:** Pública  
-**Ubicación:** `docs/plantillas-word/`
+**Ubicación:** `docs/word-templates/`
 
 Los DOCX de ejemplo son formularios de apoyo sujetos a revisión y firmas humanas. No constituyen autorización ejecutable automática. Las copias diligenciadas pueden contener información sensible y deben clasificarse y compartirse según su contenido.
 
@@ -54,7 +54,7 @@ No pegues en el chat IP internas, dominios no públicos, datos personales, docum
 
 | Documento | Uso orientativo |
 |---|---|
-| `Ejemplo_Autorizacion_Prueba_Seguridad_OWASP_ZAP_Completa.docx` | Referencia especializada para contexto OWASP ZAP; contiene datos sintéticos y no autoriza ejecución. |
+| `Example_Complete_OWASP_ZAP_Security_Test_Authorization.es.docx` | Referencia especializada para contexto OWASP ZAP; contiene datos sintéticos y no autoriza ejecución. |
 
 La copia OWASP ZAP se conserva como referencia especializada; su contenido sintético no autoriza ejecución y su hash forma parte de `MANIFEST.sha256.json`.
 
@@ -62,13 +62,13 @@ La copia OWASP ZAP se conserva como referencia especializada; su contenido sint�
 
 | Plantilla | Cuándo usarla | Salida/puerta de control |
 |---|---|---|
-| `02_Reglas_Enfrentamiento_Matriz_Alcance.docx` | Antes del diseño o ejecución técnica. | Origen-target, técnicas, límites, terceros, exclusiones y parada segura inequívocos. |
-| `03_Plan_Tecnico_Fases_Herramientas.docx` | Después de aprobar alcance y antes de preparar herramientas. | Fases, herramienta/proveedor/versión, telemetría, rollback y evidencia esperada. |
-| `04_Registro_Ejecucion_Action_Record.docx` | Durante toda actividad aprobada. | Trazabilidad cronológica de acciones, resultados, desviaciones y decisiones. |
-| `05_Registro_Evidencia_Cadena_Custodia.docx` | Cuando se recolecte cualquier evidencia. | Identificación, adquisición, SHA-256, ubicación, transferencias, retención y disposición. |
-| `06_Informe_Hallazgos_Remediacion.docx` | Tras analizar resultados. | Hechos e inferencias separados, confianza, recomendaciones, responsables y riesgo residual. |
-| `07_Cierre_Reversa_Revocacion.docx` | Al finalizar, detener, revocar o abortar. | Reversa validada, accesos/excepciones revocados, monitoreo y aceptación de cierre. |
-| `01_Acta_Autorizacion_Pruebas_Penetracion_Vulnerabilidades.docx` | Acta única de autorización de pruebas y análisis de vulnerabilidades. | Código de registro, alcance, reglas de contingencia y firmas; diligenciable sin datos privados por defecto. |
+| `02_Rules_of_Engagement_Scope_Matrix.es.docx` | Antes del diseño o ejecución técnica. | Origen-target, técnicas, límites, terceros, exclusiones y parada segura inequívocos. |
+| `03_Technical_Plan_Phases_Tools.es.docx` | Después de aprobar alcance y antes de preparar herramientas. | Fases, herramienta/proveedor/versión, telemetría, rollback y evidencia esperada. |
+| `04_Execution_Record_Action_Record.es.docx` | Durante toda actividad aprobada. | Trazabilidad cronológica de acciones, resultados, desviaciones y decisiones. |
+| `05_Evidence_Record_Chain_of_Custody.es.docx` | Cuando se recolecte cualquier evidencia. | Identificación, adquisición, SHA-256, ubicación, transferencias, retención y disposición. |
+| `06_Findings_Remediation_Report.es.docx` | Tras analizar resultados. | Hechos e inferencias separados, confianza, recomendaciones, responsables y riesgo residual. |
+| `07_Closure_Reversal_Revocation.es.docx` | Al finalizar, detener, revocar o abortar. | Reversa validada, accesos/excepciones revocados, monitoreo y aceptación de cierre. |
+| `01_Penetration_Test_Vulnerability_Authorization.es.docx` | Acta única de autorización de pruebas y análisis de vulnerabilidades. | Código de registro, alcance, reglas de contingencia y firmas; diligenciable sin datos privados por defecto. |
 
 ## Matriz por fase
 

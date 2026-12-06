@@ -35,7 +35,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Sync-LotoClineRu
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Sync-LotoClineRules.ps1
 ```
 
-Synchronization preserves Cline-specific hooks. Configure providers and models locally in Cline/LM Studio; do not store tokens or local preferences in the repository. The project owner reports a successful manual test with Cline, LM Studio, Hugging Face, and Nemotron 3 Nano 4B; versions, quantization, and parameters were not provided.
+`.github` is the canonical source for agents, skills, and hooks; `.clinerules` is the generated Cline mirror. `hooks/TaskResume.ps1` only recovers a local handoff when Cline explicitly supplies the workspace and case; it does not search files or make external queries. Configure providers and models locally in Cline/LM Studio; do not store tokens or local preferences in the repository. The project owner reports a successful manual test with Cline, LM Studio, Hugging Face, and Nemotron 3 Nano 4B; versions, quantization, and parameters were not provided.
 
 ### Optional installation in another workspace (Copilot)
 
@@ -89,7 +89,7 @@ The inventory does not automatically verify or index files, establish authorizat
 
 The coordinator uses native delegation when the host provides it. A minimal protected case summary can preserve context between profiles without asking the user to repeat it. Selecting a profile does not by itself prove delegation. See the [orchestration guide](.github/skills/agent-orchestration/SKILL.md).
 
-For analyst collaboration, the [collaboration specification](docs/COLABORACION.md) separates shareable content from sensitive evidence; it does not install or enable a shared platform.
+For analyst collaboration, the [collaboration specification](docs/COLLABORATION.md) separates shareable content from sensitive evidence; it does not install or enable a shared platform.
 
 ## Main capabilities
 
@@ -218,7 +218,7 @@ The Copilot privacy hook attempts to inspect only `web_fetch` URLs when the host
 | [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md) | Technical limits and pending human decisions |
 | [`docs/PLANTILLAS.md`](docs/PLANTILLAS.md) | Word template index and usage criteria |
 | [`docs/ATTACK-INTELLIGENCE.md`](docs/ATTACK-INTELLIGENCE.md) | ATT&CK/STIX search and validation |
-| [`docs/COLABORACION.md`](docs/COLABORACION.md) | Proposed secure collaboration workflow; no deployment |
+| [`docs/COLLABORATION.md`](docs/COLLABORATION.md) | Proposed secure collaboration workflow; no deployment |
 | [`docs/SECURITY-AUDIT-INTEGRATION.md`](docs/SECURITY-AUDIT-INTEGRATION.md) | Harness compatibility and assessment |
 | [`assessment.json`](assessment.json) | Example assessment 1.1 |
 | [`MANIFEST.sha256.json`](MANIFEST.sha256.json) | Package hashes, excluding the manifest itself |

@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "title": "Laboratory Case and Finding Status",
+  "subtitle": "Normalized Summary - December 2026",
+  "classification": "Confidencial",
+  "type": "bar",
+  "x_label": "CategorÃ­a / Estado",
+  "y_label": "Cantidad",
+  "source_note": "Authorized local laboratory summary; paths omitted", 
+  "series": [
+    {
+      "name": "Normalized Findings",
+      "values": [
+        { "label": "SSH Heredado", "value": 1 },
+        { "label": "SMB Obsoleto", "value": 1 },
+        { "label": "HTTP HEAD", "value": 1 },
+        { "label": "CVE-2015-3306", "value": 1 },
+        { "label": "CVE-2015-1158", "value": 1 }
+      ]
+    }
+  ]
+}

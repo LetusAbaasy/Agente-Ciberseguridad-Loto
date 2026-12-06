@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" role="img" aria-labelledby="title description">
+<title id="title">Estado de Casos y Hallazgos de Laboratorio</title>
+<desc id="description">Resumen Normalizado - Diciembre 2026. Clasificación: Confidencial.</desc>
+<rect x="0" y="0" width="1200" height="720" rx="0" fill="#FFFFFF" stroke="none"/>
+<rect x="0" y="0" width="1200" height="132" rx="0" fill="#0F2742" stroke="none"/>
+<rect x="0" y="0" width="12" height="132" rx="0" fill="#00A7A5" stroke="none"/>
+<text x="48" y="52" fill="#A9C3D5" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="600" text-anchor="start">AGENTE CIBERSEGURIDAD LOTO · ANALÍTICA VISUAL</text>
+<text x="48" y="92" fill="#FFFFFF" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="700" text-anchor="start">Estado de Casos y Hallazgos de Laboratorio</text>
+<text x="48" y="119" fill="#D5E2EA" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="400" text-anchor="start">Resumen Normalizado - Diciembre 2026</text>
+<rect x="1021" y="42" width="131" height="34" rx="17" fill="#00A7A5" stroke="none"/>
+<text x="1086.5" y="65" fill="#FFFFFF" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="700" text-anchor="middle">Confidencial</text>
+<line x1="115" y1="615" x2="1135" y2="615" stroke="#D6E0E6" stroke-width="1"/>
+<text x="103" y="620" fill="#6B7986" font-family="Segoe UI,Arial,sans-serif" font-size="12" font-weight="400" text-anchor="end">0</text>
+<line x1="115" y1="529" x2="1135" y2="529" stroke="#D6E0E6" stroke-width="1"/>
+<text x="103" y="534" fill="#6B7986" font-family="Segoe UI,Arial,sans-serif" font-size="12" font-weight="400" text-anchor="end">0.2</text>
+<line x1="115" y1="443" x2="1135" y2="443" stroke="#D6E0E6" stroke-width="1"/>
+<text x="103" y="448" fill="#6B7986" font-family="Segoe UI,Arial,sans-serif" font-size="12" font-weight="400" text-anchor="end">0.4</text>
+<line x1="115" y1="357" x2="1135" y2="357" stroke="#D6E0E6" stroke-width="1"/>
+<text x="103" y="362" fill="#6B7986" font-family="Segoe UI,Arial,sans-serif" font-size="12" font-weight="400" text-anchor="end">0.6</text>
+<line x1="115" y1="271" x2="1135" y2="271" stroke="#D6E0E6" stroke-width="1"/>
+<text x="103" y="276" fill="#6B7986" font-family="Segoe UI,Arial,sans-serif" font-size="12" font-weight="400" text-anchor="end">0.8</text>
+<line x1="115" y1="185" x2="1135" y2="185" stroke="#D6E0E6" stroke-width="1"/>
+<text x="103" y="190" fill="#6B7986" font-family="Segoe UI,Arial,sans-serif" font-size="12" font-weight="400" text-anchor="end">1</text>
+<rect x="191" y="185" width="50" height="430" rx="3" fill="#00A7A5" stroke="none"/>
+<text x="217" y="639" fill="#41515F" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="400" text-anchor="middle">SSH Heredado</text>
+<rect x="395" y="185" width="50" height="430" rx="3" fill="#00A7A5" stroke="none"/>
+<text x="421" y="639" fill="#41515F" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="400" text-anchor="middle">SMB Obsoleto</text>
+<rect x="599" y="185" width="50" height="430" rx="3" fill="#00A7A5" stroke="none"/>
+<text x="625" y="639" fill="#41515F" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="400" text-anchor="middle">HTTP HEAD</text>
+<rect x="803" y="185" width="50" height="430" rx="3" fill="#00A7A5" stroke="none"/>
+<text x="829" y="639" fill="#41515F" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="400" text-anchor="middle">CVE-2015-3306</text>
+<rect x="1007" y="185" width="50" height="430" rx="3" fill="#00A7A5" stroke="none"/>
+<text x="1033" y="639" fill="#41515F" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="400" text-anchor="middle">CVE-2015-1158</text>
+<rect x="115" y="655" width="14" height="14" rx="3" fill="#00A7A5" stroke="none"/>
+<text x="137" y="667" fill="#41515F" font-family="Segoe UI,Arial,sans-serif" font-size="12" font-weight="400" text-anchor="start">Hallazgos Normalizados</text>
+<text x="625" y="696" fill="#6B7986" font-family="Segoe UI,Arial,sans-serif" font-size="12" font-weight="600" text-anchor="middle">Categoría / Estado</text>
+<line x1="48" y1="682" x2="1152" y2="682" stroke="#D6E0E6" stroke-width="1"/>
+<text x="48" y="705" fill="#6B7986" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="400" text-anchor="start">Fuente: Resumen de laboratorio local autorizado</text>
+<text x="1152" y="705" fill="#6B7986" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="400" text-anchor="end">Generado: 2026-12-05 14:33 -05:00</text>
+</svg>

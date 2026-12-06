@@ -15,12 +15,12 @@ Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 
 $rootPath = [IO.Path]::GetFullPath($Root)
-$directory = Join-Path $rootPath 'docs\plantillas-word'
+$directory = Join-Path $rootPath 'docs\word-templates'
 $errors = New-Object Collections.Generic.List[string]
 $observations = New-Object Collections.Generic.List[string]
 if (-not (Test-Path -LiteralPath $directory -PathType Container)) { throw "No existe: $directory" }
 
-$styleTemplate = Join-Path $directory 'Ejemplo_Autorizacion_Prueba_Seguridad_OWASP_ZAP_Completa.docx'
+$styleTemplate = Join-Path $directory 'Example_Complete_OWASP_ZAP_Security_Test_Authorization.es.docx'
 $expectedStyles = $null
 if (-not (Test-Path -LiteralPath $styleTemplate -PathType Leaf)) {
     $errors.Add('missing_style_template')
@@ -40,14 +40,14 @@ if (-not (Test-Path -LiteralPath $styleTemplate -PathType Leaf)) {
 }
 
 $expectedGenerated = [ordered]@{
-    '02_Reglas_Enfrentamiento_Matriz_Alcance.docx' = @('Cómo completar la matriz','Restricciones obligatorias','No realizar DoS, DDoS','No modificar, eliminar ni exfiltrar datos reales','Matriz de alcance')
-    '03_Plan_Tecnico_Fases_Herramientas.docx' = @('Cómo completar el plan','Metodología obligatoria','Herramientas','No ejecutar automáticamente Masscan','Plan técnico por fases y herramientas')
-    '04_Registro_Ejecucion_Action_Record.docx' = @('Registro cronológico','Acción aprobada','Confirmación previa registrada','evidencia / hash','Criterio de parada activado')
-    '05_Registro_Evidencia_Cadena_Custodia.docx' = @('Identificación de evidencia','Cadena de custodia','Hash SHA-256','Ubicación')
-    '06_Informe_Hallazgos_Remediacion.docx' = @('Entrega profesional del informe','Resumen ejecutivo','ID interno único','CVE','CWE','OWASP','CAPEC','CVSS','vector completo','EPSS','probabilidad','CISA KEV','vencimiento','SSVC','Track*','severidad ajustada','riesgo residual','activo','exposición','controles compensatorios','ATT&CK','impacto técnico','impacto de negocio','prerrequisitos','reproducción mínima','evidencia','PoC público','Metasploit','campaña activa','falsos positivos','workaround','esfuerzo','riesgo de implementación','retest','responsable','SLA','ticket','PCI-DSS','NIST','método y herramientas')
-    '07_Cierre_Reversa_Revocacion.docx' = @('Cierre operativo','Acciones ejecutadas','Autorizaciones revocadas','Aceptación de cierre')
-    '01_Acta_Autorizacion_Pruebas_Penetracion_Vulnerabilidades.docx' = @('ACTA DE AUTORIZACIÓN DE PRUEBAS DE PENETRACIÓN Y ANÁLISIS DE VULNERABILIDADES','Guía rápida para completar esta acta','CÓDIGO DE REGISTRO','Vigencia autorizada','Credenciales o roles autorizados','Declaración formal de autorización','Alcance autorizado y datos de control','Contingencia','Validación y aprobación')
-    'Ejemplo_Autorizacion_Prueba_Seguridad_OWASP_ZAP_Completa.docx' = @('EJEMPLO FICTICIO','NO CONSTITUYE AUTORIZACIÓN','Matriz de autorización por fase','Passive Scan','Active Scan','Falsos positivos')
+    '02_Rules_of_Engagement_Scope_Matrix.es.docx' = @('Cómo completar la matriz','Restricciones obligatorias','No realizar DoS, DDoS','No modificar, eliminar ni exfiltrar datos reales','Matriz de alcance')
+    '03_Technical_Plan_Phases_Tools.es.docx' = @('Cómo completar el plan','Metodología obligatoria','Herramientas','No ejecutar automáticamente Masscan','Plan técnico por fases y herramientas')
+    '04_Execution_Record_Action_Record.es.docx' = @('Registro cronológico','Acción aprobada','Confirmación previa registrada','evidencia / hash','Criterio de parada activado')
+    '05_Evidence_Record_Chain_of_Custody.es.docx' = @('Identificación de evidencia','Cadena de custodia','Hash SHA-256','Ubicación')
+    '06_Findings_Remediation_Report.es.docx' = @('Entrega profesional del informe','Resumen ejecutivo','ID interno único','CVE','CWE','OWASP','CAPEC','CVSS','vector completo','EPSS','probabilidad','CISA KEV','vencimiento','SSVC','Track*','severidad ajustada','riesgo residual','activo','exposición','controles compensatorios','ATT&CK','impacto técnico','impacto de negocio','prerrequisitos','reproducción mínima','evidencia','PoC público','Metasploit','campaña activa','falsos positivos','workaround','esfuerzo','riesgo de implementación','retest','responsable','SLA','ticket','PCI-DSS','NIST','método y herramientas')
+    '07_Closure_Reversal_Revocation.es.docx' = @('Cierre operativo','Acciones ejecutadas','Autorizaciones revocadas','Aceptación de cierre')
+    '01_Penetration_Test_Vulnerability_Authorization.es.docx' = @('ACTA DE AUTORIZACIÓN DE PRUEBAS DE PENETRACIÓN Y ANÁLISIS DE VULNERABILIDADES','Guía rápida para completar esta acta','CÓDIGO DE REGISTRO','Vigencia autorizada','Credenciales o roles autorizados','Declaración formal de autorización','Alcance autorizado y datos de control','Contingencia','Validación y aprobación')
+    'Example_Complete_OWASP_ZAP_Security_Test_Authorization.es.docx' = @('EJEMPLO FICTICIO','NO CONSTITUYE AUTORIZACIÓN','Matriz de autorización por fase','Passive Scan','Active Scan','Falsos positivos')
 }
 $requiredCommon = @('Guía de llenado: sustituya cada marcador entre corchetes')
 $requiredParts = @('[Content_Types].xml','_rels/.rels','word/document.xml','word/styles.xml','word/_rels/document.xml.rels')
@@ -100,7 +100,7 @@ foreach ($file in $files) {
                         $text = [string]$xml.DocumentElement.InnerText
                         if ($text -match 'Ã|Â|â€™|â€œ|â€|ï¿½') { $errors.Add("invalid_utf8_mojibake:$($file.Name)") }
                         if ($text.IndexOf([char]0xFFFD) -ge 0) { $errors.Add("replacement_character:$($file.Name)") }
-                        $standaloneTemplates = @('Ejemplo_Autorizacion_Prueba_Seguridad_OWASP_ZAP_Completa.docx')
+                        $standaloneTemplates = @('Example_Complete_OWASP_ZAP_Security_Test_Authorization.es.docx')
                         $requiredFields = if ($file.Name -in $standaloneTemplates) { @($expectedGenerated[$file.Name]) } else { @($requiredCommon + $expectedGenerated[$file.Name]) }
                         foreach ($required in $requiredFields) {
                             if ($text.IndexOf($required,[StringComparison]::OrdinalIgnoreCase) -lt 0) { $errors.Add("missing_field:$($file.Name):$required") }

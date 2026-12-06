@@ -26,18 +26,18 @@ $observations = New-Object Collections.Generic.List[string]
 
 $requiredAgents = @('agente-ciberseguridad-loto.agent.md','appsec.agent.md','blue-team.agent.md','dfir.agent.md','network-security.agent.md','purple-team.agent.md','red-team.agent.md','grc-auditoria.agent.md','cti.agent.md','cloudsec-devsecops.agent.md')
 $requiredSkills = @('agent-orchestration','data-visualization','defensive-validation','dfir-evidence','threat-actor-intelligence','vulnerability-intelligence','mindmap-knowledge','hexstrike-operations')
-$requiredFiles = @('README.md','assessment.json','docs/INSTALL.md','docs/VALIDATION.md','docs/LIMITATIONS.md','docs/AUDIT-REPORT.md','docs/ATTACK-INTELLIGENCE.md','docs/PLANTILLAS.md','governance/GOVERNANCE.md','governance/ACTIVE-SCAN-CONTROLS.md','governance/SCAN-REQUEST-PROCEDURE.md','governance/scan-request.template.yml','scripts/Install-AgenteCiberseguridadLoto.ps1','scripts/New-ControlTemplates.ps1','scripts/New-SecurityAssessment.ps1','scripts/Test-SecurityAssessment.ps1','scripts/Test-PdfExport.ps1','scripts/Test-Visualization.ps1','scripts/Test-Package.ps1','scripts/Test-Assessment.ps1','scripts/Test-Rule.ps1','scripts/Test-Docx.ps1','scripts/Test-Governance.ps1','scripts/Update-Manifest.ps1','.github/skills/vulnerability-intelligence/scripts/Export-VulnerabilityReportPdf.ps1','.github/skills/vulnerability-intelligence/scripts/New-StyledPdfReport.ps1','.github/skills/data-visualization/SKILL.md','.github/skills/data-visualization/schemas/visualization.schema.json','.github/skills/data-visualization/templates/diagramas-mermaid.md','.github/skills/data-visualization/scripts/New-DataVisualization.ps1','.github/skills/mindmap-knowledge/scripts/Search-Catalog.ps1','.github/skills/mindmap-knowledge/scripts/Update-MindmapInventory.ps1','.github/skills/mindmap-knowledge/knowledge/operational-controls.json','.github/skills/mindmap-knowledge/knowledge/inventory.json','.github/skills/threat-actor-intelligence/SKILL.md','.github/skills/threat-actor-intelligence/schemas/attack-mapping.schema.json','.github/skills/threat-actor-intelligence/scripts/Search-AttackStix.ps1','.github/skills/threat-actor-intelligence/scripts/Test-AttackMapping.ps1')
+$requiredFiles = @('README.md','assessment.json','docs/INSTALL.md','docs/VALIDATION.md','docs/LIMITATIONS.md','docs/AUDIT-REPORT.md','docs/ATTACK-INTELLIGENCE.md','docs/PLANTILLAS.md','governance/GOVERNANCE.md','governance/ACTIVE-SCAN-CONTROLS.md','governance/SCAN-REQUEST-PROCEDURE.md','governance/scan-request.template.yml','scripts/Install-AgenteCiberseguridadLoto.ps1','scripts/New-ControlTemplates.ps1','scripts/New-SecurityAssessment.ps1','scripts/Test-SecurityAssessment.ps1','scripts/Test-PdfExport.ps1','scripts/Test-Visualization.ps1','scripts/Test-Package.ps1','scripts/Test-Assessment.ps1','scripts/Test-Rule.ps1','scripts/Test-Docx.ps1','scripts/Test-Governance.ps1','scripts/Update-Manifest.ps1','.github/skills/vulnerability-intelligence/scripts/Export-VulnerabilityReportPdf.ps1','.github/skills/vulnerability-intelligence/scripts/New-StyledPdfReport.ps1','.github/skills/data-visualization/SKILL.md','.github/skills/data-visualization/schemas/visualization.schema.json','.github/skills/data-visualization/templates/mermaid-diagrams.md','.github/skills/data-visualization/scripts/New-DataVisualization.ps1','.github/skills/mindmap-knowledge/scripts/Search-Catalog.ps1','.github/skills/mindmap-knowledge/scripts/Update-MindmapInventory.ps1','.github/skills/mindmap-knowledge/knowledge/operational-controls.json','.github/skills/mindmap-knowledge/knowledge/inventory.json','.github/skills/threat-actor-intelligence/SKILL.md','.github/skills/threat-actor-intelligence/schemas/attack-mapping.schema.json','.github/skills/threat-actor-intelligence/scripts/Search-AttackStix.ps1','.github/skills/threat-actor-intelligence/scripts/Test-AttackMapping.ps1')
 $requiredFiles = @($requiredFiles | Where-Object { $_ -ne '.github/skills/mindmap-knowledge/knowledge/inventory.json' })
 $requiredFiles += 'README.es.md'
 $requiredFiles += 'CONTRIBUTING.es.md'
 $requiredFiles += 'governance/OPERATIONAL-CONTEXT.md'
-$requiredFiles += @('docs/ATTACK-INTELLIGENCE.es.md','docs/AUDIT-REPORT.es.md','docs/COLABORACION.es.md','docs/INSTALL.es.md','docs/LIMITATIONS.es.md','docs/PLANTILLAS.es.md','docs/PUBLICATION.es.md','docs/SECURITY-AUDIT-INTEGRATION.es.md','docs/THIRD-PARTY-NOTICES.es.md','docs/VAGRANT-LABS.es.md','docs/VALIDATION.es.md','governance/ACTIVE-SCAN-CONTROLS.es.md','governance/GOVERNANCE.es.md','governance/OPERATIONAL-CONTEXT.es.md','governance/SCAN-REQUEST-PROCEDURE.es.md')
+$requiredFiles += @('docs/ATTACK-INTELLIGENCE.es.md','docs/AUDIT-REPORT.es.md','docs/COLLABORATION.es.md','docs/INSTALL.es.md','docs/LIMITATIONS.es.md','docs/PLANTILLAS.es.md','docs/PUBLICATION.es.md','docs/SECURITY-AUDIT-INTEGRATION.es.md','docs/THIRD-PARTY-NOTICES.es.md','docs/VAGRANT-LABS.es.md','docs/VALIDATION.es.md','governance/ACTIVE-SCAN-CONTROLS.es.md','governance/GOVERNANCE.es.md','governance/OPERATIONAL-CONTEXT.es.md','governance/SCAN-REQUEST-PROCEDURE.es.md')
 $requiredFiles += @('.github/skills/mindmap-knowledge/scripts/Build-MindmapIndex.ps1','.github/skills/mindmap-knowledge/scripts/Search-Mindmap.ps1','.github/skills/mindmap-knowledge/scripts/Update-MindmapIndex.ps1','.github/skills/mindmap-knowledge/scripts/Test-MindmapEnvironment.ps1')
 $requiredFiles += @('LICENSE','NOTICE','CITATION.cff','CONTRIBUTING.md','docs/THIRD-PARTY-NOTICES.md','docs/PUBLICATION.md','docs/SECURITY-AUDIT-INTEGRATION.md','scripts/Test-MindmapKnowledge.ps1','.github/workflows/validate.yml')
-$requiredFiles += 'docs/COLABORACION.md'
+$requiredFiles += @('docs/COLLABORATION.md','docs/visualizations/README.md','docs/visualizations/README.es.md','docs/visualizations/loto-agent-operation.es.mmd','docs/visualizations/loto-agent-operation-detailed.es.gif','docs/visualizations/loto-agent-operation-detailed.es.gif.sha256','docs/laboratory-validation/case-status.html','docs/laboratory-validation/case-status.es.html','docs/laboratory-validation/case-status.svg','docs/laboratory-validation/case-status.es.svg','docs/laboratory-validation/case-status-spec.json','docs/laboratory-validation/case-status-spec.es.json','docs/laboratory-validation/TEST-STATUS-REPORT.md','docs/laboratory-validation/TEST-STATUS-REPORT.es.md')
 $requiredFiles += 'scripts/Export-WslToolReferences.ps1'
-$requiredFiles += 'docs/plantillas-word/01_Acta_Autorizacion_Pruebas_Penetracion_Vulnerabilidades.docx'
-$requiredFiles += 'docs/plantillas-word/Ejemplo_Autorizacion_Prueba_Seguridad_OWASP_ZAP_Completa.docx'
+$requiredFiles += 'docs/word-templates/01_Penetration_Test_Vulnerability_Authorization.es.docx'
+$requiredFiles += 'docs/word-templates/Example_Complete_OWASP_ZAP_Security_Test_Authorization.es.docx'
 $requiredSkills += @('soc-incident-triage','safe-threat-deobfuscation','soc-specialist-committee')
 $requiredSkills += 'wsl-operations'
 $requiredSkills += 'execution-coordination'
@@ -52,7 +52,7 @@ $requiredFiles += @('scripts/New-DfirToolInventory.ps1','scripts/Invoke-DfirFile
 $requiredFiles += @('scripts/Loto.SafePaths.ps1','scripts/Protect-LotoEvidence.ps1','scripts/Test-EvidenceBackup.ps1')
 $requiredFiles += @('scripts/Invoke-LotoHandoff.ps1','scripts/Test-LotoHandoff.ps1','scripts/Test-LotoExternalIndicator.ps1','scripts/Test-LotoExternalIndicatorCases.ps1')
 $requiredFiles += @('scripts/Get-LotoDiagnostics.ps1','scripts/Test-LotoDiagnostics.ps1','scripts/Invoke-LotoInventoryIndex.ps1','scripts/Test-LotoInventoryIndex.ps1','scripts/Invoke-LotoPublicQuery.ps1','scripts/Loto.PublicQueryTransport.ps1','scripts/Test-LotoPublicQuery.ps1')
-$requiredFiles += @('scripts/Set-LotoDfirPaths.ps1','scripts/Loto.WorkspaceArchive.ps1','scripts/Invoke-LotoWorkspaceBackup.ps1','scripts/Test-LotoWorkspaceBackup.ps1','.github/hooks/loto-privacy.json','.github/hooks/Loto-PrivacyHook.ps1','scripts/Test-LotoPrivacyHook.ps1')
+$requiredFiles += @('scripts/Set-LotoDfirPaths.ps1','scripts/Loto.WorkspaceArchive.ps1','scripts/Invoke-LotoWorkspaceBackup.ps1','scripts/Test-LotoWorkspaceBackup.ps1','.github/hooks/loto-privacy.json','.github/hooks/Loto-PrivacyHook.ps1','.github/hooks/TaskResume.ps1','scripts/Test-LotoPrivacyHook.ps1')
 $requiredFiles += @('scripts/Sync-LotoClineRules.ps1','scripts/Test-LotoClineSync.ps1')
 $requiredFiles += @('scripts/Compare-SecurityAssessments.ps1','scripts/Test-SecurityAssessmentComparison.ps1')
 $requiredFiles += @('scripts/loto_offline_intelligence.py','scripts/loto_feed_update.py','scripts/loto-feed-sources.json','scripts/test_loto_offline_intelligence.py')
@@ -253,7 +253,7 @@ if ($dfirText.IndexOf('safe-threat-deobfuscation',[StringComparison]::OrdinalIgn
 $observations.Add('soc_triage:static-extraction-score-committee')
 
 $markdownLink = [regex]'\[[^\]]*\]\(([^)]+)\)'
-$absoluteWindows = [regex]'(?i)(?<![A-Za-z0-9])(?:[A-Z]:\\|\\\\[^\s`"'']+\\)'
+$absoluteWindows = [regex]'(?i)(?<![A-Za-z0-9])(?:[A-Z]:\\|\\\\(?![\\\s])[^\s`"'']+\\)'
 $dependencyUrl = [regex]'(?i)https?://[^\s)\]`"'']+'
 $secret = [regex]'(?i)(?:api[_-]?key|client[_-]?secret|password|passwd|access[_-]?token)\s*[:=]\s*["''][^"''\s]{8,}["'']|-----BEGIN (?:RSA |OPENSSH |EC )?PRIVATE KEY-----'
 $incomplete = [regex]'\b(?:TODO|TBD|FIXME|CHANGEME|REPLACE_ME)\b|<([A-Z][A-Z0-9_-]{2,})>'
@@ -270,11 +270,17 @@ foreach ($file in $files) {
     if ($secret.IsMatch($text)) { Add-Error "possible_secret:$relative" }
     $derivedMindmapIndex = $relative -eq '.github/skills/mindmap-knowledge/knowledge/mindmaps-index.json'
     if ($relative -ne 'scripts/Test-Package.ps1' -and -not $derivedMindmapIndex) {
-        foreach ($match in $absoluteWindows.Matches($text)) { Add-Error "absolute_path:$($relative):$($match.Value)" }
+        # tasks.json contains escaped repository-relative command paths, not host paths.
+        if ($relative -ne '.vscode/tasks.json') {
+            foreach ($match in $absoluteWindows.Matches($text)) { Add-Error "absolute_path:$($relative):$($match.Value)" }
+        }
         if ($file.Extension -in @('.ps1','.py','.js','.mjs') -and $relative -notin @('scripts/New-ControlTemplates.ps1')) {
             foreach ($match in $dependencyUrl.Matches($text)) {
-                if ($relative -in @('scripts/loto_feed_update.py', 'scripts/test_loto_offline_intelligence.py') -and
-                    $match.Value -eq 'http://schemas.microsoft.com/windows/2004/02/mit/task') { continue }
+                $fixtureUrl = $relative -eq 'scripts/test_loto_import_parsers.py'
+                $templateUrl = $relative -eq 'scripts/loto_assessment_core.py' -and $match.Value -eq 'https://{target}/health'
+                $taskSchema = $relative -in @('scripts/loto_feed_update.py', 'scripts/test_loto_offline_intelligence.py') -and
+                    $match.Value -eq 'http://schemas.microsoft.com/windows/2004/02/mit/task'
+                if ($fixtureUrl -or $templateUrl -or $taskSchema) { continue }
                 Add-Error "dependency_url:$($relative):$($match.Value)"
             }
         }

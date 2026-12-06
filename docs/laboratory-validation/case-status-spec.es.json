@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "title": "Estado de Casos y Hallazgos de Laboratorio",
+  "subtitle": "Resumen Normalizado - Diciembre 2026",
+  "classification": "Confidencial",
+  "type": "bar",
+  "x_label": "Categoría / Estado",
+  "y_label": "Cantidad",
+  "source_note": "Resumen de laboratorio local autorizado; rutas omitidas", 
+  "series": [
+    {
+      "name": "Hallazgos Normalizados",
+      "values": [
+        { "label": "SSH Heredado", "value": 1 },
+        { "label": "SMB Obsoleto", "value": 1 },
+        { "label": "HTTP HEAD", "value": 1 },
+        { "label": "CVE-2015-3306", "value": 1 },
+        { "label": "CVE-2015-1158", "value": 1 }
+      ]
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-﻿[CmdletBinding()]
+[CmdletBinding()]
 param(
     [string]$Root = ''
 )
@@ -21,7 +21,7 @@ if ([string]::IsNullOrWhiteSpace($Root)) {
 Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 
-$outDir = Join-Path ([IO.Path]::GetFullPath($Root) -replace '\\+$', '') 'docs\plantillas-word'
+$outDir = Join-Path ([IO.Path]::GetFullPath($Root) -replace '\\+$', '') 'docs\word-templates'
 [IO.Directory]::CreateDirectory($outDir) | Out-Null
 $utf8 = New-Object Text.UTF8Encoding($false)
 
@@ -85,7 +85,7 @@ function Table([string[]]$Rows) {
 function New-Docx([string]$Path, [string]$Title, [string[]]$Sections, [string]$Example) {
     if (Test-Path -LiteralPath $Path) { Remove-Item -LiteralPath $Path -Force }
 
-    $styleTemplatePath = Join-Path $outDir 'Ejemplo_Autorizacion_Prueba_Seguridad_OWASP_ZAP_Completa.docx'
+    $styleTemplatePath = Join-Path $outDir 'Example_Complete_OWASP_ZAP_Security_Test_Authorization.es.docx'
     if (-not (Test-Path -LiteralPath $styleTemplatePath -PathType Leaf)) {
         throw "No existe la plantilla base de estilos OWASP ZAP: $styleTemplatePath"
     }
@@ -159,7 +159,7 @@ function New-Docx([string]$Path, [string]$Title, [string[]]$Sections, [string]$E
 }
 
 $templates = @(
-    @{ File='01_Acta_Autorizacion_Pruebas_Penetracion_Vulnerabilidades.docx'; Title='ACTA DE AUTORIZACI\u00D3N DE PRUEBAS DE PENETRACI\u00D3N Y AN\u00C1LISIS DE VULNERABILIDADES'; Extra=@(
+    @{ File='01_Penetration_Test_Vulnerability_Authorization.es.docx'; Title='ACTA DE AUTORIZACI\u00D3N DE PRUEBAS DE PENETRACI\u00D3N Y AN\u00C1LISIS DE VULNERABILIDADES'; Extra=@(
         '### Guía rápida para completar esta acta',
         'Complete el código, organización, autorizador, contacto de emergencia, objetivos exactos permitidos y excluidos, entorno, intensidad, modalidad, credenciales o roles, estándares, vigencia y firmas. No autorice objetivos que no estén identificados de forma precisa.',
         '## C\u00F3digo de registro',
@@ -182,7 +182,7 @@ $templates = @(
         'CONTACTO T\u00C9CNICO Y CONTINGENCIA:',
         '[Nombre del responsable t\u00E9cnico - Cargo - Organizaci\u00F3n]'
     ) },
-    @{ File='02_Reglas_Enfrentamiento_Matriz_Alcance.docx'; Title='Reglas de enfrentamiento y matriz de alcance'; Extra=@(
+    @{ File='02_Rules_of_Engagement_Scope_Matrix.es.docx'; Title='Reglas de enfrentamiento y matriz de alcance'; Extra=@(
         '## Cómo completar la matriz',
         'Indique cada objetivo autorizado con su URL o IP y puerto exactos. Registre método y técnica aprobados, límites medibles, exclusiones, terceros y responsable. No use comodines ni amplíe el alcance por inferencia.',
         '## Restricciones obligatorias',
@@ -196,7 +196,7 @@ $templates = @(
         '### Matriz de alcance',
         'TABLE|Origen|[Sistema o red];;Destino|[URL / IP / puerto];;Método|[Pasivo / activo];;Técnica|[Nombre];;Límite|[RPS / concurrencia / duración];;Exclusión|[Objetivo excluido];;Responsable|[Nombre]'
     ) },
-    @{ File='03_Plan_Tecnico_Fases_Herramientas.docx'; Title='Plan técnico por fases y herramientas'; Extra=@(
+    @{ File='03_Technical_Plan_Phases_Tools.es.docx'; Title='Plan técnico por fases y herramientas'; Extra=@(
         '## Cómo completar el plan',
         'Complete este plan después de aprobar el alcance. Para cada herramienta indique proveedor, versión, fase, técnica, impacto, límites, evidencia esperada y reversa. Presente el plan y sus riesgos para aprobación humana antes de cualquier actividad activa.',
         '## Metodología obligatoria',
@@ -216,7 +216,7 @@ $templates = @(
         '## Herramientas',
         'TABLE|Herramienta|[Nombre];;Proveedor / versión|[Proveedor / versión];;Fase|[Fase];;Técnica|[Técnica];;Impacto|[Bajo / medio];;Evidencia|[Artefacto];;Reversa|[Acción]'
     ) },
-    @{ File='04_Registro_Ejecucion_Action_Record.docx'; Title='Registro de ejecución y action record'; Extra=@(
+    @{ File='04_Execution_Record_Action_Record.es.docx'; Title='Registro de ejecución y action record'; Extra=@(
         '## Registro cronológico',
         'TABLE|Fecha/hora/zona|[Fecha];;Operador|[Nombre];;Acción aprobada|[Acción];;Comando o referencia|[Comando redactado];;Origen|[Origen];;Destino|[Destino];;Resultado|[Resultado];;Evidencia / hash|[Ruta / SHA-256]'
         'Confirmación previa registrada antes de toda acción intrusiva.',
@@ -225,13 +225,13 @@ $templates = @(
         '[Criterio de parada activado]',
         '[Notificación y respuesta humana]'
     ) },
-    @{ File='05_Registro_Evidencia_Cadena_Custodia.docx'; Title='Registro de evidencia y cadena de custodia'; Extra=@(
+    @{ File='05_Evidence_Record_Chain_of_Custody.es.docx'; Title='Registro de evidencia y cadena de custodia'; Extra=@(
         '## Identificación de evidencia',
         'TABLE|ID|[ID];;Descripción|[Descripción mínima];;Fuente|[Método];;Adquisición|[Fecha/hora/zona];;Hash SHA-256|[Hash];;Ubicación|[Ruta aprobada];;Clasificación|[Confidencial]'
         '## Cadena de custodia',
         'TABLE|Fecha/hora/zona|[Fecha];;Entrega por|[Nombre];;Recibe|[Nombre];;Propósito|[Propósito];;Ubicación|[Ruta];;Hash verificado|[Sí / No]'
     ) },
-    @{ File='06_Informe_Hallazgos_Remediacion.docx'; Title='Informe de hallazgos y remediación'; Extra=@(
+    @{ File='06_Findings_Remediation_Report.es.docx'; Title='Informe de hallazgos y remediación'; Extra=@(
         '## Entrega profesional del informe',
         'Resumen ejecutivo.',
         'Alcance, exclusiones y limitaciones.',
@@ -257,7 +257,7 @@ $templates = @(
         'TABLE|Corrección definitiva|[Parche/configuración y versión];;Workaround|[Contención temporal];;Esfuerzo|[Bajo / medio / alto / no determinado];;Riesgo de implementación|[Nivel, regresión y ventana requerida];;Retest|[Pasos, criterio de cierre y resultado esperado];;Responsable / equipo|[Owner];;SLA / compromiso|[Política y fecha objetivo];;Estado|[Abierto / en progreso / mitigado / riesgo aceptado / reabierto];;Ticket|[Jira / ServiceNow / otro ID];;Cumplimiento|[ISO 27001 / PCI-DSS / NIST / control, tipo de mapeo y sustento];;Método y herramientas|[Detección, metodología, herramienta/versión y referencias]'
         'No deje campos vacíos: use “no determinado” o “no aplica” con justificación. Adjunte fuente y fecha para cada identificador o puntuación. Un valor “no listado” en KEV no demuestra que no exista explotación. No calcule riesgo residual solo con CVSS: documente criticidad, exposición y controles. La reproducción activa exige alcance y autorización aprobados.'
     ) },
-    @{ File='07_Cierre_Reversa_Revocacion.docx'; Title='Cierre, reversa y revocación'; Extra=@(
+    @{ File='07_Closure_Reversal_Revocation.es.docx'; Title='Cierre, reversa y revocación'; Extra=@(
         '## Cierre operativo',
         'Confirmación de parada:',
         'Acciones ejecutadas:',

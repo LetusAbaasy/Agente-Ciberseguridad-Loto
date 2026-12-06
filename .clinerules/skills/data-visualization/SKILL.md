@@ -27,7 +27,7 @@ No uses una imagen generativa para representar evidencia, topología real, rostr
 
 ## Diagramas estructurales
 
-La colección [`templates/diagramas-mermaid.md`](./templates/diagramas-mermaid.md) incluye plantillas locales para:
+La colección [`templates/mermaid-diagrams.md`](./templates/mermaid-diagrams.md) incluye plantillas locales para:
 
 - **Class:** clases, atributos, operaciones y relaciones mediante `classDiagram`.
 - **Object:** instancias y valores mediante `flowchart` con notación `instancia:Clase`.

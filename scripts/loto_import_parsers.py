@@ -21,7 +21,9 @@ DEFAULT_MAX_RECORDS = 50000
 FORMATS = (
     "auto", "assessment", "json", "csv", "sarif", "nmap", "openvas", "nessus", "burp",
     "wazuh", "bloodhound", "legion", "zap", "nuclei", "trivy", "ioc", "email",
+    "openscap", "tenable", "qualys", "crowdstrike", "sentinelone", "stix",
 )
+
 
 
 class ImportParserError(ValueError):
@@ -902,11 +904,193 @@ def _parse_csv(text, out):
         csv.field_size_limit(previous_limit)
 
 
+def _parse_openscap(root, out):
+    target_name = ""
+    for elem in root.iter():
+        ln = _ln(elem)
+        if ln in ("target", "target-address", "host", "target-facts"):
+            if elem.text and elem.text.strip():
+                target_name = elem.text.strip()
+                break
+    for rr in root.iter():
+        if "rule-result" in _ln(rr).lower():
+            idref = rr.attrib.get("idref") or rr.attrib.get("id") or "Regla OpenSCAP"
+            res_elem = _first_child(rr, "result")
+            res_text = res_elem.text.strip() if (res_elem is not None and res_elem.text) else "unknown"
+            if res_text.lower() in ("pass", "notapplicable", "not_applicable"):
+                continue
+            sev = rr.attrib.get("severity") or rr.attrib.get("weight") or "medium"
+            ident = _first_child(rr, "ident")
+            cve_id = ident.text.strip() if (ident is not None and ident.text and "CVE" in ident.text.upper()) else None
+            out.add(
+                title=f"OpenSCAP: {idref} ({res_text})",
+                asset=target_name if target_name else "Activo OpenSCAP",
+                severity=sev,
+                description=f"Resultado de evaluación OpenSCAP/XCCDF: {res_text}. Regla: {idref}.",
+                cve=cve_id,
+                source_record="openscap-xccdf",
+                record_type="compliance"
+            )
+
+
+def _parse_tenable(obj_or_root, out):
+    if isinstance(obj_or_root, dict):
+        items = _gpv(obj_or_root, ["vulnerabilities", "findings", "assets", "workloads", "data"]) or [obj_or_root]
+        if not isinstance(items, list):
+            items = [items]
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            title = _gtv(item, ["plugin_name", "title", "name", "vulnerability_name"], "Vulnerabilidad Tenable")
+            asset = _gtv(item, ["asset_name", "hostname", "ip", "asset", "target", "ipv4"], "Activo Tenable")
+            sev = _gtv(item, ["severity", "risk_factor", "severity_name"], "medium")
+            desc = _gtv(item, ["description", "synopsis", "output"], "Exportación Tenable TI/OT")
+            recom = _gtv(item, ["solution", "recommendation"], "")
+            cve = _gpv(item, ["cve", "cve_id", "cves"])
+            cvss = _gpv(item, ["cvss", "cvss3_base_score", "cvss_base_score"])
+            cvss_vec = _gtv(item, ["cvss3_vector", "cvss_vector"], "")
+            out.add(
+                title=f"Tenable: {title}",
+                asset=asset,
+                severity=sev,
+                description=desc,
+                recommendation=recom,
+                cve=cve,
+                cvss_score=cvss if isinstance(cvss, (int, float)) else None,
+                cvss_vector=cvss_vec if isinstance(cvss_vec, str) else "",
+                source_record="tenable-import",
+                record_type="vulnerability"
+            )
+    else:
+        for elem in obj_or_root.iter():
+            if _ln(elem) in ("ReportItem", "vulnerability", "finding", "item"):
+                title = elem.attrib.get("pluginName") or _gtv(elem, ["title", "name"], "Vulnerabilidad Tenable")
+                sev = elem.attrib.get("severity") or _gtv(elem, ["severity", "risk_factor"], "medium")
+                desc = _gtv(elem, ["description", "synopsis"], "")
+                recom = _gtv(elem, ["solution"], "")
+                cve = _gtv(elem, ["cve"], "")
+                out.add(
+                    title=f"Tenable: {title}",
+                    asset="Activo Tenable",
+                    severity=sev,
+                    description=desc,
+                    recommendation=recom,
+                    cve=cve if cve else None,
+                    source_record="tenable-xml",
+                    record_type="vulnerability"
+                )
+
+def _parse_qualys(obj_or_root, out):
+    if isinstance(obj_or_root, dict):
+        findings = _gpv(obj_or_root, ["findings", "vulns", "data", "results", "WAS_FINDING"]) or [obj_or_root]
+        if not isinstance(findings, list):
+            findings = [findings]
+        for item in findings:
+            if not isinstance(item, dict):
+                continue
+            title = _gtv(item, ["title", "name", "qid_title"], "Hallazgo Qualys")
+            asset = _gtv(item, ["ip", "dns", "host", "asset", "url", "target"], "Activo Qualys")
+            sev = _gtv(item, ["severity", "severity_level", "risk"], "medium")
+            desc = _gtv(item, ["diagnosis", "description", "results"], "Exportación Qualys VM/WAS")
+            recom = _gtv(item, ["solution", "recommendation"], "")
+            cve = _gpv(item, ["cve", "cve_id", "cves"])
+            out.add(
+                title=f"Qualys: {title}", asset=asset, severity=sev, description=desc,
+                recommendation=recom, cve=cve, source_record="qualys-import", record_type="vulnerability"
+            )
+    else:
+        for elem in obj_or_root.iter():
+            if _ln(elem) in ("VULN", "DETECTION", "FINDING", "RECORD", "WAS_FINDING"):
+                title = _gtv(elem, ["TITLE", "NAME", "QID_TITLE"], "Hallazgo Qualys")
+                asset = _gtv(elem, ["IP", "DNS", "HOST", "URL", "ASSET"], "Activo Qualys")
+                sev = _gtv(elem, ["SEVERITY", "SEVERITY_LEVEL"], "3")
+                desc = _gtv(elem, ["DIAGNOSIS", "DESCRIPTION", "RESULTS"], "")
+                recom = _gtv(elem, ["SOLUTION"], "")
+                cve = _gtv(elem, ["CVE_ID", "CVE"], "")
+                out.add(
+                    title=f"Qualys: {title}", asset=asset, severity=sev, description=desc,
+                    recommendation=recom, cve=cve if cve else None, source_record="qualys-xml", record_type="vulnerability"
+                )
+
+
+def _parse_crowdstrike(document, out):
+    resources = _gpv(document, ["resources", "detections", "vulnerabilities", "incidents", "alerts"]) or [document]
+    if not isinstance(resources, list):
+        resources = [resources]
+    for item in resources:
+        if not isinstance(item, dict):
+            continue
+        vuln_info = _raw(item, "vulnerability") if _has(item, "vulnerability") else item
+        device = _raw(item, "device") if _has(item, "device") else item
+        title = _gtv(vuln_info, ["title", "name", "cve_id", "detection_type", "tactic"], "Detección CrowdStrike Falcon")
+        asset = _gtv(device, ["hostname", "computer_name", "local_ip", "device_id", "aid"], "Host CrowdStrike")
+        sev = _gtv(item, ["severity", "risk_score", "confidence"], "high")
+        status = _gtv(item, ["status", "state"], "new")
+        desc = _gtv(vuln_info, ["description", "details", "summary"], f"Alerta / Vulnerabilidad Falcon ({status})")
+        recom = _gtv(vuln_info, ["remediation", "recommendation", "action_taken"], "")
+        cve = _gpv(item, ["cve", "cve_id", "id"])
+        out.add(
+            title=f"CrowdStrike: {title}", asset=asset, severity=sev, description=desc,
+            recommendation=recom, cve=cve, source_record="crowdstrike-falcon", record_type="detection"
+        )
+
+
+
+def _parse_sentinelone(document, out):
+    items = _gpv(document, ["data", "threats", "alerts", "results"]) or [document]
+    if not isinstance(items, list):
+        items = [items]
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        threat_info = _raw(item, "threatInfo") if _has(item, "threatInfo") else item
+        agent_info = _raw(item, "agentRealtimeInfo") if _has(item, "agentRealtimeInfo") else (_raw(item, "agentDetectionInfo") if _has(item, "agentDetectionInfo") else item)
+        title = _gtv(threat_info, ["threatName", "title", "classification", "fileDisplayName"], "Amenaza SentinelOne")
+        asset = _gtv(agent_info, ["agentComputerName", "computerName", "agentIp", "agentId"], "Host SentinelOne")
+        sev = _gtv(threat_info, ["confidenceLevel", "severity", "rank"], "high")
+        status = _gtv(item, ["mitigationStatus", "analystVerdict", "incidentStatus"], "detected")
+        desc = _gtv(threat_info, ["description", "storyline", "filePath"], f"Alerta SentinelOne ({status})")
+        cve = _gpv(item, ["cve", "cveId", "cves"])
+        out.add(
+            title=f"SentinelOne: {title}", asset=asset, severity=sev, description=desc,
+            cve=cve, source_record="sentinelone-api", record_type="detection"
+        )
+
+
+def _parse_stix(document, out):
+    objects = _gpv(document, ["objects"]) or []
+    if not isinstance(objects, list):
+        objects = [objects]
+    for obj in objects:
+        if not isinstance(obj, dict):
+            continue
+        stix_type = _gtv(obj, ["type"], "")
+        if stix_type in ("vulnerability", "indicator", "attack-pattern", "malware", "threat-actor", "intrusion-set", "observed-data", "course-of-action"):
+            name = _gtv(obj, ["name", "id"], f"Objeto STIX ({stix_type})")
+            desc = _gtv(obj, ["description", "pattern"], f"Inteligencia STIX 2.1 ({stix_type})")
+            ext_refs = _gpv(obj, ["external_references"]) or []
+            cve_list = []
+            if isinstance(ext_refs, list):
+                for ref in ext_refs:
+                    if isinstance(ref, dict):
+                        ext_id = _gtv(ref, ["external_id"], "")
+                        if "CVE" in ext_id.upper():
+                            cve_list.append(ext_id)
+            pattern = _gtv(obj, ["pattern"], "")
+            rec = f"Patrón STIX: {pattern}" if pattern else ""
+            out.add(
+                title=f"STIX ({stix_type}): {name}", asset="Fuente STIX/TAXII",
+                severity="medium" if stix_type in ("vulnerability", "malware") else "informational",
+                description=desc, recommendation=rec, cve=cve_list if cve_list else None,
+                source_record=f"stix-2.1-{stix_type}", record_type="threat_intelligence"
+            )
+
+
 # ---------------------------------------------------------------- detection and entry point
 
 def _detect_format(path, text):
     extension = os.path.splitext(path)[1].lower()
-    if extension in (".xml", ".nessus"):
+    if extension in (".xml", ".nessus", ".xccdf", ".arf"):
         root = _safe_xml(text, True)
         name = _ln(root)
         if name == "nmaprun":
@@ -917,7 +1101,13 @@ def _detect_format(path, text):
             return "burp"
         if any(_ln(element) == "report" for element in root.iter()):
             return "openvas"
-        raise ImportParserError("XML no reconocido: se esperaba Nmap, Nessus, Burp u OpenVAS/GVM.")
+        if name in ("TestResult", "arf", "asset-report-collection", "Benchmark") or any("rule-result" in _ln(e).lower() for e in root.iter()):
+            return "openscap"
+        if any(_ln(e) in ("QUALYS-OPTION-CALL-OUTPUT", "ASSET_DATA_OUTPUT", "WAS_SCAN_REPORT", "WAS_FINDING_REPORT", "VULN_DATA") or "qualys" in _ln(e).lower() for e in root.iter()):
+            return "qualys"
+        if any("tenable" in _ln(e).lower() for e in root.iter()):
+            return "tenable"
+        raise ImportParserError("XML no reconocido: se esperaba Nmap, Nessus, Burp, OpenVAS/GVM, OpenSCAP, Qualys o Tenable.")
     if extension == ".csv":
         return "csv"
     if extension == ".eml":
@@ -933,7 +1123,8 @@ def _detect_format(path, text):
         if _wazuh_shape(first) and _has(first, "template-id"):
             raise ImportParserError("JSONL ambiguo: seleccione un formato explícito.")
         return "wazuh" if _wazuh_shape(first) else "nuclei"
-    if extension == ".json":
+    if extension in (".json", ".stix"):
+
         try:
             probe = _load_json(text)
         except ImportParserError as error:
@@ -957,7 +1148,24 @@ def _detect_format(path, text):
             return "bloodhound"
         if (_has(probe, "ArtifactName") or _has(probe, "ArtifactType")) and _has(probe, "Results"):
             return "trivy"
+        if _ps_str(_raw(probe, "type")) == "bundle" or _has(probe, "objects"):
+            return "stix"
+        if _has(probe, "resources") or _has(probe, "detections") or _has(probe, "spotlight"):
+            return "crowdstrike"
+        data_items = _raw(probe, "data") if _has(probe, "data") and isinstance(_raw(probe, "data"), list) else []
+        first_data = data_items[0] if data_items and isinstance(data_items[0], dict) else {}
+        if _has(probe, "agentRealtimeInfo") or _has(probe, "threatInfo") or _has(probe, "threatName") or _has(first_data, "threatInfo") or _has(first_data, "agentRealtimeInfo") or _has(first_data, "threatName"):
+            return "sentinelone"
+        if _has(probe, "WAS_FINDING") or _has(probe, "QUALYS") or _has(probe, "qid_title") or _has(first_data, "qid_title") or _has(first_data, "QID"):
+            return "qualys"
+        vuln_items = _raw(probe, "vulnerabilities") if _has(probe, "vulnerabilities") and isinstance(_raw(probe, "vulnerabilities"), list) else []
+        first_vuln = vuln_items[0] if vuln_items and isinstance(vuln_items[0], dict) else {}
+        if _has(probe, "plugin_name") or _has(probe, "tenable") or _has(probe, "vulnerabilities") or _has(first_vuln, "plugin_name"):
+            return "tenable"
+        if _has(probe, "rule-result") or _has(probe, "xccdf"):
+            return "openscap"
         return "json"
+
     return "ioc"
 
 
@@ -1042,6 +1250,25 @@ def parse_input(path, input_format="auto", max_records=DEFAULT_MAX_RECORDS):
         _parse_nessus(_safe_xml(text, False), out)
     elif detected == "burp":
         _parse_burp(_safe_xml(text, True), out)
+    elif detected == "openscap":
+        _parse_openscap(_safe_xml(text, False), out)
+    elif detected == "tenable":
+        try:
+            _parse_tenable(_safe_xml(text, False), out)
+        except Exception:
+            _parse_tenable(_load_json(text), out)
+    elif detected == "qualys":
+        try:
+            _parse_qualys(_safe_xml(text, False), out)
+        except Exception:
+            _parse_qualys(_load_json(text), out)
+    elif detected == "crowdstrike":
+        _parse_crowdstrike(_load_json(text), out)
+    elif detected == "sentinelone":
+        _parse_sentinelone(_load_json(text), out)
+    elif detected == "stix":
+        _parse_stix(_load_json(text), out)
+
     elif detected == "ioc":
         _parse_ioc(text, "texto/IoC", out)
     elif detected == "email":

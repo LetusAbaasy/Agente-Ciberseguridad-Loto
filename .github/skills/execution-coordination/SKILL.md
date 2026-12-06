@@ -82,9 +82,9 @@ Cuando la tarea requiera o el usuario solicite plantillas, explica brevemente cu
 - `wsl-execution-request.template.json`: borrador de acción WSL, no una aprobación.
 - `scan-request.template.yml`: expediente de escaneo cuando se necesite.
 - `observability-authorization.template.json`: modelo histórico de observabilidad, no habilitado automáticamente.
-- `diagramas-mermaid.md`: modelos para visualizaciones.
+- `mermaid-diagrams.md`: modelos para visualizaciones.
 - DOCX `01`: autorización; `02`: alcance; `03`: plan técnico; `04`: ejecución; `05`: evidencia; `06`: hallazgos; `07`: cierre.
-- En `autorizaciones` o `authorizations`, DOCX `Ejemplo_Autorizacion_Prueba_Seguridad_OWASP_ZAP_Completa.docx`: ejemplo ficticio diligenciado para consultar formatos y campos; no constituye autorización.
+- En `autorizaciones` o `authorizations`, DOCX `Example_Complete_OWASP_ZAP_Security_Test_Authorization.es.docx`: ejemplo ficticio diligenciado para consultar formatos y campos; no constituye autorización.
 
 Si el usuario elige una plantilla, explica su propósito y guía los campos que falten con ejemplos ficticios. Pregunta de uno en uno, reutiliza respuestas y guarda el documento de trabajo solo con la información proporcionada; nunca sobrescribas originales ni afirmes firmas o aprobaciones. Si la tarea es una consulta informativa, responde directamente sin exigir plantillas. Cuando falte un permiso o falle una herramienta, indica exactamente qué puede resolverlo sin asumir éxito ni omitir el control.
 

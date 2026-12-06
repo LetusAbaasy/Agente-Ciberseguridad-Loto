@@ -1,4 +1,4 @@
-﻿[CmdletBinding(SupportsShouldProcess = $true)]
+[CmdletBinding(SupportsShouldProcess = $true)]
 param(
     [Parameter(Mandatory = $true)]
     [ValidateNotNullOrEmpty()]
@@ -54,22 +54,22 @@ $templates = @(
     @{ Source = (Join-Path $root 'governance\wsl-execution-request.template.json'); Name = 'wsl-execution-request.template.json' },
     @{ Source = (Join-Path $root 'governance\scan-request.template.yml'); Name = 'scan-request.template.yml' },
     @{ Source = (Join-Path $root 'governance\observability-authorization.template.json'); Name = 'observability-authorization.template.json' },
-    @{ Source = (Join-Path $root '.github\skills\data-visualization\templates\diagramas-mermaid.md'); Name = 'diagramas-mermaid.md' }
+    @{ Source = (Join-Path $root '.github\skills\data-visualization\templates\mermaid-diagrams.md'); Name = 'mermaid-diagrams.md' }
 )
-$documentDir = Join-Path $root 'docs\plantillas-word'
+$documentDir = Join-Path $root 'docs\word-templates'
 foreach ($name in @(
-    '01_Acta_Autorizacion_Pruebas_Penetracion_Vulnerabilidades.docx',
-    '02_Reglas_Enfrentamiento_Matriz_Alcance.docx',
-    '03_Plan_Tecnico_Fases_Herramientas.docx',
-    '04_Registro_Ejecucion_Action_Record.docx',
-    '05_Registro_Evidencia_Cadena_Custodia.docx',
-    '06_Informe_Hallazgos_Remediacion.docx',
-    '07_Cierre_Reversa_Revocacion.docx'
+    '01_Penetration_Test_Vulnerability_Authorization.es.docx',
+    '02_Rules_of_Engagement_Scope_Matrix.es.docx',
+    '03_Technical_Plan_Phases_Tools.es.docx',
+    '04_Execution_Record_Action_Record.es.docx',
+    '05_Evidence_Record_Chain_of_Custody.es.docx',
+    '06_Findings_Remediation_Report.es.docx',
+    '07_Closure_Reversal_Revocation.es.docx'
 )) {
     $templates += @{ Source = (Join-Path $documentDir $name); Name = $name }
 }
 $examples = @(
-    @{ Source = (Join-Path $documentDir 'Ejemplo_Autorizacion_Prueba_Seguridad_OWASP_ZAP_Completa.docx'); Name = 'Ejemplo_Autorizacion_Prueba_Seguridad_OWASP_ZAP_Completa.docx' }
+    @{ Source = (Join-Path $documentDir 'Example_Complete_OWASP_ZAP_Security_Test_Authorization.es.docx'); Name = 'Example_Complete_OWASP_ZAP_Security_Test_Authorization.es.docx' }
 )
 foreach ($template in @($templates) + @($examples)) {
     if (-not (Test-Path -LiteralPath $template.Source -PathType Leaf)) { throw "Falta la plantilla: $($template.Source)" }

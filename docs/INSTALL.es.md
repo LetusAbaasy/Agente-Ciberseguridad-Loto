@@ -204,7 +204,7 @@ Las utilidades `Extract-StaticIndicators.ps1` y `Measure-SocSeverity.ps1` funcio
 
 No se requiere Microsoft Word para verificar el paquete. Los DOCX son OOXML estándar y se validan con `scripts/Test-Docx.ps1`. Word puede usarse posteriormente para diligenciar una copia de trabajo aprobada.
 
-Conserve `docs/plantillas-word` y `governance` juntos. Las plantillas se usan cuando la organización o la tarea lo requieran; no son necesarias para cada ejecución coordinada. Consulte [`SCAN-REQUEST-PROCEDURE.md`](../governance/SCAN-REQUEST-PROCEDURE.es.md). La instalación del paquete no concede autorización sobre activos.
+Conserve `docs/word-templates` y `governance` juntos. Las plantillas se usan cuando la organización o la tarea lo requieran; no son necesarias para cada ejecución coordinada. Consulte [`SCAN-REQUEST-PROCEDURE.md`](../governance/SCAN-REQUEST-PROCEDURE.es.md). La instalación del paquete no concede autorización sobre activos.
 
 ## Reversa
 

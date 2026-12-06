@@ -16,16 +16,24 @@ Aplica esta habilidad cuando se necesite entender, configurar, validar o consult
 - No ejecutes herramientas de seguridad contra objetivos por el hecho de consultar el índice.
 - No confundas CBM Lens (interfaz web local) con el servidor MCP por stdio.
 
-## Arquitectura observada
+## Arquitectura observada y Funcionamiento Práctico (Cero Fricción)
 
 En la instalación validada del proyecto:
 
-- Cliente MCP: proceso local `codebase-memory-mcp` ejecutado desde WSL mediante `wsl.exe`.
-- Versión observada: `0.12.1`.
-- Transporte: MCP `stdio`.
-- Protocolo negociado durante la validación: `2025-03-26`.
-- Interfaz local observada: `http://127.0.0.1:9749/` (CBM Lens).
-Estos datos son observaciones de una instalación, no una garantía de que otra máquina o distribución tenga el mismo estado. Reutiliza el workspace actual y verifica su ruta, el ejecutable y la versión antes de una nueva operación; no presupongas rutas de otro usuario.
+- **Binario en WSL:** `~/.local/bin/codebase-memory-mcp` (Versión `0.12.1`).
+- **Transporte MCP:** `stdio`.
+- **Interfaz local (CBM Lens):** `http://127.0.0.1:9749/` (se inicia con `--ui=true --port=9749`).
+- **Gestión de Proyectos e Indexación:** Al instalar una nueva instancia de CBM, el proyecto local debe registrarse en la base de datos de CBM de la distribución WSL mediante el comando CLI de indexación persistente:
+  ```bash
+  wsl.exe -d kali-linux --exec ~/.local/bin/codebase-memory-mcp cli index_repository --repo-path "/mnt/f/Repositorios/Agente-Ciberseguridad-Loto" --name "Agente-Ciberseguridad-Loto" --persistence true
+  ```
+- **Listar proyectos registrados:**
+  ```bash
+  wsl.exe -d kali-linux --exec ~/.local/bin/codebase-memory-mcp cli list_projects
+  ```
+
+Estos datos garantizan una experiencia sin fricción al configurar, verificar y levantar Codebase Memory en WSL para el usuario.
+
 
 ## Configuración en VS Code
 

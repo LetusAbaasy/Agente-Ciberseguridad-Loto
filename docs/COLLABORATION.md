@@ -1,4 +1,4 @@
-[English](COLABORACION.md) | [Español](COLABORACION.es.md)
+**English** | [Español](COLLABORATION.es.md)
 
 # Safe Collaboration between Analysts
 
@@ -15,7 +15,7 @@ This document specifies a workflow; Loto does not create repositories, accounts,
 
 1. Create a case identifier and a minimal record containing classification, owner, scope, dates, version, and references to authorized evidence. When shared with unauthorized recipients, references must not contain sensitive paths, tokens, or names.
 2. The analyst preserves the original evidence unchanged and documents provenance, time, custodian, and SHA-256. A hash detects changes but neither authenticates origin nor constitutes a signature or legal chain of custody by itself.
-3. Work moves between profiles through native delegation when the host demonstrates it, or through Loto's local handoff where applicable. The current handoff uses Windows local ACLs and does not by itself encrypt or coordinate a shared folder across systems; do not present it as a secure collaborative mechanism.
+3. Work moves between profiles through native delegation when the host demonstrates it, or through Loto's local handoff where applicable. In Cline, `hooks/TaskResume.ps1` can recover a local handoff only when `workspace`, `caseId`, and `language` are explicitly provided; it does not search for cases, access the network, or replace handoff validation. The current handoff uses Windows local ACLs and does not by itself encrypt or coordinate a shared folder across systems; do not present it as a secure collaborative mechanism.
 4. Network and Blue teams may prepare separate changes for review. The repository retains reviews and comments, but an author name, commit, or hash does not prove identity or approval. Use institutional identity, approval, and signing mechanisms where required.
 5. Before executing an action, the authorized owner approves the target, method, source, limits, channel, and window. The common record only checks declared fields and validity. A reviewer or agent cannot approve on another person's behalf or automatically resolve scope contradictions.
 6. Publish the report and manifest at an authorized location, link relevant reviews, and preserve actual decisions and results. Avoid overwriting previous evidence or reports; on conflicts, preserve both versions and request resolution from the owner.

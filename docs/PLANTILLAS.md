@@ -3,7 +3,7 @@
 # Template Index and Matrix
 
 **Distribution classification:** Public  
-**Location:** `docs/plantillas-word/`
+**Location:** `docs/word-templates/`
 
 The example DOCX files are support forms subject to human review and signatures. They do not constitute automatic executable authorization. Completed copies may contain sensitive information and must be classified and shared according to their content.
 
@@ -53,7 +53,7 @@ Do not paste internal IP addresses, non-public domains, personal data, signed do
 
 | Document | Advisory use |
 |---|---|
-| `Ejemplo_Autorizacion_Prueba_Seguridad_OWASP_ZAP_Completa.docx` | Specialized OWASP ZAP context reference; contains synthetic data and does not authorize execution. |
+| `Example_Complete_OWASP_ZAP_Security_Test_Authorization.es.docx` | Specialized OWASP ZAP context reference; contains synthetic data and does not authorize execution. |
 
 The OWASP ZAP copy is retained as a specialized reference; its synthetic content does not authorize execution, and its hash is part of `MANIFEST.sha256.json`.
 
@@ -61,13 +61,13 @@ The OWASP ZAP copy is retained as a specialized reference; its synthetic content
 
 | Template | When to use | Output/control gate |
 |---|---|---|
-| `02_Reglas_Enfrentamiento_Matriz_Alcance.docx` | Before technical design or execution. | Origin-to-target, techniques, limits, third parties, exclusions, and safe stop are unambiguous. |
-| `03_Plan_Tecnico_Fases_Herramientas.docx` | After scope approval and before tool preparation. | Phases, tool/provider/version, telemetry, rollback, and expected evidence. |
-| `04_Registro_Ejecucion_Action_Record.docx` | Throughout approved activity. | Chronological trace of actions, results, deviations, and decisions. |
-| `05_Registro_Evidencia_Cadena_Custodia.docx` | Whenever evidence is collected. | Identification, acquisition, SHA-256, location, transfers, retention, and disposition. |
-| `06_Informe_Hallazgos_Remediacion.docx` | After analyzing results. | Facts separated from inference, confidence, recommendations, owners, and residual risk. |
-| `07_Cierre_Reversa_Revocacion.docx` | When finishing, stopping, revoking, or aborting. | Verified rollback, revoked access/exceptions, monitoring, and closure acceptance. |
-| `01_Acta_Autorizacion_Pruebas_Penetracion_Vulnerabilidades.docx` | Single authorization record for vulnerability testing and penetration analysis. | Registration code, scope, contingency rules, and signatures; can be completed without private data by default. |
+| `02_Rules_of_Engagement_Scope_Matrix.es.docx` | Before technical design or execution. | Origin-to-target, techniques, limits, third parties, exclusions, and safe stop are unambiguous. |
+| `03_Technical_Plan_Phases_Tools.es.docx` | After scope approval and before tool preparation. | Phases, tool/provider/version, telemetry, rollback, and expected evidence. |
+| `04_Execution_Record_Action_Record.es.docx` | Throughout approved activity. | Chronological trace of actions, results, deviations, and decisions. |
+| `05_Evidence_Record_Chain_of_Custody.es.docx` | Whenever evidence is collected. | Identification, acquisition, SHA-256, location, transfers, retention, and disposition. |
+| `06_Findings_Remediation_Report.es.docx` | After analyzing results. | Facts separated from inference, confidence, recommendations, owners, and residual risk. |
+| `07_Closure_Reversal_Revocation.es.docx` | When finishing, stopping, revoking, or aborting. | Verified rollback, revoked access/exceptions, monitoring, and closure acceptance. |
+| `01_Penetration_Test_Vulnerability_Authorization.es.docx` | Single authorization record for vulnerability testing and penetration analysis. | Registration code, scope, contingency rules, and signatures; can be completed without private data by default. |
 
 ## Phase matrix
 

@@ -24,7 +24,8 @@ function Get-FileSha256([string]$Path) {
 
 $mappings = @(
     [pscustomobject]@{ Source = '.github\agents'; Target = '.clinerules\agents' },
-    [pscustomobject]@{ Source = '.github\skills'; Target = '.clinerules\skills' }
+    [pscustomobject]@{ Source = '.github\skills'; Target = '.clinerules\skills' },
+    [pscustomobject]@{ Source = '.github\hooks'; Target = '.clinerules\hooks' }
 )
 $copyOperations = New-Object Collections.Generic.List[object]
 $staleFiles = New-Object Collections.Generic.List[string]
@@ -74,7 +75,7 @@ foreach ($mapping in $mappings) {
 }
 
 $status = 'planned'
-if ($PSCmdlet.ShouldProcess($rootPath, 'Sincronizar agentes y habilidades de Cline desde .github')) {
+if ($PSCmdlet.ShouldProcess($rootPath, 'Sincronizar agentes, habilidades y hooks de Cline desde .github')) {
     foreach ($mapping in $mappings) {
         $targetPath = Join-Path $rootPath $mapping.Target
         if (-not (Test-Path -LiteralPath $targetPath -PathType Container)) {
@@ -114,7 +115,7 @@ if ($PSCmdlet.ShouldProcess($rootPath, 'Sincronizar agentes y habilidades de Cli
 [ordered]@{
     status = $status
     canonical = '.github'
-    generated = @('.clinerules/agents', '.clinerules/skills')
+    generated = @('.clinerules/agents', '.clinerules/skills', '.clinerules/hooks')
     copied_files = $copyOperations.Count
     removed_stale_files = $staleFiles.Count
     human_review_required = $true

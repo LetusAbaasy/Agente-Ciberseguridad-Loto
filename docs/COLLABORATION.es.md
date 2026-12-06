@@ -1,4 +1,4 @@
-[English](COLABORACION.md) | [Español](COLABORACION.es.md)
+[English](COLLABORATION.md) | **Español**
 
 # Colaboración segura entre analistas
 
@@ -15,7 +15,7 @@ Este documento especifica un flujo; Loto no crea repositorios, cuentas, servicio
 
 1. Crea un identificador de caso y un registro mínimo con clasificación, responsable, alcance, fechas, versión y referencias a evidencias autorizadas. Las referencias no deben contener rutas, tokens o nombres sensibles cuando se compartan con destinatarios no autorizados.
 2. El analista conserva la evidencia original sin alterarla y documenta procedencia, hora, custodio y SHA-256. Un hash detecta cambios, pero no autentica origen ni constituye firma o cadena de custodia legal por sí solo.
-3. El trabajo pasa entre perfiles mediante delegación nativa cuando el host la demuestre o mediante el traspaso local de Loto cuando aplique. El traspaso actual usa ACL locales de Windows y no cifra ni coordina por sí solo una carpeta compartida entre equipos; no presentarlo como mecanismo colaborativo seguro.
+3. El trabajo pasa entre perfiles mediante delegación nativa cuando el host la demuestre o mediante el traspaso local de Loto cuando aplique. En Cline, `hooks/TaskResume.ps1` puede recuperar un handoff local explícitamente indicado por `workspace`, `caseId` y `language`; no busca casos, no consulta red y no sustituye la validación del handoff. El traspaso actual usa ACL locales de Windows y no cifra ni coordina por sí solo una carpeta compartida entre equipos; no presentarlo como mecanismo colaborativo seguro.
 4. Red y Blue pueden preparar cambios separados para revisión. El repositorio conserva revisiones y comentarios, pero un nombre de autor, un commit o su hash no prueba identidad ni aprobación. Usa los mecanismos institucionales de identidad, aprobación y firma si se requieren.
 5. Antes de ejecutar una acción, el responsable autorizado aprueba objetivo, método, origen, límites, canal y ventana. El registro común solo comprueba campos y vigencia declarada. Un revisor o agente no puede aprobar por otra persona ni resolver automáticamente contradicciones del alcance.
 6. Publica el informe y su manifiesto en una ubicación autorizada, vincula las revisiones pertinentes y conserva las decisiones y resultados reales. Evita sobrescribir evidencia o informes anteriores; ante conflictos conserva ambas versiones y solicita resolución al responsable.

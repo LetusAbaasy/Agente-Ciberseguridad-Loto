@@ -1,9 +1,8 @@
 # Visualización del funcionamiento del Agente Loto
 
-- **GIF principal:** [`agente-loto-funcionamiento-detallado.gif`](./agente-loto-funcionamiento-detallado.gif)
-- **GIF compacto:** [`agente-loto-funcionamiento-moderno.gif`](./agente-loto-funcionamiento-moderno.gif)
-- **Fuente Mermaid:** [`agente-loto-funcionamiento.mmd`](./agente-loto-funcionamiento.mmd)
-- **Hash del GIF principal:** [`agente-loto-funcionamiento-detallado.gif.sha256`](./agente-loto-funcionamiento-detallado.gif.sha256)
+- **GIF principal:** [`loto-agent-operation-detailed.es.gif`](./loto-agent-operation-detailed.es.gif)
+- **Fuente Mermaid:** [`loto-agent-operation.es.mmd`](./loto-agent-operation.es.mmd)
+- **Hash del GIF principal:** [`loto-agent-operation-detailed.es.gif.sha256`](./loto-agent-operation-detailed.es.gif.sha256)
 - **Alcance:** representación conceptual ampliada de la documentación del proyecto; no es un diagrama de despliegue ni una prueba de que todos los agentes, skills o servicios estén activos simultáneamente.
 - **Fecha de generación:** 2026-12-04
 - **Clasificación:** Interna

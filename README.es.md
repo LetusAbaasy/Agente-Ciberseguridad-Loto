@@ -34,7 +34,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Sync-LotoClineRu
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Sync-LotoClineRules.ps1
 ```
 
-La sincronización conserva los hooks propios de Cline. La configuración de proveedores y modelos se realiza localmente en Cline/LM Studio; no guarde tokens ni preferencias locales en el repositorio. El propietario del proyecto reporta una prueba manual satisfactoria con Cline, LM Studio, Hugging Face y Nemotron 3 Nano 4B; no se proporcionaron versiones, cuantización ni parámetros.
+`.github` es la fuente canónica de agentes, habilidades y hooks; `.clinerules` es el espejo generado para Cline. `hooks/TaskResume.ps1` recupera únicamente un handoff local cuando Cline proporciona explícitamente el workspace y el caso; no busca archivos ni realiza consultas externas. La configuración de proveedores y modelos se realiza localmente en Cline/LM Studio; no guarde tokens ni preferencias locales en el repositorio. El propietario del proyecto reporta una prueba manual satisfactoria con Cline, LM Studio, Hugging Face y Nemotron 3 Nano 4B; no se proporcionaron versiones, cuantización ni parámetros.
 
 ### Instalación opcional en otro workspace (Copilot)
 
@@ -88,7 +88,7 @@ El inventario no verifica ni indexa automáticamente los archivos, no acredita a
 
 El coordinador usa delegación nativa cuando el host la ofrece. Para continuar un caso entre perfiles puede conservar un resumen mínimo protegido en la carpeta del caso, sin pedir al usuario que repita el contexto. Una selección de perfil no demuestra por sí sola que se haya delegado. Consulte [la guía de orquestación](.github/skills/agent-orchestration/SKILL.md).
 
-Para trabajo entre analistas, [la especificación de colaboración](docs/COLABORACION.es.md) separa contenido compartible y evidencia sensible; no instala ni habilita una plataforma compartida.
+Para trabajo entre analistas, [la especificación de colaboración](docs/COLLABORATION.es.md) separa contenido compartible y evidencia sensible; no instala ni habilita una plataforma compartida.
 
 ## Capacidades principales
 
@@ -200,7 +200,7 @@ El hook de privacidad de Copilot intenta filtrar solo `web_fetch` cuando el host
 | [docs/LIMITATIONS.md](docs/LIMITATIONS.es.md) | Límites técnicos y decisiones humanas pendientes |
 | [docs/PLANTILLAS.md](docs/PLANTILLAS.es.md) | Índice de plantillas Word y criterios de uso |
 | [docs/ATTACK-INTELLIGENCE.md](docs/ATTACK-INTELLIGENCE.es.md) | Búsqueda y validación de ATT&CK/STIX |
-| [docs/COLABORACION.md](docs/COLABORACION.es.md) | Flujo propuesto para colaboración segura, sin despliegue |
+| [docs/COLLABORATION.md](docs/COLLABORATION.es.md) | Flujo propuesto para colaboración segura, sin despliegue |
 | [docs/SECURITY-AUDIT-INTEGRATION.md](docs/SECURITY-AUDIT-INTEGRATION.es.md) | Compatibilidad y evaluación del harness |
 | [assessment.json](assessment.json) | Assessment 1.1 de ejemplo |
 | [MANIFEST.sha256.json](MANIFEST.sha256.json) | Hashes del paquete, excluyendo el propio manifiesto |

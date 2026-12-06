@@ -9,7 +9,7 @@
     "assets": [
       "local:reference/.github",
       "local:package",
-      "local:docs/plantillas-word",
+      "local:docs/word-templates",
       "local:governance"
     ],
     "environment": "development",

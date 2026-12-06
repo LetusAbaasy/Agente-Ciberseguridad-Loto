@@ -15,7 +15,8 @@ $errors = New-Object Collections.Generic.List[string]
 $checkedFiles = 0
 foreach ($mapping in @(
     [pscustomobject]@{ Source = '.github\agents'; Target = '.clinerules\agents' },
-    [pscustomobject]@{ Source = '.github\skills'; Target = '.clinerules\skills' }
+    [pscustomobject]@{ Source = '.github\skills'; Target = '.clinerules\skills' },
+    [pscustomobject]@{ Source = '.github\hooks'; Target = '.clinerules\hooks' }
 )) {
     $sourcePath = Join-Path $rootPath $mapping.Source
     $targetPath = Join-Path $rootPath $mapping.Target
@@ -71,7 +72,7 @@ if (Test-Path -LiteralPath $workflowCopy -PathType Leaf) {
 [ordered]@{
     status = if ($errors.Count -eq 0) { 'validated' } else { 'failed' }
     canonical = '.github'
-    generated = @('.clinerules/agents', '.clinerules/skills')
+    generated = @('.clinerules/agents', '.clinerules/skills', '.clinerules/hooks')
     checked_files = $checkedFiles
     errors = @($errors)
 } | ConvertTo-Json -Depth 5

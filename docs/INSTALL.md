@@ -204,7 +204,7 @@ For a complete technical case with suspicious content, the order is static deobf
 
 Microsoft Word is not required to verify the package. DOCX files are standard OOXML and are validated with `scripts\Test-Docx.ps1`. Word may later be used to complete an approved working copy.
 
-Keep `docs/plantillas-word` and `governance` together. Templates are used when the organization or task requires them; they are not necessary for every coordinated execution. Consult [`SCAN-REQUEST-PROCEDURE.md`](../governance/SCAN-REQUEST-PROCEDURE.md). Package installation grants no authorization over assets.
+Keep `docs/word-templates` and `governance` together. Templates are used when the organization or task requires them; they are not necessary for every coordinated execution. Consult [`SCAN-REQUEST-PROCEDURE.md`](../governance/SCAN-REQUEST-PROCEDURE.md). Package installation grants no authorization over assets.
 
 ## Rollback
 
