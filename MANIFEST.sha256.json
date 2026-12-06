@@ -1,10 +1,10 @@
 {
     "manifest_version":  "1.0",
-    "generated_at":  "2026-12-06T01:43:21.9441335+00:00",
+    "generated_at":  "2026-12-06T02:14:14.4338562+00:00",
     "classification":  "Confidencial",
     "root_name":  "Agente-Ciberseguridad-Loto",
     "hash_algorithm":  "SHA-256",
-    "file_count":  2008,
+    "file_count":  2014,
     "files":  [
                   {
                       "path":  ".clinerules/agents/agente-ciberseguridad-loto.agent.md",
@@ -4742,6 +4742,21 @@
                       "sha256":  "7534B43418133B8C7DA55D226B074221168148CB2DA68BE5C80896F62D503881"
                   },
                   {
+                      "path":  ".github/ISSUE_TEMPLATE/bug_report.md",
+                      "size_bytes":  1708,
+                      "sha256":  "C6670F440A5C515C26C68CC93DCA5BA9C1DEF6A445B3A811503795A88ABD8B15"
+                  },
+                  {
+                      "path":  ".github/ISSUE_TEMPLATE/feature_request.md",
+                      "size_bytes":  1494,
+                      "sha256":  "7AF56DDEEA4E37E20FCD239E3B4A9034674A224D9400A9AD416F69E68F0FD1C6"
+                  },
+                  {
+                      "path":  ".github/pull_request_template.md",
+                      "size_bytes":  2037,
+                      "sha256":  "DA02B76F4AF870252CA445289052459D9A791227E5BC822937EF7F692FB9F5C9"
+                  },
+                  {
                       "path":  ".github/skills/active-directory-analysis/SKILL.md",
                       "size_bytes":  1890,
                       "sha256":  "073965A43D4707C1CB5A544E823AF417D3B57CED9A6CF735CB30496752EB1AEC"
@@ -9347,6 +9362,11 @@
                       "sha256":  "A2B84ABE37C035D30311A7FC0151D3245E9A85B5B6F60C75656B07FB9B331253"
                   },
                   {
+                      "path":  "ACCESSIBILITY.md",
+                      "size_bytes":  2509,
+                      "sha256":  "4EF108BA1353ED936E9515A221DB7E0CB6D7E46B4F4089987110CE55CD5EAB93"
+                  },
+                  {
                       "path":  "assessment.json",
                       "size_bytes":  91226,
                       "sha256":  "4842D6862E24C66019525F080E5ADDDD4F93660F5315D8E23B8DB43BCFC5F47D"
@@ -9355,6 +9375,11 @@
                       "path":  "CITATION.cff",
                       "size_bytes":  356,
                       "sha256":  "46B403FD4D8E056D87FB52D932ED03B63051AD084F673D03AF0DCBE185495991"
+                  },
+                  {
+                      "path":  "CODE_OF_CONDUCT.md",
+                      "size_bytes":  3294,
+                      "sha256":  "6E1F13ACE63A8D8C83386B6492464C495DCF70165813C57AA2E9CC81D2845874"
                   },
                   {
                       "path":  "CONTRIBUTING.es.md",
@@ -10045,6 +10070,11 @@
                       "path":  "scripts/Update-Manifest.ps1",
                       "size_bytes":  5281,
                       "sha256":  "C8E05C2CD33B4036B5A80E69744AAD58F38407422DBC8DF3842E1AC673B5F41E"
+                  },
+                  {
+                      "path":  "SECURITY.md",
+                      "size_bytes":  3579,
+                      "sha256":  "74375300AA10450F348B42A9CAB345949894E41E758DC481D635ED9FA03B2E0F"
                   }
               ],
     "human_review_required_before_distribution":  true
