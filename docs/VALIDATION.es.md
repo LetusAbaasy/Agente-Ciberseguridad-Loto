@@ -5,6 +5,16 @@
 **Clasificación de distribución:** Pública  
 Los comandos de pruebas de validación se ejecutan desde la raíz del paquete y no generan tráfico de red. Los ejemplos de actualización de catálogos sí realizan descargas cuando se aprueban; las pruebas del actualizador usan transporte simulado. Esto no impide que el agente instalado consulte fuentes Públicas externas mediante herramientas web seguras del host.
 
+## Resoluci?n del espacio de trabajo y ubicaci?n de resultados
+
+El espacio operativo se define exclusivamente en `.loto-local\workspace.json`. Antes de generar un assessment, informe, PDF o manifiesto, valide la configuraci?n:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Resolve-LotoWorkspace.ps1 -RequireResultsDirectory
+```
+
+Con la configuraci?n espa?ola vigente, los resultados deben quedar bajo `.loto-local\resultados\<caso>`. La ra?z del repositorio (`resultados` o `results`) no es una ubicaci?n v?lida cuando existe `.loto-local\workspace.json`. Si la validaci?n falla, detenga el flujo; no cree una segunda carpeta ni copie resultados entre ubicaciones sin registrar la decisi?n. Verifique el manifiesto desde la misma carpeta que se entregar?.
+
 ## 1. Manifiesto recibido
 
 ```powershell

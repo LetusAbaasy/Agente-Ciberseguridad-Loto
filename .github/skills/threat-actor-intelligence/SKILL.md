@@ -5,6 +5,10 @@ description: Investiga grupos APT y valida tácticas, técnicas y procedimientos
 
 # Inteligencia de actores y TTP MITRE ATT&CK Agente Ciberseguridad Loto
 
+## Resoluci?n obligatoria del workspace
+
+Si la salida incluye un informe, JSON, PDF, manifiesto o evidencia persistente, ejecuta primero `scripts\Resolve-LotoWorkspace.ps1 -RequireResultsDirectory` y usa la ruta `workspace` devuelta por `.loto-local\workspace.json`. No derives la carpeta de resultados desde la ra?z del repositorio ni escribas en `repo\resultados` cuando exista un workspace configurado.
+
 ## Cuándo aplicar
 
 Aplica esta habilidad siempre que una consulta, incidente, CVE, noticia, reporte, hunting, regla, terminal, laboratorio o ejercicio mencione o permita inferir:

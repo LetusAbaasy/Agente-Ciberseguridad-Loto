@@ -1,3 +1,7 @@
+## Resoluci?n obligatoria del workspace
+
+Antes de preparar cualquier expediente, handoff, informe o salida persistente, ejecuta `scripts\Resolve-LotoWorkspace.ps1 -RequireResultsDirectory` desde la ra?z del paquete y usa la ruta `workspace` devuelta. No escribas en `repo\resultados` o `repo\results` si existe `.loto-local\workspace.json`.
+
 ---
 name: execution-coordination
 description: Coordina ejecución solicitada por WSL o HexStrike y verifica el registro común sin confundirlo con autorización del objetivo.

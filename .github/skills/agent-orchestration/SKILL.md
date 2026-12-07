@@ -1,3 +1,7 @@
+## Resoluci?n obligatoria del workspace
+
+Antes de consolidar artefactos, handoffs o resultados, valida `scripts\Resolve-LotoWorkspace.ps1 -RequireResultsDirectory` y usa el `workspace` devuelto por `.loto-local\workspace.json`. Si falla, det?n la escritura y no derives una ruta desde la ra?z del repositorio.
+
 ---
 name: agent-orchestration
 description: Enruta trabajo entre los perfiles especializados Red, Blue, Purple, DFIR, AppSec y Seguridad de Red, preservando alcance, evidencia y revisión humana.

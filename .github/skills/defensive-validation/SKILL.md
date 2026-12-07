@@ -20,6 +20,16 @@ No autoriza ejecución contra targets, cambios productivos ni tratamiento de evi
 5. **Revisión humana:** bloqueos, cambios productivos, aceptación de riesgo y distribución externa siempre requieren aprobación.
 6. **Reproducibilidad:** registra herramienta, versión, fecha, zona, comando redactado, prueba y resultado.
 
+## Resoluci?n obligatoria del workspace
+
+Antes de crear, copiar, validar o enlazar cualquier resultado, resuelve el workspace operativo desde `.loto-local\workspace.json`; no derives la salida de la ra?z del repositorio ni de la carpeta desde la que se ejecuta PowerShell. Ejecuta primero:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Resolve-LotoWorkspace.ps1 -RequireResultsDirectory
+```
+
+La salida `workspace` es la ?nica ra?z aprobada para resultados. En el perfil espa?ol usa `$workspace\resultados\<caso>`; en el perfil ingl?s usa `$workspace\results\<case>`. Si `.loto-local\workspace.json` falta, no coincide con `.loto-local` o la validaci?n falla, det?n la generaci?n y solicita correcci?n; no crees una carpeta `resultados` en la ra?z del repositorio. Despu?s de generar el expediente, valida el manifiesto desde esa misma ruta y enlaza siempre la ruta absoluta real.
+
 ## Modelo común de evidencia
 
 Usa [`schemas/assessment.schema.json`](./schemas/assessment.schema.json) para representar:
