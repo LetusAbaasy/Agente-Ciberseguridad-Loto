@@ -150,7 +150,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .github/skills/mindmap-k
 - El script registra rutas, tamaños y hashes; no copia ni analiza imágenes o PDF. La colección consultada no declara licencia de redistribución. No agregue estos metadatos al repositorio público.
 - La inteligencia de vulnerabilidades busca primero fuentes locales, después habilidades/documentación empaquetadas y finalmente fuentes Públicas de Internet cuando el host dispone de una herramienta web segura.
 - La habilidad `data-visualization` queda instalada dentro de `.github` y puede generar Mermaid o SVG local. Para SVG use su JSON de entrada y `New-DataVisualization.ps1`; no requiere navegador ni transmite datos.
-- El paquete no incluye navegador, cliente API ni feeds. La consulta externa depende del host y debe usar HTTPS, limitarse a identificadores Públicos y priorizar CNA/fabricante, CVE, CERT/CSIRT, KEV y EPSS oficiales.
+- El paquete no incluye navegador, cliente API ni feeds. En una solicitud explícita de validación actual, el agente puede consultar automáticamente por HTTPS los catálogos generales, el fabricante identificado, CERT/CSIRT, KEV y EPSS usando solo identificadores Públicos, tras ejecutar el filtro local; no envía evidencia interna ni consulta fabricantes no relacionados.
 - Las herramientas mencionadas por los agentes no forman parte del paquete. Su ausencia limita ejecución, no la carga de los perfiles.
 - No agregue secretos, evidencia o datos personales al paquete ni los incluya en consultas externas. Esta copia del paquete es Confidencial; cada expediente de trabajo debe clasificarse por el contenido que incorpore.
 

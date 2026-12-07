@@ -119,6 +119,10 @@ No implementes rastreadores, fingerprinting, keylogging, grabación de sesión, 
 ## Flujo obligatorio
 
 1. Definir pregunta, audiencia, clasificación y decisión que apoyará.
+
+### Requisito para informes exportados
+
+Cuando un usuario solicite gráficas o proporcione imágenes de referencia, conserva las referencias como contexto visual, pero genera una visualización original y verificable: no copies logos, marcas, personajes ni el diseño protegido de la referencia. Para informes Markdown/PDF, el diagrama no debe quedar solo como bloque Mermaid: genera también un SVG local autocontenido, enlázalo con una imagen Markdown y conserva su fuente `.mmd` o JSON junto al SVG. El gráfico debe mostrar el paso a paso, leyenda de estados (`observado`, `reportado`, `inferido`, `no_determined`), fuentes, fecha de corte y revisión humana. Comprueba que el PDF realmente contiene la imagen renderizada; si el exportador no la incorpora, informa el fallo y usa un exportador local compatible o entrega el SVG como anexo explícito.
 2. Identificar fuente aprobada, fecha de corte, unidad y calidad.
 3. Minimizar y agregar datos antes de visualizarlos.
 4. Elegir diagrama, gráfico o mapa según la relación real.

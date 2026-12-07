@@ -53,6 +53,10 @@ El esquema 1.1 exige estos grupos por hallazgo. Si falta información, registra 
 
 Para toda solicitud de seguridad que produzca observaciones o hallazgos, normaliza los datos en assessment 1.1 y genera el paquete local. Las consultas educativas sin evaluación no crean hallazgos artificiales.
 
+Toda validación debe incluir también un bloque explicativo de funcionamiento o flujo, comportamiento observado frente a inferido, TTPs/ATT&CK, APT/actor/campaña solo cuando exista evidencia suficiente, fuentes y documentación consultadas con fecha y confianza, indicadores, limitaciones y revisión humana. Conserva al menos un diagrama local apropiado —Mermaid para relaciones/flujo/secuencia y SVG para métricas, cobertura o ausencia de evidencia— junto con su fuente y hash. Cuando falte evidencia, representa explícitamente `not_determined`; una gráfica de cero/no determinado documenta la cobertura, pero no constituye evidencia de ausencia ni de comportamiento.
+
+Antes de interpretar una consulta, conserva el texto introducido y genera sugerencias de corrección para erratas, variantes y alias. Ejemplo: `AEGERBEE` puede sugerir `EAGERBEE`; la variante no se trata como confirmada hasta contrastarla con una fuente. Si una corrección cambia la identidad o el alcance después de existir un informe, reinicia la generación desde una carpeta nueva: assessment, fuentes, diagramas, PDF y manifiesto se generan nuevamente y el expediente anterior solo se conserva como histórico con hash y referencia explícita.
+
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\New-SecurityAssessment.ps1 -InputPath .\resultados\entrada.xml -OutputDirectory "$env:LOCALAPPDATA\AgenteCiberseguridadLoto\assessments\caso-001" -InputFormat auto -Classification Confidencial -BackupEvidence
 ```

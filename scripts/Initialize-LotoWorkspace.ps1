@@ -106,21 +106,22 @@ if ((Test-Path -LiteralPath $configPath) -and -not $switchWorkspace -and $Profil
     throw 'El espacio ya tiene otro perfil configurado; selecciona explícitamente -Profile para cambiarlo.'
 }
 $folderNames = if ($Language -eq 'en') {
-    @{ Templates = 'templates'; Authorizations = 'authorizations'; Results = 'results'; Inventory = 'inventory' }
+    @{ Templates = 'templates'; Authorizations = 'authorizations'; Results = 'results'; Inventory = 'inventory'; ChatHistory = 'chat-history' }
 } else {
-    @{ Templates = 'plantillas'; Authorizations = 'autorizaciones'; Results = 'resultados'; Inventory = 'inventario' }
+    @{ Templates = 'plantillas'; Authorizations = 'autorizaciones'; Results = 'resultados'; Inventory = 'inventario'; ChatHistory = 'historial-chats' }
 }
 $templateDir = Join-Path $workspacePath $folderNames.Templates
 $authorizationDir = Join-Path $workspacePath $folderNames.Authorizations
 $resultsDir = Join-Path $workspacePath $folderNames.Results
 $inventoryDir = Join-Path $workspacePath $folderNames.Inventory
+$chatHistoryDir = Join-Path $workspacePath $folderNames.ChatHistory
 $dfirInventoryDir = Join-Path $inventoryDir 'dfir'
 if ($dfirInventoryDir.Equals($dfirReportsRoot, [StringComparison]::OrdinalIgnoreCase) -or
     $dfirInventoryDir.StartsWith($dfirReportsRoot + '\', [StringComparison]::OrdinalIgnoreCase) -or
     $dfirReportsRoot.StartsWith($dfirInventoryDir + '\', [StringComparison]::OrdinalIgnoreCase)) {
     throw 'La copia de informes DFIR y su destino no pueden solaparse.'
 }
-foreach ($path in @($localRoot, $dfirReportsRoot, $templateDir, $authorizationDir, $resultsDir, $inventoryDir, $dfirInventoryDir)) {
+foreach ($path in @($localRoot, $dfirReportsRoot, $templateDir, $authorizationDir, $resultsDir, $inventoryDir, $chatHistoryDir, $dfirInventoryDir)) {
     if (Test-Path -LiteralPath $path) {
         $item = Get-Item -LiteralPath $path -Force
         Assert-SafeItem -Item $item
@@ -150,7 +151,7 @@ $existing = New-Object Collections.Generic.List[string]
 $dfirRestored = New-Object Collections.Generic.List[string]
 $dfirConflicts = New-Object Collections.Generic.List[string]
 if ($PSCmdlet.ShouldProcess($workspacePath, 'Inicializar espacio de trabajo Loto')) {
-    foreach ($dir in @($workspacePath, $templateDir, $authorizationDir, $resultsDir, $inventoryDir, $localRoot)) {
+    foreach ($dir in @($workspacePath, $templateDir, $authorizationDir, $resultsDir, $inventoryDir, $chatHistoryDir, $localRoot)) {
         if (-not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
     }
     $inventoryMatches = @(Get-ChildItem -LiteralPath $workspacePath -Force | Where-Object {
@@ -250,6 +251,7 @@ if ($PSCmdlet.ShouldProcess($workspacePath, 'Inicializar espacio de trabajo Loto
     authorizations = $authorizationDir
     results = $resultsDir
     inventory = $inventoryDir
+    chat_history = $chatHistoryDir
     dfir_inventory = $dfirInventoryDir
     dfir_reports_source = $dfirReportsRoot
     dfir_reports_restored = @($dfirRestored)
