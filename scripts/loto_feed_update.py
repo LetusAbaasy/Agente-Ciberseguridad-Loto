@@ -216,6 +216,89 @@ def update(output, selected, redirects, fetch=download, pause=time.sleep):
         lock.rmdir()
 
 
+SNAPSHOT_NAME = re.compile(r"snapshot-[0-9]{8}T[0-9]{6}Z-[0-9a-f]{8}")
+RETENTION_DAYS = {"epss": 30, "nvd": 30, "kev": 90}
+
+
+def _assert_no_links(path):
+    for entry in path.iterdir():
+        if entry.is_symlink() or (hasattr(entry, "is_junction") and entry.is_junction()):
+            raise ValueError("No se permiten enlaces ni puntos de unión en la biblioteca.")
+        if entry.is_dir():
+            _assert_no_links(entry)
+
+
+def _snapshot_entries(output):
+    for entry in output.iterdir():
+        if entry.is_symlink() or (hasattr(entry, "is_junction") and entry.is_junction()):
+            raise ValueError("No se permiten enlaces ni puntos de unión en la biblioteca.")
+        if entry.name.startswith("snapshot-") and not SNAPSHOT_NAME.fullmatch(entry.name):
+            raise ValueError("Nombre de instantánea inseguro o malformado.")
+        if SNAPSHOT_NAME.fullmatch(entry.name):
+            if not entry.is_dir():
+                raise ValueError("La instantánea no es una carpeta segura.")
+            _assert_no_links(entry)
+            yield entry
+
+
+def _valid_snapshot(path):
+    manifest = path / "snapshot.json"
+    if manifest.is_symlink() or (hasattr(manifest, "is_junction") and manifest.is_junction()) or not manifest.is_file():
+        return None
+    try:
+        document = json.loads(manifest.read_text(encoding="utf-8"))
+        source_rows = document.get("sources")
+        if document.get("version") != "1.0" or not isinstance(source_rows, dict) or not source_rows:
+            return None
+        sources_present = set(source_rows)
+        if not sources_present <= set(RETENTION_DAYS):
+            return None
+        for child in path.iterdir():
+            if child.is_symlink() or (hasattr(child, "is_junction") and child.is_junction()):
+                raise ValueError("La instantánea contiene un enlace o punto de unión.")
+        timestamp = datetime.datetime.fromtimestamp(path.stat().st_mtime, datetime.timezone.utc)
+        return {"path": path, "sources": sources_present, "mtime": timestamp, "manifest": document}
+    except (OSError, UnicodeError, json.JSONDecodeError, TypeError, AttributeError):
+        return None
+
+
+def purge(output, retention_days=None, approve_delete=False, now=None):
+    output = validate_output(output)
+    retention_days = dict(RETENTION_DAYS, **(retention_days or {}))
+    if set(retention_days) != set(RETENTION_DAYS) or any(type(value) is not int or value < 1 for value in retention_days.values()):
+        raise ValueError("Los días de retención deben ser enteros positivos para epss, nvd y kev.")
+    now = now or datetime.datetime.now(datetime.timezone.utc)
+    snapshots = []
+    for path in _snapshot_entries(output):
+        valid = _valid_snapshot(path)
+        if valid:
+            snapshots.append(valid)
+    snapshots.sort(key=lambda item: (item["mtime"], item["path"].name), reverse=True)
+    protected = {item["path"] for item in snapshots[:1]}
+    for source in RETENTION_DAYS:
+        for item in snapshots:
+            if source in item["sources"]:
+                protected.add(item["path"])
+                break
+    candidates = []
+    for item in snapshots:
+        age_days = max(0, (now - item["mtime"]).total_seconds() / 86400)
+        thresholds = [retention_days[source] for source in item["sources"]]
+        if item["path"] not in protected and age_days > min(thresholds):
+            candidates.append({"path": str(item["path"]), "age_days": round(age_days, 3),
+                               "sources": sorted(item["sources"]), "action": "would_delete"})
+    if approve_delete:
+        for candidate in candidates:
+            path = pathlib.Path(candidate["path"])
+            if path.is_symlink() or (hasattr(path, "is_junction") and path.is_junction()):
+                raise ValueError("La instantánea candidata dejó de ser una carpeta segura.")
+            shutil.rmtree(path)
+            candidate["action"] = "deleted"
+    return {"status": "purged" if approve_delete else "dry_run", "approved": approve_delete,
+            "retention_days": retention_days, "protected": sorted(str(path) for path in protected),
+            "candidates": candidates}
+
+
 def create_windows_schedule(output, selected, redirects, name, start_time):
     output = validate_output(output)
     if not re.fullmatch(r"Loto-[A-Za-z0-9._-]{1,48}", name):
@@ -300,8 +383,10 @@ def is_loto_feed_task(task):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("prepare", "update", "schedule", "status", "disable"))
+    parser.add_argument("mode", choices=("prepare", "update", "purge", "schedule", "status", "disable"))
     parser.add_argument("--output")
+    parser.add_argument("--retention-days", action="append", default=[], metavar="SOURCE=DAYS")
+    parser.add_argument("--approve-delete", action="store_true")
     parser.add_argument("--sources", nargs="+", choices=("kev", "epss", "nvd"))
     parser.add_argument("--approve-download", action="store_true")
     parser.add_argument("--approve-redirect", action="append", default=[])
@@ -326,7 +411,25 @@ def main(argv=None):
             return
         print(json.dumps({"status": "queried", "task_name": args.task_name, "task": task_status(args.task_name)}, ensure_ascii=False))
         return
-    if not args.output or not args.sources:
+    if not args.output:
+        parser.error("Se requiere salida explícita.")
+    if args.mode == "purge":
+        if args.sources or args.approve_download or args.approve_redirect:
+            parser.error("purge no acepta fuentes ni aprobación de descarga.")
+        overrides = {}
+        for value in args.retention_days:
+            if "=" not in value:
+                parser.error("--retention-days requiere SOURCE=DAYS.")
+            source, days = value.split("=", 1)
+            if source in overrides or source not in RETENTION_DAYS:
+                parser.error("La fuente de retención debe ser epss, nvd o kev y no repetirse.")
+            try:
+                overrides[source] = int(days)
+            except ValueError:
+                parser.error("Los días de retención deben ser enteros positivos.")
+        print(json.dumps(purge(args.output, overrides, args.approve_delete), ensure_ascii=False))
+        return
+    if not args.sources:
         parser.error("Se requieren salida y fuentes explícitas.")
     if len(set(args.sources)) != len(args.sources):
         parser.error("No repita fuentes.")

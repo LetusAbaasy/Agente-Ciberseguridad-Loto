@@ -5,6 +5,19 @@
 **Clasificación de distribución:** Pública  
 Los comandos de pruebas de validación se ejecutan desde la raíz del paquete y no generan tráfico de red. Los ejemplos de actualización de catálogos sí realizan descargas cuando se aprueban; las pruebas del actualizador usan transporte simulado. Esto no impide que el agente instalado consulte fuentes Públicas externas mediante herramientas web seguras del host.
 
+## Biblioteca local y retención de feeds
+
+Consulte la [guía de operaciones de la Biblioteca de Conocimiento](KNOWLEDGE-LIBRARY-OPERATIONS.es.md) o la [guía en inglés](KNOWLEDGE-LIBRARY-OPERATIONS.md) para el procedimiento completo, las fuentes configuradas exactas, los límites de aprobación, la recuperación y la solución de problemas.
+
+Las instantáneas públicas se guardan en `.loto-local\\inventario\\biblioteca` en espacios en español y en `.loto-local\\inventory\\library` en espacios en inglés. Todos los nombres de carpetas son minúsculos; el idioma guardado en `workspace.json` determina la ruta. El modo `purge` es siempre simulación por defecto: conserva la instantánea válida más reciente por fuente y la instantánea válida actual, y propone solo instantáneas válidas que superen 30 días para EPSS/NVD o 90 días para KEV. No sigue enlaces ni puntos de unión y rechaza rutas o nombres inseguros. Para revisar y, después de verificar el JSON, aprobar el borrado:
+
+```powershell
+python scripts\\loto_feed_update.py purge --output .loto-local\\inventario\\biblioteca
+python scripts\\loto_feed_update.py purge --output .loto-local\\inventario\\biblioteca --retention-days epss=30 --retention-days nvd=30 --retention-days kev=90 --approve-delete
+```
+
+Conserve la salida JSON como checkpoint local antes de aprobar. Si una purga se interrumpe, vuelva a ejecutar primero en simulación; las instantáneas protegidas permiten recuperar el feed válido más reciente y no se borran sin `--approve-delete`.
+
 ## Resoluci?n del espacio de trabajo y ubicaci?n de resultados
 
 El espacio operativo se define exclusivamente en `.loto-local\workspace.json`. Antes de generar un assessment, informe, PDF o manifiesto, valide la configuraci?n:

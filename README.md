@@ -72,6 +72,12 @@ Store useful query files in the workspace's `inventory` folder, such as CVE advi
 
 The inventory does not automatically verify or index files, establish authorization, encrypt data, or control permissions. Users decide what to store and how to protect it; avoid secrets and unnecessary data. Existing workspace files are preserved when the folder is created.
 
+### Knowledge Library
+
+The agent can update a local library of public knowledge catalogs such as CISA KEV, EPSS, and NVD. It uses `.loto-local\inventory\library` in English workspaces and `.loto-local\inventario\biblioteca` in Spanish workspaces. You can request it with: **“Update the Knowledge Library using the configured public sources and preserve the request history.”**
+
+Before accessing the Internet, the agent reviews `chat-history` or `historial-chats`, reuses previously prepared sources, destination, scope, and restrictions, and asks only for missing approval or information. History reduces repeated questions but does not replace current approval or authorize new sources, destinations, or recurring schedules. Updates create local snapshots with manifests and hashes; purging starts as a dry-run and requires explicit approval before deletion. See the [Knowledge Library operations guide](docs/KNOWLEDGE-LIBRARY-OPERATIONS.md) or [guía en español](docs/KNOWLEDGE-LIBRARY-OPERATIONS.es.md) for paths, exact sources, commands, retention, recovery, and validation.
+
 ## Specialized profiles
 
 | Profile | Focus |

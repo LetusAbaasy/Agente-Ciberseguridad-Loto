@@ -71,6 +71,12 @@ Guarde en `inventario` del espacio de trabajo archivos útiles para sus consulta
 
 El inventario no verifica ni indexa automáticamente los archivos, no acredita autorizaciones y no cifra ni controla permisos. El usuario decide qué guardar y cómo protegerlo; evite secretos y datos innecesarios. Los archivos de un espacio existente se conservan al crear esta carpeta.
 
+### Biblioteca de Conocimiento
+
+El agente puede actualizar una biblioteca local de catálogos públicos de conocimiento, como CISA KEV, EPSS y NVD, en `.loto-local\inventario\biblioteca`. En espacios en inglés usa `.loto-local\inventory\library`. Puede pedirlo así: **“Actualiza la Biblioteca de Conocimiento usando las fuentes públicas configuradas y conserva el historial de la solicitud.”**
+
+Antes de consultar Internet, el agente revisa `historial-chats` o `chat-history`, reutiliza las fuentes, el destino, el alcance y las restricciones ya preparados, y solicita únicamente la aprobación o los datos que falten. El historial reduce preguntas repetidas, pero no sustituye una aprobación vigente ni autoriza nuevas fuentes, destinos o recurrencia. Las actualizaciones crean instantáneas locales con manifiesto y hashes; la purga comienza en modo simulación y requiere aprobación explícita para borrar. Consulte la [guía de operaciones de la Biblioteca de Conocimiento](docs/KNOWLEDGE-LIBRARY-OPERATIONS.es.md) o la [guía en inglés](docs/KNOWLEDGE-LIBRARY-OPERATIONS.md) para rutas, fuentes exactas, comandos, retención, recuperación y validación.
+
 ## Perfiles especializados
 
 | Perfil | Enfoque |

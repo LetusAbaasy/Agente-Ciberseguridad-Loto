@@ -5,6 +5,19 @@
 **Distribution classification:** Public  
 Run validation tests from the package root. They do not generate network traffic. Catalog-update examples do download when approved; updater tests use simulated transport. This does not prevent an installed agent from consulting Public external sources through safe host web tools.
 
+## Local feed library and retention
+
+See the [Knowledge Library operations guide](KNOWLEDGE-LIBRARY-OPERATIONS.md) or [guía en español](KNOWLEDGE-LIBRARY-OPERATIONS.es.md) for the complete operational procedure, exact configured sources, approval boundaries, recovery, and troubleshooting.
+
+Public snapshots are stored in `.loto-local\inventory\library` for English workspaces and `.loto-local\inventario\biblioteca` for Spanish workspaces. Folder names are lowercase; the language saved in `workspace.json` determines the path. The `purge` mode is dry-run by default: it preserves the latest valid snapshot per source and the latest valid snapshot overall, and proposes only valid snapshots older than 30 days for EPSS/NVD or 90 days for KEV. It rejects links, junctions, unsafe paths, and malformed names. Review the JSON before approving deletion:
+
+```powershell
+python scripts\loto_feed_update.py purge --output .loto-local\inventory\library
+python scripts\loto_feed_update.py purge --output .loto-local\inventory\library --retention-days epss=30 --retention-days nvd=30 --retention-days kev=90 --approve-delete
+```
+
+Keep the dry-run JSON as a local checkpoint before approval. If a purge is interrupted, run dry-run first; protected snapshots preserve the latest valid feed and deletion requires `--approve-delete`.
+
 ## 1. Received manifest
 
 ```powershell
