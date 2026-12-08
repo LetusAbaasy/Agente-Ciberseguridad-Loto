@@ -1,15 +1,15 @@
 {
     "manifest_version":  "1.0",
-    "generated_at":  "2026-12-06T02:14:14.4338562+00:00",
+    "generated_at":  "2026-12-08T00:32:51.3416711+00:00",
     "classification":  "Confidencial",
     "root_name":  "Agente-Ciberseguridad-Loto",
     "hash_algorithm":  "SHA-256",
-    "file_count":  2014,
+    "file_count":  2016,
     "files":  [
                   {
                       "path":  ".clinerules/agents/agente-ciberseguridad-loto.agent.md",
-                      "size_bytes":  23927,
-                      "sha256":  "B70D9DCDCBEA0BE13E702C5CE8F2894F6E386E27184A16C1B36213E82F704B1E"
+                      "size_bytes":  27894,
+                      "sha256":  "336B827F7D4F6179A579674F9B4D0AE52248F0E464CD438CAFDD7075235DFFE2"
                   },
                   {
                       "path":  ".clinerules/agents/appsec.agent.md",
@@ -78,8 +78,8 @@
                   },
                   {
                       "path":  ".clinerules/skills/agent-orchestration/SKILL.md",
-                      "size_bytes":  7766,
-                      "sha256":  "CE7A6F7705CAC979DDE93791A1C5B694631F89FE46D79BDC87F75CBB3804C620"
+                      "size_bytes":  8081,
+                      "sha256":  "36BCC87F74B865D3BF2E279E5A1CDA3DE4B56F9B1AA2CBAA1F0B0FE3AA01B2F3"
                   },
                   {
                       "path":  ".clinerules/skills/cloud-security/SKILL.md",
@@ -108,8 +108,8 @@
                   },
                   {
                       "path":  ".clinerules/skills/data-visualization/SKILL.md",
-                      "size_bytes":  7315,
-                      "sha256":  "8BFF43933CBDAE9B3309DEDE7FF2C4A66781929FF68A77205E0A2AAA26F650B2"
+                      "size_bytes":  8176,
+                      "sha256":  "D1CB6CD14B0652B09154501793D59FFB51A0A156CACFBCF1C7DD49BDEBA69ECA"
                   },
                   {
                       "path":  ".clinerules/skills/data-visualization/templates/mermaid-diagrams.md",
@@ -123,18 +123,18 @@
                   },
                   {
                       "path":  ".clinerules/skills/defensive-validation/SKILL.md",
-                      "size_bytes":  15654,
-                      "sha256":  "BFC83F1FD14C47F591C3DDA7E5A34320D0EC18BABFBDF73B86432E1EAD6A6083"
+                      "size_bytes":  17814,
+                      "sha256":  "0CCE22AEC35B587E03FA838E5A93E88B2A4C68C237EC52110C27511451209317"
                   },
                   {
                       "path":  ".clinerules/skills/dfir-evidence/SKILL.md",
-                      "size_bytes":  10920,
-                      "sha256":  "4D0672A18D0A67C8643B7BC82A1EDD2EE9B0562645B904EAB657AEDA52502AD3"
+                      "size_bytes":  11266,
+                      "sha256":  "E83EC05C3DE5EE2B2D731CFB3C89F0DE2C3233A05E4E7E03F3AC91D363D89907"
                   },
                   {
                       "path":  ".clinerules/skills/execution-coordination/SKILL.md",
-                      "size_bytes":  32322,
-                      "sha256":  "AF172A7103B3DDE8BCDFE38AE6FC418065D1644E23BDFE7E8B9CF6AD5E80BD82"
+                      "size_bytes":  36174,
+                      "sha256":  "766857FF2C5B5D6BBEF3D316864EB477910422D35C304D9379FE56BB886003EA"
                   },
                   {
                       "path":  ".clinerules/skills/hexstrike-operations/SKILL.md",
@@ -4623,8 +4623,8 @@
                   },
                   {
                       "path":  ".clinerules/skills/threat-actor-intelligence/SKILL.md",
-                      "size_bytes":  8924,
-                      "sha256":  "10C4711BDBFACCBC9653F0D3779C330118486C1C3F187C397E2F6FE9D9486298"
+                      "size_bytes":  9335,
+                      "sha256":  "0CE72F9F4D38E953D371E00027E97C7BC63C3A00C6221ED89C0C145D9304A08F"
                   },
                   {
                       "path":  ".clinerules/skills/vagrant-lab/SKILL.md",
@@ -4643,8 +4643,8 @@
                   },
                   {
                       "path":  ".clinerules/skills/vulnerability-intelligence/SKILL.md",
-                      "size_bytes":  14685,
-                      "sha256":  "7F4D9CE59F934CC36F72988949F8D1633C3E02DA5E6B71C09C5BE2BBE3C5871A"
+                      "size_bytes":  16634,
+                      "sha256":  "AE0683BE7969C6E4D938C57D7CEF67566A78AACEEDCE41132B0835F9325A27A3"
                   },
                   {
                       "path":  ".clinerules/skills/wsl-operations/SKILL.md",
@@ -4678,8 +4678,8 @@
                   },
                   {
                       "path":  ".github/agents/agente-ciberseguridad-loto.agent.md",
-                      "size_bytes":  23927,
-                      "sha256":  "B70D9DCDCBEA0BE13E702C5CE8F2894F6E386E27184A16C1B36213E82F704B1E"
+                      "size_bytes":  27894,
+                      "sha256":  "336B827F7D4F6179A579674F9B4D0AE52248F0E464CD438CAFDD7075235DFFE2"
                   },
                   {
                       "path":  ".github/agents/appsec.agent.md",
@@ -4763,8 +4763,8 @@
                   },
                   {
                       "path":  ".github/skills/agent-orchestration/SKILL.md",
-                      "size_bytes":  7766,
-                      "sha256":  "CE7A6F7705CAC979DDE93791A1C5B694631F89FE46D79BDC87F75CBB3804C620"
+                      "size_bytes":  8081,
+                      "sha256":  "36BCC87F74B865D3BF2E279E5A1CDA3DE4B56F9B1AA2CBAA1F0B0FE3AA01B2F3"
                   },
                   {
                       "path":  ".github/skills/cloud-security/SKILL.md",
@@ -4793,8 +4793,8 @@
                   },
                   {
                       "path":  ".github/skills/data-visualization/SKILL.md",
-                      "size_bytes":  7315,
-                      "sha256":  "8BFF43933CBDAE9B3309DEDE7FF2C4A66781929FF68A77205E0A2AAA26F650B2"
+                      "size_bytes":  8176,
+                      "sha256":  "D1CB6CD14B0652B09154501793D59FFB51A0A156CACFBCF1C7DD49BDEBA69ECA"
                   },
                   {
                       "path":  ".github/skills/data-visualization/templates/mermaid-diagrams.md",
@@ -4808,18 +4808,18 @@
                   },
                   {
                       "path":  ".github/skills/defensive-validation/SKILL.md",
-                      "size_bytes":  15654,
-                      "sha256":  "BFC83F1FD14C47F591C3DDA7E5A34320D0EC18BABFBDF73B86432E1EAD6A6083"
+                      "size_bytes":  17814,
+                      "sha256":  "0CCE22AEC35B587E03FA838E5A93E88B2A4C68C237EC52110C27511451209317"
                   },
                   {
                       "path":  ".github/skills/dfir-evidence/SKILL.md",
-                      "size_bytes":  10920,
-                      "sha256":  "4D0672A18D0A67C8643B7BC82A1EDD2EE9B0562645B904EAB657AEDA52502AD3"
+                      "size_bytes":  11266,
+                      "sha256":  "E83EC05C3DE5EE2B2D731CFB3C89F0DE2C3233A05E4E7E03F3AC91D363D89907"
                   },
                   {
                       "path":  ".github/skills/execution-coordination/SKILL.md",
-                      "size_bytes":  32322,
-                      "sha256":  "AF172A7103B3DDE8BCDFE38AE6FC418065D1644E23BDFE7E8B9CF6AD5E80BD82"
+                      "size_bytes":  36174,
+                      "sha256":  "766857FF2C5B5D6BBEF3D316864EB477910422D35C304D9379FE56BB886003EA"
                   },
                   {
                       "path":  ".github/skills/hexstrike-operations/SKILL.md",
@@ -9308,8 +9308,8 @@
                   },
                   {
                       "path":  ".github/skills/threat-actor-intelligence/SKILL.md",
-                      "size_bytes":  8924,
-                      "sha256":  "10C4711BDBFACCBC9653F0D3779C330118486C1C3F187C397E2F6FE9D9486298"
+                      "size_bytes":  9335,
+                      "sha256":  "0CE72F9F4D38E953D371E00027E97C7BC63C3A00C6221ED89C0C145D9304A08F"
                   },
                   {
                       "path":  ".github/skills/vagrant-lab/SKILL.md",
@@ -9328,8 +9328,8 @@
                   },
                   {
                       "path":  ".github/skills/vulnerability-intelligence/SKILL.md",
-                      "size_bytes":  14685,
-                      "sha256":  "7F4D9CE59F934CC36F72988949F8D1633C3E02DA5E6B71C09C5BE2BBE3C5871A"
+                      "size_bytes":  16634,
+                      "sha256":  "AE0683BE7969C6E4D938C57D7CEF67566A78AACEEDCE41132B0835F9325A27A3"
                   },
                   {
                       "path":  ".github/skills/wsl-operations/SKILL.md",
@@ -9423,13 +9423,13 @@
                   },
                   {
                       "path":  "docs/INSTALL.es.md",
-                      "size_bytes":  24132,
-                      "sha256":  "FEC870B8E18BC469EB42E85BA79BBA49417E45EAB41C470E76EA3F99F725693B"
+                      "size_bytes":  24291,
+                      "sha256":  "C1C6461AB5F986CF9E45D5424568C52124F2A9746FE83F0010BAD1FEF817A3D6"
                   },
                   {
                       "path":  "docs/INSTALL.md",
-                      "size_bytes":  22577,
-                      "sha256":  "B6923714FD92706A37C3C3A7ECDCE90FFC70D6E4E1FE0BF16142DD19F65A380D"
+                      "size_bytes":  22709,
+                      "sha256":  "C1031B5F2C568E3060AC2D26EADAB69760919890175313E428AB45060CEDFA45"
                   },
                   {
                       "path":  "docs/laboratory-validation/case-status.es.html",
@@ -9533,13 +9533,13 @@
                   },
                   {
                       "path":  "docs/VALIDATION.es.md",
-                      "size_bytes":  55011,
-                      "sha256":  "69C710A0B940582D589BA1902F7A549F7E5651190BFC855A1B1315445F2D9934"
+                      "size_bytes":  56168,
+                      "sha256":  "6A75F0539367C117755C8B04186FDD250EF9D11DF8D64CAE98521B7780BB8612"
                   },
                   {
                       "path":  "docs/VALIDATION.md",
-                      "size_bytes":  48829,
-                      "sha256":  "DA1A733634D775C46FAB648AC6A50A4F6FCA0891DFF8C5DD9928EA1191BFB8AD"
+                      "size_bytes":  49136,
+                      "sha256":  "115F4B7745FF918462BA1BC8C435A6965B1569BC9356FE9FD20CA9F9EE93A5EF"
                   },
                   {
                       "path":  "docs/visualizations/loto-agent-operation.es.mmd",
@@ -9687,6 +9687,11 @@
                       "sha256":  "4A34A6238BD6D9E027F4195DB83906B09F4DC8B1C0225764B51F913145DE280A"
                   },
                   {
+                      "path":  "scripts/Add-LotoChatHistory.ps1",
+                      "size_bytes":  3337,
+                      "sha256":  "29BDAD528F49B01E87CC882BF19D570C489EEFB4343C7AECF2B73B5933DC4CE7"
+                  },
+                  {
                       "path":  "scripts/Compare-SecurityAssessments.ps1",
                       "size_bytes":  11818,
                       "sha256":  "2802BA3F2D1996B94E828E327577F5D6C9B8F9FA436A6280F5A7989659664BCC"
@@ -9713,8 +9718,8 @@
                   },
                   {
                       "path":  "scripts/Initialize-LotoWorkspace.ps1",
-                      "size_bytes":  15196,
-                      "sha256":  "0F4EC0B0E0ABD34E358480566A9A7FD3086DF888B9978B967061EC24BD1DDFFF"
+                      "size_bytes":  15398,
+                      "sha256":  "B27D103A0A1E986A64BA277D07C64A20946B51EB0478AAB0CDA999554E495EB4"
                   },
                   {
                       "path":  "scripts/Install-AgenteCiberseguridadLoto.ps1",
@@ -9860,6 +9865,11 @@
                       "path":  "scripts/Protect-LotoEvidence.ps1",
                       "size_bytes":  9659,
                       "sha256":  "094A78FEBA0A4430490B1A5395D10321D4C52BB2E50B56B57954474A69C8148A"
+                  },
+                  {
+                      "path":  "scripts/Resolve-LotoWorkspace.ps1",
+                      "size_bytes":  1993,
+                      "sha256":  "97841F0B3E0A4FDF024ADB4B1DBA1AF3087649A1BEBE4C654307C66DF04D802C"
                   },
                   {
                       "path":  "scripts/Set-LotoDfirPaths.ps1",
