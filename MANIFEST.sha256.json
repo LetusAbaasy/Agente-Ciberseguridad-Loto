@@ -1,6 +1,6 @@
 {
     "manifest_version":  "1.0",
-    "generated_at":  "2026-12-08T02:06:37.8069837+00:00",
+    "generated_at":  "2026-12-08T02:11:54.1660968+00:00",
     "classification":  "Confidencial",
     "root_name":  "Agente-Ciberseguridad-Loto",
     "hash_algorithm":  "SHA-256",
@@ -7623,8 +7623,8 @@
                   },
                   {
                       "path":  ".github/skills/mindmap-knowledge/knowledge/tool-references/guides-index.json",
-                      "size_bytes":  63635,
-                      "sha256":  "B1E203360D7FD73154B771308FDA3BFC0C10C6A1E088A7A39D6D27A86B16E49E"
+                      "size_bytes":  73175,
+                      "sha256":  "D2172B73A2F8EE5D9CC7FE35D18FEE5C0C1768CAB48BE136FD3574EE5EB4BC32"
                   },
                   {
                       "path":  ".github/skills/mindmap-knowledge/knowledge/tool-references/wsl-v1/0trace.md",
@@ -8423,8 +8423,8 @@
                   },
                   {
                       "path":  ".github/skills/mindmap-knowledge/knowledge/tool-references/wsl-v1-index.json",
-                      "size_bytes":  269539,
-                      "sha256":  "635AC1265A7165206B4E8737042FD7210536E4087E62B8B9BC2E8281211E97A8"
+                      "size_bytes":  298159,
+                      "sha256":  "5CA29EBCB6CD47DCF3B8492E3C54AD3800B4C4A4A8BC19733D0FD81CD7831229"
                   },
                   {
                       "path":  ".github/skills/mindmap-knowledge/knowledge/tool-references/wsl-v2/0trace.md",
@@ -9223,8 +9223,8 @@
                   },
                   {
                       "path":  ".github/skills/mindmap-knowledge/knowledge/tool-references/wsl-v2-index.json",
-                      "size_bytes":  289553,
-                      "sha256":  "A5925C4CE22BAE9652A8FCC15DA9C8C7E1279855BC730332F21A56FCB42A4CE6"
+                      "size_bytes":  318173,
+                      "sha256":  "2E57CDD27346F272C228D8055617B37ABB7474D9CD4AFFB227DB6C156AD8143A"
                   },
                   {
                       "path":  ".github/skills/mindmap-knowledge/scripts/Build-MindmapIndex.ps1",

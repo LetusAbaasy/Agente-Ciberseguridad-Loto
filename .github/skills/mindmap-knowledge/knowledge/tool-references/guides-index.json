@@ -2,7 +2,7 @@
     "index_version":  2,
     "classification":  "Confidencial",
     "source_root":  "guides",
-    "generated_at_utc":  "2026-11-30T23:59:35.9951964+00:00",
+    "generated_at_utc":  "2026-12-08T02:11:27.7730672+00:00",
     "offline_only":  true,
     "source_file_count":  52,
     "indexed_file_count":  52,
@@ -382,6 +382,8 @@
                         "source_path":  "0trace.md",
                         "page":  null,
                         "ocr_confidence":  null,
+                        "source_sha256_at_extraction":  "D203DB40AF2F596BBF291F4A13D1208CD6B5B60CBBF5A4D44F5ED8498DCFC56C",
+                        "extraction_method":  "text",
                         "text":  "# 0trace\r\n\r\nEl catálogo oficial de Kali identifica 0trace como una herramienta de trazado a través de una conexión TCP existente. La documentación describe `0trace.sh` como el nombre de la interfaz de la herramienta. El uso genera tráfico y requiere autorización, alcance y límites específicos.\r\n\r\nFuente pública: https://www.kali.org/tools/0trace/; página consultada el 2026-11-30; actualización indicada por el sitio: 2026-09-30.\r\n\r\nEn Kali WSL del operador se verificó el 2026-11-30 el ejecutable `/usr/bin/0trace.sh`, paquete `0trace` versión `0.01-3kali6`, SHA-256 `7fa73b11f94840f2fc0bfac83dcec4feef031623a5b0e85888728304db82807d`. El inventario basado en el nombre `0trace` no lo detectó por la diferencia de alias. Esta observación es puntual y debe contrastarse nuevamente antes de afirmar disponibilidad actual.\r\n\r\nLa página pública documenta la interfaz, pero no se verificó la ayuda de la versión instalada ni se ejecutó el programa. No inventar opciones adicionales."
                     },
                     {
@@ -389,6 +391,8 @@
                         "source_path":  "airgeddon.md",
                         "page":  null,
                         "ocr_confidence":  null,
+                        "source_sha256_at_extraction":  "798676F514BD27AF3C87B4C749F143C457F1D5B66FFB19AC5FEBA760CBD04214",
+                        "extraction_method":  "text",
                         "text":  "# airgeddon\r\n\r\nHerramienta con menú para auditoría inalámbrica que coordina utilidades externas. Puede generar tráfico; requiere autorización específica y límites.\r\n\r\nFuente: https://www.kali.org/tools/airgeddon/; consultada 2026-11-30; versión publicada 12.02. No acredita instalación ni opciones locales; contrastar ayuda y dependencias de la versión instalada."
                     },
                     {
@@ -396,6 +400,8 @@
                         "source_path":  "anonsurf.md",
                         "page":  null,
                         "ocr_confidence":  null,
+                        "source_sha256_at_extraction":  "2A5C6FE4470F0AFC4A3CD8178822F54BA9A3580B99B0EB02EB3BAB33FB493131",
+                        "extraction_method":  "text",
                         "text":  "# AnonSurf\r\n\r\nModo de anonimato de Parrot. Su documentación distingue tráfico TCP y DNS soportado de UDP arbitrario y excepciones de redes privadas; no garantiza anonimato total. Modifica el enrutamiento y requiere revisión y autorización.\r\n\r\nFuente: https://github.com/ParrotSec/anonsurf; consultada 2026-11-30; versión y disponibilidad local no verificadas. Consultar documentación de la instalación antes de cambiar la red."
                     },
                     {
@@ -403,6 +409,8 @@
                         "source_path":  "apache-users.md",
                         "page":  null,
                         "ocr_confidence":  null,
+                        "source_sha256_at_extraction":  "8DDF6E30C524069284EF38674504E3466795EC5F23D42C47109856C13E6580BA",
+                        "extraction_method":  "text",
                         "text":  "# apache-users\r\n\r\nHerramienta de enumeración de cuentas asociadas a Apache. Sus consultas pueden generar tráfico y requieren autorización del servicio.\r\n\r\nFuente: https://www.kali.org/tools/apache-users/; consultada 2026-11-30; versión publicada 2.1. Instalación y opciones locales no verificadas."
                     },
                     {
@@ -410,6 +418,8 @@
                         "source_path":  "armitage.md",
                         "page":  null,
                         "ocr_confidence":  null,
+                        "source_sha256_at_extraction":  "48501F7F6F99254E0A8E7A79B140D0CCF3764C99CD84E1960FAD9CB16FC9F517",
+                        "extraction_method":  "text",
                         "text":  "# Armitage\r\n\r\nInterfaz gráfica relacionada con Metasploit para gestión de pruebas de seguridad. Algunas funciones pueden ejecutar acciones intrusivas; requieren laboratorio o autorización específica.\r\n\r\nFuente: https://www.kali.org/tools/armitage/; consultada 2026-11-30; versión publicada 20221206. No se verificaron instalación, compatibilidad ni opciones locales."
                     },
                     {
@@ -417,6 +427,8 @@
                         "source_path":  "autorecon.md",
                         "page":  null,
                         "ocr_confidence":  null,
+                        "source_sha256_at_extraction":  "72F3F660F3A2D993B05EA4C8FCAD2C5D743ADFBEDC96EFEBC5D28FA046F41915",
+                        "extraction_method":  "text",
                         "text":  "# AutoRecon\r\n\r\nReconocimiento de red y enumeración automatizada de servicios mediante múltiples procesos. Puede producir tráfico considerable; exige alcance y límites explícitos.\r\n\r\nFuente: https://www.kali.org/tools/autorecon/; consultada 2026-11-30; versión publicada 0.0~git20251116.e7e98f6. Instalación y sintaxis locales no verificadas."
                     },
                     {
@@ -424,6 +436,8 @@
                         "source_path":  "backdoor-factory.md",
                         "page":  null,
                         "ocr_confidence":  null,
+                        "source_sha256_at_extraction":  "58B29937D7F1652F677D034891C5374582D06E29BB4B21C9EA3D6A996D7CB319",
+                        "extraction_method":  "text",
                         "text":  "# Backdoor Factory\r\n\r\nHerramienta asociada a modificación de ejecutables y persistencia. El análisis y cualquier modificación requieren archivos autorizados y un laboratorio controlado.\r\n\r\nFuente: https://www.kali.org/tools/backdoor-factory/; consultada 2026-11-30; versión publicada 3.4.2. Instalación y opciones locales no verificadas."
                     },
                     {
@@ -431,6 +445,8 @@
                         "source_path":  "bettercap.md",
                         "page":  null,
                         "ocr_confidence":  null,
+                        "source_sha256_at_extraction":  "3533AF6BFC3AAF14B69D15F8E8ED411357F6BFAC5BAAA05E37704522E87310B5",
+                        "extraction_method":  "text",
                         "text":  "# bettercap\r\n\r\nPlataforma de auditoría de redes, incluida observación e interacción con Wi-Fi y Bluetooth. Sus módulos pueden interceptar o modificar tráfico; requieren autorización específica.\r\n\r\nFuente: https://www.kali.org/tools/bettercap/; consultada 2026-11-30; versión publicada 2.41.5. Instalación, módulos y opciones locales no verificadas."
                     },
                     {
@@ -438,6 +454,8 @@
                         "source_path":  "bloodhound.md",
                         "page":  null,
                         "ocr_confidence":  null,
+                        "source_sha256_at_extraction":  "B1C71CA56CB76914F67BB09188C3A01582CD362D6D7776F1FE48A9DB86E68C3D",
+                        "extraction_method":  "text",
                         "text":  "# BloodHound\r\n\r\nPlataforma para analizar relaciones y posibles rutas de ataque en Active Directory. La recolección de datos es una acción separada, requiere alcance y protección de la información; véase también SharpHound.\r\n\r\nFuente: https://www.kali.org/tools/bloodhound/; consultada 2026-11-30; versión publicada 9.7.0~rc4. No verifica instalación, edición ni compatibilidad local."
                     },
                     {
@@ -445,6 +463,8 @@
                         "source_path":  "bully.md",
                         "page":  null,
                         "ocr_confidence":  null,
+                        "source_sha256_at_extraction":  "F8A2444AD1C9D9DBC293FE3C50D99AAF954390311BE20104C03A3A6AD974EDD8",
+                        "extraction_method":  "text",
                         "text":  "# Bully\r\n\r\nHerramienta de auditoría relacionada con WPS en redes inalámbricas. Las pruebas sobre autenticación requieren autorización explícita y límites estrictos.\r\n\r\nFuente: https://www.kali.org/tools/bully/; consultada 2026-11-30; versión publicada 1.4.00. Instalación y sintaxis locales no verificadas."
                     },
                     {
@@ -452,6 +472,8 @@
                         "source_path":  "burpsuite.md",
                         "page":  null,
                         "ocr_confidence":  null,
+                        "source_sha256_at_extraction":  "F7A9357A61CC83936B398832ACBE8E3B8E99DB6F2CC74E4AF99A05A4C531139D",
+                        "extraction_method":  "text",
                         "text":  "# burpsuite: plataforma de pruebas web\r\n\r\nFuente: Kali del operador, consulta local mediante MCP HexStrike el 2026-11-30; paquete burpsuite 2026.8-0kali1; /usr/bin/burpsuite SHA-256 42881bfb2858d3f2e70f62dec0384d628a6b905cf66036526884bfea4af4ea94.\r\n\r\nEl paquete instalado describe Burp Suite como una plataforma de pruebas de seguridad web. Su utilidad depende de las necesidades, versión, edición, licencia y experiencia del operador; esta observación no verifica qué funciones incluye la edición instalada.\r\n\r\nReferencia pública: https://www.kali.org/tools/burpsuite/, consultada el 2026-11-30; versión publicada 2026.8. No demuestra qué edición ni funciones están instaladas.\r\n\r\nAntes de usar un proxy o una función automatizada, confirma alcance, tratamiento de datos y permisos. Las pruebas activas requieren autorización específica. Esta ficha no verifica opciones, módulos ni el comportamiento de interfaces de la versión instalada."
                     },
                     {
@@ -459,6 +481,8 @@
                         "source_path":  "chisel.md",
                         "page":  null,
                         "ocr_confidence":  null,
+                        "source_sha256_at_extraction":  "E06D995F82BDCA5669E74692D9AC658BB3B11A46FB2C3304393F0E9D70440DCA",
+                        "extraction_method":  "text",
                         "text":  "# Chisel\r\n\r\nHerramienta cliente-servidor para túneles TCP/UDP transportados sobre HTTP y protegidos con SSH. Cambia la conectividad y requiere autorización para ambos extremos.\r\n\r\nFuente: https://www.kali.org/tools/chisel/; consultada 2026-11-30; versión publicada 1.12.1. Instalación y opciones locales no verificadas."
                     },
                     {
@@ -466,6 +490,8 @@
                         "source_path":  "cisco-ocs.md",
                         "page":  null,
                         "ocr_confidence":  null,
+                        "source_sha256_at_extraction":  "B74D8043BB87EAE8015B1A9CC7E7038036522A3E340FDDB11B90702B6911384C",
+                        "extraction_method":  "text",
                         "text":  "# Cisco OCS\r\n\r\nHerramienta incluida en el catálogo de Kali dentro de las utilidades para Cisco y análisis de vulnerabilidades. No se debe asumir que detecta todas las vulnerabilidades de un dispositivo.\r\n\r\nFuente: https://www.kali.org/tools/cisco-ocs/; consultada 2026-11-30; versión publicada 0.2. Instalación y sintaxis locales no verificadas; cualquier prueba activa requiere autorización."
                     },
                     {
@@ -473,6 +499,8 @@
                         "source_path":  "crackmapexec.md",
                         "page":  null,
                         "ocr_confidence":  null,
+                        "source_sha256_at_extraction":  "6416B2DE75CA4A2752469A009F2CE9A824FA233DCD05CDD3ED7C88B01EC0B46F",
+                        "extraction_method":  "text",
                         "text":  "# CrackMapExec\r\n\r\nHerramienta de auditoría de redes Windows y protocolos de autenticación; puede realizar operaciones intrusivas. Distinguirla de NetExec y verificar implementación y versión antes de proponer comandos.\r\n\r\nFuente: https://www.kali.org/tools/crackmapexec/; consultada 2026-11-30; versión publicada 5.4.0. Instalación y opciones locales no verificadas."
                     },
                     {
@@ -480,6 +508,8 @@
                         "source_path":  "cymothoa.md",
                         "page":  null,
                         "ocr_confidence":  null,
+                        "source_sha256_at_extraction":  "722A9E4261F6B9207977FC3452CA3260791191C4CF26674E888032918721E154",
+                        "extraction_method":  "text",
                         "text":  "# Cymothoa\r\n\r\nHerramienta clasificada por Kali dentro de persistencia y pospenetración. Modificar procesos requiere laboratorio aislado y autorización específica.\r\n\r\nFuente: https://www.kali.org/tools/cymothoa/; consultada 2026-11-30; versión publicada 1. Instalación y sintaxis locales no verificadas."
                     },
                     {
@@ -487,6 +517,8 @@
                         "source_path":  "dirbuster.md",
                         "page":  null,
                         "ocr_confidence":  null,
+                        "source_sha256_at_extraction":  "6FF42B9D696688E850DA6CAF69927D66FBEAB60A0F7D3B7AB1C8F1BAEBF2CF9E",
+                        "extraction_method":  "text",
                         "text":  "# DirBuster\r\n\r\nAplicación para descubrimiento de rutas web mediante solicitudes. Puede generar numerosas peticiones y requiere límites y autorización del servicio.\r\n\r\nFuente: https://www.kali.org/tools/dirbuster/; consultada 2026-11-30; versión publicada 1.0. Instalación, interfaz y sintaxis locales no verificadas."
                     },
                     {
@@ -494,6 +526,8 @@
                         "source_path":  "enum4linux.md",
                         "page":  null,
                         "ocr_confidence":  null,
+                        "source_sha256_at_extraction":  "708A73362E881D51BEED0AD5560118A3D44669F1F0844D45D2E749B87FABDEBE",
+                        "extraction_method":  "text",
                         "text":  "# enum4linux\r\n\r\nHerramienta para enumeración de información de servicios Windows y Samba. Sus opciones no deben asumirse iguales a las de enum4linux-ng.\r\n\r\nFuente: https://www.kali.org/tools/enum4linux/; consultada 2026-11-30; versión publicada 0.9.1. Instalación y sintaxis locales no verificadas; la enumeración requiere autorización."
                     },
                     {
@@ -501,6 +535,8 @@
                         "source_path":  "enum4linux-ng.md",
                         "page":  null,
                         "ocr_confidence":  null,
+                        "source_sha256_at_extraction":  "5BF3CF60C92663A72A8430D779852C3A15AA7E202CD3CA6C29276E2A55425783",
+                        "extraction_method":  "text",
                         "text":  "# enum4linux-ng\r\n\r\nHerramienta de enumeración Windows/Samba, sucesora con funciones adicionales como exportación JSON/YAML. No confundir sus opciones con enum4linux; genera tráfico al servicio.\r\n\r\nFuente: https://www.kali.org/tools/enum4linux-ng/; consultada 2026-11-30; versión publicada 1.3.10. Instalación y opciones locales no verificadas; requiere autorización."
                     },
                     {
@@ -508,6 +544,8 @@
                         "source_path":  "evilginx2.md",
                         "page":  null,
                         "ocr_confidence":  null,
+                        "source_sha256_at_extraction":  "4E2622AE894BBCFD2A6FC7DFAADB3128F27D8D78BBBAFEDA74055BBC33D8F872",
+                        "extraction_method":  "text",
                         "text":  "# Evilginx2\r\n\r\nFramework de proxy de intermediación asociado a pruebas de phishing y exposición de sesiones. Su uso implica riesgos elevados y requiere un ejercicio aislado con autorización específica.\r\n\r\nFuente: https://www.kali.org/tools/evilginx2/; consultada 2026-11-30; versión publicada 3.3.0. Instalación y opciones locales no verificadas."
                     },
                     {
@@ -515,6 +553,8 @@
                         "source_path":  "evil-winrm.md",
                         "page":  null,
                         "ocr_confidence":  null,
+                        "source_sha256_at_extraction":  "9CE6FF33DC4AFCF54D677609A2F98F9A484FBB5978CA3E5D22EA26ACE5591A91",
+                        "extraction_method":  "text",
                         "text":  "# Evil-WinRM\r\n\r\nCliente de interacción remota con WinRM usado en auditorías. La autenticación y ejecución remota requieren cuentas, hosts y técnicas expresamente autorizados.\r\n\r\nFuente: https://www.kali.org/tools/evil-winrm/; consultada 2026-11-30; versión publicada 4.1. Instalación y opciones locales no verificadas."
                     },
                     {
@@ -522,6 +562,8 @@
                         "source_path":  "exploitdb.md",
                         "page":  null,
                         "ocr_confidence":  null,
+                        "source_sha256_at_extraction":  "2E8A3FD8AA1A2EC06368535082CAC2DF799A8BA3C63F98112B039B34A8EA9854",
+                        "extraction_method":  "text",
                         "text":  "# ExploitDB y SearchSploit\r\n\r\nExploitDB reúne referencias públicas de vulnerabilidades; el paquete Kali también identifica la utilidad local searchsploit. Una entrada no demuestra que un sistema sea vulnerable y no autoriza ejecutar código.\r\n\r\nFuente: https://www.kali.org/tools/exploitdb/; consultada 2026-11-30; versión publicada 20260904. Instalación, base de datos y opciones locales no verificadas."
                     },
                     {
@@ -529,6 +571,8 @@
                         "source_path":  "gnuradio.md",
                         "page":  null,
                         "ocr_confidence":  null,
+                        "source_sha256_at_extraction":  "390606C63A639220BDD6B94036C8DA7CFDCF78BEB8BC13ECB78E9780BD150126",
+                        "extraction_method":  "text",
                         "text":  "# GNU Radio\r\n\r\nConjunto de herramientas para procesamiento digital de señales y radio definida por software. El catálogo incluye gnuradio-companion; el nombre del paquete no equivale necesariamente al ejecutable.\r\n\r\nFuente: https://www.kali.org/tools/gnuradio/; consultada 2026-11-30; versión publicada 3.10.12.0. Instalación y hardware no verificados; cualquier transmisión requiere autorización y cumplimiento normativo."
                     },
                     {
@@ -536,6 +580,8 @@
                         "source_path":  "gqrx.md",
                         "page":  null,
                         "ocr_confidence":  null,
+                        "source_sha256_at_extraction":  "D36E9BAC5B5CC3D33506C04171E546253545F79F1DFEC39A2DF5FDFD3C465328",
+                        "extraction_method":  "text",
                         "text":  "# Gqrx\r\n\r\nReceptor de radio definida por software; Kali lo publica en el paquete gqrx-sdr y nombra el comando gqrx. Requiere hardware compatible para recepción.\r\n\r\nFuente: https://www.kali.org/tools/gqrx-sdr/; consultada 2026-11-30; versión publicada 2.17.7. Instalación y hardware locales no verificados; respetar límites legales de recepción."
                     },
                     {
@@ -543,6 +589,8 @@
                         "source_path":  "gvm.md",
                         "page":  null,
                         "ocr_confidence":  null,
+                        "source_sha256_at_extraction":  "1C036EA518D47C5B354F89D6446FBE7DC9F93F0FFB2FF946D763BE1E328B28FA",
+                        "extraction_method":  "text",
                         "text":  "# Greenbone Vulnerability Management: GVM y OpenVAS\r\n\r\nConjunto para gestión y evaluación de vulnerabilidades. La documentación Kali identifica comandos de preparación y gestión; iniciar servicios o escanear puede modificar estado o generar tráfico.\r\n\r\nFuente: https://www.kali.org/tools/gvm/; consultada 2026-11-30; versión publicada del paquete gvm 25.04.3. Instalación, servicios y versiones de componentes locales no verificados."
                     },
                     {
@@ -550,6 +598,8 @@
                         "source_path":  "hackrf.md",
                         "page":  null,
                         "ocr_confidence":  null,
+                        "source_sha256_at_extraction":  "693BDF168E34F5C2A322845963B0C5F62D0A6CE1AFFBCCB2E5C7B38DCF72DF1A",
+                        "extraction_method":  "text",
                         "text":  "# HackRF\r\n\r\nFamilia de hardware y utilidades para radio definida por software. El paquete contiene comandos como hackrf_info; no debe asumirse que existe un ejecutable llamado hackrf.\r\n\r\nFuente: https://www.kali.org/tools/hackrf/; consultada 2026-11-30; versión publicada 2026.01.3. Hardware, instalación y opciones locales no verificadas; transmitir requiere autorización y cumplimiento normativo."
                     },
                     {
@@ -557,6 +607,8 @@
                         "source_path":  "httpx.md",
                         "page":  null,
                         "ocr_confidence":  null,
+                        "source_sha256_at_extraction":  "8745D249F4CF6299A7214E27EA47A464B2F1088F5D410F3B81B3FA45393EFC21",
+                        "extraction_method":  "text",
                         "text":  "# httpx: cliente HTTPX de Python\r\n\r\nFuente: Kali del operador, consulta local mediante MCP HexStrike el 2026-11-30; paquete python3-httpx 0.28.1-1.1; ejecutable /usr/bin/httpx, SHA-256 d7bb828d7c49f94c25d689c746e1f3b1869330dee48b233593c1161021ee4184.\r\n\r\nLa ayuda local consultada con `httpx --help` identifica un cliente HTTP que realiza solicitudes a una URL. No es el escáner httpx de ProjectDiscovery. Los nombres iguales no garantizan la misma herramienta.\r\n\r\nSu ayuda admite `--help`, `--method`, `--timeout` y `--follow-redirects`. La solicitud a una URL envía tráfico: requiere autorización. La opción `--no-verify` desactiva la verificación TLS y no es una práctica segura por defecto. La ayuda advierte que salida detallada puede revelar credenciales.\r\n\r\nAntes de usarla nuevamente, comprueba el proveedor, la ruta, la versión y la ayuda de la instalación actual. Este documento es una observación histórica, no prueba que una instalación futura sea la misma."
                     },
                     {
@@ -564,6 +616,8 @@
                         "source_path":  "impacket.md",
                         "page":  null,
                         "ocr_confidence":  null,
+                        "source_sha256_at_extraction":  "5CECC14556E5C632598FDB0696907CE1041115DAF19F2CB8B475ABDB9330940F",
+                        "extraction_method":  "text",
                         "text":  "# Impacket\r\n\r\nColección de bibliotecas y herramientas para protocolos de red. Sus componentes son diferentes entre sí y pueden acceder a credenciales o sistemas remotos; verificar cada herramienta y autorización.\r\n\r\nFuente: https://www.kali.org/tools/impacket/; consultada 2026-11-30; versión publicada 0.13.0. Instalación y comandos locales no verificados."
                     },
                     {
@@ -571,6 +625,8 @@
                         "source_path":  "inspeckage.md",
                         "page":  null,
                         "ocr_confidence":  null,
+                        "source_sha256_at_extraction":  "84C644D222021D3594543DF0B6CB15D7E8781A0CCBC1B75BB65C347A6E64DA27",
+                        "extraction_method":  "text",
                         "text":  "# Inspeckage\r\n\r\nInspector para análisis dinámico de aplicaciones Android mediante un módulo Xposed. Requiere un entorno compatible y aplicaciones autorizadas; puede exponer datos sensibles.\r\n\r\nFuente: https://github.com/ac-pm/Inspeckage; consultada 2026-11-30. Versión, mantenimiento actual, instalación y compatibilidad locales no verificadas."
                     },
                     {
@@ -578,6 +634,8 @@
                         "source_path":  "jadx.md",
                         "page":  null,
                         "ocr_confidence":  null,
+                        "source_sha256_at_extraction":  "F03BDA358A7B02904545690C17B9586C7DE66C06F8F5341F4B2945657455F467",
+                        "extraction_method":  "text",
                         "text":  "# JADX\r\n\r\nHerramienta de descompilación de código Dex de Android, con interfaces de línea de comandos y gráfica. Usar únicamente archivos autorizados y no asumir que el resultado es código fuente exacto.\r\n\r\nFuente: https://www.kali.org/tools/jadx/; consultada 2026-11-30; versión publicada 1.5.6. Instalación y opciones locales no verificadas."
                     },
                     {
@@ -585,6 +643,8 @@
                         "source_path":  "kali-inventario.md",
                         "page":  null,
                         "ocr_confidence":  null,
+                        "source_sha256_at_extraction":  "AE5880C86C0B47F092E9F07832F864276BB7C4263C825F406E06FFF0DDA41011",
+                        "extraction_method":  "text",
                         "text":  "# Inventario parcial de paquetes Kali\r\n\r\nObservación puntual mediante `dpkg-query` del sistema Kali del operador el 2026-11-30. Esta lista muestra paquetes seleccionados en estado instalado, con versión de paquete; no prueba que exista un ejecutable con el mismo nombre, que funcione, ni que coincida con otra instalación o con Parrot. No es un manual y no proporciona sintaxis. Nombres ausentes pueden usar otro paquete o estar ausentes; su estado es no determinado.\r\n\r\naircrack-ng 1:1.7+git20230807.4bf83f1a-3\r\namass 5.1.1-0kali3\r\napktool 2.7.0+dfsg-7.2\r\narping 2.29-1\r\narpwatch 2.1a15-11\r\nautopsy 2.24-6kali1\r\nbinwalk 2.4.3+dfsg1-3\r\nbully 1.4.00-2+b1\r\ncadaver 0.28+dfsg-2\r\ncewl 6.2.1-1\r\nchntpw 140201-1.3\r\ncommix 4.1-0kali1\r\ncowpatty 4.8-4\r\ncrunch 3.6-3.1\r\ndirb 2.22+dfsg-7\r\ndirbuster 1.0-1kali6\r\ndnsenum 1.3.2-1\r\ndnsmap 0.36-4\r\ndnsrecon 1.6.0-1\r\ndnstracer 1.10-1\r\ndotdotpwn 3.0.2-0kali4\r\ndriftnet 1.5.0-0.3\r\nenum4linux 0.9.1-0kali2\r\nevil-winrm 4.1-0kali1\r\nexploitdb 20260904-0kali1\r\nferoxbuster 2.13.1-0kali3\r\nffuf 2.2.1-1\r\nfierce 1.6.0-2\r\nforemost 1.5.7-12+b1\r\nfping 5.1-1\r\nghidra 12.1.3+ds-0kali1\r\ngobuster 3.8.2-1\r\nguymager 0.8.13-3\r\nhashcat 7.1.2+ds1-4\r\nhttrack 3.50.1-1\r\nhydra 9.7-1\r\nike-scan 1.9.5-2\r\nimpacket-scripts 1.10\r\njadx 1.5.6-0kali1\r\njohn 1.9.0-Jumbo-1+git20211102-0kali11\r\nkismet 2025.09.R1-0kali3\r\nlegion 0.7.0-0kali2\r\nlynis 3.1.6-1\r\nmacchanger 1.7.0-6\r\nmaltego 4.12.1-0kali1\r\nma"
                     },
                     {
@@ -592,6 +652,8 @@
                         "source_path":  "kali-inventario.md",
                         "page":  null,
                         "ocr_confidence":  null,
+                        "source_sha256_at_extraction":  "AE5880C86C0B47F092E9F07832F864276BB7C4263C825F406E06FFF0DDA41011",
+                        "extraction_method":  "text",
                         "text":  "scripts 1.10\r\njadx 1.5.6-0kali1\r\njohn 1.9.0-Jumbo-1+git20211102-0kali11\r\nkismet 2025.09.R1-0kali3\r\nlegion 0.7.0-0kali2\r\nlynis 3.1.6-1\r\nmacchanger 1.7.0-6\r\nmaltego 4.12.1-0kali1\r\nmasscan 2:1.3.2+ds1-2\r\nmedusa 2.3-3\r\nmetasploit-framework 6.5.3-0kali1\r\nmitmproxy 12.2.3-0kali4\r\nnbtscan 1.7.2-3\r\nsocat 1.8.1.3-2\r\nnetdiscover 0.21-1\r\nnikto 1:2.6.1-0kali1\r\nnmap 7.99+dfsg-1kali1\r\nnuclei 3.11.1-0kali1\r\nophcrack 3.8.0-4\r\npatator 1.1.0-1\r\nproxychains4 4.17-4\r\nradare2 6.0.4+dfsg-1\r\nreaver 1.6.6-2+b1\r\nrecon-ng 5.1.2-2\r\nresponder 3.2.2.0-0kali1\r\nchkrootkit 0.59-2\r\nsamdump2 3.0.0-8\r\nset 8.1.3+git20260604-0kali1\r\nsleuthkit 4.14.0+dfsg-0kali1\r\nsmbmap 1.10.7-1\r\nsmbclient 2:4.24.6+dfsg-1\r\nsnmpcheck 1.9-0kali2\r\nonesixtyone 0.3.4-1\r\nsqlmap 1.10.8-1\r\nsslscan 2.1.5-1\r\nsslyze 6.3.1-0kali3\r\ntcpdump 4.99.6-2\r\ntheharvester 4.11.1-0kali2\r\nunix-privesc-check 1.6+git20170904.00e0d54-0kali1\r\nwafw00f 2.4.2-1\r\nwapiti 3.2.10+dfsg-4\r\nwfuzz 3.1.0-6\r\nwhatweb 0.6.4-1\r\nwifite 2.8.2-1\r\nwireshark 4.6.6-1\r\nwordlists 2026.2.0\r\nwpscan 4.1.0-0kali1\r\nfreerdp3-x11 3.31.1+dfsg-1\r\nxsser 1.8.4-0kali3\r\nyersinia 0.8.2-2.4\r\nzaproxy 2.17.0-0kali1\r\nburpsuite 2026.8-0kali1\r\npython3-httpx 0.28.1-1.1"
                     },
                     {
@@ -599,6 +661,8 @@
                         "source_path":  "kerberoast.md",
                         "page":  null,
                         "ocr_confidence":  null,
+                        "source_sha256_at_extraction":  "B532904471E8E9DA63D1E7D33FA4DFED6FB4325C3A9D69ECBFAF31169951A63B",
+                        "extraction_method":  "text",
                         "text":  "# Kerberoast\r\n\r\nColección de herramientas relacionada con pruebas de implementaciones Kerberos. Distinguir el paquete de la técnica general Kerberoasting; el acceso a tickets y credenciales requiere autorización específica.\r\n\r\nFuente: https://www.kali.org/tools/kerberoast/; consultada 2026-11-30; versión publicada 0.0~git20221231.cc5aa6e. Instalación y opciones locales no verificadas."
                     },
                     {
@@ -606,6 +670,8 @@
                         "source_path":  "legion.md",
                         "page":  null,
                         "ocr_confidence":  null,
+                        "source_sha256_at_extraction":  "E17455E673F1B8CEA3946D19A5E987836549052DE6598495279FBB2BBE056DFE",
+                        "extraction_method":  "text",
                         "text":  "# legion: herramienta semiautomatizada de evaluación de red\r\n\r\nFuente: Kali del operador, consulta local mediante MCP HexStrike el 2026-11-30; paquete legion 0.7.0-0kali2; /usr/bin/legion SHA-256 76677194207f428ca0c187c96705ad013526fbc2669016a56e903e33f5c83b5f; /usr/share/doc/legion/README.md.gz SHA-256 d52afc813a24080680a318da225e1c26a29bcf744854b7ca30b1d6042d41dc5e.\r\n\r\nEl paquete describe Legion como herramienta semiautomatizada para pruebas de red; su documentación local menciona interfaces web, CLI y MCP. La presencia de estas secciones no prueba que una interfaz concreta esté activada ni configurada.\r\n\r\nNo inicies la interfaz, escaneos o acciones automáticas para verificar disponibilidad. Una prueba de red requiere autorización y alcance explícitos. Las opciones específicas no fueron verificadas en la ayuda ejecutable y deben permanecer pendientes."
                     },
                     {
@@ -613,6 +679,8 @@
                         "source_path":  "linpeas.md",
                         "page":  null,
                         "ocr_confidence":  null,
+                        "source_sha256_at_extraction":  "90766C50722FB99E5E68192EDF6C7B376A528620F7561BF81D0A6FB118942506",
+                        "extraction_method":  "text",
                         "text":  "# LinPEAS\r\n\r\nComponente de PEASS-ng que busca posibles vías de elevación de privilegios en sistemas Linux/Unix. Puede acceder a información sensible y requiere autorización local.\r\n\r\nFuente: https://www.kali.org/tools/peass-ng/; consultada 2026-11-30; versión publicada del conjunto 20260905.ffbc2342. Instalación y opciones locales no verificadas; las pistas requieren validación humana."
                     },
                     {
@@ -620,6 +688,8 @@
                         "source_path":  "maltego.md",
                         "page":  null,
                         "ocr_confidence":  null,
+                        "source_sha256_at_extraction":  "4DD482C93124A77DA20BEAC82B7A447617C2A2D692B054462F8F4C716D16AB09",
+                        "extraction_method":  "text",
                         "text":  "# Maltego\r\n\r\nPlataforma de investigación y visualización de relaciones. Las transformaciones pueden consultar terceros y transmitir datos; verificar licencia, fuentes y autorización antes de usarlas.\r\n\r\nFuente: https://www.kali.org/tools/maltego/; consultada 2026-11-30; versión publicada 4.12.1. Instalación, edición y servicios conectados no verificados."
                     },
                     {
@@ -627,6 +697,8 @@
                         "source_path":  "metasploit.md",
                         "page":  null,
                         "ocr_confidence":  null,
+                        "source_sha256_at_extraction":  "E6FA8B765779697B58DDA634EE2B2A4914B70A02F6031AA34FD1CBB00AF5F2FC",
+                        "extraction_method":  "text",
                         "text":  "# Metasploit Framework y msfconsole\r\n\r\nFuente: Kali del operador, consulta local mediante MCP HexStrike el 2026-11-30; paquete metasploit-framework 6.5.3-0kali1; /usr/share/metasploit-framework/msfconsole SHA-256 bbd164b9212fa25b5209aa5a760a18d2cd42d96881ea4d712662c547b006d58b; manual /usr/share/man/man1/msfconsole.1.gz SHA-256 ede48b427598cbdf09e9aa9fa733a0e6d9d181d23149e017d17eb4f14b48abc6.\r\n\r\nMetasploit Framework es un entorno para investigación de vulnerabilidades y desarrollo de pruebas; msfconsole proporciona una consola para interactuar con el framework. El manual local describe `msfconsole --help` como consulta de ayuda. Esta ficha se basa en el manual y el paquete instalados, no en una ejecución de módulos.\r\n\r\nReferencia pública: https://www.kali.org/tools/metasploit-framework/, consultada el 2026-11-30; versión publicada 6.5.3. La versión publicada no sustituye la comprobación local.\r\n\r\nEl uso de módulos puede generar tráfico, explotación o cambios. La presencia del framework no autoriza ejecutarlos; limita las prácticas a laboratorios aislados y autorizados y respeta las políticas vigentes. Contrasta documentación y versión antes de proponer sintaxis."
                     },
                     {
@@ -634,6 +706,8 @@
                         "source_path":  "ncat.md",
                         "page":  null,
                         "ocr_confidence":  null,
+                        "source_sha256_at_extraction":  "7027F4D5D43F63F88EEBBD3B5A447CCFA6B8A3313DE9D34F1A6DE41124496F35",
+                        "extraction_method":  "text",
                         "text":  "# Ncat\r\n\r\nUtilidad del proyecto Nmap para comunicaciones de red desde línea de comandos, con soporte TCP y UDP y capacidades adicionales según la versión. No confundir con otras implementaciones de netcat.\r\n\r\nFuente: https://nmap.org/ncat/; consultada 2026-11-30. Versión, instalación y opciones locales no verificadas; conexiones y escuchas requieren autorización."
                     },
                     {
@@ -641,6 +715,8 @@
                         "source_path":  "netexec.md",
                         "page":  null,
                         "ocr_confidence":  null,
+                        "source_sha256_at_extraction":  "3C25A66DD4204325A5DCC06F7454EE057BE5A7E3253085E40C33EFC41C4880D5",
+                        "extraction_method":  "text",
                         "text":  "# NetExec\r\n\r\nHerramienta para auditoría de protocolos de red y entornos Windows. Sus operaciones pueden involucrar autenticación, acceso a recursos o ejecución remota; requiere alcance y técnicas aprobadas.\r\n\r\nFuente: https://www.kali.org/tools/netexec/; consultada 2026-11-30; versión publicada 1.5.1. No asumir equivalencia de opciones con CrackMapExec; instalación y sintaxis locales no verificadas."
                     },
                     {
@@ -648,6 +724,8 @@
                         "source_path":  "nuclei.md",
                         "page":  null,
                         "ocr_confidence":  null,
+                        "source_sha256_at_extraction":  "809C71EF8A941BA9F6FF5553B1BB1495981020D8FD5C9D2186222F77CE7CFFC8",
+                        "extraction_method":  "text",
                         "text":  "# nuclei: escáner basado en plantillas\r\n\r\nFuente: Kali del operador, consulta local mediante MCP HexStrike el 2026-11-30; paquete nuclei 3.11.1-0kali1; /usr/bin/nuclei, SHA-256 560690ac793177b9f72da7fa2dfd2aa44cd650279704dfb395e0fddf45d6556d.\r\n\r\nNuclei evalúa objetivos utilizando plantillas. La ayuda local `nuclei -help` presenta filtros, límites y formatos de salida. Su uso normal puede generar tráfico y utilizar integraciones externas; requiere autorización, alcance y revisión de plantillas. Consulta el procedimiento de ejecución vigente antes de usarlo.\r\n\r\nLos resultados son candidatos a validar, no pruebas concluyentes. Registrar versión de programa y plantillas, origen, alcance y condiciones de ejecución. Confirma la ayuda y los ajustes de la instalación actual; esta ficha es una observación histórica."
                     },
                     {
@@ -655,6 +733,8 @@
                         "source_path":  "rkhunter.md",
                         "page":  null,
                         "ocr_confidence":  null,
+                        "source_sha256_at_extraction":  "5CD6E95148770069445947AF0902872C9EB8A249640CBB6E00E634A4C85B4A7A",
+                        "extraction_method":  "text",
                         "text":  "# Rootkit Hunter: rkhunter\r\n\r\nHerramienta de comprobación local que busca indicadores asociados a rootkits y otras alteraciones. Un resultado no confirma por sí solo una intrusión ni su ausencia.\r\n\r\nFuente: https://www.kali.org/tools/rkhunter/; consultada 2026-11-30; versión publicada 1.4.6. Instalación, configuración, actualizaciones y opciones locales no verificadas."
                     },
                     {
@@ -662,6 +742,8 @@
                         "source_path":  "rubeus.md",
                         "page":  null,
                         "ocr_confidence":  null,
+                        "source_sha256_at_extraction":  "69CB967CE691ED41EB092CB8501CD206A72E7A55D00A62237D0F53C5A0078DE7",
+                        "extraction_method":  "text",
                         "text":  "# Rubeus\r\n\r\nConjunto de utilidades para interacción con Kerberos, asociado a operaciones sensibles sobre autenticación. Requiere autorización explícita para cuentas, activos y técnicas.\r\n\r\nFuente: https://www.kali.org/tools/rubeus/ y https://github.com/GhostPack/Rubeus; consultadas 2026-11-30; versión publicada por Kali 1.6.4. Instalación y opciones locales no verificadas."
                     },
                     {
@@ -669,6 +751,8 @@
                         "source_path":  "sharphound.md",
                         "page":  null,
                         "ocr_confidence":  null,
+                        "source_sha256_at_extraction":  "F34D2639E2DD8551D51C2B6EA8CB8ED17E23B11C9E8F8565B7C440C4425F3ABD",
+                        "extraction_method":  "text",
                         "text":  "# SharpHound\r\n\r\nRecolector de datos para BloodHound. Su recolección puede consultar sistemas de Active Directory y producir información sensible; necesita autorización y controles de custodia.\r\n\r\nFuente: https://github.com/SpecterOps/SharpHound y https://www.kali.org/tools/sharphound/; consultadas 2026-11-30; versión publicada por Kali 2.14.0. Compatibilidad con la instalación de BloodHound y opciones locales no verificadas."
                     },
                     {
@@ -676,6 +760,8 @@
                         "source_path":  "sleuthkit.md",
                         "page":  null,
                         "ocr_confidence":  null,
+                        "source_sha256_at_extraction":  "3CF463CF9D9271B9B335DA9E6CA46D185E7A270EF9AC7389C9E45FF5C8E99FF2",
+                        "extraction_method":  "text",
                         "text":  "# The Sleuth Kit: sleuthkit\r\n\r\nColección de utilidades de análisis forense de sistemas de archivos. Trabajar con copias verificadas y preservar hashes, contexto y cadena de custodia.\r\n\r\nFuente: https://www.kali.org/tools/sleuthkit/; consultada 2026-11-30; versión publicada 4.14.0. El paquete contiene múltiples utilidades; instalación y opciones locales no verificadas."
                     },
                     {
@@ -683,6 +769,8 @@
                         "source_path":  "smtp-user-enum.md",
                         "page":  null,
                         "ocr_confidence":  null,
+                        "source_sha256_at_extraction":  "A5DFA02E51821C11B2A69622A6F0DE198ED21E51DE7A9868BC836147D6198968",
+                        "extraction_method":  "text",
                         "text":  "# smtp-user-enum\r\n\r\nHerramienta para enumeración de cuentas mediante interacción con SMTP. Las consultas son activas, pueden generar eventos y requieren autorización y límites.\r\n\r\nFuente: https://www.kali.org/tools/smtp-user-enum/; consultada 2026-11-30; versión publicada 1.2. Instalación y opciones locales no verificadas."
                     },
                     {
@@ -690,6 +778,8 @@
                         "source_path":  "sn1per.md",
                         "page":  null,
                         "ocr_confidence":  null,
+                        "source_sha256_at_extraction":  "249A54728A1440E8247A073BEEBC5A1FE1A970521081C60222B191FB784772EF",
+                        "extraction_method":  "text",
                         "text":  "# Sn1per\r\n\r\nPlataforma de automatización de reconocimiento y pruebas de seguridad según su proyecto. Los flujos pueden encadenar acciones activas e intrusivas; no ejecutarlos sin aprobación y alcance específico.\r\n\r\nFuente: https://github.com/1N3/Sn1per; consultada 2026-11-30. Versión, instalación, integraciones y opciones locales no verificadas."
                     },
                     {
@@ -697,6 +787,8 @@
                         "source_path":  "sublist3r.md",
                         "page":  null,
                         "ocr_confidence":  null,
+                        "source_sha256_at_extraction":  "516F1F9604928AFEE8E85928127A26A38AA55A144F0CB25298DFC70F524BCBE8",
+                        "extraction_method":  "text",
                         "text":  "# Sublist3r\r\n\r\nHerramienta de enumeración de subdominios que puede consultar fuentes externas. El egress requiere autorización y minimización de datos; los resultados no amplían automáticamente el alcance.\r\n\r\nFuente: https://www.kali.org/tools/sublist3r/; consultada 2026-11-30; versión publicada 1.1. Instalación, fuentes efectivamente usadas y opciones locales no verificadas."
                     },
                     {
@@ -704,6 +796,8 @@
                         "source_path":  "testssl.md",
                         "page":  null,
                         "ocr_confidence":  null,
+                        "source_sha256_at_extraction":  "C0861F9E14A6BB14A9541D537F79BF5D1E28F781BC98D9353238F71A144CF5DF",
+                        "extraction_method":  "text",
                         "text":  "# testssl.sh y testssl\r\n\r\nHerramienta para evaluar protocolos, cifrados y configuraciones TLS/SSL. Kali identifica el paquete testssl.sh y el comando testssl; realizar conexiones solo a servicios autorizados.\r\n\r\nFuente: https://www.kali.org/tools/testssl.sh/; consultada 2026-11-30; versión publicada 3.2.4. Instalación y opciones locales no verificadas."
                     },
                     {
@@ -711,6 +805,8 @@
                         "source_path":  "unix-privesc-check.md",
                         "page":  null,
                         "ocr_confidence":  null,
+                        "source_sha256_at_extraction":  "91EBA5862412F2FDC12A871AB90E82839CF9DB3BCEA94CD25301B1A4A915E4F4",
+                        "extraction_method":  "text",
                         "text":  "# unix-privesc-check\r\n\r\nUtilidad de auditoría que busca posibles problemas locales relacionados con privilegios en Unix. Los resultados son pistas, no confirmaciones de explotación.\r\n\r\nFuente: https://www.kali.org/tools/unix-privesc-check/; consultada 2026-11-30; versión publicada 1.6. Instalación y opciones locales no verificadas; requiere permiso sobre el sistema."
                     },
                     {
@@ -718,6 +814,8 @@
                         "source_path":  "volatility.md",
                         "page":  null,
                         "ocr_confidence":  null,
+                        "source_sha256_at_extraction":  "0F9D79B88627BA9933BFA1AF97944E93500405541C66E5B58906A98D66E414E4",
+                        "extraction_method":  "text",
                         "text":  "# Volatility y Volatility 3 (volatility3)\r\n\r\nFrameworks de análisis forense de memoria. Volatility 2 y Volatility 3 son proyectos distintos con sintaxis y plugins que no deben suponerse intercambiables. Trabajar sobre copias autorizadas y registrar hashes.\r\n\r\nFuentes: https://github.com/volatilityfoundation/volatility y https://github.com/volatilityfoundation/volatility3; consultadas 2026-11-30. El repositorio de Volatility 2 figura archivado. Versiones, plugins y disponibilidad locales no verificados."
                     },
                     {
@@ -725,6 +823,8 @@
                         "source_path":  "wifite2.md",
                         "page":  null,
                         "ocr_confidence":  null,
+                        "source_sha256_at_extraction":  "13522EF8B82BDC36F40D044ED96113A7E100FB078640011643E31374ACC0889D",
+                        "extraction_method":  "text",
                         "text":  "# Wifite y Wifite2\r\n\r\nHerramienta que automatiza auditorías inalámbricas. Kali identifica el paquete y comando como wifite y enlaza el proyecto wifite2; no asumir que existe un ejecutable wifite2.\r\n\r\nFuente: https://www.kali.org/tools/wifite/; consultada 2026-11-30; versión publicada 2.8.2. Instalación y opciones locales no verificadas; cualquier prueba requiere autorización de la red."
                     },
                     {
@@ -732,6 +832,8 @@
                         "source_path":  "winpeas.md",
                         "page":  null,
                         "ocr_confidence":  null,
+                        "source_sha256_at_extraction":  "CEDB980059856A94B2DD65CD47EF465C6850D5F61F41AC125E5868991395A478",
+                        "extraction_method":  "text",
                         "text":  "# WinPEAS\r\n\r\nComponente de PEASS-ng que busca posibles rutas de elevación de privilegios en Windows. Puede leer configuración sensible y requiere autorización del equipo.\r\n\r\nFuente: https://www.kali.org/tools/peass-ng/; consultada 2026-11-30; versión publicada del conjunto 20260905.ffbc2342. Instalación y opciones locales no verificadas; las pistas requieren validación humana."
                     },
                     {
@@ -739,6 +841,8 @@
                         "source_path":  "wordlists.md",
                         "page":  null,
                         "ocr_confidence":  null,
+                        "source_sha256_at_extraction":  "D3E99DE93AC3011E04D7139545F4B627765125CBE26B5F5661A9AC8FB7677C59",
+                        "extraction_method":  "text",
                         "text":  "# wordlists\r\n\r\nPaquete de listas de palabras usado por varias herramientas. El contenido y uso de cada lista deben revisarse por separado; no implica autorización para pruebas de contraseñas.\r\n\r\nFuente: https://www.kali.org/tools/wordlists/; consultada 2026-11-30; versión publicada 2026.2.0. Contenido, instalación y rutas locales no verificados."
                     },
                     {
@@ -746,6 +850,8 @@
                         "source_path":  "zaproxy.md",
                         "page":  null,
                         "ocr_confidence":  null,
+                        "source_sha256_at_extraction":  "61BCFD1670634C6304DABB1F45EE4E9B3F7E82D8DB9AFBC9151AA30DC20DA8A9",
+                        "extraction_method":  "text",
                         "text":  "# zaproxy: análisis de seguridad web\r\n\r\nFuente: Kali del operador, consulta local mediante MCP HexStrike el 2026-11-30; paquete zaproxy 2.17.0-0kali1; /usr/bin/zaproxy SHA-256 60f32f03835cc9bc42d700b75822bfea0418ea899d5490da2dc32ab5edaff9dc; /usr/share/doc/zaproxy/README SHA-256 04e023815fe31ca1dc1479e457cdb32d79922fc4397bd6b5c4f325d185a71e22.\r\n\r\nZAP es una herramienta para pruebas de seguridad de aplicaciones web. Su documentación local indica que admite pruebas manuales y automatizadas. La configuración de proxy, contexto y alcance debe revisarse antes de procesar tráfico real.\r\n\r\nNo ejecutar active scan, spider o ataques sin una autorización por fase; las herramientas pueden afectar aplicaciones y datos. La documentación local consultada no verifica opciones de línea de comandos ni procedimientos para esta versión; confírmalos en la ayuda instalada antes de indicarlos."
                     }
                 ],

@@ -28,6 +28,16 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Resolve-LotoWork
 
 Con la configuraci?n espa?ola vigente, los resultados deben quedar bajo `.loto-local\resultados\<caso>`. La ra?z del repositorio (`resultados` o `results`) no es una ubicaci?n v?lida cuando existe `.loto-local\workspace.json`. Si la validaci?n falla, detenga el flujo; no cree una segunda carpeta ni copie resultados entre ubicaciones sin registrar la decisi?n. Verifique el manifiesto desde la misma carpeta que se entregar?.
 
+## Bloqueo de codificación UTF-8 para informes
+
+Antes de cerrar un assessment o exportar un informe Markdown a PDF, ejecute el validador local. Rechaza UTF-8 inválido, el carácter de reemplazo U+FFFD, mojibake y sustituciones conocidas de tildes:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Test-LotoTextEncoding.ps1 -Path .loto-local\resultados\<caso> -Recurse
+```
+
+`Test-Assessment.ps1` y `Export-VulnerabilityReportPdf.ps1` ejecutan este control automáticamente. Si falla, no se genera el PDF ni se considera válido el assessment. Después de corregir el contenido, regenere y verifique el manifiesto SHA-256.
+
 ## 1. Manifiesto recibido
 
 ```powershell

@@ -18,6 +18,16 @@ python scripts\loto_feed_update.py purge --output .loto-local\inventory\library 
 
 Keep the dry-run JSON as a local checkpoint before approval. If a purge is interrupted, run dry-run first; protected snapshots preserve the latest valid feed and deletion requires `--approve-delete`.
 
+## UTF-8 report encoding gate
+
+Before closing an assessment or exporting Markdown to PDF, run the local validator. It rejects invalid UTF-8, U+FFFD replacement characters, mojibake, and known accent substitutions:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Test-LotoTextEncoding.ps1 -Path .loto-local\resultados\<case> -Recurse
+```
+
+`Test-Assessment.ps1` and `Export-VulnerabilityReportPdf.ps1` run this gate automatically. If it fails, the PDF is not generated and the assessment is not considered valid. After correcting the content, regenerate and verify the SHA-256 manifest.
+
 ## 1. Received manifest
 
 ```powershell

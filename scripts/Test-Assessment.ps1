@@ -25,6 +25,16 @@ $base = Split-Path -Parent $file
 $document = Get-Content -LiteralPath $file -Raw -Encoding UTF8 | ConvertFrom-Json
 $errors = New-Object Collections.Generic.List[string]
 $warnings = New-Object Collections.Generic.List[string]
+$encodingValidator = Join-Path $rootPath 'scripts\Test-LotoTextEncoding.ps1'
+if (-not (Test-Path -LiteralPath $encodingValidator -PathType Leaf)) {
+    $errors.Add('text_encoding_validator_missing')
+} else {
+    $encodingOutput = @(& $encodingValidator -Path $file 2>&1)
+    try { $encodingResult = (($encodingOutput | ForEach-Object { [string]$_ }) -join "`n") | ConvertFrom-Json } catch { $encodingResult = $null }
+    if ($null -eq $encodingResult -or $encodingResult.status -ne 'validated') {
+        $errors.Add('text_encoding:' + (($encodingOutput -join ' ') -replace '\s+', ' ').Trim())
+    }
+}
 
 function Test-JsonSchemaValue {
     param(
