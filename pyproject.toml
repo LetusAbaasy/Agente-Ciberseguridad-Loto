@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agente-loto"
+version = "0.1.0"
+description = "Assessment local, offline y trazable de Agente Ciberseguridad Loto"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [{ name = "Agente Ciberseguridad Loto" }]
+
+[project.scripts]
+loto = "loto.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

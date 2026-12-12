@@ -625,6 +625,18 @@
     },
     "limitations": { "type": "array", "items": { "type": "string" } },
     "residual_risk": { "type": "string", "minLength": 3 },
+    "profile": { "enum": ["lab", "fast-triage", "production"] },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["external_queries", "active_scans", "mutations", "deletions"],
+      "properties": {
+        "external_queries": { "enum": ["blocked", "approval-required"] },
+        "active_scans": { "enum": ["blocked", "approval-required"] },
+        "mutations": { "enum": ["blocked", "approval-required"] },
+        "deletions": { "enum": ["blocked", "approval-required"] }
+      }
+    },
     "human_review": {
       "type": "object",
       "additionalProperties": false,

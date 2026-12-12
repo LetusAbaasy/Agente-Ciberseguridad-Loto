@@ -23,7 +23,41 @@ El proyecto prioriza el análisis local y la evidencia trazable. Sus instruccion
 
 - Visual Studio Code con GitHub Copilot Chat o Cline configurado para usar el workspace.
 - Windows PowerShell 5.1 para el instalador y los validadores incluidos.
-- No se requieren Python, Node.js, módulos de PowerShell ni dependencias adicionales para los scripts del paquete.
+- Python 3.10+ para la CLI multiplataforma `loto` (solo biblioteca estándar).
+- Windows PowerShell 5.1 para el instalador y los validadores heredados.
+
+### CLI multiplataforma
+
+Instale el paquete localmente con `pipx` o `uv` cuando esté publicado; durante el desarrollo puede usar `python -m pip install -e .`. La CLI trabaja sobre archivos locales y no ejecuta escaneos ni consultas externas por sí sola:
+
+```powershell
+loto doctor
+loto profile fast-triage
+loto init --profile fast-triage --output assessment.json
+loto quick .\resultado.json --profile fast-triage --output .\loto-resultados
+loto graph .\loto-resultados\assessment.json --output .\loto-resultados\graficos
+loto rule generate sigma --title "Regla candidata" --output .\loto-resultados\reglas\candidata.yml
+loto rule validate sigma .\loto-resultados\reglas\candidata.yml
+loto mcp list
+loto mcp show virustotal
+loto mcp request virustotal --indicator CVE-2026-1234 --retention 7d --audit-output .\loto-local\mcp-requests.jsonl
+```
+
+La solicitud MCP queda en `approval-required` o `secure-channel-required` si el host no proporciona un canal seguro. Incluso con aprobación y canal declarado, esta CLI no realiza la conexión: registra destino, clasificación, minimización, retención y resultado para que el host autorizado decida la ejecución. El hook solo cubre `web_fetch` cuando el host lo ejecuta; no intercepta shell, procesos, otros MCP ni herramientas diferentes.
+
+```text
+loto export .\loto-resultados\assessment.json --format dashboard --output .\loto-resultados\dashboard-dual.html
+loto export .\loto-resultados\assessment.json --format pdf --graph .\loto-resultados\graficos\graph.mmd --output .\loto-resultados\informe.pdf
+loto export .\loto-resultados\assessment.json --format docx --output .\loto-resultados\informe.docx
+loto editors check --root .
+loto editors sync --root . --editor cursor --editor claude --editor windsurf
+loto sbom --root . --output .\loto-local\sbom.json
+loto release-check --root . --output .\loto-local\release-check.json
+loto report .\loto-resultados\assessment.json --output .\loto-resultados\report.md
+loto privacy explain
+```
+
+`loto validate` aplica formalmente el esquema `assessment 1.1` y devuelve errores estructurados. `loto seal` genera un manifiesto de integridad local y `loto verify` detecta cambios; el manifiesto no cifra ni sustituye un respaldo. `loto provenance <archivo>` registra origen, licencia, versión, tamaño y SHA-256, pero deja la redistribución pendiente de revisión humana. `loto import` y `loto quick` aceptan JSON/SARIF, CSV, Nmap XML y formatos JSON de herramientas como Nuclei, Burp, ZAP, Wazuh, BloodHound, Gitleaks, Checkov y Trivy; redactan secretos conocidos y no realizan conexiones de red. `loto library update` no se ejecuta automáticamente: requiere fuente, destino y aprobación explícitos.
 
 ### Usar agentes con Copilot o Cline
 
@@ -186,7 +220,14 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Test-LotoClineSy
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Update-Manifest.ps1 -Mode Verify
 ```
 
-Los validadores usan datos sintéticos y funcionan localmente. La validación estructural no demuestra eficacia de detección ni concede autorización. El flujo de CI está definido en [.github/workflows/validate.yml](.github/workflows/validate.yml).
+Los validadores usan datos sintéticos y funcionan localmente. La validación estructural no demuestra eficacia de detección ni concede autorización. El flujo de CI está definido en [.github/workflows/validate.yml](.github/workflows/validate.yml) y ejecuta la CLI portable en Windows, Linux y macOS con Python 3.10 y 3.12, además de los validadores heredados. Para reproducir localmente la parte portable:
+
+```powershell
+python -m pip install --no-deps -e .
+python -B -m unittest discover -s tests -p 'test_*.py'
+python -B -m unittest discover -s scripts -p 'test_loto_*.py'
+python -m loto.cli doctor
+```
 
 El diagnóstico recuerda las carpetas DFIR autorizadas, incluidas rutas a unidades extraíbles aprobadas, el índice consulta archivos locales y la pasarela prepara consultas públicas. La ruta se conserva en `%LOCALAPPDATA%\AgenteCiberseguridadLoto\diagnostics` con ACL privada; no demuestra que la unidad esté conectada ni protege su contenido. El respaldo portable cifrado con `age` permite verificar y restaurar en una carpeta nueva; requiere una consola interactiva y una contraseña robusta conservada de forma segura. Se verificó una copia real y su restauración con contraseña introducida interactivamente en Windows. Los comandos, limitaciones y el protocolo pendiente del host están en [docs/VALIDATION.md](docs/VALIDATION.es.md).
 
