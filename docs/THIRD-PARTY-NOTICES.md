@@ -8,20 +8,11 @@ The Apache-2.0 license applies only to original project material that the
 project owner has the right to license. It does not relicense third-party
 works, trademarks, datasets, or material supplied by users.
 
-## Mindmap reference
+## Source material
 
-- Project: Hacking Articles / Ignite Technologies, [Mindmap](https://github.com/Ignitetechnologies/Mindmap).
-- Local source snapshot inspected: commit `8acfe757c91ce07eef429060ba8a1a875964ab65`.
-- The checked repository README did not state a license, and its tracked tree
-  contained no `LICENSE`, `COPYING`, `NOTICE`, or `COPYRIGHT` file. The GitHub
-  license endpoint returned 404 during the local review.
-- This private project includes the source images/PDFs and a derived index
-  because the operator stated they have authorization to copy the collection
-  into the private project. This is not a verified public redistribution
-  license. Rights remain with their owners.
-- Publication or further distribution requires separate verification of rights
-  and permission. This repository is not affiliated with or endorsed by
-  Ignite Technologies.
+The tree no longer includes the removed third-party document collection or its
+ derived indexes. Any remaining JSON/OCR references require verified
+ provenance, classification, and licensing before distribution.
 
 ## Other product and framework references
 

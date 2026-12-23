@@ -1,4 +1,4 @@
-[CmdletBinding(DefaultParameterSetName = 'Text')]
+﻿[CmdletBinding(DefaultParameterSetName = 'Text')]
 param(
     [Parameter(Mandatory = $true, ParameterSetName = 'Text')]
     [ValidateNotNull()]

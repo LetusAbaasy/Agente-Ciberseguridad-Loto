@@ -72,6 +72,10 @@ jobs:
           python -B -m unittest discover -s scripts -p 'test_loto_*.py'
       - name: Check CLI doctor
         run: python -m loto.cli doctor
+      - name: Check CLI doctor and delivery registry
+        run: |
+          python -m loto.cli doctor
+          python -m loto.cli parsers list
       - name: Compile portable package
         run: python -m compileall -q src
 

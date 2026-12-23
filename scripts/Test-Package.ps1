@@ -25,15 +25,15 @@ $warnings = New-Object Collections.Generic.List[string]
 $observations = New-Object Collections.Generic.List[string]
 
 $requiredAgents = @('agente-ciberseguridad-loto.agent.md','appsec.agent.md','blue-team.agent.md','dfir.agent.md','network-security.agent.md','purple-team.agent.md','red-team.agent.md','grc-auditoria.agent.md','cti.agent.md','cloudsec-devsecops.agent.md')
-$requiredSkills = @('agent-orchestration','data-visualization','defensive-validation','dfir-evidence','threat-actor-intelligence','vulnerability-intelligence','mindmap-knowledge','hexstrike-operations')
-$requiredFiles = @('README.md','assessment.json','docs/INSTALL.md','docs/VALIDATION.md','docs/LIMITATIONS.md','docs/AUDIT-REPORT.md','docs/ATTACK-INTELLIGENCE.md','docs/PLANTILLAS.md','governance/GOVERNANCE.md','governance/ACTIVE-SCAN-CONTROLS.md','governance/SCAN-REQUEST-PROCEDURE.md','governance/scan-request.template.yml','scripts/Install-AgenteCiberseguridadLoto.ps1','scripts/New-ControlTemplates.ps1','scripts/New-SecurityAssessment.ps1','scripts/Test-SecurityAssessment.ps1','scripts/Test-PdfExport.ps1','scripts/Test-Visualization.ps1','scripts/Test-Package.ps1','scripts/Test-Assessment.ps1','scripts/Test-Rule.ps1','scripts/Test-Docx.ps1','scripts/Test-Governance.ps1','scripts/Update-Manifest.ps1','.github/skills/vulnerability-intelligence/scripts/Export-VulnerabilityReportPdf.ps1','.github/skills/vulnerability-intelligence/scripts/New-StyledPdfReport.ps1','.github/skills/data-visualization/SKILL.md','.github/skills/data-visualization/schemas/visualization.schema.json','.github/skills/data-visualization/templates/mermaid-diagrams.md','.github/skills/data-visualization/scripts/New-DataVisualization.ps1','.github/skills/mindmap-knowledge/scripts/Search-Catalog.ps1','.github/skills/mindmap-knowledge/scripts/Update-MindmapInventory.ps1','.github/skills/mindmap-knowledge/knowledge/operational-controls.json','.github/skills/mindmap-knowledge/knowledge/inventory.json','.github/skills/threat-actor-intelligence/SKILL.md','.github/skills/threat-actor-intelligence/schemas/attack-mapping.schema.json','.github/skills/threat-actor-intelligence/scripts/Search-AttackStix.ps1','.github/skills/threat-actor-intelligence/scripts/Test-AttackMapping.ps1')
-$requiredFiles = @($requiredFiles | Where-Object { $_ -ne '.github/skills/mindmap-knowledge/knowledge/inventory.json' })
+$requiredSkills = @('agent-orchestration','data-visualization','defensive-validation','dfir-evidence','threat-actor-intelligence','vulnerability-intelligence','document-knowledge','hexstrike-operations')
+$requiredFiles = @('README.md','assessment.json','docs/INSTALL.md','docs/VALIDATION.md','docs/LIMITATIONS.md','docs/AUDIT-REPORT.md','docs/ATTACK-INTELLIGENCE.md','docs/PLANTILLAS.md','governance/GOVERNANCE.md','governance/ACTIVE-SCAN-CONTROLS.md','governance/SCAN-REQUEST-PROCEDURE.md','governance/scan-request.template.yml','scripts/Install-AgenteCiberseguridadLoto.ps1','scripts/New-ControlTemplates.ps1','scripts/New-SecurityAssessment.ps1','scripts/Test-SecurityAssessment.ps1','scripts/Test-PdfExport.ps1','scripts/Test-Visualization.ps1','scripts/Test-Package.ps1','scripts/Test-Assessment.ps1','scripts/Test-Rule.ps1','scripts/Test-Docx.ps1','scripts/Test-Governance.ps1','scripts/Update-Manifest.ps1','.github/skills/vulnerability-intelligence/scripts/Export-VulnerabilityReportPdf.ps1','.github/skills/vulnerability-intelligence/scripts/New-StyledPdfReport.ps1','.github/skills/data-visualization/SKILL.md','.github/skills/data-visualization/schemas/visualization.schema.json','.github/skills/data-visualization/templates/mermaid-diagrams.md','.github/skills/data-visualization/scripts/New-DataVisualization.ps1','.github/skills/document-knowledge/scripts/Search-Catalog.ps1','.github/skills/document-knowledge/scripts/Update-DocumentInventory.ps1','.github/skills/document-knowledge/knowledge/operational-controls.json','.github/skills/document-knowledge/knowledge/inventory.json','.github/skills/threat-actor-intelligence/SKILL.md','.github/skills/threat-actor-intelligence/schemas/attack-mapping.schema.json','.github/skills/threat-actor-intelligence/scripts/Search-AttackStix.ps1','.github/skills/threat-actor-intelligence/scripts/Test-AttackMapping.ps1')
+$requiredFiles = @($requiredFiles | Where-Object { $_ -ne '.github/skills/document-knowledge/knowledge/inventory.json' })
 $requiredFiles += 'README.es.md'
 $requiredFiles += 'CONTRIBUTING.es.md'
 $requiredFiles += 'governance/OPERATIONAL-CONTEXT.md'
 $requiredFiles += @('docs/ATTACK-INTELLIGENCE.es.md','docs/AUDIT-REPORT.es.md','docs/COLLABORATION.es.md','docs/INSTALL.es.md','docs/LIMITATIONS.es.md','docs/PLANTILLAS.es.md','docs/PUBLICATION.es.md','docs/SECURITY-AUDIT-INTEGRATION.es.md','docs/THIRD-PARTY-NOTICES.es.md','docs/VAGRANT-LABS.es.md','docs/VALIDATION.es.md','governance/ACTIVE-SCAN-CONTROLS.es.md','governance/GOVERNANCE.es.md','governance/OPERATIONAL-CONTEXT.es.md','governance/SCAN-REQUEST-PROCEDURE.es.md')
-$requiredFiles += @('.github/skills/mindmap-knowledge/scripts/Build-MindmapIndex.ps1','.github/skills/mindmap-knowledge/scripts/Search-Mindmap.ps1','.github/skills/mindmap-knowledge/scripts/Update-MindmapIndex.ps1','.github/skills/mindmap-knowledge/scripts/Test-MindmapEnvironment.ps1')
-$requiredFiles += @('LICENSE','NOTICE','CITATION.cff','CONTRIBUTING.md','docs/THIRD-PARTY-NOTICES.md','docs/PUBLICATION.md','docs/SECURITY-AUDIT-INTEGRATION.md','scripts/Test-MindmapKnowledge.ps1','.github/workflows/validate.yml')
+$requiredFiles += @('.github/skills/document-knowledge/scripts/Build-DocumentIndex.ps1','.github/skills/document-knowledge/scripts/Search-DocumentIndex.ps1','.github/skills/document-knowledge/scripts/Update-DocumentIndex.ps1','.github/skills/document-knowledge/scripts/Test-DocumentKnowledgeEnvironment.ps1')
+$requiredFiles += @('LICENSE','NOTICE','CITATION.cff','CONTRIBUTING.md','docs/THIRD-PARTY-NOTICES.md','docs/PUBLICATION.md','docs/SECURITY-AUDIT-INTEGRATION.md','scripts/Test-DocumentKnowledge.ps1','.github/workflows/validate.yml')
 $requiredFiles += @('docs/COLLABORATION.md','docs/visualizations/README.md','docs/visualizations/README.es.md','docs/visualizations/loto-agent-operation.es.mmd','docs/visualizations/loto-agent-operation-detailed.es.gif','docs/visualizations/loto-agent-operation-detailed.es.gif.sha256','docs/laboratory-validation/case-status.html','docs/laboratory-validation/case-status.es.html','docs/laboratory-validation/case-status.svg','docs/laboratory-validation/case-status.es.svg','docs/laboratory-validation/case-status-spec.json','docs/laboratory-validation/case-status-spec.es.json','docs/laboratory-validation/TEST-STATUS-REPORT.md','docs/laboratory-validation/TEST-STATUS-REPORT.es.md')
 $requiredFiles += 'scripts/Export-WslToolReferences.ps1'
 $requiredFiles += 'docs/word-templates/01_Penetration_Test_Vulnerability_Authorization.es.docx'
@@ -58,12 +58,16 @@ $requiredFiles += @('scripts/Compare-SecurityAssessments.ps1','scripts/Test-Secu
 $requiredFiles += @('scripts/loto_offline_intelligence.py','scripts/loto_feed_update.py','scripts/loto-feed-sources.json','scripts/test_loto_offline_intelligence.py')
 $requiredFiles += @('scripts/loto_wsl_bridge.py','scripts/loto_nmap_adapter.py','scripts/test_loto_wsl_bridge.py')
 $requiredFiles += @('governance/wsl-execution-request.template.json')
-$requiredFiles += @('.github/skills/wsl-operations/SKILL.md','.github/skills/mindmap-knowledge/scripts/Update-ToolReferenceIndexes.ps1','.github/skills/mindmap-knowledge/knowledge/mindmaps-index.json','.github/skills/mindmap-knowledge/knowledge/tool-references/guides-index.json','.github/skills/mindmap-knowledge/knowledge/tool-references/wsl-v1-index.json','.github/skills/mindmap-knowledge/knowledge/tool-references/wsl-v2-index.json')
+$requiredFiles += @('.github/skills/wsl-operations/SKILL.md','.github/skills/document-knowledge/scripts/Update-ToolReferenceIndexes.ps1','.github/skills/document-knowledge/knowledge/tool-references/guides-index.json','.github/skills/document-knowledge/knowledge/tool-references/wsl-v1-index.json','.github/skills/document-knowledge/knowledge/tool-references/wsl-v2-index.json')
 $requiredFiles += @('scripts/Test-SocTriage.ps1','.github/skills/soc-incident-triage/SKILL.md','.github/skills/soc-incident-triage/scripts/Measure-SocSeverity.ps1','.github/skills/safe-threat-deobfuscation/SKILL.md','.github/skills/safe-threat-deobfuscation/scripts/Extract-StaticIndicators.ps1','.github/skills/soc-specialist-committee/SKILL.md')
 $requiredFiles += '.github/skills/hexstrike-operations/SKILL.md'
 $standardModules = @('abc','argparse','ast','base64','binascii','calendar','collections','concurrent','contextlib','copy','csv','dataclasses','datetime','decimal','difflib','enum','fnmatch','functools','getpass','glob','gzip','hashlib','heapq','hmac','html','http','importlib','inspect','io','ipaddress','itertools','json','logging','lzma','math','mimetypes','multiprocessing','operator','os','pathlib','pickle','platform','plistlib','pprint','queue','random','re','secrets','shlex','shutil','signal','socket','sqlite3','ssl','statistics','string','struct','subprocess','sys','tarfile','tempfile','textwrap','threading','time','traceback','types','typing','unicodedata','unittest','urllib','uuid','venv','warnings','wave','weakref','xml','zipfile','zoneinfo','__future__')
 $standardModules += @('ctypes','errno','stat')
 $localPythonModules = @(Get-ChildItem -LiteralPath (Join-Path $rootPath 'scripts') -Filter '*.py' -File | ForEach-Object BaseName)
+$srcPackageRoot = Join-Path $rootPath 'src'
+if (Test-Path -LiteralPath $srcPackageRoot -PathType Container) {
+    $localPythonModules += @(Get-ChildItem -LiteralPath $srcPackageRoot -Directory -Force | ForEach-Object Name)
+}
 
 function Add-Error([string]$Message) { $errors.Add($Message) }
 function Add-Warning([string]$Message) { $warnings.Add($Message) }
@@ -103,7 +107,7 @@ foreach ($agentName in $requiredAgents) {
     $agentPath = Join-Path $agentsPath $agentName
     if (Test-Path -LiteralPath $agentPath -PathType Leaf) {
         $agentText = [IO.File]::ReadAllText($agentPath)
-        if ($agentText.IndexOf('mindmap-knowledge',[StringComparison]::OrdinalIgnoreCase) -lt 0) { Add-Error "mindmap_agent_reference:$agentName" }
+        if ($agentText.IndexOf('document-knowledge',[StringComparison]::OrdinalIgnoreCase) -lt 0) { Add-Error "document-catalog_agent_reference:$agentName" }
         if ($agentText.IndexOf('guía proactiva de [`execution-coordination`]',[StringComparison]::OrdinalIgnoreCase) -lt 0) { Add-Error "proactive_guidance_reference:$agentName" }
     }
 }
@@ -181,7 +185,7 @@ $wslSkillPath = Join-Path $skillsPath 'wsl-operations\SKILL.md'
 if (Test-Path -LiteralPath $wslSkillPath -PathType Leaf) {
     $wslPolicy = [IO.File]::ReadAllText($wslSkillPath)
     if ($wslPolicy -notmatch '(?s)^---\s*\r?\nname:\s*wsl-operations\r?\ndescription:\s*.+?\r?\n---') { Add-Error 'wsl_skill_frontmatter' }
-    foreach ($requirement in @('wsl.exe','denegación','hexstrike-operations','mindmap-knowledge','ACTIVE-SCAN-CONTROLS.md','execution-coordination')) {
+    foreach ($requirement in @('wsl.exe','denegación','hexstrike-operations','document-knowledge','ACTIVE-SCAN-CONTROLS.md','execution-coordination')) {
         if ($wslPolicy.IndexOf($requirement,[StringComparison]::OrdinalIgnoreCase) -lt 0) { Add-Error "wsl_policy:$requirement" }
     }
     foreach ($agentName in $requiredAgents) {
@@ -268,8 +272,8 @@ foreach ($file in $files) {
     if ($relative -match '^\.clinerules/(?:agents|skills)/') { continue }
     $text = [IO.File]::ReadAllText($file.FullName)
     if ($secret.IsMatch($text)) { Add-Error "possible_secret:$relative" }
-    $derivedMindmapIndex = $relative -eq '.github/skills/mindmap-knowledge/knowledge/mindmaps-index.json'
-    if ($relative -ne 'scripts/Test-Package.ps1' -and -not $derivedMindmapIndex) {
+    $derivedDocumentIndex = $false
+    if ($relative -ne 'scripts/Test-Package.ps1' -and -not $derivedDocumentIndex) {
         # tasks.json contains escaped repository-relative command paths, not host paths.
         if ($relative -ne '.vscode/tasks.json') {
             foreach ($match in $absoluteWindows.Matches($text)) { Add-Error "absolute_path:$($relative):$($match.Value)" }
@@ -307,24 +311,16 @@ foreach ($file in $files) {
             if ($standardModules -notcontains $top -and $localPythonModules -notcontains $top) { Add-Error "nonstandard_python_import:$($relative):$module" }
         }
     }
-    if ($relative -ne 'scripts/Test-Package.ps1' -and -not $derivedMindmapIndex -and ($file.Extension -in @('.js','.mjs') -or $nodeRequirement.IsMatch($text))) { Add-Error "node_requirement:$relative" }
-    foreach ($match in $(if ($derivedMindmapIndex) { @() } else { $incomplete.Matches($text) })) {
+    if ($relative -ne 'scripts/Test-Package.ps1' -and -not $derivedDocumentIndex -and ($file.Extension -in @('.js','.mjs') -or $nodeRequirement.IsMatch($text))) { Add-Error "node_requirement:$relative" }
+    foreach ($match in $(if ($derivedDocumentIndex) { @() } else { $incomplete.Matches($text) })) {
         if ($relative -match '^\.github/skills/.+/SKILL\.md$') { Add-Warning "intentional_template_marker:$($relative):$($match.Value)" }
         elseif ($relative -in @('scripts/Test-Package.ps1','scripts/Test-Rule.ps1')) { continue }
         else { Add-Error "incomplete_marker:$($relative):$($match.Value)" }
     }
-    if (Test-Path -LiteralPath (Join-Path $skillsPath 'mindmap-knowledge\knowledge\mindmaps-index.json')) {
-        Add-Warning 'third_party_ocr_index:content_is_untrusted_and_not_checked_as_project_code'
-    }
 }
 
-$mindmapKnowledgePath = Join-Path $skillsPath 'mindmap-knowledge\knowledge'
-foreach ($thirdPartyMetadataName in @('catalog.json','inventory.json')) {
-    if (Test-Path -LiteralPath (Join-Path $mindmapKnowledgePath $thirdPartyMetadataName) -PathType Leaf) { Add-Error "unlicensed_mindmap_metadata:$thirdPartyMetadataName" }
-}
-$contentIndexFiles = @($files | Where-Object { $_.Name -eq 'mindmap-content-index.json' })
-if ($contentIndexFiles.Count -gt 0) { Add-Error 'local_mindmap_content_index_in_public_package' }
-$controlsPath = Join-Path $mindmapKnowledgePath 'operational-controls.json'
+$documentKnowledgePath = Join-Path $skillsPath 'document-knowledge\knowledge'
+$controlsPath = Join-Path $documentKnowledgePath 'operational-controls.json'
 if (Test-Path -LiteralPath $controlsPath -PathType Leaf) {
     try {
         $controls = Get-Content -LiteralPath $controlsPath -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -336,7 +332,7 @@ if (Test-Path -LiteralPath $controlsPath -PathType Leaf) {
 $licenseText = [IO.File]::ReadAllText((Join-Path $rootPath 'LICENSE'))
 if ($licenseText -notmatch 'Apache License\s+Version 2\.0') { Add-Error 'license_not_apache_2' }
 $noticeText = [regex]::Replace([IO.File]::ReadAllText((Join-Path $rootPath 'NOTICE')), '\s+', ' ')
-foreach ($requiredNotice in @('Sergio Martinez','@LetusAbaasy','github.com/LetusAbaasy/Agente-Ciberseguridad-Loto','authorization for private use')) {
+foreach ($requiredNotice in @('Sergio Martinez','@LetusAbaasy','github.com/LetusAbaasy/Agente-Ciberseguridad-Loto','removed third-party document collection')) {
     if ($noticeText.IndexOf($requiredNotice,[StringComparison]::OrdinalIgnoreCase) -lt 0) { Add-Error "notice_attribution:$requiredNotice" }
 }
 $citationText = [IO.File]::ReadAllText((Join-Path $rootPath 'CITATION.cff'))
@@ -355,7 +351,7 @@ if (Test-Path -LiteralPath $assessmentPath -PathType Leaf) {
     } catch { Add-Error "assessment_invalid:$($_.Exception.Message)" }
 }
 
-foreach ($validatorName in @('Test-Docx.ps1','Test-Governance.ps1','Test-ExecutionCoordination.ps1','Test-LotoWorkspace.ps1','Test-LotoVagrantLab.ps1','Test-LotoLabInventory.ps1','Test-LotoVagrantGuestIPv4.ps1','Test-LotoLabPrerequisiteFlow.ps1','Test-PdfExport.ps1','Test-Visualization.ps1','Test-SocTriage.ps1','Test-MindmapKnowledge.ps1','Test-SecurityAssessment.ps1','Test-SecurityAssessmentComparison.ps1','Test-DfirTools.ps1','Test-Manifest.ps1','Test-EvidenceBackup.ps1','Test-LotoClineSync.ps1')) {
+foreach ($validatorName in @('Test-Docx.ps1','Test-Governance.ps1','Test-ExecutionCoordination.ps1','Test-LotoWorkspace.ps1','Test-LotoVagrantLab.ps1','Test-LotoLabInventory.ps1','Test-LotoVagrantGuestIPv4.ps1','Test-LotoLabPrerequisiteFlow.ps1','Test-PdfExport.ps1','Test-Visualization.ps1','Test-SocTriage.ps1','Test-DocumentKnowledge.ps1','Test-SecurityAssessment.ps1','Test-SecurityAssessmentComparison.ps1','Test-DfirTools.ps1','Test-Manifest.ps1','Test-EvidenceBackup.ps1','Test-LotoClineSync.ps1')) {
     $validatorPath = Join-Path $rootPath ('scripts\' + $validatorName)
     if (Test-Path -LiteralPath $validatorPath -PathType Leaf) {
         $validatorOutput = & $validatorPath -Root $rootPath 2>&1

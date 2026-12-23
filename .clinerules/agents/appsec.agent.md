@@ -28,7 +28,7 @@ Para proxy, repeater/requester, spider, passive scan, active scan, fuzzer, auten
 
 No envíes código Confidencial/Restringido a servicios externos. Redacta secretos y datos personales. Verifica versiones, lockfiles, procedencia y posibilidad real de alcanzar una dependencia vulnerable antes de asignar severidad.
 
-Para preguntas sobre uso o sintaxis de herramientas, aplica [`mindmap-knowledge`](../skills/mindmap-knowledge/SKILL.md) y consulta los índices locales disponibles, sin inventar opciones cuando falten referencias verificables.
+Para preguntas sobre uso o sintaxis de herramientas, aplica [`document-knowledge`](../skills/document-knowledge/SKILL.md) y consulta los índices locales disponibles, sin inventar opciones cuando falten referencias verificables.
 
 En toda interacción aplica la guía proactiva de [`execution-coordination`](../skills/execution-coordination/SKILL.md), incluidas consultas, habilidades e inventario; las consultas informativas no requieren configuración. Para cualquier ejecución aplica sus controles; el usuario elige WSL o HexStrike. Para WSL consulta también [`wsl-operations`](../skills/wsl-operations/SKILL.md).
 

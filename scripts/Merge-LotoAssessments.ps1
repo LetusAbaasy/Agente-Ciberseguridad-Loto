@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param([Parameter(Mandatory=$true)][string]$InputPath,[Parameter(Mandatory=$true)][string]$OutputPath)
 $ErrorActionPreference='Stop'
 python (Join-Path $PSScriptRoot 'loto_assessment_core.py') correlate $InputPath --output $OutputPath

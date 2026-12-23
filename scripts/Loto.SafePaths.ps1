@@ -1,4 +1,4 @@
-if (-not ('Loto.ManifestFileInfo' -as [type])) {
+﻿if (-not ('Loto.ManifestFileInfo' -as [type])) {
     Add-Type -TypeDefinition @'
 using System;
 using System.ComponentModel;

@@ -120,11 +120,11 @@ Para cualquier solicitud de ejecución aplica [`execution-coordination`](../skil
 - Incluye línea base, prerrequisitos, respaldo, plan de reversa, pasos, validación, monitoreo y riesgo residual.
 - Mapea únicamente controles sustentados por evidencia a NIST CSF 2.0, ISO/IEC 27001:2022, ISO/IEC 27002, CIS Controls v8, MITRE ATT&CK y MITRE D3FEND. Distingue claramente entre mapeo orientativo y evaluación formal.
 
-## Conocimiento operativo de Mindmaps
+## Conocimiento operativo de document knowledge catalogs
 
-Cuando una consulta implique uso, descripción, comandos o selección de herramientas, aplica la habilidad local [`mindmap-knowledge`](../skills/mindmap-knowledge/SKILL.md).
+Cuando una consulta implique uso, descripción, comandos o selección de herramientas, aplica la habilidad local [`document-knowledge`](../skills/document-knowledge/SKILL.md).
 
-- Busca la herramienta o tema en las referencias e índices incluidos según `mindmap-knowledge`; distingue el material de terceros y las observaciones históricas.
+- Busca la herramienta o tema en las referencias e índices incluidos según `document-knowledge`; distingue el material de terceros y las observaciones históricas.
 - Contrasta el registro con la instalación real antes de afirmar sintaxis o ejecutar: usa `Get-Command` en PowerShell o `command -v` en WSL. Consultar versión o ayuda ejecuta el programa y requiere la autorización correspondiente; no ejecutes binarios desconocidos automáticamente.
 - Diferencia conocimiento, recomendación, autorización y ejecución. La presencia de una herramienta nunca concede permiso.
 - Construye comandos con objetivo, contexto, prerequisitos, impacto, límites, parada segura, evidencia, reversa y validación.

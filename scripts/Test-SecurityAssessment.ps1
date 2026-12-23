@@ -306,7 +306,7 @@ Exposición de servicio,example.test,high,Hallazgo sintético de prueba,Aplicar 
 
     $existingAssessment = [IO.File]::ReadAllText((Join-Path $rootPath 'assessment.json'), [Text.Encoding]::UTF8)
     $assessmentResult = Invoke-Case -Name 'assessment' -Format 'assessment' -Content $existingAssessment -Extension 'json'
-    if (@($assessmentResult.assessment.findings).Count -ne 7 -or -not (Select-String -LiteralPath $assessmentResult.result.markdown -Pattern 'SSVC|CVSS|ATT&CK|SLA' -Quiet)) { throw 'full_assessment_report' }
+    if (@($assessmentResult.assessment.findings).Count -ne 6 -or -not (Select-String -LiteralPath $assessmentResult.result.markdown -Pattern 'SSVC|CVSS|ATT&CK|SLA' -Quiet)) { throw 'full_assessment_report' }
 
     [ordered]@{
         status = 'validated'

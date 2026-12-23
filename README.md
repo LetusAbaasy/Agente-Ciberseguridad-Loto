@@ -15,7 +15,6 @@ Agente Ciberseguridad Loto is a self-contained package for AppSec, SOC, DFIR, ne
 
 The project prioritizes local analysis and traceable evidence. Its instructions do not establish authorization, replace responsible human decision-makers, or launch scans by themselves.
 
-**Publication notice:** this copy includes third-party Mindmaps authorized for private use and historical Kali observations. Public distribution and redistribution rights for the Mindmaps have not been confirmed. Credits do not replace permission. Review rights, data, and permissions before distributing this copy. Apache-2.0 does not cover third-party material. See [the publication guidance](docs/PUBLICATION.md) and [third-party notices](docs/THIRD-PARTY-NOTICES.md).
 
 ## Quick start
 
@@ -138,7 +137,7 @@ For analyst collaboration, the [collaboration specification](docs/COLLABORATION.
 - **WSL bridge:** prepares and runs approved structured requests, captures output and hashes, and preserves errors. It includes a preparatory Nmap TCP-connect adapter; the bridge was tested with a synthetic utility without network access, not with scans. It does not isolate processes or validate scope by itself. HexStrike continues to use the host's MCP tools. See [validation](docs/VALIDATION.md#structured-wsl-bridge).
 - **Codebase Memory MCP:** documents VS Code configuration, local indexing, passive validation, graph queries, and limitations in the [Codebase Memory skill](.github/skills/codebase-memory-operations/SKILL.md).
 - **Verifiable package:** assessment JSON, Markdown report, PDF, and SHA-256 manifest, subject to human review.
-- **Operational knowledge:** local search of privately authorized Mindmaps, vulnerability intelligence, and ATT&CK/STIX analysis with documented limitations.
+- **Operational knowledge:** local search of verified user-supplied JSON/OCR references, vulnerability intelligence, and ATT&CK/STIX analysis with documented limitations.
 - **SOC and DFIR:** triage, static indicator extraction, evidence preservation, and traceable procedures.
 - **Cloud, Active Directory, and compliance:** local guides for cloud and IaC configuration, AD exports, and control assessments; they do not prove deployed state or certify compliance.
 - **Local visualization:** Mermaid and SVG charts for diagrams, trends, heatmaps, and funnels.
@@ -257,7 +256,7 @@ The Copilot privacy hook attempts to inspect only `web_fetch` URLs when the host
 | [`.clinerules/agents/`](.clinerules/agents/) | Generated Cline agent mirror |
 | [`.clinerules/skills/`](.clinerules/skills/) | Generated Cline skills mirror |
 | [`governance/`](governance/) | Governance and active-test requests |
-| [`docs/INSTALL.md`](docs/INSTALL.md) | Installation, local Mindmaps, and rollback |
+| [`docs/INSTALL.md`](docs/INSTALL.md) | Installation, local JSON/OCR references, and rollback |
 | [`docs/VALIDATION.md`](docs/VALIDATION.md) | Validators, assessments, and result imports |
 | [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md) | Technical limits and pending human decisions |
 | [`docs/PLANTILLAS.md`](docs/PLANTILLAS.md) | Word template index and usage criteria |
@@ -267,9 +266,9 @@ The Copilot privacy hook attempts to inspect only `web_fetch` URLs when the host
 | [`assessment.json`](assessment.json) | Example assessment 1.1 |
 | [`MANIFEST.sha256.json`](MANIFEST.sha256.json) | Package hashes, excluding the manifest itself |
 
-This copy includes Mindmaps authorized for private use, indexes, and historical Kali references. OCR must be checked against the original and syntax against the actual installation. See [publication guidance](docs/PUBLICATION.md).
+This copy retains local JSON/OCR references and historical Kali observations. OCR must be checked against the source document and syntax against the actual installation. See [publication guidance](docs/PUBLICATION.md).
 
-For tool questions, the Mindmap skill can consult a second private index of locally verified reference cards. A card or inventoried package does not guarantee the current version or provide a complete manual; verify syntax against the actual environment. See [installation](docs/INSTALL.md).
+For tool questions, the document knowledge skill can consult a second private index of locally verified reference cards. A card or inventoried package does not guarantee the current version or provide a complete manual; verify syntax against the actual environment. See [installation](docs/INSTALL.md).
 
 Optionally, `scripts/Export-WslToolReferences.ps1` inventories tool names and manual references in a WSL Debian/Kali distribution; it requires Python 3, `man`, and `dpkg-query` inside that distribution. It does not run tools or copy manuals. Optional WSL dependencies are not required by package validators.
 
@@ -281,5 +280,4 @@ Review [CONTRIBUTING.md](CONTRIBUTING.md), run the validations above, and update
 
 - **Author:** Sergio Martinez — [@LetusAbaasy](https://github.com/LetusAbaasy).
 - **Repository:** [Agente-Ciberseguridad-Loto](https://github.com/LetusAbaasy/Agente-Ciberseguridad-Loto).
-- **Mindmaps:** [Mindmap](https://github.com/Ignitetechnologies/Mindmap), by [Hacking Articles](https://www.hackingarticles.in/) — Raj Chandel's Blog.
 - **License:** [Apache-2.0](LICENSE) for original material. See [NOTICE](NOTICE), [CITATION.cff](CITATION.cff), and [third-party notices](docs/THIRD-PARTY-NOTICES.md).

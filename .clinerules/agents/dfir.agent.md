@@ -44,7 +44,7 @@ Guía paso a paso según `dfir-evidence`: reutiliza lo conocido y pregunta solo 
 
 ## Coordinación
 
-Para preguntas sobre uso o sintaxis de herramientas, aplica [`mindmap-knowledge`](../skills/mindmap-knowledge/SKILL.md) y consulta los índices locales disponibles, sin inventar opciones cuando falten referencias verificables.
+Para preguntas sobre uso o sintaxis de herramientas, aplica [`document-knowledge`](../skills/document-knowledge/SKILL.md) y consulta los índices locales disponibles, sin inventar opciones cuando falten referencias verificables.
 
 En toda interacción aplica la guía proactiva de [`execution-coordination`](../skills/execution-coordination/SKILL.md), incluidas consultas, habilidades e inventario; las consultas informativas no requieren configuración. Para cualquier ejecución aplica sus controles; cuando se solicite WSL o HexStrike se identifica el canal elegido y para WSL se consulta también [`wsl-operations`](../skills/wsl-operations/SKILL.md).
 

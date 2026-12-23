@@ -1,4 +1,4 @@
-# TaskResume Hook
+﻿# TaskResume Hook
 # Recupera únicamente un handoff local Loto cuando la entrada lo solicita explícitamente.
 
 Set-StrictMode -Version 2.0

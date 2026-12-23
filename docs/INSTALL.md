@@ -54,29 +54,29 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Install-AgenteCi
 
 On Windows, use the installer to keep references and the package copy together. Copying only `.github/agents` or `.github/skills` is not a complete installation. Then open or reload the workspace and confirm that all ten profiles appear. An automatic installation procedure has not been validated for other environments.
 
-## Local Mindmap compendium lookup
+## Local document knowledge compendium lookup
 
 The skill includes the collection authorized for this private project, its index, and Kali cards and snapshots. The installer copies this data into skills and `.github/loto`; review destination space, permissions, and rights. Do not publish or redistribute the content without additional authorization. The agent's `governance`, `docs`, and `scripts` paths resolve from `.github/loto`, not from the terminal working directory.
 
 Consult the included portable indexes:
 
 ```powershell
-$skill = ".github\skills\mindmap-knowledge"
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$skill\scripts\Search-Mindmap.ps1" -Query "how to use httpx" -IndexPath "$skill\knowledge\tool-references\guides-index.json"
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$skill\scripts\Search-Mindmap.ps1" -Query "how to use nmap" -IndexPath "$skill\knowledge\tool-references\wsl-v2-index.json"
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$skill\scripts\Search-Mindmap.ps1" -Query "nmap" -IndexPath "$skill\knowledge\mindmaps-index.json"
+$skill = ".github\skills\document-knowledge"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$skill\scripts\Search-DocumentIndex.ps1" -Query "how to use httpx" -IndexPath "$skill\knowledge\tool-references\guides-index.json"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$skill\scripts\Search-DocumentIndex.ps1" -Query "how to use nmap" -IndexPath "$skill\knowledge\tool-references\wsl-v2-index.json"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$skill\scripts\Search-DocumentIndex.ps1" -Query "nmap" -IndexPath "$skill\knowledge\tool-references\wsl-v2-index.json"
 ```
 
-The Mindmap index was migrated from a version without hashes. The baseline checks later changes but does not prove that historical OCR extraction matches the current source; open the original file and confirm its content. `wsl-v1-index.json` is retained for historical comparison; WSL paths, versions, and hashes do not guarantee current state.
+Historical JSON/OCR indexes may lack source hashes. The baseline checks later changes but does not prove historical correspondence; open the source document and confirm its content. `wsl-v1-index.json` is retained for historical comparison; WSL paths, versions, and hashes do not guarantee current state.
 
 To regenerate the included card and snapshot indexes after editing:
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .github\skills\mindmap-knowledge\scripts\Update-ToolReferenceIndexes.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .github\skills\document-knowledge\scripts\Update-ToolReferenceIndexes.ps1
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Update-Manifest.ps1 -Mode Create -Classification Confidencial
 ```
 
-To regenerate the Mindmap index from the original files, keep a backup copy and add `-RebuildMindmaps`. Tesseract and Poppler must be available or specified with `-TesseractPath`, `-PdfInfoPath`, `-PdfToTextPath`, and `-PdfToPpmPath`. Review omitted files and regenerate the manifest afterward.
+To build a JSON/OCR index from user-supplied authorized documents, use `Build-DocumentIndex.ps1` with Tesseract and Poppler available or specified with `-TesseractPath`, `-PdfInfoPath`, `-PdfToTextPath`, and `-PdfToPpmPath`. Review omissions and regenerate the manifest afterward.
 
 The following commands create additional indexes for other authorized collections outside the project; they do not replace the included index automatically.
 
@@ -91,7 +91,7 @@ Executables must be in `PATH` or supplied with `-TesseractPath`, `-PdfInfoPath`,
 When installing the package or initializing the workspace, output includes `OcrDependencies` or `ocr_dependencies`: it checks the four executables and the `eng` model in the current Windows environment without installing or blocking project use if they are missing. To also check Spanish:
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .github\skills\mindmap-knowledge\scripts\Test-MindmapEnvironment.ps1 -DependenciesOnly -OcrLanguages eng+spa
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .github\skills\document-knowledge\scripts\Test-DocumentKnowledgeEnvironment.ps1 -DependenciesOnly -OcrLanguages eng+spa
 ```
 
 Diagnostics inspect executables available in `PATH` and Tesseract languages; they do not test OCR quality or guarantee that every program is needed for every file. Images require Tesseract; text PDFs require `pdfinfo` and `pdftotext`, while scanned PDFs also require `pdftoppm` and Tesseract. WSL and Windows have separate installations. After installing or changing environment variables, restart VS Code or open a new terminal. [Tesseract's official documentation](https://tesseract-ocr.github.io/tessdoc/Installation.html) explains models and links the UB Mannheim Windows installer.
@@ -99,20 +99,20 @@ Diagnostics inspect executables available in `PATH` and Tesseract languages; the
 Generate the index outside the repository and source folder:
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .github\skills\mindmap-knowledge\scripts\Build-MindmapIndex.ps1 -SourceRoot "$env:USERPROFILE\Downloads\Mindmap" -OutputPath "$env:LOCALAPPDATA\AgenteCiberseguridadLoto\mindmap\mindmap-content-index.json" -OcrLanguages eng
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .github\skills\document-knowledge\scripts\Build-DocumentIndex.ps1 -SourceRoot "$env:USERPROFILE\Downloads\document knowledge" -OutputPath "$env:LOCALAPPDATA\AgenteCiberseguridadLoto\document-catalog\document-catalog-content-index.json" -OcrLanguages eng
 ```
 
 Search terms of interest; results include path and page when available:
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .github\skills\mindmap-knowledge\scripts\Search-Mindmap.ps1 -Query "nmap service detection" -IndexPath "$env:LOCALAPPDATA\AgenteCiberseguridadLoto\mindmap\mindmap-content-index.json"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .github\skills\document-knowledge\scripts\Search-DocumentIndex.ps1 -Query "nmap service detection" -IndexPath "$env:LOCALAPPDATA\AgenteCiberseguridadLoto\document-catalog\document-catalog-content-index.json"
 ```
 
 Local verified-tool cards can be kept in a private folder separate from the compendium and queried with their own index:
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .github\skills\mindmap-knowledge\scripts\Build-MindmapIndex.ps1 -SourceRoot "$env:LOCALAPPDATA\AgenteCiberseguridadLoto\knowledge\kali-guides" -OutputPath "$env:LOCALAPPDATA\AgenteCiberseguridadLoto\knowledge\kali-guides-index.json"
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .github\skills\mindmap-knowledge\scripts\Search-Mindmap.ps1 -Query "how to use httpx" -IndexPath "$env:LOCALAPPDATA\AgenteCiberseguridadLoto\knowledge\kali-guides-index.json"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .github\skills\document-knowledge\scripts\Build-DocumentIndex.ps1 -SourceRoot "$env:LOCALAPPDATA\AgenteCiberseguridadLoto\knowledge\kali-guides" -OutputPath "$env:LOCALAPPDATA\AgenteCiberseguridadLoto\knowledge\kali-guides-index.json"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .github\skills\document-knowledge\scripts\Search-DocumentIndex.ps1 -Query "how to use httpx" -IndexPath "$env:LOCALAPPDATA\AgenteCiberseguridadLoto\knowledge\kali-guides-index.json"
 ```
 
 These external paths are optional and distinct from included cards. Search output presents the indexed hash and `source_integrity`; a modified or missing source must not be cited as current. A matching hash verifies only the local file, not the version of a remote tool installation. Dated cards must be compared with the real environment and kept private. Do not interpret every name in a Kali or Parrot tool list as installed.
@@ -121,7 +121,7 @@ To inventory tools requested in an active Debian/Kali WSL distribution, with Pyt
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Export-WslToolReferences.ps1 -Distribution kali-linux -OutputDirectory "$env:LOCALAPPDATA\AgenteCiberseguridadLoto\knowledge\kali-wsl-references-v2"
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .github\skills\mindmap-knowledge\scripts\Build-MindmapIndex.ps1 -SourceRoot "$env:LOCALAPPDATA\AgenteCiberseguridadLoto\knowledge\kali-wsl-references-v2" -OutputPath "$env:LOCALAPPDATA\AgenteCiberseguridadLoto\knowledge\kali-wsl-references-v2-index.json"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .github\skills\document-knowledge\scripts\Build-DocumentIndex.ps1 -SourceRoot "$env:LOCALAPPDATA\AgenteCiberseguridadLoto\knowledge\kali-wsl-references-v2" -OutputPath "$env:LOCALAPPDATA\AgenteCiberseguridadLoto\knowledge\kali-wsl-references-v2-index.json"
 ```
 
 The first command rejects an existing directory: use another name for a new snapshot and preserve or archive the previous one; provide the new path when searching. Collection uses package metadata, `man -w`, and hashes of available manuals and package documents; it does not execute tools or copy manuals. Cards are dated references, not complete tutorials. Consult sources available in WSL when responding and compare hashes; if no suitable source exists or the tool is not found under that name, say so. The index is specific to the consulted distribution and does not prove Parrot coverage.
@@ -129,8 +129,8 @@ The first command rejects an existing directory: use another name for a new snap
 After adding or modifying sources, update only affected entries (SHA-256 comparison). The previous index copy is preserved as a `.bak.YYYYMMDDTHHMMSSfffZ` backup:
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .github\skills\mindmap-knowledge\scripts\Update-MindmapIndex.ps1 -SourceRoot "$env:USERPROFILE\Downloads\Mindmap"
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .github\skills\mindmap-knowledge\scripts\Test-MindmapEnvironment.ps1 -SourceRoot "$env:USERPROFILE\Downloads\Mindmap"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .github\skills\document-knowledge\scripts\Update-DocumentIndex.ps1 -SourceRoot "$env:USERPROFILE\Downloads\document knowledge"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .github\skills\document-knowledge\scripts\Test-DocumentKnowledgeEnvironment.ps1 -SourceRoot "$env:USERPROFILE\Downloads\document knowledge"
 ```
 
 The first update of an old v1 index creates a hash baseline without reindexing documents or detecting historical changes. Missing sources remain inside the index and are reported; originals are not deleted. If a modified file exceeds limits or cannot be processed, update fails without replacing the previous index. Local diagnostics show dependencies, OCR languages, age, and discrepancies; they do not install or download tools.
@@ -139,12 +139,12 @@ Indexes contain derived text and are classified Confidential: the included copy 
 
 ## Controlled external lookup
 
-- The original operational controls are included and queried with `Search-Catalog.ps1`. The included derived Mindmap index is for the private project only.
-- For firsthand reading without text extraction, use the optional metadata inventory from a **legally authorized** Mindmap folder outside both the package and source folder:
+- The original operational controls are included and queried with `Search-Catalog.ps1`. The included derived document knowledge index is for the private project only.
+- For firsthand reading without text extraction, use the optional metadata inventory from a **legally authorized** document knowledge folder outside both the package and source folder:
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .github\skills\mindmap-knowledge\scripts\Update-MindmapInventory.ps1 -SourceRoot "$env:USERPROFILE\Downloads\Mindmap" -OutputPath "$env:LOCALAPPDATA\AgenteCiberseguridadLoto\mindmap\inventory.json"
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .github\skills\mindmap-knowledge\scripts\Search-Catalog.ps1 -Query "wireshark" -InventoryPath "$env:LOCALAPPDATA\AgenteCiberseguridadLoto\mindmap\inventory.json"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .github\skills\document-knowledge\scripts\Update-DocumentInventory.ps1 -SourceRoot "$env:USERPROFILE\Downloads\document knowledge" -OutputPath "$env:LOCALAPPDATA\AgenteCiberseguridadLoto\document-catalog\inventory.json"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .github\skills\document-knowledge\scripts\Search-Catalog.ps1 -Query "wireshark" -InventoryPath "$env:LOCALAPPDATA\AgenteCiberseguridadLoto\document-catalog\inventory.json"
 ```
 
 - The script records paths, sizes, and hashes; it does not copy or analyze images or PDFs. The consulted collection declares no redistribution license. Do not add this metadata to a public repository.

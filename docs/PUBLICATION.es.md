@@ -4,7 +4,7 @@
 
 **Clasificación actual del repositorio:** Confidencial; uso privado únicamente
 
-El árbol actual incluye observaciones Kali privadas y Mindmaps de terceros bajo el permiso declarado por el operador para uso privado. Esto no establece permiso para publicación pública. No publique este árbol ni su historial hasta revisar derechos, datos sensibles y exclusiones necesarias.
+El árbol actual puede incluir observaciones locales e índices JSON/OCR derivados. Estos datos deben clasificarse y revisarse antes de la publicación; no se distribuye material fuente de terceros sin licencia o permiso verificable.
 
 ## Titularidad y atribución
 
@@ -20,7 +20,7 @@ Antes de publicar una versión:
 
 1. Revise `LICENSE`, `NOTICE`, `CITATION.cff`, `docs/THIRD-PARTY-NOTICES.es.md` y [`docs/SECURITY-AUDIT-INTEGRATION.es.md`](SECURITY-AUDIT-INTEGRATION.es.md).
 2. Confirme que cada archivo distribuido es original, tiene licencia para redistribución o queda excluido. El reconocimiento por sí solo no concede permiso.
-3. Revise el historial completo de Git, tags y versiones anteriores en busca de metadatos derivados de Mindmap eliminados, secretos, información personal, objetivos internos, rutas privadas y evidencia de clientes. Eliminar un archivo del árbol actual no lo elimina del historial publicado. No reescriba el historial sin respaldo y aprobación explícita del propietario.
+3. Revise el historial completo de Git, tags y versiones anteriores en busca de metadatos derivados de document knowledge eliminados, secretos, información personal, objetivos internos, rutas privadas y evidencia de clientes. Eliminar un archivo del árbol actual no lo elimina del historial publicado. No reescriba el historial sin respaldo y aprobación explícita del propietario.
 4. Revise los archivos actuales en busca de credenciales, información personal, objetivos internos, rutas privadas, evidencia de clientes y metadatos en archivos binarios.
 5. Ejecute `scripts/Test-Package.ps1`, `scripts/Test-Assessment.ps1` y las comprobaciones de `.github/workflows/validate.yml`.
 6. Regenerar y verificar el manifiesto SHA-256 con clasificación `Pública`.

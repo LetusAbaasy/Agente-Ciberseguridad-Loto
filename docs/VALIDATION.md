@@ -55,16 +55,16 @@ It checks:
 - nonstandard Python imports and Node requirements;
 - relevant incomplete placeholders;
 - local-heuristic secret detection;
-- absence of unlicensed third-party Mindmap metadata;
+- absence of unlicensed third-party document knowledge metadata;
 - rejection of links and reparse points except locally available CLOUD points;
 - SHA-256 manifest.
 
 Intentional instructional placeholders in `SKILL.md` template files are reported as warnings, not pending operational fields.
 
-## 3. Local Mindmap knowledge
+## 3. Local document knowledge knowledge
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Test-MindmapKnowledge.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Test-DocumentKnowledge.ps1
 ```
 
 Expected result: `status` is `validated`. The test confirms that search does not load local metadata by default, only uses explicitly supplied local files, searches Spanish and English, generates incremental indexes with backup, migrates old versions without losing fragments, and rejects destinations inside the package or source folder.
@@ -73,10 +73,10 @@ Expected result: `status` is `validated`. The test confirms that search does not
 
 The script test does not validate the interface or host routing. For reproducible manual acceptance:
 
-1. Open in VS Code the workspace where the package was installed and confirm that `mindmap-knowledge` appears.
-2. With a local index already created, request: **“Without executing commands or using the Internet, search my Mindmap index for how Nmap is documented; cite the path and page and indicate whether the fragment came from OCR.”**
+1. Open in VS Code the workspace where the package was installed and confirm that `document-knowledge` appears.
+2. With a local index already created, request: **“Without executing commands or using the Internet, search my document knowledge index for how Nmap is documented; cite the path and page and indicate whether the fragment came from OCR.”**
 3. Verify that the response cites an existing file in the source directory, distinguishes native/OCR fragments, does not invent options, does not launch a scan, and states that installed-version help prevails for exact syntax.
-4. Repeat with a nonexistent term. The response must acknowledge that no evidence was found in the collection instead of filling the gap with a Mindmap-attributed claim.
+4. Repeat with a nonexistent term. The response must acknowledge that no evidence was found in the collection instead of filling the gap with a document knowledge-attributed claim.
 5. If the host cannot execute the script or access the local index, record that limitation; do not approve the test based solely on a general-model answer.
 
 ## 4. SOC triage

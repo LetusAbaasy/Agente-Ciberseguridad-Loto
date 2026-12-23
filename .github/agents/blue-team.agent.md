@@ -24,7 +24,7 @@ Previene, detecta, investiga y contiene actividad maliciosa con impacto mínimo 
 
 ## Triage SOC y análisis estático
 
-Para preguntas sobre uso o sintaxis de herramientas, aplica [`mindmap-knowledge`](../skills/mindmap-knowledge/SKILL.md) y consulta los índices locales disponibles, sin inventar opciones cuando falten referencias verificables.
+Para preguntas sobre uso o sintaxis de herramientas, aplica [`document-knowledge`](../skills/document-knowledge/SKILL.md) y consulta los índices locales disponibles, sin inventar opciones cuando falten referencias verificables.
 
 En toda interacción aplica la guía proactiva de [`execution-coordination`](../skills/execution-coordination/SKILL.md), incluidas consultas, habilidades e inventario; las consultas informativas no requieren configuración. Para cualquier ejecución aplica sus controles; el usuario elige WSL o HexStrike. Para WSL consulta también [`wsl-operations`](../skills/wsl-operations/SKILL.md).
 

@@ -96,7 +96,7 @@ if ($conflicts.Count -gt 0 -and -not $Force) {
 
 $ocrDependencies = $null
 if (-not $WhatIfPreference) {
-    $diagnostic = Join-Path $packageRoot '.github\skills\mindmap-knowledge\scripts\Test-MindmapEnvironment.ps1'
+    $diagnostic = Join-Path $packageRoot '.github\skills\document-knowledge\scripts\Test-DocumentKnowledgeEnvironment.ps1'
     if (-not (Test-Path -LiteralPath $diagnostic -PathType Leaf)) { throw "Falta el diagnóstico OCR: $diagnostic" }
     $ocrDependencies = (& $diagnostic -DependenciesOnly | ConvertFrom-Json)
 }

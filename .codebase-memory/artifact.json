@@ -1,11 +1,11 @@
 {
     "schema_version": 2,
-    "commit": "4b392ee8bc948bd1318e42a4a14aff2bc78d2246",
-    "indexed_at": "2026-12-08T04:05:34Z",
+    "commit": "4f7c6fe6fc4598887612fbbbd7c38c0a0f313f90",
+    "indexed_at": "2026-12-12T05:14:06Z",
     "project": "Agente-Ciberseguridad-Loto",
-    "nodes": 6082,
-    "edges": 9070,
-    "original_size": 32636928,
-    "compressed_size": 2339745,
+    "nodes": 6230,
+    "edges": 9636,
+    "original_size": 33292288,
+    "compressed_size": 2429574,
     "compression_level": 9
 }

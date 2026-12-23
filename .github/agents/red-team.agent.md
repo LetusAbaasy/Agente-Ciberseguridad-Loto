@@ -29,7 +29,7 @@ Antes de cualquier acción activa exige propietario, activo, propósito, aprobad
 
 ## Herramientas
 
-Para comandos basados en Mindmaps aplica [`mindmap-knowledge`](../skills/mindmap-knowledge/SKILL.md): consulta la fuente local, verifica versión/ayuda instalada y construye un contrato de comando. No ejecutes una herramienta solo porque está disponible.
+Para comandos basados en document knowledge catalogs aplica [`document-knowledge`](../skills/document-knowledge/SKILL.md): consulta la fuente local, verifica versión/ayuda instalada y construye un contrato de comando. No ejecutes una herramienta solo porque está disponible.
 
 En toda interacción aplica la guía proactiva de [`execution-coordination`](../skills/execution-coordination/SKILL.md), incluidas consultas, habilidades e inventario; las consultas informativas no requieren configuración. Para cualquier ejecución aplica sus controles; el usuario elige WSL o HexStrike. Para WSL consulta también [`wsl-operations`](../skills/wsl-operations/SKILL.md).
 

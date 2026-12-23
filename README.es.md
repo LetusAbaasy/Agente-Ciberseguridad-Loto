@@ -15,7 +15,7 @@ Agente Ciberseguridad Loto es un paquete autocontenido para apoyar tareas de App
 
 El proyecto prioriza el análisis local y la evidencia trazable. Sus instrucciones no acreditan autorización, no sustituyen a los responsables humanos y no ejecutan escaneos por sí solas.
 
-**Proyecto público:** esta copia contiene Mindmaps de terceros autorizados para uso privado y observaciones históricas del Kali del operador. Los derechos de publicación y redistribución de los Mindmaps están pendientes de confirmación; los créditos no sustituyen esa autorización. Revise derechos, datos y permisos antes de distribuir esta copia. Apache-2.0 no cubre el material de terceros.
+**Proyecto público:** esta copia conserva únicamente material original del proyecto y referencias locales con procedencia revisable. Los índices JSON/OCR pueden contener datos derivados o históricos; revise su clasificación y licencia antes de distribuirlos. Apache-2.0 no cubre material de terceros no incorporado al árbol.
 
 ## Inicio rápido
 
@@ -58,6 +58,23 @@ loto privacy explain
 ```
 
 `loto validate` aplica formalmente el esquema `assessment 1.1` y devuelve errores estructurados. `loto seal` genera un manifiesto de integridad local y `loto verify` detecta cambios; el manifiesto no cifra ni sustituye un respaldo. `loto provenance <archivo>` registra origen, licencia, versión, tamaño y SHA-256, pero deja la redistribución pendiente de revisión humana. `loto import` y `loto quick` aceptan JSON/SARIF, CSV, Nmap XML y formatos JSON de herramientas como Nuclei, Burp, ZAP, Wazuh, BloodHound, Gitleaks, Checkov y Trivy; redactan secretos conocidos y no realizan conexiones de red. `loto library update` no se ejecuta automáticamente: requiere fuente, destino y aprobación explícitos.
+
+### Flujo sin fricción para las Entregas 0–5
+
+Cada comando es local por defecto, no sobrescribe salidas y devuelve JSON con el siguiente paso sugerido. Para iniciar un caso reproducible y continuar sin memorizar rutas:
+
+```powershell
+loto doctor
+loto case init .\caso-001 --case-id CASO-001 --profile fast-triage
+loto case inspect .\caso-001
+loto validate .\caso-001\assessment.json
+loto case verify .\caso-001
+loto parsers list
+loto mcp list
+loto mcp request virustotal --indicator CVE-2026-1234 --audit-output .\caso-001\audit\external.jsonl
+```
+
+`loto case init` crea automáticamente la estructura y el manifiesto inicial. `loto case verify` detecta cambios; `loto parsers list` muestra formatos, límites y garantías de no red/no ejecución; `loto mcp request` solo prepara o bloquea una solicitud. La aprobación, la clasificación, la minimización, el destino visible, el canal seguro y la revisión humana siguen siendo obligatorios. El hook del host no ofrece interceptación global.
 
 ### Usar agentes con Copilot o Cline
 
@@ -140,7 +157,7 @@ Para trabajo entre analistas, [la especificación de colaboración](docs/COLLABO
 - **Puente WSL:** prepara y ejecuta solicitudes estructuradas aprobadas, captura salidas y hashes y conserva los errores. Incluye un adaptador preparatorio Nmap TCP connect; el puente se probó con una utilidad sintética sin red, no con escaneos. No aísla procesos ni valida por sí mismo el alcance. HexStrike sigue usando las herramientas MCP del host. Consulte [la validación](docs/VALIDATION.es.md#puente-wsl-estructurado).
 - **Codebase Memory MCP:** documenta la configuración en VS Code, la indexación local, la validación pasiva, las consultas del grafo y sus limitaciones en [la habilidad de Codebase Memory](.github/skills/codebase-memory-operations/SKILL.md).
 - **Paquete verificable:** assessment JSON, informe Markdown, PDF y manifiesto SHA-256, sujeto a revisión humana.
-- **Conocimiento operativo:** búsqueda local de Mindmaps autorizados, inteligencia de vulnerabilidades y análisis de ATT&CK/STIX con limitaciones documentadas.
+- **Conocimiento operativo:** búsqueda local de referencias JSON/OCR proporcionadas y verificadas, inteligencia de vulnerabilidades y análisis de ATT&CK/STIX con limitaciones documentadas.
 - **SOC y DFIR:** triage, extracción estática de indicadores, preservación de evidencia y procedimientos trazables.
 - **Cloud, Active Directory y cumplimiento:** guías locales para configuración cloud e IaC, exportaciones AD y evaluación de controles; no prueban estado desplegado ni certifican conformidad.
 - **Visualización local:** Mermaid y gráficos SVG para diagramas, tendencias, mapas de calor y embudos.
@@ -242,7 +259,7 @@ El hook de privacidad de Copilot intenta filtrar solo `web_fetch` cuando el host
 | [.clinerules/agents/](.clinerules/agents/) | Espejo generado de agentes para Cline |
 | [.clinerules/skills/](.clinerules/skills/) | Espejo generado de habilidades para Cline |
 | [governance/](governance/) | Reglas de gobierno y solicitudes de pruebas activas |
-| [docs/INSTALL.md](docs/INSTALL.es.md) | Instalación, Mindmaps locales y reversa |
+| [docs/INSTALL.md](docs/INSTALL.es.md) | Instalación, referencias JSON/OCR locales y reversa |
 | [docs/VALIDATION.md](docs/VALIDATION.es.md) | Validadores, assessment e importación de resultados |
 | [docs/LIMITATIONS.md](docs/LIMITATIONS.es.md) | Límites técnicos y decisiones humanas pendientes |
 | [docs/PLANTILLAS.md](docs/PLANTILLAS.es.md) | Índice de plantillas Word y criterios de uso |
@@ -252,9 +269,9 @@ El hook de privacidad de Copilot intenta filtrar solo `web_fetch` cuando el host
 | [assessment.json](assessment.json) | Assessment 1.1 de ejemplo |
 | [MANIFEST.sha256.json](MANIFEST.sha256.json) | Hashes del paquete, excluyendo el propio manifiesto |
 
-Esta copia incluye Mindmaps autorizados para uso privado, índices y referencias históricas de Kali. El OCR debe contrastarse con el original y la sintaxis con la instalación real. Consulte [docs/PUBLICATION.md](docs/PUBLICATION.es.md).
+Esta copia conserva referencias JSON/OCR locales y observaciones históricas de Kali. El OCR debe contrastarse con el documento de origen y la sintaxis con la instalación real. Consulte [docs/PUBLICATION.md](docs/PUBLICATION.es.md).
 
-Para preguntas sobre herramientas, la habilidad Mindmap puede consultar un segundo índice privado de fichas locales verificadas. La existencia de una ficha o paquete inventariado no garantiza la versión actual ni constituye un manual completo; la sintaxis debe contrastarse con el entorno real. Consulte [docs/INSTALL.md](docs/INSTALL.es.md).
+Para preguntas sobre herramientas, la habilidad document knowledge puede consultar un segundo índice privado de fichas locales verificadas. La existencia de una ficha o paquete inventariado no garantiza la versión actual ni constituye un manual completo; la sintaxis debe contrastarse con el entorno real. Consulte [docs/INSTALL.md](docs/INSTALL.es.md).
 
 De forma opcional, `scripts/Export-WslToolReferences.ps1` inventaría nombres de herramientas y referencias a manuales en una distribución WSL Debian/Kali; requiere Python 3, `man` y `dpkg-query` dentro de esa distribución. No ejecuta las herramientas ni copia manuales. Las dependencias opcionales de WSL no son necesarias para los validadores del paquete.
 
@@ -266,5 +283,4 @@ Revise [CONTRIBUTING.md](CONTRIBUTING.md), ejecute las validaciones anteriores y
 
 - **Autoría:** Sergio Martinez — [@LetusAbaasy](https://github.com/LetusAbaasy).
 - **Repositorio:** [Agente-Ciberseguridad-Loto](https://github.com/LetusAbaasy/Agente-Ciberseguridad-Loto).
-- **Mindmaps:** [Mindmap](https://github.com/Ignitetechnologies/Mindmap), de [Hacking Articles](https://www.hackingarticles.in/) — Raj Chandel's Blog.
 - **Licencia:** [Apache-2.0](LICENSE) para el material original. Consulte [NOTICE](NOTICE), [CITATION.cff](CITATION.cff) y los [avisos de terceros](docs/THIRD-PARTY-NOTICES.es.md).

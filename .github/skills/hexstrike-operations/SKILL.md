@@ -124,7 +124,7 @@ Si una llamada expira o no devuelve progreso, no presupongas que terminó ni la 
 - Añade pruebas negativas para parámetros inválidos, target fuera de alcance, falta de autorización y error de herramienta.
 - Separa planificación de ejecución; un plan generado por IA no inicia acciones ni amplía la autorización.
 - Registra repo, commit, versión, endpoint, esquema consultado y fecha. No afirmes compatibilidad con el runtime hasta validarla.
-- Consulta `defensive-validation` para evidencia, hashes y validación de entregables; usa `mindmap-knowledge` si necesitas comandos de herramientas del catálogo local.
+- Consulta `defensive-validation` para evidencia, hashes y validación de entregables; usa `document-knowledge` si necesitas comandos de herramientas del catálogo local.
 - Si el usuario elige WSL, consulta [`wsl-operations`](../wsl-operations/SKILL.md). No cambies de canal sin consultar ni para eludir una denegación.
 
 ## Limitaciones del conocimiento actual

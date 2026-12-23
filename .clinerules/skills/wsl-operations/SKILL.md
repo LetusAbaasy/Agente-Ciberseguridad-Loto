@@ -11,7 +11,7 @@ description: Ejecuta herramientas autorizadas en WSL cuando el usuario elige ese
 
 Aplica esta habilidad para consultas, diagnóstico o uso de herramientas en Windows Subsystem for Linux (WSL). El usuario elige WSL o HexStrike; si no indica canal, pregunta. WSL es un canal distinto: una IP compartida no demuestra identidad de instalación, origen autorizado ni equivalencia de capacidades.
 
-Consulta primero [`mindmap-knowledge`](../mindmap-knowledge/SKILL.md) para localizar referencias y [`hexstrike-operations`](../hexstrike-operations/SKILL.md) cuando el caso involucre HexStrike. Identifica la distribución, proveedor, ruta y versión reales antes de aplicar una sintaxis. Las instantáneas de Kali incluidas en el proyecto son históricas, no acreditan el estado actual ni el de Parrot.
+Consulta primero [`document-knowledge`](../document-knowledge/SKILL.md) para localizar referencias y [`hexstrike-operations`](../hexstrike-operations/SKILL.md) cuando el caso involucre HexStrike. Identifica la distribución, proveedor, ruta y versión reales antes de aplicar una sintaxis. Las instantáneas de Kali incluidas en el proyecto son históricas, no acreditan el estado actual ni el de Parrot.
 
 ## Selección del canal y fallos
 

@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param([Parameter(Mandatory=$true)][string]$InputPath,[Parameter(Mandatory=$true)][string]$OutputPath,[string[]]$Catalog=@())
 $ErrorActionPreference='Stop'
 $args=@((Join-Path $PSScriptRoot 'loto_assessment_core.py'),'validate-refs',$InputPath,'--output',$OutputPath)

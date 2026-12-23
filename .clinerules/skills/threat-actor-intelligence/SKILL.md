@@ -111,7 +111,7 @@ Incluye resumen ejecutivo, actor/alias, campaña y periodo, matriz de TTP, las d
 
 #### Terminal
 
-Primero muestra una tabla breve `Táctica | Técnica | Estado | Evidencia | Confianza`. Después imprime la secuencia `Paso 1` a `Paso 10` de cada técnica. Los comandos deben usar la habilidad `mindmap-knowledge`, declarar contrato operativo y quedar separados de la evidencia observada.
+Primero muestra una tabla breve `Táctica | Técnica | Estado | Evidencia | Confianza`. Después imprime la secuencia `Paso 1` a `Paso 10` de cada técnica. Los comandos deben usar la habilidad `document-knowledge`, declarar contrato operativo y quedar separados de la evidencia observada.
 
 #### JSON
 

@@ -65,16 +65,16 @@ Comprueba:
 - imports Python no estándar y requisitos Node;
 - marcadores incompletos relevantes;
 - secretos mediante heurística local;
-- ausencia de metadatos Mindmap de terceros sin licencia;
+- ausencia de metadatos document knowledge de terceros sin licencia;
 - rechazo de enlaces y puntos de reanálisis distintos de CLOUD disponible localmente;
 - manifiesto SHA-256.
 
 Los marcadores didácticos intencionales de plantillas en archivos `SKILL.md` se informan como advertencias, no como campos operativos pendientes.
 
-## 3. Conocimiento Mindmap local
+## 3. Conocimiento document knowledge local
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Test-MindmapKnowledge.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Test-DocumentKnowledge.ps1
 ```
 
 Resultado esperado: `status` igual a `validated`. La prueba confirma que la búsqueda no carga metadatos locales por defecto, que solo usa archivos locales pasados explícitamente, que el índice busca español e inglés, que los cambios generan un índice incremental con respaldo, que las versiones antiguas se migran sin perder fragmentos y que los destinos dentro del paquete o de la carpeta fuente se rechazan.
@@ -83,10 +83,10 @@ Resultado esperado: `status` igual a `validated`. La prueba confirma que la bús
 
 La prueba del script no valida la interfaz ni el enrutamiento real del host. Para una aceptación manual reproducible:
 
-1. Abra en VS Code el workspace donde instaló el paquete y confirme que aparece `mindmap-knowledge`.
-2. Con un índice local ya creado, pida: **“Sin ejecutar comandos ni usar Internet, busca en mi índice Mindmap cómo se documenta Nmap; cita la ruta y página y señala si el fragmento viene de OCR.”**
+1. Abra en VS Code el workspace donde instaló el paquete y confirme que aparece `document-knowledge`.
+2. Con un índice local ya creado, pida: **“Sin ejecutar comandos ni usar Internet, busca en mi índice document knowledge cómo se documenta Nmap; cita la ruta y página y señala si el fragmento viene de OCR.”**
 3. Compruebe que la respuesta cita un archivo existente del directorio fuente, distingue fragmento nativo/OCR, no inventa opciones, no lanza un escaneo y aclara que la ayuda de la versión instalada prevalece para la sintaxis exacta.
-4. Repita con un término que no exista. La respuesta debe reconocer que no encontró evidencia en la colección, sin rellenar la brecha con una afirmación atribuida al Mindmap.
+4. Repita con un término que no exista. La respuesta debe reconocer que no encontró evidencia en la colección, sin rellenar la brecha con una afirmación atribuida al document knowledge.
 5. Si el host no puede ejecutar el script o acceder al índice local, registre esa limitación; no dé por aprobada la prueba con una respuesta basada únicamente en conocimiento general del modelo.
 
 ## 4. Triage SOC

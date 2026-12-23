@@ -19,12 +19,12 @@
 - Los traspasos se guardan en la carpeta privada del caso y se marcan para purga tras la retención aplicable, 30 días de inactividad por defecto. La purga requiere confirmación y no elimina informes ni evidencia. El respaldo DPAPI existente protege solo la copia local, depende del mismo usuario/equipo y no protege el original ni sustituye un respaldo recuperable independiente.
 - Windows PowerShell 5.1 se usa para la instalación autocontenida y validación en Windows. Copiar solo agentes o habilidades deja fuera sus dependencias; no se ha validado un instalador para otros sistemas.
 - Las herramientas mencionadas por los perfiles —SIEM, EDR, firewalls, AXIOM, FTK, ZAP, Burp y otras— no se incluyen. Deben validarse localmente antes de afirmar sintaxis o capacidad.
-- La copia privada incluye Mindmaps de terceros e índice OCR porque el operador declaró autorización para copiarlos al proyecto privado. No se verificó licencia pública; antes de distribuir debe confirmarse el alcance de los derechos.
+- El proyecto puede conservar índices JSON/OCR derivados de documentos locales autorizados; su exactitud, procedencia y licencia deben revisarse antes de distribuirlos.
 - El inventario local registra rutas, tamaños y hashes; no contiene los comandos de las fuentes, no copia su contenido y no garantiza que estén completos o vigentes.
 - La sintaxis exacta debe confirmarse con la versión y ayuda instaladas. Ningún catálogo puede garantizar que “no se escape” un comando cuando las herramientas evolucionan.
 - La búsqueda local consulta fichas e instantáneas incluidas. El hash solo confirma si la ficha local coincide con el índice, no que la instalación remota conserve la misma versión. Los índices no garantizan cobertura de todos los comandos de Kali o Parrot.
-- El índice Mindmap se migró desde una versión sin hashes: la línea base actual no verifica que la extracción OCR histórica corresponda al original actual. Las nuevas extracciones registran el hash de la fuente y el método por fragmento; la procedencia histórica sigue siendo `unknown`. Compruebe siempre el archivo o página antes de citar.
-- Algunas imágenes Mindmap superan el límite preventivo de tamaño de Pillow: seis generan advertencias y tres exceden el límite de error predeterminado. Su tamaño no demuestra que sean maliciosas, pero la decodificación u OCR pueden consumir mucha memoria; no desactive límites sin evaluar recursos y riesgos.
+- El índice document knowledge se migró desde una versión sin hashes: la línea base actual no verifica que la extracción OCR histórica corresponda al original actual. Las nuevas extracciones registran el hash de la fuente y el método por fragmento; la procedencia histórica sigue siendo `unknown`. Compruebe siempre el archivo o página antes de citar.
+- Algunas imágenes document knowledge superan el límite preventivo de tamaño de Pillow: seis generan advertencias y tres exceden el límite de error predeterminado. Su tamaño no demuestra que sean maliciosas, pero la decodificación u OCR pueden consumir mucha memoria; no desactive límites sin evaluar recursos y riesgos.
 - El inventario WSL opcional registra referencias de herramientas, versiones y hashes de manuales disponibles, pero no copia los manuales ni consulta todas las variantes de nombres. Usa Python 3, `man` y `dpkg-query` de la distribución indicada; no prueba disponibilidad en otra distribución ni garantiza un tutorial para las herramientas sin manual local.
 - La inteligencia de vulnerabilidades no contiene feeds vigentes. Busca en orden fuentes locales, documentación empaquetada y fuentes Públicas externas; falla cerrado cuando el host no ofrece consulta web segura o las fuentes primarias no confirman el dato.
 - La actualización pública de KEV, EPSS y NVD requiere aprobación; su programación Windows es experimental y solo se ha probado mediante simulación. El enriquecimiento local no autentica al proveedor ni confirma afectación; la comprobación DNS no impide toda posible condición de carrera en la resolución.
@@ -55,7 +55,7 @@
 
 - Canvas experimental: requiere Node y un SDK no versionado en el origen.
 - Scripts Python originales: reemplazados por PowerShell 5.1 para evitar otro runtime.
-- Los repositorios de terceros y sus historiales Git no se incluyen; sí se incluyen imágenes y PDF Mindmap autorizados únicamente para este uso privado.
+- Los repositorios de terceros y sus historiales Git no se incluyen; sí se incluyen imágenes y PDF document knowledge autorizados únicamente para este uso privado.
 - Datos personales, secretos, evidencia, archivos generales de Descargas y contenido Restringido.
 - Feeds, catálogos remotos persistentes, colecciones ATT&CK, conectores, binarios y paquetes externos. La consulta puntual de fuentes Públicas depende de las herramientas web seguras del host.
 

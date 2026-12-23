@@ -176,7 +176,7 @@ flowchart TD
 ## Mapas mentales
 
 ```mermaid
-mindmap
+document-catalog
   root((Hallazgo))
     Evidencia
       Logs

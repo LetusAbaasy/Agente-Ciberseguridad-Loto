@@ -4,7 +4,7 @@
 
 **Current repository classification:** Confidencial; private use only
 
-The current tree includes private Kali observations and third-party Mindmaps
+The current tree may include private Kali observations and local JSON/OCR indexes
 under the operator's stated permission for private use. This does not establish
 permission for public release. Do not publish this tree or its history until
 rights, sensitive data, and any necessary exclusions have been reviewed.
@@ -36,7 +36,7 @@ Before publishing a release:
 2. Confirm every distributed file is original, licensed for redistribution,
    or excluded. Acknowledgment alone does not grant permission.
 3. Review the complete Git history, tags, and previous releases for deleted
-   Mindmap-derived metadata, secrets, personal information, internal targets,
+   document knowledge-derived metadata, secrets, personal information, internal targets,
    private paths, and customer evidence. Removing a file from the current tree
    does not remove it from published history. Do not rewrite history without
    a backup and explicit owner approval.

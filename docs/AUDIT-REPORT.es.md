@@ -7,7 +7,6 @@
 **Método:** inventario, comparación de hashes, revisión de referencias, minimización, sustitución de dependencias y validación offline.  
 **Consulta pública de esta actualización:** se verificó mediante herramientas seguras del host la organización `mitre-attack` y los repositorios `attack-stix-data` y `attack-data-model`; no se descargó ni incorporó la colección STIX.
 
-> Este informe registra auditorías anteriores. El proyecto privado actual incluye Mindmaps de terceros con autorización de copia privada declarada por el operador, índices y observaciones Kali. Las afirmaciones y recuentos siguientes describen el estado anterior, no una aprobación de publicación actual. Véanse [LIMITATIONS.md](LIMITATIONS.es.md) y [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.es.md).
 
 ## Estado actual del proyecto
 
@@ -17,9 +16,8 @@ La carga real en VS Code/Copilot, la integración completa del hook, la ejecuci�
 
 ## Actualización del proyecto privado
 
-- Se incorporaron 505 archivos Mindmap autorizados para copia privada, sin el historial Git de origen. Se contrastaron sus SHA-256 con los originales.
-- La habilidad `mindmap-knowledge` incluye un índice portable de la colección, 52 fichas y dos instantáneas de 159 referencias WSL cada una. Los índices se verifican contra sus fuentes locales.
-- La extracción OCR de Mindmaps conserva 3.753 fragmentos de 425 fuentes; tres archivos sin extensión se registraron como no compatibles. Se migró desde un índice antiguo sin hashes: la línea base comprueba cambios posteriores, pero no garantiza correspondencia histórica del OCR; es necesario revisar los originales.
+- Se incorporaron 505 archivos document knowledge autorizados para copia privada, sin el historial Git de origen. Se contrastaron sus SHA-256 con los originales.
+- La habilidad `document-knowledge` incluye un índice portable de la colección, 52 fichas y dos instantáneas de 159 referencias WSL cada una. Los índices se verifican contra sus fuentes locales.
 - La validación estructural local comprobó 104 PDF con pypdf y 317 imágenes con Pillow. Tres imágenes adicionales excedieron el límite de píxeles de Pillow; se verificaron sus bloques y CRC PNG sin decodificarlas. Otras seis generaron advertencias por tamaño. Estas pruebas no son una revisión visual ni una garantía de ausencia de contenido malicioso.
 - `wsl-operations` proporciona una alternativa cuando el MCP no expone una capacidad, sin permitir eludir denegaciones ni las puertas de governance. En esa revisión histórica, los siete agentes la referenciaban.
 - La instalación y la carga efectiva en un host Copilot, los derechos de distribución distintos del uso privado declarado y la vigencia de las observaciones WSL requieren revisión humana.
@@ -28,7 +26,7 @@ La carga real en VS Code/Copilot, la integración completa del hook, la ejecuci�
 
 El paquete fuente se prepara para distribución Pública bajo Apache-2.0. `NOTICE`, `CITATION.cff` y `docs/PUBLICATION.md` atribuyen el material original a Sergio Martinez (`@LetusAbaasy`) y enlazan el repositorio. Esa licencia solo cubre material original con derechos verificables; no convierte avisos o agradecimientos en permiso para redistribuir material ajeno.
 
-En esa revisión, la colección local Mindmap no mostró una licencia verificable y se excluyeron sus archivos y metadatos del paquete público previsto. La copia privada actual se rige por la autorización declarada y las limitaciones indicadas al inicio de este informe.
+En esa revisión, la colección local document knowledge no mostró una licencia verificable y se excluyeron sus archivos y metadatos del paquete público previsto. La copia privada actual se rige por la autorización declarada y las limitaciones indicadas al inicio de este informe.
 
 Los expedientes producidos con las plantillas deben clasificarse por su contenido y pueden ser Confidenciales o Restringidos. Que el repositorio fuente sea Público no reduce los controles sobre esos expedientes.
 
@@ -43,7 +41,7 @@ La auditoría inicial registró siete agentes y siete habilidades. El addendum d
 | ID | Severidad | Hecho | Tratamiento |
 |---|---:|---|---|
 | LOTO-001 | Media | El canvas original importa un SDK Node sin manifiesto reproducible ni versión fijada. | Excluido; no es necesario para los siete agentes. |
-| LOTO-002 | Media | El material Mindmap local no declaraba una licencia verificable. | En preparación para publicación se excluyeron los archivos y metadatos derivados; se conservaron controles operativos originales y una generación de inventario local opcional. |
+| LOTO-002 | Media | El material document knowledge local no declaraba una licencia verificable. | En preparación para publicación se excluyeron los archivos y metadatos derivados; se conservaron controles operativos originales y una generación de inventario local opcional. |
 | LOTO-003 | Media | Instalación y validación requerían Python; la exportación PDF requería navegador. | Reemplazados por scripts Windows PowerShell 5.1; se añadió exportación PDF local sin navegador, Office ni conversor externo. |
 | LOTO-004 | Media | La habilidad de vulnerabilidades requiere fuentes actuales, pero el modo exclusivamente local impedía validar datos ausentes del paquete. | Implementada resolución escalonada local → documentación empaquetada → fuente Pública externa; limita egress a identificadores Públicos mediante HTTPS y falla cerrado sin evidencia primaria. |
 | LOTO-005 | Baja | El assessment y documentación contenían rutas absolutas del equipo de origen. | Convertidos a identificadores `local:` y rutas relativas internas. |
@@ -62,7 +60,6 @@ La auditoría inicial registró siete agentes y siete habilidades. El addendum d
 
 - 7 definiciones bajo `.github/agents`.
 - 11 habilidades bajo `.github/skills`, incluidas tres habilidades SOC de triage, desofuscación estática y revisión especialista.
-- esquema de assessment, esquema ATT&CK y controles operativos originales. No se distribuyen catálogos ni inventarios Mindmap sin permiso verificable.
 - scripts PowerShell para instalación, generación OOXML, exportación PDF, visualizaciones SVG, validación de paquete/assessment/reglas/DOCX/governance/SOC, manifiesto y generación de inventario local.
 - README, INSTALL, VALIDATION, LIMITATIONS, AUDIT-REPORT, índice de plantillas, assessment y manifiesto.
 - El acta de autorización modernizada, un ejemplo OWASP ZAP sintético y 7 plantillas DOCX OOXML nuevas.
@@ -78,8 +75,8 @@ Validado con Windows PowerShell 5.1.26100.9818:
 
 - `Test-Package.ps1`: `validated`; 7 agentes, 11 habilidades, 74 archivos, 21 scripts PowerShell, 0 archivos Python/Node y 0 errores. Las advertencias restantes son marcadores didácticos documentados de `SKILL.md`.
 - `Test-Assessment.ps1`: `validated`, sin errores ni advertencias.
-- El paquete ejecutó y validó `Test-Governance.ps1`, `Test-MindmapKnowledge.ps1`, `Test-Docx.ps1`, `Test-PdfExport.ps1`, `Test-Visualization.ps1` y `Test-SocTriage.ps1`.
-- `Update-Manifest.ps1`: el SHA-256 se verificó para 73 archivos del árbol de trabajo; clasificación `Pública`, revisión humana requerida, sin rutas `.git` ni metadatos Mindmap derivados.
+- El paquete ejecutó y validó `Test-Governance.ps1`, `Test-DocumentKnowledge.ps1`, `Test-Docx.ps1`, `Test-PdfExport.ps1`, `Test-Visualization.ps1` y `Test-SocTriage.ps1`.
+- `Update-Manifest.ps1`: el SHA-256 se verificó para 73 archivos del árbol de trabajo; clasificación `Pública`, revisión humana requerida, sin rutas `.git` ni metadatos document knowledge derivados.
 - El parser de Windows PowerShell 5.1 aceptó los 21 scripts.
 - Se añadió un workflow de GitHub Actions para ejecutar la validación en Windows PowerShell; no se ha ejecutado remotamente desde este árbol local.
 - La revisión Cloudflare fue estática y fijada a un commit. GitHub reportó CodeQL exitoso para ese commit, pero no se ejecutaron los tests Node del proyecto externo.
@@ -94,7 +91,7 @@ La carga real en VS Code/Copilot, la revisión visual de los DOCX y la inspecci�
 - scripts Python: runtime adicional innecesario.
 - renderizado HTML/CSS y contenido remoto: se excluyen navegador, Office y conversores externos; el renderizador nativo incluido produce un PDF moderno desde Markdown, sin ejecutar HTML ni cargar recursos externos.
 - colección STIX ATT&CK persistente: se excluye para evitar datos obsoletos y mantener portabilidad; el operador puede suministrar un bundle oficial fechado y hasheado.
-- archivos y metadatos Mindmap: se excluyen por falta de una licencia verificable.
+- archivos y metadatos document knowledge: se excluyen por falta de una licencia verificable.
 - cualquier dato personal, secreto, evidencia, archivo general o contenido Restringido: fuera de alcance y no copiado.
 
 ## Validación histórica del paquete anterior
@@ -105,7 +102,6 @@ Los resultados que siguen documentan un estado previo y no representan la valida
 - exportación PDF: PDF 1.4 multipágina, encabezado corporativo, clasificación, jerarquía tipográfica, listas, citas, tablas, bloques de código, acentos, pie, `startxref` y SHA-256 validados sin dependencias externas;
 - visualización: barras, líneas, circular, mapa de calor y embudo SVG validados; XML seguro, clasificación, fuente, ausencia de recursos externos, hash y prueba negativa de matriz inconsistente;
 - assessment: validado sin errores;
-- catálogo e inventario Mindmap: se probaron localmente y se excluyeron del paquete público de aquel estado por falta de una licencia verificable;
 - instalador: 28 archivos copiados a destino temporal, incluidos los componentes PDF y la habilidad completa de visualización dentro de `.github`;
 - conflicto: segunda instalación sin `-Force` terminó con error y no cambió el recuento;
 - validador de paquete: 7 agentes, 7 habilidades, 0 archivos Python, 0 archivos Node y 0 errores;

@@ -43,7 +43,7 @@
         "intellectual_property"
       ],
       "compensating_controls": [],
-      "data_categories_rationale": "El paquete p?blico contiene propiedad intelectual original; no se identificaron otras categor?as de datos en este assessment.",
+      "data_categories_rationale": "El paquete público contiene propiedad intelectual original; no se identificaron otras categorías de datos en este assessment.",
       "compensating_controls_status": "not_determined",
       "compensating_controls_rationale": "No se inventarian controles operativos de la plataforma host en este assessment de paquete."
     }
@@ -141,13 +141,13 @@
           "status": "not_applicable",
           "ids": [],
           "source_refs": [],
-          "rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto."
+          "rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto."
         },
         "cwe": {
           "status": "not_applicable",
           "ids": [],
           "source_refs": [],
-          "rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto."
+          "rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto."
         },
         "cvss": {
           "status": "not_applicable",
@@ -157,7 +157,7 @@
           "severity": null,
           "source_ref": null,
           "assessed_at": null,
-          "rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto."
+          "rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto."
         },
         "epss": {
           "status": "not_applicable",
@@ -165,7 +165,7 @@
           "percentile": null,
           "as_of": null,
           "source_ref": null,
-          "rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto."
+          "rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto."
         },
         "kev": {
           "status": "not_applicable",
@@ -175,19 +175,19 @@
           "checked_at": null,
           "source_ref": null,
           "due_date_status": "not_applicable",
-          "rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto.",
-          "due_date_rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto."
+          "rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto.",
+          "due_date_rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto."
         },
         "owasp": {
           "status": "not_applicable",
           "mappings": [],
-          "rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto."
+          "rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto."
         },
         "capec": {
           "status": "not_applicable",
           "patterns": [],
           "source_refs": [],
-          "rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto."
+          "rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto."
         }
       },
       "asset_refs": [
@@ -211,7 +211,7 @@
           "rationale": "Este assessment revisa el paquete y no declara una vulnerabilidad de producto; el dato no debe inferirse."
         },
         "technical_analysis": {
-          "description": "Canvas con dependencia Node no autocontenida ? El canvas de referencia importa un SDK Node sin conjunto reproducible de dependencias. Los siete agentes no dependen del canvas.",
+          "description": "Canvas con dependencia Node no autocontenida — El canvas de referencia importa un SDK Node sin conjunto reproducible de dependencias. Los siete agentes no dependen del canvas.",
           "technical_impact": {
             "status": "not_determined",
             "value": null,
@@ -238,7 +238,7 @@
           "reproduction": {
             "status": "not_determined",
             "steps": [],
-            "environment": "Revisi?n est?tica local del paquete",
+            "environment": "Revisión estática local del paquete",
             "safety_limits": "No se ejecutaron pruebas activas ni contra terceros.",
             "approval_required": true
           }
@@ -271,11 +271,11 @@
         },
         "likelihood_scope": {
           "likelihood": "not_determined",
-          "basis": "No se estim? probabilidad de explotaci?n de producto.",
+          "basis": "No se estimó probabilidad de explotación de producto.",
           "affected_asset_refs": [
             "agente-ciberseguridad-loto"
           ],
-          "scope_statement": "El alcance de este finding es la revisi?n del paquete Agente Ciberseguridad Loto.",
+          "scope_statement": "El alcance de este finding es la revisión del paquete Agente Ciberseguridad Loto.",
           "false_positive_status": "not_determined",
           "alternative_explanations": [],
           "rationale": "Este assessment revisa el paquete y no declara una vulnerabilidad de producto; el dato no debe inferirse."
@@ -288,7 +288,7 @@
           "control_effect": "not_verified",
           "adjusted_severity": "not_determined",
           "residual_risk": "not_determined",
-          "methodology": "No se aplic? una metodolog?a de ajuste de riesgo residual por hallazgo.",
+          "methodology": "No se aplicó una metodología de ajuste de riesgo residual por hallazgo.",
           "rationale": "Este assessment revisa el paquete y no declara una vulnerabilidad de producto; el dato no debe inferirse.",
           "source_refs": [
             "SRC-AUDIT"
@@ -306,13 +306,13 @@
           "implementation_risk": "not_determined",
           "maintenance_window": "not_applicable",
           "retest_status": "not_defined",
-          "retest_criteria": "No definido en este assessment; debe establecerlo el responsable de remediaci?n.",
+          "retest_criteria": "No definido en este assessment; debe establecerlo el responsable de remediación.",
           "expected_result": "No determinado hasta que el responsable apruebe el criterio de retest.",
           "workaround_status": "not_applicable",
-          "workaround_rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto.",
-          "effort_rationale": "No determinado con la evidencia disponible; se requiere confirmaci?n del responsable del activo.",
-          "implementation_risk_rationale": "No determinado con la evidencia disponible; se requiere confirmaci?n del responsable del activo.",
-          "maintenance_window_rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto."
+          "workaround_rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto.",
+          "effort_rationale": "No determinado con la evidencia disponible; se requiere confirmación del responsable del activo.",
+          "implementation_risk_rationale": "No determinado con la evidencia disponible; se requiere confirmación del responsable del activo.",
+          "maintenance_window_rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto."
         },
         "governance": {
           "tracking_status": "not_determined",
@@ -326,271 +326,24 @@
             "status": "not_determined",
             "policy_ref": null,
             "target_date": null,
-            "rationale": "No se proporcion? una pol?tica SLA ni una fecha compromiso."
+            "rationale": "No se proporcionó una política SLA ni una fecha compromiso."
           },
           "ticket_refs": [],
           "compliance_mapping_status": "not_determined",
           "compliance_mappings": [],
-          "tracking_rationale": "No existe un ticket de remediaci?n ni un workflow asociado a este assessment de ejemplo.",
+          "tracking_rationale": "No existe un ticket de remediación ni un workflow asociado a este assessment de ejemplo.",
           "ticket_status": "not_applicable",
-          "ticket_rationale": "No se proporcion? integraci?n ITSM ni identificador de ticket.",
-          "compliance_mapping_rationale": "No se realiz? una evaluaci?n de cumplimiento normativa por hallazgo."
+          "ticket_rationale": "No se proporcionó integración ITSM ni identificador de ticket.",
+          "compliance_mapping_rationale": "No se realizó una evaluación de cumplimiento normativa por hallazgo."
         },
         "traceability": {
-          "detection_method": "Revisi?n est?tica local de archivos, documentaci?n y controles del paquete.",
+          "detection_method": "Revisión estática local de archivos, documentación y controles del paquete.",
           "tools": [],
           "methodology_refs": [
             "SRC-AUDIT"
           ],
           "tools_status": "not_determined",
-          "tools_rationale": "Se usaron validadores locales declarados en la fuente de auditor?a; las herramientas/versiones por hallazgo no fueron preservadas."
-        }
-      }
-    },
-    {
-      "finding_id": "LOTO-002",
-      "title": "Material Mindmap de terceros sin licencia verificable",
-      "status": "confirmed",
-      "severity": "medium",
-      "confidence": "high",
-      "aliases": [],
-      "facts": [
-        "La colección local Mindmap inspeccionada no declaraba una licencia verificable.",
-        "Los archivos y metadatos derivados se excluyeron del paquete público.",
-        "El paquete conserva únicamente controles operativos originales y una utilidad para generar inventarios locales autorizados fuera del paquete."
-      ],
-      "inferences": [
-        "La generación de metadatos locales no concede permiso de uso o redistribución, ni garantiza comandos completos o vigentes."
-      ],
-      "recommendations": [
-        "Mantener excluidos los archivos y metadatos derivados de terceros sin licencia verificable; consultar y generar índices locales solo para fuentes cuyo uso esté autorizado."
-      ],
-      "source_refs": [
-        "SRC-SKILLS",
-        "SRC-AUDIT"
-      ],
-      "vulnerability_metadata": {
-        "cve": {
-          "status": "not_applicable",
-          "ids": [],
-          "source_refs": [],
-          "rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto."
-        },
-        "cwe": {
-          "status": "not_applicable",
-          "ids": [],
-          "source_refs": [],
-          "rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto."
-        },
-        "cvss": {
-          "status": "not_applicable",
-          "version": null,
-          "base_score": null,
-          "vector": null,
-          "severity": null,
-          "source_ref": null,
-          "assessed_at": null,
-          "rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto."
-        },
-        "epss": {
-          "status": "not_applicable",
-          "score": null,
-          "percentile": null,
-          "as_of": null,
-          "source_ref": null,
-          "rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto."
-        },
-        "kev": {
-          "status": "not_applicable",
-          "date_added": null,
-          "due_date": null,
-          "known_ransomware_campaign_use": null,
-          "checked_at": null,
-          "source_ref": null,
-          "due_date_status": "not_applicable",
-          "rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto.",
-          "due_date_rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto."
-        },
-        "owasp": {
-          "status": "not_applicable",
-          "mappings": [],
-          "rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto."
-        },
-        "capec": {
-          "status": "not_applicable",
-          "patterns": [],
-          "source_refs": [],
-          "rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto."
-        }
-      },
-      "asset_refs": [
-        "agente-ciberseguridad-loto"
-      ],
-      "reporting": {
-        "ssvc": {
-          "status": "not_applicable",
-          "framework": "SSVC",
-          "version": null,
-          "stakeholder": null,
-          "decision": null,
-          "decision_points": [],
-          "rationale": "Este assessment revisa el paquete y no declara una vulnerabilidad de producto; el dato no debe inferirse.",
-          "assessed_at": null,
-          "source_refs": []
-        },
-        "attack_mapping": {
-          "status": "not_applicable",
-          "mappings": [],
-          "rationale": "Este assessment revisa el paquete y no declara una vulnerabilidad de producto; el dato no debe inferirse."
-        },
-        "technical_analysis": {
-          "description": "Material Mindmap de terceros sin licencia verificable ? La colección local Mindmap inspeccionada no declaraba una licencia verificable. Los archivos y metadatos derivados se excluyeron del paquete público. El paquete conserva únicamente controles operativos originales y una utilidad para generar inventarios locales autorizados fuera del paquete.",
-          "technical_impact": {
-            "status": "not_determined",
-            "value": null,
-            "rationale": "Este assessment revisa el paquete y no declara una vulnerabilidad de producto; el dato no debe inferirse.",
-            "source_refs": [
-              "SRC-SKILLS",
-              "SRC-AUDIT"
-            ]
-          },
-          "business_impact": {
-            "status": "not_determined",
-            "value": null,
-            "rationale": "Este assessment revisa el paquete y no declara una vulnerabilidad de producto; el dato no debe inferirse.",
-            "source_refs": [
-              "SRC-SKILLS",
-              "SRC-AUDIT"
-            ]
-          },
-          "prerequisites": {
-            "status": "not_determined",
-            "privileges": "No determinado",
-            "configurations": [],
-            "conditions": [],
-            "rationale": "Este assessment revisa el paquete y no declara una vulnerabilidad de producto; el dato no debe inferirse."
-          },
-          "reproduction": {
-            "status": "not_determined",
-            "steps": [],
-            "environment": "Revisi?n est?tica local del paquete",
-            "safety_limits": "No se ejecutaron pruebas activas ni contra terceros.",
-            "approval_required": true
-          }
-        },
-        "evidence": {
-          "status": "available",
-          "items": [
-            {
-              "evidence_id": "EVID-LOTO-002-SRC-SKILLS",
-              "type": "document",
-              "description": "Fuente de trazabilidad declarada: SRC-SKILLS.",
-              "sanitized": true,
-              "source_ref": "SRC-SKILLS",
-              "artifact_path": null,
-              "sha256": null,
-              "collected_at": null
-            },
-            {
-              "evidence_id": "EVID-LOTO-002-SRC-AUDIT",
-              "type": "document",
-              "description": "Fuente de trazabilidad declarada: SRC-AUDIT.",
-              "sanitized": true,
-              "source_ref": "SRC-AUDIT",
-              "artifact_path": null,
-              "sha256": null,
-              "collected_at": null
-            }
-          ],
-          "limitations": [
-            "Se registran fuentes trazables; no se adjuntan capturas, peticiones ni artefactos independientes."
-          ]
-        },
-        "exploit_intelligence": {
-          "status": "not_applicable",
-          "public_poc": "not_applicable",
-          "automated_exploit": "not_applicable",
-          "active_campaign": "not_applicable",
-          "source_refs": [],
-          "rationale": "Este assessment revisa el paquete y no declara una vulnerabilidad de producto; el dato no debe inferirse."
-        },
-        "likelihood_scope": {
-          "likelihood": "not_determined",
-          "basis": "No se estim? probabilidad de explotaci?n de producto.",
-          "affected_asset_refs": [
-            "agente-ciberseguridad-loto"
-          ],
-          "scope_statement": "El alcance de este finding es la revisi?n del paquete Agente Ciberseguridad Loto.",
-          "false_positive_status": "not_determined",
-          "alternative_explanations": [],
-          "rationale": "Este assessment revisa el paquete y no declara una vulnerabilidad de producto; el dato no debe inferirse."
-        },
-        "risk_adjustment": {
-          "status": "not_determined",
-          "inherent_severity": "medium",
-          "asset_criticality": "medium",
-          "exposure": "external",
-          "control_effect": "not_verified",
-          "adjusted_severity": "not_determined",
-          "residual_risk": "not_determined",
-          "methodology": "No se aplic? una metodolog?a de ajuste de riesgo residual por hallazgo.",
-          "rationale": "Este assessment revisa el paquete y no declara una vulnerabilidad de producto; el dato no debe inferirse.",
-          "source_refs": [
-            "SRC-SKILLS",
-            "SRC-AUDIT"
-          ],
-          "cvss_base_score": null,
-          "epss_score": null,
-          "kev_status": "not_applicable",
-          "control_refs": []
-        },
-        "remediation": {
-          "status": "documented",
-          "definitive_recommendation": "Mantener excluidos los archivos y metadatos derivados de terceros sin licencia verificable; consultar y generar índices locales solo para fuentes cuyo uso esté autorizado.",
-          "workaround": null,
-          "effort": "not_determined",
-          "implementation_risk": "not_determined",
-          "maintenance_window": "not_applicable",
-          "retest_status": "not_defined",
-          "retest_criteria": "No definido en este assessment; debe establecerlo el responsable de remediaci?n.",
-          "expected_result": "No determinado hasta que el responsable apruebe el criterio de retest.",
-          "workaround_status": "not_applicable",
-          "workaround_rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto.",
-          "effort_rationale": "No determinado con la evidencia disponible; se requiere confirmaci?n del responsable del activo.",
-          "implementation_risk_rationale": "No determinado con la evidencia disponible; se requiere confirmaci?n del responsable del activo.",
-          "maintenance_window_rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto."
-        },
-        "governance": {
-          "tracking_status": "not_determined",
-          "owner": {
-            "status": "unassigned",
-            "person": null,
-            "team": null,
-            "rationale": "El assessment no asigna un propietario humano."
-          },
-          "sla": {
-            "status": "not_determined",
-            "policy_ref": null,
-            "target_date": null,
-            "rationale": "No se proporcion? una pol?tica SLA ni una fecha compromiso."
-          },
-          "ticket_refs": [],
-          "compliance_mapping_status": "not_determined",
-          "compliance_mappings": [],
-          "tracking_rationale": "No existe un ticket de remediaci?n ni un workflow asociado a este assessment de ejemplo.",
-          "ticket_status": "not_applicable",
-          "ticket_rationale": "No se proporcion? integraci?n ITSM ni identificador de ticket.",
-          "compliance_mapping_rationale": "No se realiz? una evaluaci?n de cumplimiento normativa por hallazgo."
-        },
-        "traceability": {
-          "detection_method": "Revisi?n est?tica local de archivos, documentaci?n y controles del paquete.",
-          "tools": [],
-          "methodology_refs": [
-            "SRC-SKILLS",
-            "SRC-AUDIT"
-          ],
-          "tools_status": "not_determined",
-          "tools_rationale": "Se usaron validadores locales declarados en la fuente de auditor?a; las herramientas/versiones por hallazgo no fueron preservadas."
+          "tools_rationale": "Se usaron validadores locales declarados en la fuente de auditoría; las herramientas/versiones por hallazgo no fueron preservadas."
         }
       }
     },
@@ -621,13 +374,13 @@
           "status": "not_applicable",
           "ids": [],
           "source_refs": [],
-          "rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto."
+          "rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto."
         },
         "cwe": {
           "status": "not_applicable",
           "ids": [],
           "source_refs": [],
-          "rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto."
+          "rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto."
         },
         "cvss": {
           "status": "not_applicable",
@@ -637,7 +390,7 @@
           "severity": null,
           "source_ref": null,
           "assessed_at": null,
-          "rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto."
+          "rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto."
         },
         "epss": {
           "status": "not_applicable",
@@ -645,7 +398,7 @@
           "percentile": null,
           "as_of": null,
           "source_ref": null,
-          "rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto."
+          "rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto."
         },
         "kev": {
           "status": "not_applicable",
@@ -655,19 +408,19 @@
           "checked_at": null,
           "source_ref": null,
           "due_date_status": "not_applicable",
-          "rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto.",
-          "due_date_rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto."
+          "rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto.",
+          "due_date_rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto."
         },
         "owasp": {
           "status": "not_applicable",
           "mappings": [],
-          "rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto."
+          "rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto."
         },
         "capec": {
           "status": "not_applicable",
           "patterns": [],
           "source_refs": [],
-          "rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto."
+          "rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto."
         }
       },
       "asset_refs": [
@@ -691,7 +444,7 @@
           "rationale": "Este assessment revisa el paquete y no declara una vulnerabilidad de producto; el dato no debe inferirse."
         },
         "technical_analysis": {
-          "description": "Runtimes y contenido remoto incompatibles con la portabilidad ? Los validadores anteriores requerían Python. La exportación PDF anterior requería navegador. El paquete ahora incorpora un exportador PDF moderno basado únicamente en Windows PowerShell 5.1 y .NET, con encabezado, clasificación, jerarquía tipográfica, tablas, código y paginación. La habilidad de vulnerabilidades asumía consultas web.",
+          "description": "Runtimes y contenido remoto incompatibles con la portabilidad — Los validadores anteriores requerían Python. La exportación PDF anterior requería navegador. El paquete ahora incorpora un exportador PDF moderno basado únicamente en Windows PowerShell 5.1 y .NET, con encabezado, clasificación, jerarquía tipográfica, tablas, código y paginación. La habilidad de vulnerabilidades asumía consultas web.",
           "technical_impact": {
             "status": "not_determined",
             "value": null,
@@ -718,7 +471,7 @@
           "reproduction": {
             "status": "not_determined",
             "steps": [],
-            "environment": "Revisi?n est?tica local del paquete",
+            "environment": "Revisión estática local del paquete",
             "safety_limits": "No se ejecutaron pruebas activas ni contra terceros.",
             "approval_required": true
           }
@@ -751,11 +504,11 @@
         },
         "likelihood_scope": {
           "likelihood": "not_determined",
-          "basis": "No se estim? probabilidad de explotaci?n de producto.",
+          "basis": "No se estimó probabilidad de explotación de producto.",
           "affected_asset_refs": [
             "agente-ciberseguridad-loto"
           ],
-          "scope_statement": "El alcance de este finding es la revisi?n del paquete Agente Ciberseguridad Loto.",
+          "scope_statement": "El alcance de este finding es la revisión del paquete Agente Ciberseguridad Loto.",
           "false_positive_status": "not_determined",
           "alternative_explanations": [],
           "rationale": "Este assessment revisa el paquete y no declara una vulnerabilidad de producto; el dato no debe inferirse."
@@ -768,7 +521,7 @@
           "control_effect": "not_verified",
           "adjusted_severity": "not_determined",
           "residual_risk": "not_determined",
-          "methodology": "No se aplic? una metodolog?a de ajuste de riesgo residual por hallazgo.",
+          "methodology": "No se aplicó una metodología de ajuste de riesgo residual por hallazgo.",
           "rationale": "Este assessment revisa el paquete y no declara una vulnerabilidad de producto; el dato no debe inferirse.",
           "source_refs": [
             "SRC-AUDIT"
@@ -786,13 +539,13 @@
           "implementation_risk": "not_determined",
           "maintenance_window": "not_applicable",
           "retest_status": "not_defined",
-          "retest_criteria": "No definido en este assessment; debe establecerlo el responsable de remediaci?n.",
+          "retest_criteria": "No definido en este assessment; debe establecerlo el responsable de remediación.",
           "expected_result": "No determinado hasta que el responsable apruebe el criterio de retest.",
           "workaround_status": "not_applicable",
-          "workaround_rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto.",
-          "effort_rationale": "No determinado con la evidencia disponible; se requiere confirmaci?n del responsable del activo.",
-          "implementation_risk_rationale": "No determinado con la evidencia disponible; se requiere confirmaci?n del responsable del activo.",
-          "maintenance_window_rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto."
+          "workaround_rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto.",
+          "effort_rationale": "No determinado con la evidencia disponible; se requiere confirmación del responsable del activo.",
+          "implementation_risk_rationale": "No determinado con la evidencia disponible; se requiere confirmación del responsable del activo.",
+          "maintenance_window_rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto."
         },
         "governance": {
           "tracking_status": "not_determined",
@@ -806,24 +559,24 @@
             "status": "not_determined",
             "policy_ref": null,
             "target_date": null,
-            "rationale": "No se proporcion? una pol?tica SLA ni una fecha compromiso."
+            "rationale": "No se proporcionó una política SLA ni una fecha compromiso."
           },
           "ticket_refs": [],
           "compliance_mapping_status": "not_determined",
           "compliance_mappings": [],
-          "tracking_rationale": "No existe un ticket de remediaci?n ni un workflow asociado a este assessment de ejemplo.",
+          "tracking_rationale": "No existe un ticket de remediación ni un workflow asociado a este assessment de ejemplo.",
           "ticket_status": "not_applicable",
-          "ticket_rationale": "No se proporcion? integraci?n ITSM ni identificador de ticket.",
-          "compliance_mapping_rationale": "No se realiz? una evaluaci?n de cumplimiento normativa por hallazgo."
+          "ticket_rationale": "No se proporcionó integración ITSM ni identificador de ticket.",
+          "compliance_mapping_rationale": "No se realizó una evaluación de cumplimiento normativa por hallazgo."
         },
         "traceability": {
-          "detection_method": "Revisi?n est?tica local de archivos, documentaci?n y controles del paquete.",
+          "detection_method": "Revisión estática local de archivos, documentación y controles del paquete.",
           "tools": [],
           "methodology_refs": [
             "SRC-AUDIT"
           ],
           "tools_status": "not_determined",
-          "tools_rationale": "Se usaron validadores locales declarados en la fuente de auditor?a; las herramientas/versiones por hallazgo no fueron preservadas."
+          "tools_rationale": "Se usaron validadores locales declarados en la fuente de auditoría; las herramientas/versiones por hallazgo no fueron preservadas."
         }
       }
     },
@@ -853,13 +606,13 @@
           "status": "not_applicable",
           "ids": [],
           "source_refs": [],
-          "rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto."
+          "rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto."
         },
         "cwe": {
           "status": "not_applicable",
           "ids": [],
           "source_refs": [],
-          "rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto."
+          "rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto."
         },
         "cvss": {
           "status": "not_applicable",
@@ -869,7 +622,7 @@
           "severity": null,
           "source_ref": null,
           "assessed_at": null,
-          "rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto."
+          "rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto."
         },
         "epss": {
           "status": "not_applicable",
@@ -877,7 +630,7 @@
           "percentile": null,
           "as_of": null,
           "source_ref": null,
-          "rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto."
+          "rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto."
         },
         "kev": {
           "status": "not_applicable",
@@ -887,19 +640,19 @@
           "checked_at": null,
           "source_ref": null,
           "due_date_status": "not_applicable",
-          "rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto.",
-          "due_date_rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto."
+          "rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto.",
+          "due_date_rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto."
         },
         "owasp": {
           "status": "not_applicable",
           "mappings": [],
-          "rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto."
+          "rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto."
         },
         "capec": {
           "status": "not_applicable",
           "patterns": [],
           "source_refs": [],
-          "rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto."
+          "rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto."
         }
       },
       "asset_refs": [
@@ -923,7 +676,7 @@
           "rationale": "Este assessment revisa el paquete y no declara una vulnerabilidad de producto; el dato no debe inferirse."
         },
         "technical_analysis": {
-          "description": "Compatibilidad real del host pendiente ? La estructura esperada de agentes y habilidades está presente. La versión corporativa del host no se probó en esta actualización.",
+          "description": "Compatibilidad real del host pendiente  — La estructura esperada de agentes y habilidades está presente. La versión corporativa del host no se probó en esta actualización.",
           "technical_impact": {
             "status": "not_determined",
             "value": null,
@@ -952,7 +705,7 @@
           "reproduction": {
             "status": "not_determined",
             "steps": [],
-            "environment": "Revisi?n est?tica local del paquete",
+            "environment": "Revisión estática local del paquete",
             "safety_limits": "No se ejecutaron pruebas activas ni contra terceros.",
             "approval_required": true
           }
@@ -995,11 +748,11 @@
         },
         "likelihood_scope": {
           "likelihood": "not_determined",
-          "basis": "No se estim? probabilidad de explotaci?n de producto.",
+          "basis": "No se estimó probabilidad de explotación de producto.",
           "affected_asset_refs": [
             "agente-ciberseguridad-loto"
           ],
-          "scope_statement": "El alcance de este finding es la revisi?n del paquete Agente Ciberseguridad Loto.",
+          "scope_statement": "El alcance de este finding es la revisión del paquete Agente Ciberseguridad Loto.",
           "false_positive_status": "not_determined",
           "alternative_explanations": [],
           "rationale": "Este assessment revisa el paquete y no declara una vulnerabilidad de producto; el dato no debe inferirse."
@@ -1012,7 +765,7 @@
           "control_effect": "not_verified",
           "adjusted_severity": "not_determined",
           "residual_risk": "not_determined",
-          "methodology": "No se aplic? una metodolog?a de ajuste de riesgo residual por hallazgo.",
+          "methodology": "No se aplicó una metodología de ajuste de riesgo residual por hallazgo.",
           "rationale": "Este assessment revisa el paquete y no declara una vulnerabilidad de producto; el dato no debe inferirse.",
           "source_refs": [
             "SRC-AGENTS",
@@ -1031,13 +784,13 @@
           "implementation_risk": "not_determined",
           "maintenance_window": "not_applicable",
           "retest_status": "not_defined",
-          "retest_criteria": "No definido en este assessment; debe establecerlo el responsable de remediaci?n.",
+          "retest_criteria": "No definido en este assessment; debe establecerlo el responsable de remediación.",
           "expected_result": "No determinado hasta que el responsable apruebe el criterio de retest.",
           "workaround_status": "not_applicable",
-          "workaround_rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto.",
-          "effort_rationale": "No determinado con la evidencia disponible; se requiere confirmaci?n del responsable del activo.",
-          "implementation_risk_rationale": "No determinado con la evidencia disponible; se requiere confirmaci?n del responsable del activo.",
-          "maintenance_window_rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto."
+          "workaround_rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto.",
+          "effort_rationale": "No determinado con la evidencia disponible; se requiere confirmación del responsable del activo.",
+          "implementation_risk_rationale": "No determinado con la evidencia disponible; se requiere confirmación del responsable del activo.",
+          "maintenance_window_rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto."
         },
         "governance": {
           "tracking_status": "not_determined",
@@ -1051,25 +804,25 @@
             "status": "not_determined",
             "policy_ref": null,
             "target_date": null,
-            "rationale": "No se proporcion? una pol?tica SLA ni una fecha compromiso."
+            "rationale": "No se proporcionó una política SLA ni una fecha compromiso."
           },
           "ticket_refs": [],
           "compliance_mapping_status": "not_determined",
           "compliance_mappings": [],
-          "tracking_rationale": "No existe un ticket de remediaci?n ni un workflow asociado a este assessment de ejemplo.",
+          "tracking_rationale": "No existe un ticket de remediación ni un workflow asociado a este assessment de ejemplo.",
           "ticket_status": "not_applicable",
-          "ticket_rationale": "No se proporcion? integraci?n ITSM ni identificador de ticket.",
-          "compliance_mapping_rationale": "No se realiz? una evaluaci?n de cumplimiento normativa por hallazgo."
+          "ticket_rationale": "No se proporcionó integración ITSM ni identificador de ticket.",
+          "compliance_mapping_rationale": "No se realizó una evaluación de cumplimiento normativa por hallazgo."
         },
         "traceability": {
-          "detection_method": "Revisi?n est?tica local de archivos, documentaci?n y controles del paquete.",
+          "detection_method": "Revisión estática local de archivos, documentación y controles del paquete.",
           "tools": [],
           "methodology_refs": [
             "SRC-AGENTS",
             "SRC-AUDIT"
           ],
           "tools_status": "not_determined",
-          "tools_rationale": "Se usaron validadores locales declarados en la fuente de auditor?a; las herramientas/versiones por hallazgo no fueron preservadas."
+          "tools_rationale": "Se usaron validadores locales declarados en la fuente de auditoría; las herramientas/versiones por hallazgo no fueron preservadas."
         }
       }
     },
@@ -1100,13 +853,13 @@
           "status": "not_applicable",
           "ids": [],
           "source_refs": [],
-          "rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto."
+          "rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto."
         },
         "cwe": {
           "status": "not_applicable",
           "ids": [],
           "source_refs": [],
-          "rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto."
+          "rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto."
         },
         "cvss": {
           "status": "not_applicable",
@@ -1116,7 +869,7 @@
           "severity": null,
           "source_ref": null,
           "assessed_at": null,
-          "rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto."
+          "rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto."
         },
         "epss": {
           "status": "not_applicable",
@@ -1124,7 +877,7 @@
           "percentile": null,
           "as_of": null,
           "source_ref": null,
-          "rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto."
+          "rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto."
         },
         "kev": {
           "status": "not_applicable",
@@ -1134,19 +887,19 @@
           "checked_at": null,
           "source_ref": null,
           "due_date_status": "not_applicable",
-          "rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto.",
-          "due_date_rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto."
+          "rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto.",
+          "due_date_rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto."
         },
         "owasp": {
           "status": "not_applicable",
           "mappings": [],
-          "rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto."
+          "rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto."
         },
         "capec": {
           "status": "not_applicable",
           "patterns": [],
           "source_refs": [],
-          "rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto."
+          "rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto."
         }
       },
       "asset_refs": [
@@ -1170,7 +923,7 @@
           "rationale": "Este assessment revisa el paquete y no declara una vulnerabilidad de producto; el dato no debe inferirse."
         },
         "technical_analysis": {
-          "description": "Ciclo documental y control de prueba activa incorporados ? Cuatro DOCX solicitados coinciden por SHA-256 con sus originales al momento de copia. Siete plantillas OOXML cubren solicitud, alcance, plan, ejecución, evidencia, hallazgos y cierre. El YAML y governance exigen control adicional para Nmap, HTTPX, Nuclei y HexStrike.",
+          "description": "Ciclo documental y control de prueba activa incorporados  — Cuatro DOCX solicitados coinciden por SHA-256 con sus originales al momento de copia. Siete plantillas OOXML cubren solicitud, alcance, plan, ejecución, evidencia, hallazgos y cierre. El YAML y governance exigen control adicional para Nmap, HTTPX, Nuclei y HexStrike.",
           "technical_impact": {
             "status": "not_determined",
             "value": null,
@@ -1199,7 +952,7 @@
           "reproduction": {
             "status": "not_determined",
             "steps": [],
-            "environment": "Revisi?n est?tica local del paquete",
+            "environment": "Revisión estática local del paquete",
             "safety_limits": "No se ejecutaron pruebas activas ni contra terceros.",
             "approval_required": true
           }
@@ -1242,11 +995,11 @@
         },
         "likelihood_scope": {
           "likelihood": "not_determined",
-          "basis": "No se estim? probabilidad de explotaci?n de producto.",
+          "basis": "No se estimó probabilidad de explotación de producto.",
           "affected_asset_refs": [
             "agente-ciberseguridad-loto"
           ],
-          "scope_statement": "El alcance de este finding es la revisi?n del paquete Agente Ciberseguridad Loto.",
+          "scope_statement": "El alcance de este finding es la revisión del paquete Agente Ciberseguridad Loto.",
           "false_positive_status": "not_determined",
           "alternative_explanations": [],
           "rationale": "Este assessment revisa el paquete y no declara una vulnerabilidad de producto; el dato no debe inferirse."
@@ -1259,7 +1012,7 @@
           "control_effect": "not_verified",
           "adjusted_severity": "not_determined",
           "residual_risk": "not_determined",
-          "methodology": "No se aplic? una metodolog?a de ajuste de riesgo residual por hallazgo.",
+          "methodology": "No se aplicó una metodología de ajuste de riesgo residual por hallazgo.",
           "rationale": "Este assessment revisa el paquete y no declara una vulnerabilidad de producto; el dato no debe inferirse.",
           "source_refs": [
             "SRC-TEMPLATES",
@@ -1278,13 +1031,13 @@
           "implementation_risk": "not_determined",
           "maintenance_window": "not_applicable",
           "retest_status": "not_defined",
-          "retest_criteria": "No definido en este assessment; debe establecerlo el responsable de remediaci?n.",
+          "retest_criteria": "No definido en este assessment; debe establecerlo el responsable de remediación.",
           "expected_result": "No determinado hasta que el responsable apruebe el criterio de retest.",
           "workaround_status": "not_applicable",
-          "workaround_rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto.",
-          "effort_rationale": "No determinado con la evidencia disponible; se requiere confirmaci?n del responsable del activo.",
-          "implementation_risk_rationale": "No determinado con la evidencia disponible; se requiere confirmaci?n del responsable del activo.",
-          "maintenance_window_rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto."
+          "workaround_rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto.",
+          "effort_rationale": "No determinado con la evidencia disponible; se requiere confirmación del responsable del activo.",
+          "implementation_risk_rationale": "No determinado con la evidencia disponible; se requiere confirmación del responsable del activo.",
+          "maintenance_window_rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto."
         },
         "governance": {
           "tracking_status": "not_determined",
@@ -1298,25 +1051,25 @@
             "status": "not_determined",
             "policy_ref": null,
             "target_date": null,
-            "rationale": "No se proporcion? una pol?tica SLA ni una fecha compromiso."
+            "rationale": "No se proporcionó una política SLA ni una fecha compromiso."
           },
           "ticket_refs": [],
           "compliance_mapping_status": "not_determined",
           "compliance_mappings": [],
-          "tracking_rationale": "No existe un ticket de remediaci?n ni un workflow asociado a este assessment de ejemplo.",
+          "tracking_rationale": "No existe un ticket de remediación ni un workflow asociado a este assessment de ejemplo.",
           "ticket_status": "not_applicable",
-          "ticket_rationale": "No se proporcion? integraci?n ITSM ni identificador de ticket.",
-          "compliance_mapping_rationale": "No se realiz? una evaluaci?n de cumplimiento normativa por hallazgo."
+          "ticket_rationale": "No se proporcionó integración ITSM ni identificador de ticket.",
+          "compliance_mapping_rationale": "No se realizó una evaluación de cumplimiento normativa por hallazgo."
         },
         "traceability": {
-          "detection_method": "Revisi?n est?tica local de archivos, documentaci?n y controles del paquete.",
+          "detection_method": "Revisión estática local de archivos, documentación y controles del paquete.",
           "tools": [],
           "methodology_refs": [
             "SRC-TEMPLATES",
             "SRC-AUDIT"
           ],
           "tools_status": "not_determined",
-          "tools_rationale": "Se usaron validadores locales declarados en la fuente de auditor?a; las herramientas/versiones por hallazgo no fueron preservadas."
+          "tools_rationale": "Se usaron validadores locales declarados en la fuente de auditoría; las herramientas/versiones por hallazgo no fueron preservadas."
         }
       }
     },
@@ -1351,13 +1104,13 @@
           "status": "not_applicable",
           "ids": [],
           "source_refs": [],
-          "rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto."
+          "rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto."
         },
         "cwe": {
           "status": "not_applicable",
           "ids": [],
           "source_refs": [],
-          "rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto."
+          "rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto."
         },
         "cvss": {
           "status": "not_applicable",
@@ -1367,7 +1120,7 @@
           "severity": null,
           "source_ref": null,
           "assessed_at": null,
-          "rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto."
+          "rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto."
         },
         "epss": {
           "status": "not_applicable",
@@ -1375,7 +1128,7 @@
           "percentile": null,
           "as_of": null,
           "source_ref": null,
-          "rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto."
+          "rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto."
         },
         "kev": {
           "status": "not_applicable",
@@ -1385,19 +1138,19 @@
           "checked_at": null,
           "source_ref": null,
           "due_date_status": "not_applicable",
-          "rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto.",
-          "due_date_rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto."
+          "rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto.",
+          "due_date_rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto."
         },
         "owasp": {
           "status": "not_applicable",
           "mappings": [],
-          "rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto."
+          "rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto."
         },
         "capec": {
           "status": "not_applicable",
           "patterns": [],
           "source_refs": [],
-          "rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto."
+          "rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto."
         }
       },
       "asset_refs": [
@@ -1421,7 +1174,7 @@
           "rationale": "Este assessment revisa el paquete y no declara una vulnerabilidad de producto; el dato no debe inferirse."
         },
         "technical_analysis": {
-          "description": "Inteligencia de grupos APT y validación TTP incorporadas ? Se añadió una sexta habilidad para actores, campañas y TTP. La fuente canónica definida es mitre-attack/attack-stix-data en STIX 2.1. Los scripts locales buscan objetos intrusion-set y validan relaciones uses hacia attack-pattern. Cada TTP exige diez pasos ordenados para reportes, terminal, JSON, hunting, incidentes y ejercicios.",
+          "description": "Inteligencia de grupos APT y validación TTP incorporadas  — Se añadió una sexta habilidad para actores, campañas y TTP. La fuente canónica definida es mitre-attack/attack-stix-data en STIX 2.1. Los scripts locales buscan objetos intrusion-set y validan relaciones uses hacia attack-pattern. Cada TTP exige diez pasos ordenados para reportes, terminal, JSON, hunting, incidentes y ejercicios.",
           "technical_impact": {
             "status": "not_determined",
             "value": null,
@@ -1454,7 +1207,7 @@
           "reproduction": {
             "status": "not_determined",
             "steps": [],
-            "environment": "Revisi?n est?tica local del paquete",
+            "environment": "Revisión estática local del paquete",
             "safety_limits": "No se ejecutaron pruebas activas ni contra terceros.",
             "approval_required": true
           }
@@ -1517,11 +1270,11 @@
         },
         "likelihood_scope": {
           "likelihood": "not_determined",
-          "basis": "No se estim? probabilidad de explotaci?n de producto.",
+          "basis": "No se estimó probabilidad de explotación de producto.",
           "affected_asset_refs": [
             "agente-ciberseguridad-loto"
           ],
-          "scope_statement": "El alcance de este finding es la revisi?n del paquete Agente Ciberseguridad Loto.",
+          "scope_statement": "El alcance de este finding es la revisión del paquete Agente Ciberseguridad Loto.",
           "false_positive_status": "not_determined",
           "alternative_explanations": [],
           "rationale": "Este assessment revisa el paquete y no declara una vulnerabilidad de producto; el dato no debe inferirse."
@@ -1534,7 +1287,7 @@
           "control_effect": "not_verified",
           "adjusted_severity": "not_determined",
           "residual_risk": "not_determined",
-          "methodology": "No se aplic? una metodolog?a de ajuste de riesgo residual por hallazgo.",
+          "methodology": "No se aplicó una metodología de ajuste de riesgo residual por hallazgo.",
           "rationale": "Este assessment revisa el paquete y no declara una vulnerabilidad de producto; el dato no debe inferirse.",
           "source_refs": [
             "SRC-AGENTS",
@@ -1555,13 +1308,13 @@
           "implementation_risk": "not_determined",
           "maintenance_window": "not_applicable",
           "retest_status": "not_defined",
-          "retest_criteria": "No definido en este assessment; debe establecerlo el responsable de remediaci?n.",
+          "retest_criteria": "No definido en este assessment; debe establecerlo el responsable de remediación.",
           "expected_result": "No determinado hasta que el responsable apruebe el criterio de retest.",
           "workaround_status": "not_applicable",
-          "workaround_rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto.",
-          "effort_rationale": "No determinado con la evidencia disponible; se requiere confirmaci?n del responsable del activo.",
-          "implementation_risk_rationale": "No determinado con la evidencia disponible; se requiere confirmaci?n del responsable del activo.",
-          "maintenance_window_rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto."
+          "workaround_rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto.",
+          "effort_rationale": "No determinado con la evidencia disponible; se requiere confirmación del responsable del activo.",
+          "implementation_risk_rationale": "No determinado con la evidencia disponible; se requiere confirmación del responsable del activo.",
+          "maintenance_window_rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto."
         },
         "governance": {
           "tracking_status": "not_determined",
@@ -1575,18 +1328,18 @@
             "status": "not_determined",
             "policy_ref": null,
             "target_date": null,
-            "rationale": "No se proporcion? una pol?tica SLA ni una fecha compromiso."
+            "rationale": "No se proporcionó una política SLA ni una fecha compromiso."
           },
           "ticket_refs": [],
           "compliance_mapping_status": "not_determined",
           "compliance_mappings": [],
-          "tracking_rationale": "No existe un ticket de remediaci?n ni un workflow asociado a este assessment de ejemplo.",
+          "tracking_rationale": "No existe un ticket de remediación ni un workflow asociado a este assessment de ejemplo.",
           "ticket_status": "not_applicable",
-          "ticket_rationale": "No se proporcion? integraci?n ITSM ni identificador de ticket.",
-          "compliance_mapping_rationale": "No se realiz? una evaluaci?n de cumplimiento normativa por hallazgo."
+          "ticket_rationale": "No se proporcionó integración ITSM ni identificador de ticket.",
+          "compliance_mapping_rationale": "No se realizó una evaluación de cumplimiento normativa por hallazgo."
         },
         "traceability": {
-          "detection_method": "Revisi?n est?tica local de archivos, documentaci?n y controles del paquete.",
+          "detection_method": "Revisión estática local de archivos, documentación y controles del paquete.",
           "tools": [],
           "methodology_refs": [
             "SRC-AGENTS",
@@ -1595,7 +1348,7 @@
             "SRC-MITRE-ATTACK"
           ],
           "tools_status": "not_determined",
-          "tools_rationale": "Se usaron validadores locales declarados en la fuente de auditor?a; las herramientas/versiones por hallazgo no fueron preservadas."
+          "tools_rationale": "Se usaron validadores locales declarados en la fuente de auditoría; las herramientas/versiones por hallazgo no fueron preservadas."
         }
       }
     },
@@ -1628,13 +1381,13 @@
           "status": "not_applicable",
           "ids": [],
           "source_refs": [],
-          "rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto."
+          "rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto."
         },
         "cwe": {
           "status": "not_applicable",
           "ids": [],
           "source_refs": [],
-          "rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto."
+          "rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto."
         },
         "cvss": {
           "status": "not_applicable",
@@ -1644,7 +1397,7 @@
           "severity": null,
           "source_ref": null,
           "assessed_at": null,
-          "rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto."
+          "rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto."
         },
         "epss": {
           "status": "not_applicable",
@@ -1652,7 +1405,7 @@
           "percentile": null,
           "as_of": null,
           "source_ref": null,
-          "rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto."
+          "rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto."
         },
         "kev": {
           "status": "not_applicable",
@@ -1662,19 +1415,19 @@
           "checked_at": null,
           "source_ref": null,
           "due_date_status": "not_applicable",
-          "rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto.",
-          "due_date_rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto."
+          "rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto.",
+          "due_date_rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto."
         },
         "owasp": {
           "status": "not_applicable",
           "mappings": [],
-          "rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto."
+          "rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto."
         },
         "capec": {
           "status": "not_applicable",
           "patterns": [],
           "source_refs": [],
-          "rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto."
+          "rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto."
         }
       },
       "asset_refs": [
@@ -1698,7 +1451,7 @@
           "rationale": "Este assessment revisa el paquete y no declara una vulnerabilidad de producto; el dato no debe inferirse."
         },
         "technical_analysis": {
-          "description": "Visualización y analítica local incorporadas ? Se añadió una séptima habilidad común para diagramas Mermaid, mapas mentales y visualizaciones SVG. El generador local admite barras, líneas, circular, mapa de calor y embudo sin recursos externos. Los siete agentes referencian la habilidad y aplican minimización, clasificación, fuente y SHA-256.",
+          "description": "Visualización y analítica local incorporadas  — Se añadió una séptima habilidad común para diagramas Mermaid, mapas mentales y visualizaciones SVG. El generador local admite barras, líneas, circular, mapa de calor y embudo sin recursos externos. Los siete agentes referencian la habilidad y aplican minimización, clasificación, fuente y SHA-256.",
           "technical_impact": {
             "status": "not_determined",
             "value": null,
@@ -1729,7 +1482,7 @@
           "reproduction": {
             "status": "not_determined",
             "steps": [],
-            "environment": "Revisi?n est?tica local del paquete",
+            "environment": "Revisión estática local del paquete",
             "safety_limits": "No se ejecutaron pruebas activas ni contra terceros.",
             "approval_required": true
           }
@@ -1782,11 +1535,11 @@
         },
         "likelihood_scope": {
           "likelihood": "not_determined",
-          "basis": "No se estim? probabilidad de explotaci?n de producto.",
+          "basis": "No se estimó probabilidad de explotación de producto.",
           "affected_asset_refs": [
             "agente-ciberseguridad-loto"
           ],
-          "scope_statement": "El alcance de este finding es la revisi?n del paquete Agente Ciberseguridad Loto.",
+          "scope_statement": "El alcance de este finding es la revisión del paquete Agente Ciberseguridad Loto.",
           "false_positive_status": "not_determined",
           "alternative_explanations": [],
           "rationale": "Este assessment revisa el paquete y no declara una vulnerabilidad de producto; el dato no debe inferirse."
@@ -1799,7 +1552,7 @@
           "control_effect": "not_verified",
           "adjusted_severity": "not_determined",
           "residual_risk": "not_determined",
-          "methodology": "No se aplic? una metodolog?a de ajuste de riesgo residual por hallazgo.",
+          "methodology": "No se aplicó una metodología de ajuste de riesgo residual por hallazgo.",
           "rationale": "Este assessment revisa el paquete y no declara una vulnerabilidad de producto; el dato no debe inferirse.",
           "source_refs": [
             "SRC-AGENTS",
@@ -1819,13 +1572,13 @@
           "implementation_risk": "not_determined",
           "maintenance_window": "not_applicable",
           "retest_status": "not_defined",
-          "retest_criteria": "No definido en este assessment; debe establecerlo el responsable de remediaci?n.",
+          "retest_criteria": "No definido en este assessment; debe establecerlo el responsable de remediación.",
           "expected_result": "No determinado hasta que el responsable apruebe el criterio de retest.",
           "workaround_status": "not_applicable",
-          "workaround_rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto.",
-          "effort_rationale": "No determinado con la evidencia disponible; se requiere confirmaci?n del responsable del activo.",
-          "implementation_risk_rationale": "No determinado con la evidencia disponible; se requiere confirmaci?n del responsable del activo.",
-          "maintenance_window_rationale": "No aplica porque el hallazgo pertenece a una auditor?a del paquete y no declara una vulnerabilidad de producto."
+          "workaround_rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto.",
+          "effort_rationale": "No determinado con la evidencia disponible; se requiere confirmación del responsable del activo.",
+          "implementation_risk_rationale": "No determinado con la evidencia disponible; se requiere confirmación del responsable del activo.",
+          "maintenance_window_rationale": "No aplica porque el hallazgo pertenece a una auditoría del paquete y no declara una vulnerabilidad de producto."
         },
         "governance": {
           "tracking_status": "not_determined",
@@ -1839,18 +1592,18 @@
             "status": "not_determined",
             "policy_ref": null,
             "target_date": null,
-            "rationale": "No se proporcion? una pol?tica SLA ni una fecha compromiso."
+            "rationale": "No se proporcionó una política SLA ni una fecha compromiso."
           },
           "ticket_refs": [],
           "compliance_mapping_status": "not_determined",
           "compliance_mappings": [],
-          "tracking_rationale": "No existe un ticket de remediaci?n ni un workflow asociado a este assessment de ejemplo.",
+          "tracking_rationale": "No existe un ticket de remediación ni un workflow asociado a este assessment de ejemplo.",
           "ticket_status": "not_applicable",
-          "ticket_rationale": "No se proporcion? integraci?n ITSM ni identificador de ticket.",
-          "compliance_mapping_rationale": "No se realiz? una evaluaci?n de cumplimiento normativa por hallazgo."
+          "ticket_rationale": "No se proporcionó integración ITSM ni identificador de ticket.",
+          "compliance_mapping_rationale": "No se realizó una evaluación de cumplimiento normativa por hallazgo."
         },
         "traceability": {
-          "detection_method": "Revisi?n est?tica local de archivos, documentaci?n y controles del paquete.",
+          "detection_method": "Revisión estática local de archivos, documentación y controles del paquete.",
           "tools": [],
           "methodology_refs": [
             "SRC-AGENTS",
@@ -1858,7 +1611,7 @@
             "SRC-AUDIT"
           ],
           "tools_status": "not_determined",
-          "tools_rationale": "Se usaron validadores locales declarados en la fuente de auditor?a; las herramientas/versiones por hallazgo no fueron preservadas."
+          "tools_rationale": "Se usaron validadores locales declarados en la fuente de auditoría; las herramientas/versiones por hallazgo no fueron preservadas."
         }
       }
     }

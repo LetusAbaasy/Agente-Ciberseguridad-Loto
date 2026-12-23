@@ -1,4 +1,4 @@
-[CmdletBinding(SupportsShouldProcess = $true)]
+﻿[CmdletBinding(SupportsShouldProcess = $true)]
 param(
     [Parameter(Mandatory = $true)]
     [ValidateNotNullOrEmpty()]
@@ -141,7 +141,7 @@ foreach ($group in @(@{ Items = $templates; Directory = $templateDir }, @{ Items
 
 $ocrDependencies = $null
 if (-not $WhatIfPreference) {
-    $diagnostic = Join-Path $root '.github\skills\mindmap-knowledge\scripts\Test-MindmapEnvironment.ps1'
+    $diagnostic = Join-Path $root '.github\skills\document-knowledge\scripts\Test-DocumentKnowledgeEnvironment.ps1'
     if (-not (Test-Path -LiteralPath $diagnostic -PathType Leaf)) { throw "Falta el diagnóstico OCR: $diagnostic" }
     $ocrDependencies = (& $diagnostic -DependenciesOnly | ConvertFrom-Json)
 }

@@ -6,13 +6,9 @@
 
 La licencia Apache-2.0 se aplica únicamente al material original del proyecto cuyo titular tenga derecho a licenciarlo. No vuelve a licenciar trabajos, marcas, datos o materiales proporcionados por terceros o usuarios.
 
-## Referencia Mindmap
+## Material de fuentes
 
-- Proyecto: Hacking Articles / Ignite Technologies, [Mindmap](https://github.com/Ignitetechnologies/Mindmap).
-- Instantánea local fuente revisada: commit `8acfe757c91ce07eef429060ba8a1a875964ab65`.
-- El README del repositorio revisado no indicaba licencia y su árbol seguía no contenía `LICENSE`, `COPYING`, `NOTICE` ni `COPYRIGHT`. El endpoint de licencia de GitHub devolvió 404 durante la revisión local.
-- Este proyecto privado incluye las imágenes/PDF fuente y un índice derivado porque el operador declaró tener autorización para copiar la colección al proyecto privado. Esto no constituye una licencia pública verificable de redistribución. Los derechos siguen perteneciendo a sus titulares.
-- Publicar o redistribuir requiere verificación separada de derechos y permiso. Este repositorio no está afiliado ni respaldado por Ignite Technologies.
+El árbol actual no incluye la colección documental de terceros retirada ni sus índices derivados. Las referencias JSON/OCR restantes deben tener procedencia, clasificación y licencia verificables antes de su distribución.
 
 ## Otras referencias de productos y marcos
 

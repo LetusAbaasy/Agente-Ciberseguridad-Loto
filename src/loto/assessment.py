@@ -6,9 +6,10 @@ import hashlib
 import importlib.util
 import json
 import pathlib
-import sys
 import xml.etree.ElementTree as ET
 from typing import Any
+
+from .adapters import LegacyScriptAdapter
 
 
 def read_input(path: pathlib.Path) -> tuple[str, Any, str]:
@@ -70,58 +71,35 @@ def normalize(kind: str, payload: Any, digest: str, profile: str = "fast-triage"
     return {"schema_version": "1.1", "assessment_id": f"LOTO-{digest[:12]}", "title": f"Resultados locales ({kind})", "classification": "Confidencial", "profile": profile, "objective": "Normalizar una entrada local sin ejecutar herramientas ni consultas externas.", "scope": {"environment": "advisory", "authorization_required": True}, "policy": {"external_queries": "approval-required" if profile != "lab" else "blocked", "active_scans": "approval-required" if profile == "production" else "blocked", "mutations": "approval-required" if profile == "production" else "blocked", "deletions": "approval-required" if profile == "production" else "blocked"}, "sources": [{"source_id": "SRC-LOCAL-INPUT", "source_type": "local", "sha256": digest}], "findings": findings, "limitations": ["La entrada se leyó localmente; no se ejecutaron escaneos ni consultas externas."], "human_review": {"required": True, "pending_decisions": ["Confirmar el perfil activo y su política.", "Confirmar alcance, hallazgos, propietario y riesgo residual."]}}
 
 
-def _legacy_modules() -> tuple[Any, Any] | None:
-    for parent in pathlib.Path(__file__).resolve().parents:
-        parser_path = parent / "scripts" / "loto_import_parsers.py"
-        import_path = parent / "scripts" / "loto_assessment_import.py"
-        if parser_path.is_file() and import_path.is_file():
-            parser_spec = importlib.util.spec_from_file_location("loto_legacy_parsers", parser_path)
-            import_spec = importlib.util.spec_from_file_location("loto_legacy_import", import_path)
-            if parser_spec and import_spec and parser_spec.loader and import_spec.loader:
-                parser = importlib.util.module_from_spec(parser_spec)
-                importer = importlib.util.module_from_spec(import_spec)
-                sys.modules[parser_spec.name] = parser
-                sys.modules[import_spec.name] = importer
-                parser_spec.loader.exec_module(parser)
-                import_spec.loader.exec_module(importer)
-                return parser, importer
-    return None
+def _profile_policy(profile: str) -> dict[str, str]:
+    return {
+        "external_queries": "approval-required" if profile != "lab" else "blocked",
+        "active_scans": "approval-required" if profile == "production" else "blocked",
+        "mutations": "approval-required" if profile == "production" else "blocked",
+        "deletions": "approval-required" if profile == "production" else "blocked",
+    }
 
 
 def normalize_input(path: pathlib.Path, input_format: str = "auto", max_records: int = 50000, profile: str = "fast-triage") -> tuple[str, dict[str, Any], str]:
-    legacy = _legacy_modules()
-    legacy_importer = legacy[1] if legacy else None
-    if legacy:
-        parser, importer = legacy
-        supported = getattr(parser, "FORMATS", ())
-        if input_format != "auto" and input_format not in supported:
-            legacy = None
-        else:
-            detected, records, digest = parser.parse_input(path, input_format, max_records)
-            if isinstance(records, dict):
-                document = records
-            else:
-                document = importer.build_assessment(records, detected, digest, "Confidencial", "advisory")
-            for finding in document.get("findings", []):
-                technical = finding.get("reporting", {}).get("technical_analysis", {})
-                if not technical.get("description"):
-                    technical["description"] = str(finding.get("title") or "Resultado importado")
-            document["profile"] = profile
-            document.setdefault("policy", {"external_queries": "approval-required" if profile != "lab" else "blocked", "active_scans": "approval-required" if profile == "production" else "blocked", "mutations": "approval-required" if profile == "production" else "blocked", "deletions": "approval-required" if profile == "production" else "blocked"})
-            return detected, document, digest
-    if legacy_importer:
-        importer = legacy_importer
-        kind, payload, digest = read_input(path)
-        rows = payload if isinstance(payload, list) else payload.get("findings", []) if isinstance(payload, dict) else []
-        records = []
-        for row in rows:
-            row = row if isinstance(row, dict) else {"title": str(row)}
-            records.append({"title": str(row.get("title") or row.get("name") or row.get("message") or "Resultado importado"), "severity": str(row.get("severity") or "not_determined").lower(), "asset": str(row.get("asset") or "local-input"), "description": str(row.get("description") or row.get("title") or "Resultado importado localmente"), "recommendation": str(row.get("recommendation") or "Validar el resultado y su contexto."), "source_record": "", "cve_ids": [], "cwe_ids": [], "cvss_score": None, "cvss_version": None, "cvss_vector": None, "cvss_calculated": False, "cvss_error": "No se proporcionó un vector CVSS completo.", "epss_score": None, "epss_percentile": None, "epss_date": None, "kev_status": "", "kev_date_added": None, "kev_due_date": None, "kev_ransomware": None, "kev_checked_at": None, "observed_at": None})
-        document = importer.build_assessment(records, kind, digest, "Confidencial", "advisory")
+    adapter = LegacyScriptAdapter.discover()
+    if adapter and (input_format == "auto" or input_format in adapter.supported_formats):
+        detected, records, digest = adapter.parse_input(path, input_format, max_records)
+        document = records if isinstance(records, dict) else adapter.build_assessment(records, detected, digest)
+        for finding in document.get("findings", []):
+            technical = finding.get("reporting", {}).get("technical_analysis", {})
+            if not technical.get("description"):
+                technical["description"] = str(finding.get("title") or "Resultado importado")
         document["profile"] = profile
-        document["policy"] = {"external_queries": "approval-required" if profile != "lab" else "blocked", "active_scans": "approval-required" if profile == "production" else "blocked", "mutations": "approval-required" if profile == "production" else "blocked", "deletions": "approval-required" if profile == "production" else "blocked"}
-        return kind, document, digest
+        document.setdefault("policy", _profile_policy(profile))
+        return detected, document, digest
     kind, payload, digest = read_input(path)
+    if adapter:
+        rows = payload if isinstance(payload, list) else payload.get("findings", []) if isinstance(payload, dict) else []
+        if rows:
+            document = adapter.build_assessment(adapter.records_from_findings(rows), kind, digest)
+            document["profile"] = profile
+            document["policy"] = _profile_policy(profile)
+            return kind, document, digest
     return kind, normalize(kind, payload, digest, profile), digest
 
 

@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param([string]$Root = '')
 
 Set-StrictMode -Version 2.0
@@ -23,9 +23,9 @@ try {
     $initializer = Join-Path $scriptDir 'Initialize-LotoWorkspace.ps1'
     Copy-Item -LiteralPath (Join-Path $Root 'scripts\Initialize-LotoWorkspace.ps1') -Destination $initializer
     Copy-Item -LiteralPath (Join-Path $Root 'scripts\Loto.SafePaths.ps1') -Destination $scriptDir
-    $diagnosticDir = Join-Path $package '.github\skills\mindmap-knowledge\scripts'
+    $diagnosticDir = Join-Path $package '.github\skills\document-knowledge\scripts'
     New-Item -ItemType Directory -Path $diagnosticDir -Force | Out-Null
-    Copy-Item -LiteralPath (Join-Path $Root '.github\skills\mindmap-knowledge\scripts\Test-MindmapEnvironment.ps1') -Destination $diagnosticDir
+    Copy-Item -LiteralPath (Join-Path $Root '.github\skills\document-knowledge\scripts\Test-DocumentKnowledgeEnvironment.ps1') -Destination $diagnosticDir
     $null = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $initializer -Workspace $workspace -WhatIf
     if ($LASTEXITCODE -ne 0 -or (Test-Path -LiteralPath $workspace)) { throw 'whatif_changed_workspace' }
     $raw = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $initializer -Workspace $workspace

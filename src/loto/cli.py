@@ -8,7 +8,10 @@ import pathlib
 import sys
 from datetime import datetime, timezone
 from . import __version__
-from .assessment import load_assessment, normalize, normalize_input, read_input, schema_errors
+from .assessment import load_assessment, schema_errors
+from .application import AssessmentService
+from .migration import MigrationError
+from .observability import append_event
 from .reports import html_report, markdown
 from .provenance import record
 from .parsers import SUPPORTED_FORMATS, load_records
@@ -19,6 +22,8 @@ from .integrations import CONNECTORS, connector, request
 from .exports import dashboard_dual, export_docx, export_markdown, export_pdf, validate_docx
 from .editors import TARGETS, sync as sync_editor
 from .security import generate_sbom, release_check
+from .cases import init_case, inspect_case, create_manifest, verify_case
+from .parser_plugins import registry as parser_registry
 
 
 def language(value: str | None) -> str:
@@ -31,11 +36,17 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="loto", description="Assessment local, offline y trazable")
     parser.add_argument("--version", action="version", version=__version__)
     parser.add_argument("--lang", choices=("es", "en"), default=None)
+    parser.add_argument("--log-json", help="Anexar eventos estructurados y redactados a un archivo JSONL local")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("doctor", help="Mostrar capacidades locales sin ejecutar herramientas")
     init = sub.add_parser("init", help="Crear una plantilla de assessment local")
     init.add_argument("--output", default="assessment.json")
     init.add_argument("--profile", choices=("lab", "fast-triage", "production"), default="fast-triage")
+    migrate = sub.add_parser("migrate", help="Migrar un assessment soportado a schema 1.1 sin sobrescribir")
+    migrate.add_argument("input")
+    migrate.add_argument("--output", required=True)
+    migrate.add_argument("--report", help="Informe JSON de campos preservados, transformados y omitidos")
+    migrate.add_argument("--profile", choices=("lab", "fast-triage", "production"), default="fast-triage")
     quick = sub.add_parser("quick", help="Importar una entrada local y generar HTML offline")
     quick.add_argument("input")
     quick.add_argument("--output", default="loto-resultados")
@@ -95,6 +106,16 @@ def build_parser() -> argparse.ArgumentParser:
     seal.add_argument("case_directory")
     verify = sub.add_parser("verify", help="Verificar el manifiesto local de integridad")
     verify.add_argument("case_directory")
+    case = sub.add_parser("case", help="Gestionar un caso local reproducible")
+    case.add_argument("action", choices=("init", "inspect", "manifest", "verify"))
+    case.add_argument("case_directory")
+    case.add_argument("--case-id", default=None)
+    case.add_argument("--classification", choices=("Pública", "Interna", "Confidencial", "Restringida"), default="Confidencial")
+    case.add_argument("--profile", choices=sorted(PROFILES), default="fast-triage")
+    case.add_argument("--owner")
+    case.add_argument("--retention", default="not-defined")
+    parsers = sub.add_parser("parsers", help="Mostrar el registro de parsers locales")
+    parsers.add_argument("action", choices=("list",))
     library = sub.add_parser("library", help="Consultar el estado local de catálogos")
     library.add_argument("action", choices=("status", "update"))
     privacy = sub.add_parser("privacy", help="Mostrar controles y límites de privacidad")
@@ -127,6 +148,9 @@ def _manifest(case: pathlib.Path) -> dict:
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     lang = language(args.lang)
+    service = AssessmentService()
+    if args.log_json:
+        append_event(pathlib.Path(args.log_json), "command.start", command=args.command, profile=getattr(args, "profile", None), network_used=False)
     if args.command == "doctor":
         print(json.dumps({"schema_version": "1.0", "status": "ready", "version": __version__, "execution_allowed": False, "network_used": False, "python": sys.version.split()[0], "notes": ["No se ejecutaron herramientas, escaneos ni consultas externas."]}, ensure_ascii=False, indent=2))
         return 0
@@ -135,10 +159,21 @@ def main(argv: list[str] | None = None) -> int:
         if target.exists():
             print("Error: el archivo de salida ya existe.", file=sys.stderr)
             return 2
-        template = {"schema_version": "1.1", "assessment_id": "LOTO-NEW", "title": "Nuevo assessment Loto", "classification": "Confidencial", "created_at": datetime.now(timezone.utc).isoformat(), "objective": "Registrar resultados para revisión humana.", "scope": {"assets": [], "environment": "advisory", "authorization_required": True}, "asset_context": [], "sources": [], "findings": [], "detections": [], "control_validations": [], "limitations": ["Plantilla inicial sin evidencia."], "residual_risk": "No determinado.", "profile": args.profile, "policy": {"external_queries": "approval-required" if args.profile != "lab" else "blocked", "active_scans": "approval-required" if args.profile == "production" else "blocked", "mutations": "approval-required" if args.profile == "production" else "blocked", "deletions": "approval-required" if args.profile == "production" else "blocked"}, "human_review": {"required": True, "pending_decisions": ["Completar alcance y evidencia."]}}
+        template = {"schema_version": "1.1", "assessment_id": "LOTO-NEW", "title": "Nuevo assessment Loto", "classification": "Confidencial", "created_at": datetime.now(timezone.utc).isoformat(), "objective": "Registrar resultados para revisión humana.", "scope": {"assets": [], "environment": "advisory", "authorization_required": True}, "asset_context": [], "sources": [], "findings": [], "detections": [], "control_validations": [], "limitations": ["Plantilla inicial sin evidencia."], "residual_risk": "No determinado.", "profile": args.profile, "policy": {"external_queries": "approval-required" if args.profile != "lab" else "blocked", "active_scans": "approval-required" if args.profile == "production" else "blocked", "mutations": "approval-required" if args.profile == "production" else "blocked", "deletions": "approval-required" if args.profile == "production" else "blocked"}, "human_review": {"required": True, "pending_decisions": ["Completar alcance y evidencia para revisión humana."]}}
         target.write_text(json.dumps(template, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(f"Plantilla creada: {target}")
         return 0
+    if args.command == "migrate":
+        try:
+            output = pathlib.Path(args.output)
+            report = pathlib.Path(args.report) if args.report else output.with_suffix(output.suffix + ".migration.json")
+            result = service.migrate(pathlib.Path(args.input), output, report, args.profile)
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            return 0
+        except (MigrationError, OSError) as exc:
+            issue = exc.issue if isinstance(exc, MigrationError) else {"code": "io_error", "path": "$", "message": str(exc)}
+            print(json.dumps({"status": "failed", "errors": [issue]}, ensure_ascii=False), file=sys.stderr)
+            return 1
     if args.command == "profile":
         print(json.dumps(policy(args.name), ensure_ascii=False, indent=2))
         return 0
@@ -224,9 +259,10 @@ def main(argv: list[str] | None = None) -> int:
                 print(json.dumps(connector(args.name), ensure_ascii=False, indent=2))
                 return 0
             if not args.indicator:
-                print("Error: --indicator es obligatorio para solicitar una consulta.", file=sys.stderr)
+                print("Error: --indicator es obligatorio para solicitar una consulta. No se ejecutó ninguna consulta.", file=sys.stderr)
                 return 2
-            result = request(args.name, args.indicator, args.classification, args.destination, args.approved, args.retention, args.secure_channel)
+            destination = args.destination or CONNECTORS[args.name]["destination"]
+            result = request(args.name, args.indicator, args.classification, destination, args.approved, args.retention, args.secure_channel, args.audit_output)
             if args.audit_output:
                 audit = pathlib.Path(args.audit_output)
                 audit.parent.mkdir(parents=True, exist_ok=True)
@@ -274,6 +310,25 @@ def main(argv: list[str] | None = None) -> int:
         except (OSError, ValueError) as exc:
             print(f"Error: {exc}", file=sys.stderr)
             return 1
+    if args.command == "parsers":
+        print(json.dumps({"status": "ready", "network_used": False, "plugins": parser_registry()}, ensure_ascii=False, indent=2))
+        return 0
+    if args.command == "case":
+        try:
+            case_path = pathlib.Path(args.case_directory)
+            if args.action == "init":
+                result = init_case(case_path, args.case_id or case_path.name, args.classification, args.profile, args.owner, args.retention)
+            elif args.action == "inspect":
+                result = inspect_case(case_path)
+            elif args.action == "manifest":
+                result = create_manifest(case_path)
+            else:
+                result = verify_case(case_path)
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            return 0 if result.get("status") not in {"failed", "mismatch"} else 1
+        except (OSError, ValueError, json.JSONDecodeError) as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            return 1
     if args.command == "library":
         if args.action == "update":
             print("La actualización requiere una fuente, destino y aprobación explícitos; no se ejecutó ninguna consulta.", file=sys.stderr)
@@ -308,17 +363,16 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if not mismatches else 1
     try:
         if args.command == "validate":
-            doc = load_assessment(pathlib.Path(args.input))
-            errors = schema_errors(doc)
-            print(json.dumps({"status": "valid" if not errors else "invalid", "findings": len(doc["findings"]), "schema": "assessment-1.1", "errors": errors}, ensure_ascii=False))
-            return 0 if not errors else 1
+            result = service.validate_path(pathlib.Path(args.input))
+            print(json.dumps(result.as_dict(), ensure_ascii=False))
+            return 0 if result.status == "valid" else 1
         if args.command == "report":
             doc = load_assessment(pathlib.Path(args.input))
             pathlib.Path(args.output).write_text(markdown(doc, lang), encoding="utf-8")
             return 0
         if args.command == "import":
             source = pathlib.Path(args.input)
-            kind, doc, digest = normalize_input(source, args.format, args.max_records, args.profile)
+            kind, doc, digest = service.import_path(source, args.format, args.max_records, args.profile)
             errors = schema_errors(doc)
             if errors:
                 raise ValueError("Assessment incompatible con schema 1.1: " + ", ".join(errors[:20]))
@@ -327,7 +381,7 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if args.command == "quick":
             source = pathlib.Path(args.input)
-            kind, doc, digest = normalize_input(source, args.format, args.max_records, args.profile)
+            kind, doc, digest = service.import_path(source, args.format, args.max_records, args.profile)
             errors = schema_errors(doc)
             if errors:
                 raise ValueError("Assessment incompatible con schema 1.1: " + ", ".join(errors[:20]))

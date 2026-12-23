@@ -16,7 +16,7 @@ Una visualización resume evidencia; no la reemplaza. No debe ocultar incertidum
 | Necesidad | Formato recomendado | Resultado |
 |---|---|---|
 | Arquitectura, UML o flujo | Mermaid en Markdown | Fuente textual revisable y renderizado del host |
-| Mapa mental | Mermaid `mindmap` | Jerarquía navegable y fuente versionable |
+| Mapa mental | Mermaid `document-catalog` | Jerarquía navegable y fuente versionable |
 | Barras o tendencia | SVG local `bar` o `line` | Imagen autocontenida y hasheable |
 | Proporción | SVG local `pie` | Imagen con porcentajes y leyenda |
 | Actividad por dos dimensiones | SVG local `heatmap` | Mapa de calor con valores visibles |

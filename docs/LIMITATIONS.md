@@ -19,12 +19,12 @@
 - Hand-offs are stored in the case private folder and marked for purge after applicable retention, 30 days of inactivity by default. Purge requires confirmation and does not delete reports or evidence. Existing DPAPI backup protects only the local copy, depends on the same user/machine, does not protect the original, and does not replace an independently recoverable backup.
 - Windows PowerShell 5.1 is used for self-contained installation and validation on Windows. Copying only agents or skills leaves dependencies behind; an installer for other systems has not been validated.
 - Tools mentioned by profiles—SIEM, EDR, firewalls, AXIOM, FTK, ZAP, Burp, and others—are not included. Validate them locally before asserting syntax or capability.
-- The private copy includes third-party Mindmaps and OCR index because the operator declared authorization to copy them into the private project. A public license was not verified; confirm the scope of rights before distribution.
+- The project may retain JSON/OCR indexes derived from locally supplied documents; verify provenance, accuracy, classification, and licensing before distribution.
 - The local inventory records paths, sizes, and hashes; it does not contain source commands, copy their content, or guarantee that sources are complete or current.
 - Exact syntax must be confirmed using the installed version and help. No catalog can guarantee that a command “does not escape” as tools evolve.
 - Local search queries included cards and snapshots. A hash confirms only that the local card matches the index, not that a remote installation retains the same version. Indexes do not guarantee coverage of every Kali or Parrot command.
-- The Mindmap index was migrated from a version without hashes: the current baseline does not verify that historical OCR extraction matches the current original. New extractions record source hash and method per fragment; historical provenance remains `unknown`. Always check the file or page before citing.
-- Some Mindmap images exceed Pillow's preventive size limit: six generate warnings and three exceed the default error limit. Size does not prove maliciousness, but decoding or OCR may consume substantial memory; do not disable limits without assessing resources and risks.
+- The document knowledge index was migrated from a version without hashes: the current baseline does not verify that historical OCR extraction matches the current original. New extractions record source hash and method per fragment; historical provenance remains `unknown`. Always check the file or page before citing.
+- Some document knowledge images exceed Pillow's preventive size limit: six generate warnings and three exceed the default error limit. Size does not prove maliciousness, but decoding or OCR may consume substantial memory; do not disable limits without assessing resources and risks.
 - Optional WSL inventory records tool references, versions, and hashes of available manuals but neither copies manuals nor queries every name variant. It uses Python 3, `man`, and `dpkg-query` from the indicated distribution; it does not test availability in other distributions or guarantee a tutorial for tools without a local manual.
 - Vulnerability intelligence contains no current feeds. Search in this order: local sources, packaged documentation, and external Public sources; fail closed when the host cannot provide safe web querying or primary sources cannot confirm a datum.
 - Public KEV, EPSS, and NVD updates require approval; Windows scheduling is experimental and has been tested only by simulation. Local enrichment does not authenticate the provider or confirm affectedness; DNS checking does not prevent every possible resolution race.
@@ -55,7 +55,7 @@
 
 - Experimental canvas: requires Node.js and an unversioned SDK in the source.
 - Original Python scripts: replaced by PowerShell 5.1 to avoid another runtime.
-- Third-party repositories and their Git histories are excluded; Mindmap images and PDFs are included only for the declared private use.
+- Third-party repositories and their Git histories are excluded; document knowledge images and PDFs are included only for the declared private use.
 - Personal data, secrets, evidence, general Downloads files, and Restricted content.
 - Persistent feeds, remote catalogs, ATT&CK collections, connectors, binaries, and external packages. One-off queries to Public sources depend on host-safe web tools.
 

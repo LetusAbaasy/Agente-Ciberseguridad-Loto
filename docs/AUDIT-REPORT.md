@@ -7,7 +7,6 @@
 **Method:** inventory, hash comparison, reference review, minimization, dependency substitution, and offline validation.  
 **Public lookup for this update:** the `mitre-attack` organization and `attack-stix-data` and `attack-data-model` repositories were verified using safe host tools; the STIX collection was neither downloaded nor incorporated.
 
-> This report records previous audits. The current private project includes third-party Mindmaps with the operator's declared authorization for private copying, indexes, and Kali observations. The statements and counts below describe the previous state, not approval for current publication. See [LIMITATIONS.md](LIMITATIONS.md) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ## Current project state
 
@@ -17,8 +16,8 @@ Actual loading in VS Code/Copilot, complete hook integration, automatic executio
 
 ## Private-project update
 
-- 505 Mindmap files authorized for private copying were incorporated, excluding the original Git history. Their SHA-256 hashes were compared with the originals.
-- The `mindmap-knowledge` skill includes a portable collection index, 52 cards, and two snapshots of 159 WSL references each. Indexes are verified against their local sources.
+- 505 document knowledge files authorized for private copying were incorporated, excluding the original Git history. Their SHA-256 hashes were compared with the originals.
+- The `document-knowledge` skill includes a portable collection index, 52 cards, and two snapshots of 159 WSL references each. Indexes are verified against their local sources.
 - OCR extraction preserves 3,753 fragments from 425 sources; three extensionless files were recorded as unsupported. It was migrated from an older index without hashes: the baseline detects later changes but does not guarantee historical OCR correspondence; originals must be reviewed.
 - Local structural validation checked 104 PDF files with pypdf and 317 images with Pillow. Three additional images exceeded Pillow's pixel limit; their blocks and PNG CRCs were verified without decoding. Six others generated size warnings. These tests are neither visual review nor proof of absence of malicious content.
 - `wsl-operations` provides an alternative when MCP does not expose a capability, without bypassing denials or governance gates. In that historical review, seven agents referenced it.
@@ -28,7 +27,7 @@ Actual loading in VS Code/Copilot, complete hook integration, automatic executio
 
 The source package is prepared for Public distribution under Apache-2.0. `NOTICE`, `CITATION.cff`, and `docs/PUBLICATION.md` attribute original material to Sergio Martinez (`@LetusAbaasy`) and link the repository. That license covers only original material with verifiable rights; it does not turn notices or acknowledgments into permission to redistribute third-party material.
 
-In that review, the local Mindmap collection had no verifiable license, so its files and metadata were excluded from the planned public package. The current private copy is governed by the operator's declared authorization and the limitations stated at the beginning of this report.
+In that review, the local document knowledge collection had no verifiable license, so its files and metadata were excluded from the planned public package. The current private copy is governed by the operator's declared authorization and the limitations stated at the beginning of this report.
 
 Records produced using templates must be classified according to their content and may be Confidential or Restricted. Source-repository Public status does not reduce controls over those records.
 
@@ -43,7 +42,7 @@ The initial audit recorded seven agents and seven skills. The 2026-11-26 addendu
 | ID | Severity | Fact | Treatment |
 |---|---:|---|---|
 | LOTO-001 | Medium | The original canvas imports a Node SDK without a reproducible manifest or pinned version. | Excluded; unnecessary for the seven agents. |
-| LOTO-002 | Medium | The local Mindmap material did not declare a verifiable license. | Excluded files and derived metadata during public-preparation work; retained original operational controls and optional local inventory generation. |
+| LOTO-002 | Medium | The local document knowledge material did not declare a verifiable license. | Excluded files and derived metadata during public-preparation work; retained original operational controls and optional local inventory generation. |
 | LOTO-003 | Medium | Installation and validation required Python; PDF export required a browser. | Replaced with Windows PowerShell 5.1 scripts; added local PDF export without browser, Office, or external converter. |
 | LOTO-004 | Medium | Vulnerability intelligence requires current sources, but exclusively local mode could not validate package-absent data. | Implemented staged resolution: local → packaged documentation → external Public source; limited egress to Public identifiers over HTTPS and failed closed without primary evidence. |
 | LOTO-005 | Low | Assessment and documentation contained absolute paths from the source machine. | Converted to `local:` identifiers and internal relative paths. |
@@ -62,7 +61,6 @@ The initial audit recorded seven agents and seven skills. The 2026-11-26 addendu
 
 - 7 definitions under `.github/agents`.
 - 11 skills under `.github/skills`, including three SOC triage, static deobfuscation, and specialist-review skills.
-- Assessment schema, ATT&CK schema, and original operational controls. Mindmap catalogs and inventories are not distributed without verifiable permission.
 - PowerShell scripts for installation, OOXML generation, PDF export, SVG visualizations, package/assessment/rules/DOCX/governance/SOC validation, manifesting, and local inventory generation.
 - README, INSTALL, VALIDATION, LIMITATIONS, AUDIT-REPORT, template index, assessment, and manifest.
 - Modernized authorization record, synthetic OWASP ZAP example, and 7 new OOXML DOCX templates.
@@ -78,8 +76,8 @@ Validated with Windows PowerShell 5.1.26100.9818:
 
 - `Test-Package.ps1`: `validated`; 7 agents, 11 skills, 74 files, 21 PowerShell scripts, 0 Python/Node files, and 0 errors. Remaining warnings are documented instructional markers in `SKILL.md`.
 - `Test-Assessment.ps1`: `validated`, with no errors or warnings.
-- The package ran and validated `Test-Governance.ps1`, `Test-MindmapKnowledge.ps1`, `Test-Docx.ps1`, `Test-PdfExport.ps1`, `Test-Visualization.ps1`, and `Test-SocTriage.ps1`.
-- `Update-Manifest.ps1`: SHA-256 verified for 73 working-tree files; `Pública` classification, human review required, no `.git` paths or derived Mindmap metadata.
+- The package ran and validated `Test-Governance.ps1`, `Test-DocumentKnowledge.ps1`, `Test-Docx.ps1`, `Test-PdfExport.ps1`, `Test-Visualization.ps1`, and `Test-SocTriage.ps1`.
+- `Update-Manifest.ps1`: SHA-256 verified for 73 working-tree files; `Pública` classification, human review required, no `.git` paths or derived document knowledge metadata.
 - Windows PowerShell 5.1 parser accepted all 21 scripts.
 - A GitHub Actions workflow was added to run validation on Windows PowerShell; it was not run remotely from this local tree.
 - The Cloudflare review was static and pinned to a commit. GitHub reported successful CodeQL for that commit, but the external project's Node.js tests were not executed.
@@ -94,7 +92,7 @@ Actual loading in VS Code/Copilot, visual DOCX review, and human inspection of G
 - Python scripts: unnecessary additional runtime.
 - HTML/CSS rendering and remote content: browser, Office, and external converters excluded; the included native renderer produces a modern PDF from Markdown without executing HTML or loading external resources.
 - Persistent ATT&CK STIX collection: excluded to avoid stale data and preserve portability; the operator may supply a dated and hashed official bundle.
-- Mindmap files and metadata: excluded due to lack of a verifiable license.
+- document knowledge files and metadata: excluded due to lack of a verifiable license.
 - Personal data, secrets, evidence, general files, or Restricted content: out of scope and not copied.
 
 ## Historical validation of the previous package
@@ -105,7 +103,7 @@ The following results document a prior state and do not represent validation of 
 - PDF export: multipage PDF 1.4, corporate header, classification, typographic hierarchy, lists, quotes, tables, code blocks, accents, footer, `startxref`, and SHA-256 validated without external dependencies.
 - Visualization: SVG bar, line, pie, heatmap, and funnel validated; safe XML, classification, source, absence of external resources, hash, and negative inconsistent-heatmap test.
 - Assessment: validated with no errors.
-- Mindmap catalog and inventory: locally tested and excluded from the Public package of that state due to lack of verifiable license.
+- document knowledge catalog and inventory: locally tested and excluded from the Public package of that state due to lack of verifiable license.
 - Installer: 28 files copied to a temporary destination, including PDF components and complete visualization skill under `.github`.
 - Conflict: second installation without `-Force` failed and left the count unchanged.
 - Package validator: 7 agents, 7 skills, 0 Python files, 0 Node.js files, 0 errors.
