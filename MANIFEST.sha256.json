@@ -1,10 +1,10 @@
 {
     "manifest_version":  "1.0",
-    "generated_at":  "2026-12-24T03:01:11.1490805+00:00",
+    "generated_at":  "2026-12-24T03:23:09.7899723+00:00",
     "classification":  "Confidencial",
     "root_name":  "Agente-Ciberseguridad-Loto",
     "hash_algorithm":  "SHA-256",
-    "file_count":  1072,
+    "file_count":  1071,
     "files":  [
                   {
                       "path":  ".clinerules/agents/adversary-emulation-lab.agent.md",
@@ -138,8 +138,8 @@
                   },
                   {
                       "path":  ".clinerules/skills/codebase-memory-operations/SKILL.md",
-                      "size_bytes":  7726,
-                      "sha256":  "C55A29D6E43177DBC4A43120407BC7296D6A1E6177E0F0C1814C032411F500EC"
+                      "size_bytes":  7711,
+                      "sha256":  "8E59518EB0CD31C4FDF5118F0391AD618DFB6F690F804B3AC0CAE50D2581A4F6"
                   },
                   {
                       "path":  ".clinerules/skills/compliance-assessment/SKILL.md",
@@ -2224,12 +2224,7 @@
                   {
                       "path":  ".codebase-memory/artifact.json",
                       "size_bytes":  301,
-                      "sha256":  "64ACFF3F866E41D44CF5971D609B6E37885A46D63EAC62E2330618C295942F9E"
-                  },
-                  {
-                      "path":  ".codebase-memory/graph.db.zst",
-                      "size_bytes":  2429574,
-                      "sha256":  "86CAC346756C39CC7C79D2F0726BA1FA75F7E2168E579B01B39F9D561992694D"
+                      "sha256":  "09B644BA9FE9733053960C1928DA0A66BFC055D7C397B9AF37D5A6F2AE4D3F0C"
                   },
                   {
                       "path":  ".githooks/pre-commit",
@@ -2388,8 +2383,8 @@
                   },
                   {
                       "path":  ".github/skills/codebase-memory-operations/SKILL.md",
-                      "size_bytes":  7726,
-                      "sha256":  "C55A29D6E43177DBC4A43120407BC7296D6A1E6177E0F0C1814C032411F500EC"
+                      "size_bytes":  7711,
+                      "sha256":  "8E59518EB0CD31C4FDF5118F0391AD618DFB6F690F804B3AC0CAE50D2581A4F6"
                   },
                   {
                       "path":  ".github/skills/compliance-assessment/SKILL.md",
@@ -4473,8 +4468,8 @@
                   },
                   {
                       "path":  ".gitignore",
-                      "size_bytes":  40,
-                      "sha256":  "57E864E2A117083D762C675032C0C861237745D9A1F212C2F9CF7EF28ED9C448"
+                      "size_bytes":  72,
+                      "sha256":  "29A6D82333E433B611B6E27272336821D885B53F55031050B34A85C7A83E0BC9"
                   },
                   {
                       "path":  ".mcp.json",
@@ -4823,13 +4818,13 @@
                   },
                   {
                       "path":  "README.es.md",
-                      "size_bytes":  28265,
-                      "sha256":  "36F4952B604AC13AAB4BECF3E0B2469B16C5BE30921912E19B448DF95C26C006"
+                      "size_bytes":  28428,
+                      "sha256":  "75465F39C437C0DEDD4057AAF176384AC1EDF1D4AA7271AB545A3539ABE79D21"
                   },
                   {
                       "path":  "README.md",
-                      "size_bytes":  26807,
-                      "sha256":  "C9F98CACAA4E42C82336974AB5C6C068876527A032F7DDDE4A84AE0BE17AD085"
+                      "size_bytes":  26965,
+                      "sha256":  "6F1F67F4B46F83030B0C748E3E7B27E3E86C727B91590E9123879302E0A601AC"
                   },
                   {
                       "path":  "scripts/Add-LotoChatHistory.ps1",
@@ -5233,8 +5228,8 @@
                   },
                   {
                       "path":  "scripts/Update-Manifest.ps1",
-                      "size_bytes":  5281,
-                      "sha256":  "C8E05C2CD33B4036B5A80E69744AAD58F38407422DBC8DF3842E1AC673B5F41E"
+                      "size_bytes":  5492,
+                      "sha256":  "8919672046BDC125320B8656ACC4C667BB2CD7677290967D41E1FB953BBD191F"
                   },
                   {
                       "path":  "SECURITY.md",

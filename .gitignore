@@ -1,3 +1,4 @@
 /.loto-local/
+/.codebase-memory/graph.db.zst
 __pycache__/
 *.py[cod]

@@ -43,7 +43,11 @@ function Get-Entries {
         $directory = $directories.Pop()
         foreach ($item in @(Get-ChildItem -LiteralPath $directory -Force)) {
             $relative = $item.FullName.Substring($Base.Length).TrimStart('\').Replace('\', '/')
-            if ($relative -match '^\.git(?:/|$)' -or ($isProjectPackage -and $relative -match '^\.loto-local(?:/|$)')) { continue }
+            if ($relative -match '^\.git(?:/|$)' -or
+                ($isProjectPackage -and $relative -match '^\.loto-local(?:/|$)') -or
+                $relative -match '^\.codebase-memory/graph\.db\.zst$' -or
+                $relative -match '(^|/)__pycache__(?:/|$)' -or
+                $relative -match '\.(?:pyc|pyo)$') { continue }
             Assert-SafeItem -Item $item
             if ($item.PSIsContainer) { $directories.Push($item.FullName); continue }
             if ([IO.Path]::GetFullPath($item.FullName) -eq $Excluded) { continue }

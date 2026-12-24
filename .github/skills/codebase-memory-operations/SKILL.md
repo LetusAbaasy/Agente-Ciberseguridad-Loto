@@ -35,33 +35,23 @@ En la instalación validada del proyecto:
 Estos datos garantizan una experiencia sin fricción al configurar, verificar y levantar Codebase Memory en WSL para el usuario.
 
 
-## Configuración en VS Code
+## Configuración MCP externa
 
-La configuración del proyecto debe mantenerse en `.vscode/mcp.json`, usando la clave `servers`. La entrada se ejecuta bajo demanda; no debe iniciar servicios automáticamente ni conceder aprobación automática a herramientas activas.
-
-Ejemplo adaptable —verifica la ruta real en WSL antes de usarlo—:
+En este proyecto se adopta la alternativa de mantener `.vscode/mcp.json` vacío de forma intencional:
 
 ```json
 {
-  "servers": {
-    "codebase-memory": {
-      "type": "stdio",
-      "command": "wsl.exe",
-      "args": [
-        "-d",
-        "kali-linux",
-        "--exec",
-        "/home/loto/.local/bin/codebase-memory-mcp"
-      ]
-    }
-  }
+  "servers": {}
 }
 ```
 
-- `kali-linux` es la distribución observada, no un valor universal.
-- No dupliques la configuración en `.mcp.json` si el proyecto decidió usar `.vscode/mcp.json`.
-- La configuración MCP no instala, actualiza ni autoriza el servidor.
-- Si el ejecutable cambia, actualiza el `command`/`args` con la ruta real proporcionada por el responsable del entorno.
+La configuración externa de MCP se conserva en `.mcp.json` para el cliente compatible que la utilice. No se debe copiar automáticamente esa configuración a `.vscode/mcp.json` ni asumir que VS Code iniciará Codebase Memory o HexStrike desde este workspace.
+
+- `.mcp.json` no demuestra que un cliente externo esté instalado, activo o autorizado.
+- La configuración MCP no instala, actualiza ni autoriza servidores.
+- Las rutas WSL, los binarios, el transporte y el canal de aprobación deben verificarse en el cliente externo antes de usarlo.
+- La presencia de una entrada MCP no autoriza escaneos, consultas externas, cambios ni acceso a objetivos.
+- Si el cliente externo o sus rutas cambian, actualiza `.mcp.json` solo después de revisar el entorno y el alcance.
 
 ## Indexación
 
