@@ -18,15 +18,15 @@ python scripts\\loto_feed_update.py purge --output .loto-local\\inventario\\bibl
 
 Conserve la salida JSON como checkpoint local antes de aprobar. Si una purga se interrumpe, vuelva a ejecutar primero en simulación; las instantáneas protegidas permiten recuperar el feed válido más reciente y no se borran sin `--approve-delete`.
 
-## Resoluci?n del espacio de trabajo y ubicaci?n de resultados
+## Resolución del espacio de trabajo y ubicación de resultados
 
-El espacio operativo se define exclusivamente en `.loto-local\workspace.json`. Antes de generar un assessment, informe, PDF o manifiesto, valide la configuraci?n:
+El espacio operativo se define exclusivamente en `.loto-local\workspace.json`. Antes de generar un assessment, informe, PDF o manifiesto, valide la configuración:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Resolve-LotoWorkspace.ps1 -RequireResultsDirectory
 ```
 
-Con la configuraci?n espa?ola vigente, los resultados deben quedar bajo `.loto-local\resultados\<caso>`. La ra?z del repositorio (`resultados` o `results`) no es una ubicaci?n v?lida cuando existe `.loto-local\workspace.json`. Si la validaci?n falla, detenga el flujo; no cree una segunda carpeta ni copie resultados entre ubicaciones sin registrar la decisi?n. Verifique el manifiesto desde la misma carpeta que se entregar?.
+Con la configuración española vigente, los resultados deben quedar bajo `.loto-local\resultados\<caso>`. La raíz del repositorio (`resultados` o `results`) no es una ubicación válida cuando existe `.loto-local\workspace.json`. Si la validación falla, detenga el flujo; no cree una segunda carpeta ni copie resultados entre ubicaciones sin registrar la decisión. Verifique el manifiesto desde la misma carpeta que se entregará.
 
 ## Bloqueo de codificación UTF-8 para informes
 
@@ -37,6 +37,14 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Test-LotoTextEnc
 ```
 
 `Test-Assessment.ps1` y `Export-VulnerabilityReportPdf.ps1` ejecutan este control automáticamente. Si falla, no se genera el PDF ni se considera válido el assessment. Después de corregir el contenido, regenere y verifique el manifiesto SHA-256.
+
+Para validar la documentación distribuible, incluidas las tildes, la ñ, la puntuación latina y las parejas española/inglesa:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Test-LotoTextEncoding.ps1 -Path 'README.es.md,README.md,docs' -Recurse -Documentation
+```
+
+El modo `-Documentation` exige UTF-8 válido, rechaza U+FFFD, mojibake y tildes sustituidas dentro de palabras, comprueba que cada archivo `.es.md` tenga su pareja `.md` y verifica que el conjunto español contenga caracteres latinos esenciales. No modifica archivos ni corrige la codificación de la consola del host.
 
 ## 1. Manifiesto recibido
 
@@ -181,7 +189,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Invoke-LotoWorks
 
 El archivo de destino puede estar dentro o fuera del espacio y debe ser nuevo; se excluye del propio respaldo. `Backup` descifra y verifica hashes al finalizar, por lo que solicita la contraseña de nuevo. `Restore` verifica primero y descifra otra vez en una carpeta temporal privada antes de publicarla; requiere espacio y una carpeta destino nueva. Introduzca una contraseña robusta **no vacía** directamente en la consola y consérvela fuera del equipo de forma segura; no la escriba en el chat, argumentos ni logs. Si se deja vacía `age` puede autogenerarla y mostrarla. Sin la contraseña no podrá recuperar la copia. El contenido interno usa el formato `LOTO-ARCHIVE-001`, por lo que se restaura con este script, no como ZIP. No preserva ACL originales, ADS ni todos los metadatos; verifique una restauración en una ubicación aprobada y consulte [LIMITATIONS.md](LIMITATIONS.es.md).
 
-El hook `sessionStart` advierte sobre canales no cubiertos y `preToolUse` intenta bloquear URL inseguras de `web_fetch`; `LOTO_INTERNAL_DOMAINS` contiene dominios internos separados por `;`. La prueba sintética valida la lógica local, no la integración con el host ni la interceptación de otros canales. La plantilla Cline `PreToolUse.ps1` devuelve `cancel: false` y no bloquea herramientas.
+El hook `sessionStart` advierte sobre canales no cubiertos. En `preToolUse`, para `web_fetch`, el hook valida localmente la URL, muestra el indicador minimizado, el destino, la clasificación pública no verificada y la ausencia de procedencia demostrada por la sintaxis; devuelve `permissionDecision: ask` antes de permitir que el host continúe. Las URL internas, inválidas o con datos sensibles devuelven `deny`. `LOTO_INTERNAL_DOMAINS` contiene dominios internos separados por `;`. El hook solo cubre `web_fetch` cuando el host lo ejecuta: no intercepta shell, procesos, otros MCP ni herramientas diferentes. La plantilla Cline `PreToolUse.ps1` devuelve `cancel: false` y no es un control de salida; Cline debe mostrar y solicitar la aprobación mediante su flujo de agente antes de usar herramientas externas. Una prueba sintética o la salida del hook por separado no demuestra integración real con el host.
 
 ### Espejo de Cline
 

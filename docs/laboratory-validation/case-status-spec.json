@@ -4,7 +4,7 @@
   "subtitle": "Normalized Summary - December 2026",
   "classification": "Confidencial",
   "type": "bar",
-  "x_label": "CategorÃ­a / Estado",
+  "x_label": "Categoría / Estado",
   "y_label": "Cantidad",
   "source_note": "Authorized local laboratory summary; paths omitted", 
   "series": [

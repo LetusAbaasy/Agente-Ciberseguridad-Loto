@@ -28,6 +28,14 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Test-LotoTextEnc
 
 `Test-Assessment.ps1` and `Export-VulnerabilityReportPdf.ps1` run this gate automatically. If it fails, the PDF is not generated and the assessment is not considered valid. After correcting the content, regenerate and verify the SHA-256 manifest.
 
+To validate distributed documentation, including accented Latin characters, inverted punctuation, and Spanish/English pairs:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Test-LotoTextEncoding.ps1 -Path 'README.es.md,README.md,docs' -Recurse -Documentation
+```
+
+`-Documentation` requires valid UTF-8, rejects U+FFFD, mojibake, and substituted accents inside words, checks that every `.es.md` file has an `.md` pair, and verifies that the Spanish set contains essential Latin characters. It does not modify files or correct the host console encoding.
+
 ## 1. Received manifest
 
 ```powershell
@@ -171,7 +179,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Invoke-LotoWorks
 
 The destination may be inside or outside the workspace and must be new; it is excluded from the backup. `Backup` decrypts and verifies hashes at completion and therefore requests the password again. `Restore` verifies first and decrypts again into a private temporary folder before publishing it; requires space and a new destination folder. Enter a strong **non-empty** password directly in the console and retain it securely outside the machine; do not write it in chat, arguments, or logs. If left empty, `age` may generate it and display it. Without the password, the copy cannot be recovered. Internal content uses `LOTO-ARCHIVE-001` format, so restoration must use this script, not as a ZIP. It does not preserve original ACLs, ADS, or every NTFS metadata field; verify a restore at an approved location and consult [LIMITATIONS.md](LIMITATIONS.md).
 
-The `sessionStart` hook warns about uncovered channels and `preToolUse` attempts to block unsafe `web_fetch` URLs; `LOTO_INTERNAL_DOMAINS` contains semicolon-separated internal domains. The synthetic test validates local logic, not host integration or interception of other channels. The Cline `PreToolUse.ps1` template returns `cancel: false` and does not block tools.
+The `sessionStart` hook warns about uncovered channels. For `web_fetch`, `preToolUse` locally validates the URL, displays the minimized indicator, destination, unverified-public classification, and the fact that URL syntax does not prove provenance; it returns `permissionDecision: ask` before the host continues. Internal, invalid, or sensitive URLs return `deny`. `LOTO_INTERNAL_DOMAINS` contains semicolon-separated internal domains. The hook only covers `web_fetch` when the host executes it; it does not intercept shell, processes, other MCP servers, or other tools. The Cline `PreToolUse.ps1` template returns `cancel: false` and is not an egress control; Cline must display and request approval through its agent flow before external tools are used. A synthetic test or standalone hook output does not prove host integration.
 
 ### Cline mirror
 

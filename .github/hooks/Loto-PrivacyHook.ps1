@@ -18,9 +18,20 @@ $installed = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\loto\scripts\Te
 $validator = if (Test-Path -LiteralPath $installed -PathType Leaf) { $installed } elseif (Test-Path -LiteralPath $direct -PathType Leaf) { $direct } else { throw 'No está disponible el filtro local Loto.' }
 $internalDomains = @()
 if ($env:LOTO_INTERNAL_DOMAINS) { $internalDomains = @($env:LOTO_INTERNAL_DOMAINS -split ';' | Where-Object { -not [string]::IsNullOrWhiteSpace($_) }) }
-$result = & $validator -Type url -Indicator $arguments.url -Classification public_confirmed -InternalDomains $internalDomains | ConvertFrom-Json
-if ($result.status -eq 'blocked') {
+$classificationCheck = & $validator -Type url -Indicator $arguments.url -Classification unknown -InternalDomains $internalDomains | ConvertFrom-Json
+if ($classificationCheck.status -eq 'blocked' -and $classificationCheck.reason -ne 'public_provenance_not_confirmed') {
     [ordered]@{ permissionDecision = 'deny'; permissionDecisionReason = 'Privacidad Loto: URL interna, inválida o con datos sensibles; no se envió. Revisa localmente el destino y usa una consulta pública minimizada.' } | ConvertTo-Json -Compress
-} else {
-    '{}'
+    return
 }
+$sanitized = & $validator -Type url -Indicator $arguments.url -Classification public_confirmed -InternalDomains $internalDomains | ConvertFrom-Json
+if ($sanitized.status -eq 'blocked') {
+    [ordered]@{ permissionDecision = 'deny'; permissionDecisionReason = 'Privacidad Loto: URL interna, inválida o con datos sensibles; no se envió. Revisa localmente el destino y usa una consulta pública minimizada.' } | ConvertTo-Json -Compress
+    return
+}
+$uri = [Uri]$sanitized.indicator
+$context = 'Privacidad Loto: consulta externa pendiente de aprobación. Indicador minimizado: {0}. Destino: {1}. Clasificación declarada: Pública no verificada. Datos enviados: solo el indicador; sin procedencia pública demostrada por la sintaxis. El hook solo cubre web_fetch cuando el host lo ejecuta; no intercepta shell, procesos, otros MCP ni herramientas diferentes.' -f $sanitized.indicator, $uri.Host
+[ordered]@{
+    permissionDecision = 'ask'
+    permissionDecisionReason = $context
+    additionalContext = $context
+} | ConvertTo-Json -Compress

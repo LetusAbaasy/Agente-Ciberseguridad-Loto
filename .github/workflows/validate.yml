@@ -20,6 +20,10 @@ jobs:
         shell: powershell
         run: .\scripts\Test-Assessment.ps1 -Path assessment.json
 
+      - name: Validate documentation encoding and language pairs
+        shell: powershell
+        run: .\scripts\Test-LotoTextEncoding.ps1 -Path 'README.es.md,README.md,docs' -Recurse -Documentation
+
       - name: Validate automatic assessment pipeline
         shell: powershell
         run: .\scripts\Test-SecurityAssessment.ps1
@@ -55,7 +59,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [windows-latest, ubuntu-latest, macos-latest]
-        python: ['3.10', '3.12']
+        python: ['3.10', '3.11', '3.12', '3.13']
     runs-on: ${{ matrix.os }}
     steps:
       - name: Check out repository
@@ -78,6 +82,68 @@ jobs:
           python -m loto.cli parsers list
       - name: Compile portable package
         run: python -m compileall -q src
+
+  package-install:
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10', '3.11', '3.12', '3.13']
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Build wheel and sdist
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade build
+          python -m build --outdir "$env:RUNNER_TEMP\loto-dist"
+      - name: Install and run wheel outside repository
+        shell: pwsh
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP "loto-wheel-$env:GITHUB_RUN_ID-${{ matrix.python }}"
+          python -m venv $root
+          & (Join-Path $root 'Scripts\python.exe') -m pip install --no-index --find-links "$env:RUNNER_TEMP\loto-dist" (Get-ChildItem "$env:RUNNER_TEMP\loto-dist\*.whl").FullName
+          Push-Location $env:RUNNER_TEMP
+          try { & (Join-Path $root 'Scripts\loto.exe') doctor }
+          finally { Pop-Location }
+      - name: Install and run sdist outside repository
+        shell: pwsh
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP "loto-sdist-$env:GITHUB_RUN_ID-${{ matrix.python }}"
+          python -m venv $root
+          & (Join-Path $root 'Scripts\python.exe') -m pip install setuptools
+          & (Join-Path $root 'Scripts\python.exe') -m pip install --no-index --no-build-isolation --find-links "$env:RUNNER_TEMP\loto-dist" (Get-ChildItem "$env:RUNNER_TEMP\loto-dist\*.tar.gz").FullName
+          Push-Location $env:RUNNER_TEMP
+          try { & (Join-Path $root 'Scripts\loto.exe') doctor }
+          finally { Pop-Location }
+
+  powershell-compatibility:
+    strategy:
+      fail-fast: false
+      matrix:
+        shell: [powershell, pwsh]
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Validate package and privacy hook
+        shell: ${{ matrix.shell }}
+        run: |
+          .\scripts\Test-Package.ps1
+          .\scripts\Test-LotoPrivacyHook.ps1
+      - name: Validate portable CLI
+        shell: ${{ matrix.shell }}
+        run: |
+          python -B -m unittest discover -s tests -p 'test_*.py'
+          python -m loto.cli doctor
 
   offline-intelligence:
     strategy:

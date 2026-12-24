@@ -143,6 +143,15 @@ For analyst collaboration, the [collaboration specification](docs/COLLABORATION.
 - **Local visualization:** Mermaid and SVG charts for diagrams, trends, heatmaps, and funnels.
 - **Test governance:** templates and gates for scope, approval, limits, safe stopping, and rollback.
 - **Continuity and privacy:** reviewed local case summaries and a local indicator filter before requesting approval for external lookups. The filter does not automatically intercept host tools; classification, minimization, visible destination, and approval still apply to every external query.
+
+### Guarantees and non-guarantees
+
+| Area | Package guarantee | Non-guarantee / limit |
+|---|---|---|
+| Encoding | Validators reject invalid UTF-8, U+FFFD, mojibake, and accent substitutions; Spanish documentation is checked together with its English pair. | External files and the host console encoding are not corrected automatically. |
+| Privacy | Prepared queries record classification, minimization, indicator, and destination; the hook returns pending approval for `web_fetch`. | The hook only examines `web_fetch` when the host executes it; it does not intercept shell, processes, other MCP servers, or other tools. |
+| Provenance | Output marks public provenance as unverified when independent evidence is absent. | URL syntax, a domain, or a declared classification does not prove that a source is public or trustworthy. |
+| Approval | External queries are blocked or left pending until the applicable host or responsible-person decision. | A local record, model response, or `permissionDecision` does not by itself authenticate authority, scope, or organizational authorization. |
 - **Diagnostics and inventory:** local reports on disk space, WSL, tools, and profile definitions; a local index for supported text documents. HTML reports and indexes may contain sensitive information.
 
 ### Import an existing result
@@ -234,7 +243,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Test-LotoClineSy
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Update-Manifest.ps1 -Mode Verify
 ```
 
-Validators use synthetic data and run locally. Structural validation does not prove detection effectiveness or grant authorization. CI is defined in [`.github/workflows/validate.yml`](.github/workflows/validate.yml) and runs the portable CLI on Windows, Linux, and macOS with Python 3.10 and 3.12, alongside the legacy validators. To reproduce the portable portion locally:
+Validators use synthetic data and run locally. Structural validation does not prove detection effectiveness or grant authorization. CI is defined in [`.github/workflows/validate.yml`](.github/workflows/validate.yml) and runs the portable CLI on Windows, Linux, and macOS with Python 3.10, 3.11, 3.12, and 3.13. It also validates scripts with Windows PowerShell 5.1 and PowerShell 7, and builds and installs wheel and sdist in virtual environments outside the repository. To reproduce the portable portion locally:
 
 ```powershell
 python -m pip install --no-deps -e .

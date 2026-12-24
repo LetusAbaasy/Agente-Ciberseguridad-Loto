@@ -163,6 +163,15 @@ Para trabajo entre analistas, [la especificación de colaboración](docs/COLLABO
 - **Visualización local:** Mermaid y gráficos SVG para diagramas, tendencias, mapas de calor y embudos.
 - **Gobernanza de pruebas:** plantillas y gates para alcance, aprobación, límites, parada segura y reversa.
 - **Continuidad y privacidad:** resúmenes locales con revisión y bloqueo por caso; filtro local de indicadores antes de solicitar aprobación para consultas externas. El filtro no intercepta automáticamente las herramientas del host; la clasificación, minimización, destino visible y aprobación siguen aplicando a cada consulta externa.
+
+### Garantías y no garantías
+
+| Área | Garantía del paquete | No garantía / límite |
+|---|---|---|
+| Codificación | Los validadores rechazan UTF-8 inválido, U+FFFD, mojibake y sustituciones de tildes; la documentación española se comprueba junto con su pareja inglesa. | No corrige automáticamente archivos externos ni la codificación de la consola del host. |
+| Privacidad | Antes de una consulta preparada se registra la clasificación, minimización, indicador y destino; el hook devuelve aprobación pendiente para `web_fetch`. | El hook solo examina `web_fetch` cuando el host lo ejecuta; no intercepta shell, procesos, otros MCP ni otras herramientas. |
+| Procedencia | La salida marca la procedencia pública como no verificada cuando no existe evidencia independiente. | La sintaxis de una URL, su dominio o la clasificación declarada no prueban que la fuente sea pública o confiable. |
+| Aprobación | Las consultas externas quedan bloqueadas o pendientes hasta la decisión aplicable del host o responsable. | Un registro local, una respuesta del modelo o `permissionDecision` no autentican por sí solos la autoridad, el alcance ni la autorización organizativa. |
 - **Diagnóstico e inventario:** reporte local de espacio, WSL, herramientas y definiciones de perfiles; índice local consultable de documentos de texto compatibles. El HTML y el índice pueden contener información sensible.
 
 ### Importar un resultado existente
@@ -237,7 +246,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Test-LotoClineSy
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Update-Manifest.ps1 -Mode Verify
 ```
 
-Los validadores usan datos sintéticos y funcionan localmente. La validación estructural no demuestra eficacia de detección ni concede autorización. El flujo de CI está definido en [.github/workflows/validate.yml](.github/workflows/validate.yml) y ejecuta la CLI portable en Windows, Linux y macOS con Python 3.10 y 3.12, además de los validadores heredados. Para reproducir localmente la parte portable:
+Los validadores usan datos sintéticos y funcionan localmente. La validación estructural no demuestra eficacia de detección ni concede autorización. El flujo de CI está definido en [.github/workflows/validate.yml](.github/workflows/validate.yml) y ejecuta la CLI portable en Windows, Linux y macOS con Python 3.10, 3.11, 3.12 y 3.13. También valida los scripts con Windows PowerShell 5.1 y PowerShell 7, y construye e instala wheel y sdist en entornos virtuales fuera del repositorio. Para reproducir localmente la parte portable:
 
 ```powershell
 python -m pip install --no-deps -e .
