@@ -1,9 +1,11 @@
 """Gateway local de decisión para operaciones externas; nunca realiza red."""
 from __future__ import annotations
 
+import datetime as _datetime
 import ipaddress
+import json
 import pathlib
-import re
+from collections.abc import Mapping, Sequence
 from typing import Any
 from urllib.parse import urlsplit, urlunsplit
 
@@ -47,21 +49,87 @@ def minimize(indicator: str) -> str:
     return urlunsplit((parsed.scheme, parsed.netloc, parsed.path, "", ""))
 
 
-def request_external(indicator: str, destination: str, purpose: str, classification: str = "unknown", approved: bool = False, secure_channel: bool = False, retention: str = "not-defined", audit_path: pathlib.Path | None = None) -> dict[str, Any]:
+def _canonical_destination(destination: str) -> str:
+    value = destination.strip()
+    parsed = urlsplit(value if "://" in value else "//" + value)
+    if not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment:
+        return ""
+    host = parsed.hostname.lower().rstrip(".")
+    try:
+        port = parsed.port
+    except ValueError:
+        return ""
+    if port is not None and port not in {80, 443}:
+        return f"{host}:{port}"
+    return host
+
+
+def _canonical_scope(scope: Any) -> str:
+    return json.dumps(scope, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+
+
+def validate_approval(approval: Mapping[str, Any] | None, *, identity: str | None, case: str | None = None,
+                     case_id: str | None = None, scope: Any, destination: str, now: _datetime.datetime | None = None) -> dict[str, Any]:
+    """Validate a current approval bound to the operation being requested."""
+    case = case if case is not None else case_id
+    errors: list[str] = []
+    record = dict(approval or {})
+    record.setdefault("identity", record.get("approved_by"))
+    record.setdefault("case", record.get("case_id"))
+    for field, expected in (("identity", identity), ("case", case), ("scope", scope), ("destination", destination)):
+        actual = record.get(field)
+        if expected is None or actual is None:
+            errors.append(f"missing-{field}")
+        elif field == "scope":
+            if _canonical_scope(actual) != _canonical_scope(expected):
+                errors.append("scope-mismatch")
+        elif field == "destination":
+            if _canonical_destination(str(actual)) != _canonical_destination(destination):
+                errors.append("destination-mismatch")
+        elif str(actual).strip() != str(expected).strip():
+            errors.append(f"{field}-mismatch")
+    expiry = record.get("expires_at", record.get("expiry", record.get("expires")))
+    if not expiry:
+        errors.append("missing-expiry")
+    else:
+        try:
+            expires_at = _datetime.datetime.fromisoformat(str(expiry).replace("Z", "+00:00"))
+            if expires_at.tzinfo is None:
+                expires_at = expires_at.replace(tzinfo=_datetime.timezone.utc)
+            current = now or _datetime.datetime.now(_datetime.timezone.utc)
+            if current.tzinfo is None:
+                current = current.replace(tzinfo=_datetime.timezone.utc)
+            if expires_at <= current:
+                errors.append("expired")
+        except ValueError:
+            errors.append("invalid-expiry")
+    return {"valid": not errors, "errors": errors}
+
+
+def request_external(indicator: str, destination: str, purpose: str, classification: str = "unknown", approved: bool = False, secure_channel: bool = False, retention: str = "not-defined", audit_path: pathlib.Path | None = None, *, approval: Mapping[str, Any] | None = None, identity: str | None = None, case: str | None = None, case_id: str | None = None, scope: Any = None, allowed_destinations: Sequence[str] | None = None, now: _datetime.datetime | None = None) -> dict[str, Any]:
+    case = case if case is not None else case_id
     check = classify(indicator, classification)
+    canonical_destination = _canonical_destination(destination)
+    allowlist = {_canonical_destination(item) for item in (allowed_destinations or set())}
+    destination_allowed = not allowed_destinations or canonical_destination in allowlist
+    approval_check = validate_approval(approval, identity=identity, case=case, scope=scope, destination=destination, now=now) if approval is not None else None
     data = {"indicator": minimize(indicator), "destination": destination, "purpose": purpose, "classification": check["classification"], "data_minimized": True, "retention": retention, "network_used": False, "hook_scope": _HOOK_SCOPE, "not_intercepted": _NOT_INTERCEPTED, "public_provenance_from_url_syntax": False}
-    if check["classification"] == "blocked" or (classification == "unknown" and not approved):
+    if not destination_allowed:
+        data.update({"status": "destination-not-allowlisted", "approval": {"required": True, "provided": bool(approved or approval)}, "result": "not-executed", "reason": "external-destination-not-allowlisted"})
+    elif approval_check is not None and not approval_check["valid"]:
+        data.update({"status": "approval-required", "approval": {"required": True, "provided": True, "validation": approval_check}, "result": "not-executed", "reason": "approval-binding-invalid"})
+    elif approval_check is None and (identity is not None or case is not None or scope is not None):
+        data.update({"status": "approval-required", "approval": {"required": True, "provided": False}, "result": "not-executed", "reason": "bound-approval-required"})
+    elif check["classification"] == "blocked" or (classification == "unknown" and not (approved or approval_check and approval_check["valid"])):
         status = "blocked" if check["classification"] == "blocked" else "approval-required"
-        data.update({"status": status, "approval": {"required": True, "provided": approved}, "result": "not-executed", "reason": check["reason"]})
-    elif not approved:
+        data.update({"status": status, "approval": {"required": True, "provided": approved or bool(approval)}, "result": "not-executed", "reason": check["reason"]})
+    elif not (approved or approval_check and approval_check["valid"]):
         data.update({"status": "approval-required", "approval": {"required": True, "provided": False}, "result": "not-executed"})
     elif not secure_channel:
         data.update({"status": "secure-channel-required", "approval": {"required": True, "provided": True}, "result": "not-executed"})
     else:
         data.update({"status": "ready-not-executed", "approval": {"required": True, "provided": True}, "result": "not-executed", "note": "La ejecución corresponde al host autorizado; este gateway no realiza la consulta."})
     if audit_path:
-        audit_path.parent.mkdir(parents=True, exist_ok=True)
-        with audit_path.open("a", encoding="utf-8", newline="\n") as stream:
-            import json
-            stream.write(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n")
+        from .observability import append_event
+        append_event(audit_path, "external.request", **data)
     return data

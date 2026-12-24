@@ -1,3 +1,4 @@
+import datetime
 import json
 import pathlib
 import sys
@@ -8,7 +9,8 @@ ROOT = pathlib.Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from loto.application import AssessmentService
-from loto.observability import append_event
+from loto.observability import append_event, purge_audit, verify_audit
+from loto.compatibility import compatibility
 
 
 class ModernizationDeliveryTests(unittest.TestCase):
@@ -96,6 +98,31 @@ class ModernizationDeliveryTests(unittest.TestCase):
         self.assertFalse(result["network_used"])
         self.assertIn("shell", result["not_intercepted"])
 
+    def test_bound_approval_requires_identity_case_scope_destination_and_expiry(self):
+        from loto.privacy import request_external
+        now = datetime.datetime(2026, 12, 23, tzinfo=datetime.timezone.utc)
+        approval = {
+            "identity": "analyst@example.test", "case": "CASE-1",
+            "scope": {"indicator": "CVE-1"}, "destination": "api.example",
+            "expires_at": "2026-12-24T00:00:00Z",
+        }
+        result = request_external("CVE-1", "api.example", "test", "Pública", secure_channel=True,
+                                 approval=approval, identity="analyst@example.test", case="CASE-1",
+                                 scope={"indicator": "CVE-1"}, now=now)
+        self.assertEqual(result["status"], "ready-not-executed")
+        expired = dict(approval, expires_at="2026-12-22T00:00:00Z")
+        result = request_external("CVE-1", "api.example", "test", "Pública", secure_channel=True,
+                                 approval=expired, identity="analyst@example.test", case="CASE-1",
+                                 scope={"indicator": "CVE-1"}, now=now)
+        self.assertEqual(result["status"], "approval-required")
+        self.assertIn("expired", result["approval"]["validation"]["errors"])
+
+    def test_connector_rejects_destination_outside_allowlist(self):
+        from loto.integrations import request
+        result = request("virustotal", "CVE-1", "Pública", destination="evil.example", approved=True, secure_channel=True)
+        self.assertEqual(result["status"], "destination-not-allowlisted")
+        self.assertFalse(result["network_used"])
+
     def test_parser_registry_declares_safe_limits(self):
         from loto.parser_plugins import registry
         plugins = registry()
@@ -120,6 +147,21 @@ class ModernizationDeliveryTests(unittest.TestCase):
         from loto.integrations import CONNECTORS
         self.assertTrue(CONNECTORS)
         self.assertTrue(all(item["enabled"] is False for item in CONNECTORS.values()))
+
+    def test_audit_is_tamper_evident_and_retained(self):
+        with tempfile.TemporaryDirectory() as root:
+            path = pathlib.Path(root) / "audit.jsonl"
+            append_event(path, "one", value="safe")
+            append_event(path, "two", token="secret")
+            self.assertEqual(verify_audit(path)["status"], "verified")
+            self.assertEqual(json.loads(path.read_text(encoding="utf-8").splitlines()[1])["token"], "[REDACTED]")
+            path.write_text(path.read_text(encoding="utf-8").replace('"event":"one"', '"event":"changed"'), encoding="utf-8")
+            self.assertEqual(verify_audit(path)["status"], "failed")
+
+    def test_schema_compatibility_is_explicit(self):
+        self.assertEqual(compatibility("1.1")["status"], "current")
+        self.assertTrue(compatibility("1.0")["migration_required"])
+        self.assertEqual(compatibility("9.0")["status"], "unsupported")
 
 
 if __name__ == "__main__":

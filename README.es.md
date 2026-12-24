@@ -45,6 +45,10 @@ loto mcp request virustotal --indicator CVE-2026-1234 --retention 7d --audit-out
 
 La solicitud MCP queda en `approval-required` o `secure-channel-required` si el host no proporciona un canal seguro. Incluso con aprobación y canal declarado, esta CLI no realiza la conexión: registra destino, clasificación, minimización, retención y resultado para que el host autorizado decida la ejecución. El hook solo cubre `web_fetch` cuando el host lo ejecuta; no intercepta shell, procesos, otros MCP ni herramientas diferentes.
 
+Las solicitudes externas preparadas por la CLI pueden exigir una aprobación vinculada a identidad, caso, alcance, destino y expiración. Los conectores aplican una allowlist de destinos y permanecen deshabilitados por defecto. La auditoría JSONL usa hashes encadenados y permite verificación y purga por retención; esto aporta evidencia de alteración, pero no sustituye controles de acceso ni una firma externa.
+
+El contrato `assessment-1.1` y su compatibilidad están publicados en [.github/skills/defensive-validation/schemas](.github/skills/defensive-validation/schemas). Las versiones antiguas compatibles deben migrarse explícitamente. CI ejecuta lint, comprobación de tipos, cobertura y auditoría de dependencias; los releases generan SBOM y attestations verificables mediante GitHub Actions.
+
 ```text
 loto export .\loto-resultados\assessment.json --format dashboard --output .\loto-resultados\dashboard-dual.html
 loto export .\loto-resultados\assessment.json --format pdf --graph .\loto-resultados\graficos\graph.mmd --output .\loto-resultados\informe.pdf

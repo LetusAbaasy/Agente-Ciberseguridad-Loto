@@ -54,6 +54,10 @@ loto privacy explain
 
 An MCP request remains `approval-required` or `secure-channel-required` when the host does not provide a secure channel. Even with approval and a declared channel, this CLI does not connect: it records destination, classification, minimization, retention, and result for the authorized host to decide execution. The hook only covers `web_fetch` when the host executes it; it does not intercept shell, processes, other MCP servers, or different tools.
 
+External requests prepared by the CLI can require approval bound to identity, case, scope, destination, and expiry. Connectors enforce a destination allowlist and remain disabled by default. JSONL audit records use chained hashes and support verification and retention purging; this provides tamper evidence but does not replace access controls or an external signature.
+
+The `assessment-1.1` contract and its compatibility policy are published in [.github/skills/defensive-validation/schemas](.github/skills/defensive-validation/schemas). Compatible older versions must be migrated explicitly. CI runs linting, type checks, coverage, and dependency auditing; releases generate an SBOM and verifiable attestations through GitHub Actions.
+
 `loto validate` formally applies the `assessment 1.1` schema and returns structured errors. `loto seal` creates a local integrity manifest and `loto verify` detects changes; the manifest does not encrypt or replace a backup. `loto provenance <file>` records origin, license, version, size, and SHA-256, but leaves redistribution pending human review. `loto import` and `loto quick` accept JSON/SARIF, CSV, Nmap XML, and JSON formats from tools such as Nuclei, Burp, ZAP, Wazuh, BloodHound, Gitleaks, Checkov, and Trivy; known secrets are redacted and no network connections are made. `loto library update` is never automatic and requires an explicit source, destination, and approval.
 
 ### Use agents with Copilot or Cline

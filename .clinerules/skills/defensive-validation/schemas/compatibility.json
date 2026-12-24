@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:loto:schema:assessment:compatibility",
+  "title": "Loto assessment schema compatibility",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["current", "supported", "migration_required"],
+  "properties": {
+    "current": { "const": "1.1" },
+    "supported": { "const": ["1.0", "1.1"] },
+    "migration_required": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["1.0", "1.1"],
+      "properties": {
+        "1.0": { "const": true },
+        "1.1": { "const": false }
+      }
+    }
+  }
+}

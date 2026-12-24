@@ -1,0 +1,47 @@
+name: Build and attest release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build distributions
+        run: |
+          python -m pip install --upgrade build
+          python -m build --outdir dist
+      - name: Install package
+        run: python -m pip install --no-deps .
+      - name: Generate verifiable SBOM
+        run: |
+          python -m loto.cli sbom --root . --output dist/sbom.json
+          sha256sum dist/* > dist/SHA256SUMS
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: 'dist/*'
+      - name: Attest SBOM
+        uses: actions/attest-sbom@v2
+        with:
+          subject-path: 'dist/*'
+          sbom-path: dist/sbom.json
+      - name: Upload signed release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: agente-loto-${{ github.ref_name }}
+          path: dist/
+          if-no-files-found: error
