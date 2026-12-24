@@ -28,7 +28,7 @@ try {
     Copy-Item -LiteralPath (Join-Path $Root '.github\skills\document-knowledge\scripts\Test-DocumentKnowledgeEnvironment.ps1') -Destination $diagnosticDir
     $null = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $initializer -Workspace $workspace -WhatIf
     if ($LASTEXITCODE -ne 0 -or (Test-Path -LiteralPath $workspace)) { throw 'whatif_changed_workspace' }
-    $raw = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $initializer -Workspace $workspace
+    $raw = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $initializer -Workspace $workspace -Profile Production
     if ($LASTEXITCODE -ne 0) { throw 'initialization_failed' }
     $result = ($raw -join "`n") | ConvertFrom-Json
     if ($result.status -ne 'initialized') { throw 'initialization_status' }

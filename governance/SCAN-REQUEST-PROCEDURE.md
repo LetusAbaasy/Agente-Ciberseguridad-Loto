@@ -8,7 +8,7 @@
 
 The user chooses WSL or HexStrike for a request executed through those channels; if unspecified, the agent asks. Informational queries or document preparation do not require choosing a channel. The agent may execute the requested tool using the capabilities available to the host, without requiring a person to type the command. There is no documentary allowlist limiting tool names. WSL, MCP, or executable availability does not guarantee permissions or compatibility.
 
-Actions and targets must be authorized by their responsible parties. The user installs external DFIR tools and provides their paths; the agent may install Vagrant and VirtualBox for laboratories after confirmation. The user must confirm configuration changes, installations, and deletions before they are executed. A general approval to use agents does not grant rights over third-party systems; organizational rules and host denials remain in effect. Do not change channels to bypass a denial. Do not modify firewalls to facilitate a scan.
+Actions and targets must be authorized by their responsible parties. The user installs external DFIR tools and provides their paths; the agent may install Vagrant and VirtualBox for laboratories after confirmation. The workspace profile determines friction: `Lab` allows automatic execution of authorized changes, installations, and deletions inside an isolated, authorized, reversible laboratory; `fast-triage` remains local and passive; `Production` batches operations and requires validations and approvals. General approval to use agents does not grant rights over third-party systems; organizational rules and host denials remain in effect. Do not change channels to bypass a denial. Do not modify firewalls to facilitate a scan.
 
 ## User guidance
 

@@ -68,15 +68,15 @@ def normalize(kind: str, payload: Any, digest: str, profile: str = "fast-triage"
                 findings.append(_finding(len(findings) + 1, str(title), str(row.get("level") or row.get("severity") or "not_determined").lower(), source_record=row))
         if not findings and payload.get("schema_version"):
             findings = payload.get("findings", [])
-    return {"schema_version": "1.1", "assessment_id": f"LOTO-{digest[:12]}", "title": f"Resultados locales ({kind})", "classification": "Confidencial", "profile": profile, "objective": "Normalizar una entrada local sin ejecutar herramientas ni consultas externas.", "scope": {"environment": "advisory", "authorization_required": True}, "policy": {"external_queries": "approval-required" if profile != "lab" else "blocked", "active_scans": "approval-required" if profile == "production" else "blocked", "mutations": "approval-required" if profile == "production" else "blocked", "deletions": "approval-required" if profile == "production" else "blocked"}, "sources": [{"source_id": "SRC-LOCAL-INPUT", "source_type": "local", "sha256": digest}], "findings": findings, "limitations": ["La entrada se leyó localmente; no se ejecutaron escaneos ni consultas externas."], "human_review": {"required": True, "pending_decisions": ["Confirmar el perfil activo y su política.", "Confirmar alcance, hallazgos, propietario y riesgo residual."]}}
+    return {"schema_version": "1.1", "assessment_id": f"LOTO-{digest[:12]}", "title": f"Resultados locales ({kind})", "classification": "Confidencial", "profile": profile, "objective": "Normalizar una entrada local sin ejecutar herramientas ni consultas externas.", "scope": {"environment": "advisory", "authorization_required": True}, "policy": _profile_policy(profile), "sources": [{"source_id": "SRC-LOCAL-INPUT", "source_type": "local", "sha256": digest}], "findings": findings, "limitations": ["La entrada se leyó localmente; no se ejecutaron escaneos ni consultas externas."], "human_review": {"required": True, "pending_decisions": ["Confirmar el perfil activo y su política.", "Confirmar alcance, hallazgos, propietario y riesgo residual."]}}
 
 
 def _profile_policy(profile: str) -> dict[str, str]:
     return {
-        "external_queries": "approval-required" if profile != "lab" else "blocked",
-        "active_scans": "approval-required" if profile == "production" else "blocked",
-        "mutations": "approval-required" if profile == "production" else "blocked",
-        "deletions": "approval-required" if profile == "production" else "blocked",
+        "external_queries": "allowed-within-authorized-lab" if profile == "lab" else "approval-required",
+        "active_scans": "allowed-within-authorized-lab" if profile == "lab" else ("approval-required" if profile == "production" else "blocked"),
+        "mutations": "allowed-within-authorized-lab" if profile == "lab" else ("approval-required" if profile == "production" else "blocked"),
+        "deletions": "allowed-within-authorized-lab" if profile == "lab" else ("approval-required" if profile == "production" else "blocked"),
     }
 
 

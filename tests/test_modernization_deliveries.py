@@ -14,6 +14,16 @@ from loto.compatibility import compatibility
 
 
 class ModernizationDeliveryTests(unittest.TestCase):
+    def test_workspace_profiles_define_friction_by_environment(self):
+        from loto.profiles import policy
+        lab = policy("lab")
+        self.assertEqual(lab["external_queries"], "allowed-within-authorized-lab")
+        self.assertEqual(lab["active_scans"], "allowed-within-authorized-lab")
+        self.assertEqual(lab["mutations"], "allowed-within-authorized-lab")
+        self.assertEqual(lab["deletions"], "allowed-within-authorized-lab")
+        self.assertEqual(policy("fast-triage")["active_scans"], "blocked")
+        self.assertEqual(policy("production")["active_scans"], "approval-required")
+
     def test_structured_validation_reports_paths(self):
         service = AssessmentService()
         result = service.validate({"schema_version": "1.1", "findings": []})
@@ -116,6 +126,23 @@ class ModernizationDeliveryTests(unittest.TestCase):
                                  scope={"indicator": "CVE-1"}, now=now)
         self.assertEqual(result["status"], "approval-required")
         self.assertIn("expired", result["approval"]["validation"]["errors"])
+
+    def test_bounded_approval_can_be_reused_for_minimized_indicators(self):
+        from loto.privacy import request_external
+        now = datetime.datetime(2026, 12, 23, tzinfo=datetime.timezone.utc)
+        approval = {
+            "identity": "analyst@example.test", "case": "CASE-1",
+            "scope": {"indicator": "*", "purpose": "vulnerability lookup"},
+            "destination": "api.example", "expires_at": "2026-12-24T00:00:00Z",
+        }
+        result = request_external(
+            "CVE-2026-2", "api.example", "vulnerability lookup", "Pública",
+            secure_channel=True, approval=approval, identity="analyst@example.test",
+            case="CASE-1", scope={"indicator": "CVE-2026-2", "purpose": "vulnerability lookup"}, now=now,
+        )
+        self.assertEqual(result["status"], "ready-not-executed")
+        self.assertTrue(result["approval_reuse"]["enabled"])
+        self.assertEqual(result["approval_reuse"]["bound_to"], ["identity", "case", "scope", "destination", "expiry"])
 
     def test_connector_rejects_destination_outside_allowlist(self):
         from loto.integrations import request

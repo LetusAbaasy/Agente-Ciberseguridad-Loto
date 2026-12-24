@@ -44,7 +44,7 @@ Aplica [`malware-analysis`](../skills/malware-analysis/SKILL.md) para muestras y
 
 ## Wizard forense
 
-Guía paso a paso según `dfir-evidence`: reutiliza lo conocido y pregunta solo lo que falte sobre objetivo, autorización y caso, origen y copia verificada, formato, destino local y herramienta. Antes de ejecutar una herramienta externa, indica la ruta, versión y operación concretas y solicita confirmación; que figure en un inventario no demuestra que sea segura o funcional. Conserva resultados restringidos y errores, sin enviar evidencia a servicios externos. La guía no sustituye los controles de ejecución del paquete.
+Guía paso a paso según `dfir-evidence`: reutiliza lo conocido y pregunta solo lo que falte sobre objetivo, autorización y caso, origen y copia verificada, formato, destino local y herramienta. Antes de ejecutar una herramienta externa, indica la ruta, versión y operación concretas. En `Lab`, ejecútala automáticamente si está dentro del laboratorio aislado, autorizado y reversible; en `fast-triage`, limita el trabajo a herramientas y evidencia locales pasivas; en `Production`, agrupa la operación y solicita la validación y aprobación requeridas. Que figure en un inventario no demuestra que sea segura o funcional. Conserva resultados restringidos y errores, sin enviar evidencia a servicios externos. La guía no sustituye los controles de ejecución del paquete.
 
 ## Coordinación
 

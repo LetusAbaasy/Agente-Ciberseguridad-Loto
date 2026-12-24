@@ -5,11 +5,11 @@ from typing import Any
 PROFILES: dict[str, dict[str, Any]] = {
     "lab": {
         "label": "Tutor / Aprendizaje",
-        "external_queries": "blocked",
-        "active_scans": "blocked",
-        "mutations": "blocked",
-        "deletions": "blocked",
-        "description": "Explicaciones paso a paso con datos locales; no crea falsos hallazgos.",
+        "external_queries": "allowed-within-authorized-lab",
+        "active_scans": "allowed-within-authorized-lab",
+        "mutations": "allowed-within-authorized-lab",
+        "deletions": "allowed-within-authorized-lab",
+        "description": "Automatización amplia dentro de un laboratorio aislado, autorizado y reversible; no se extiende a producción ni terceros.",
     },
     "fast-triage": {
         "label": "Revisión Rápida",

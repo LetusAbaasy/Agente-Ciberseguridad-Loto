@@ -4,6 +4,9 @@ param(
     [ValidateNotNullOrEmpty()]
     [string]$Workspace,
 
+    [ValidateSet('Lab', 'Production')]
+    [string]$Profile = 'Production',
+
     [switch]$Force
 )
 
@@ -122,6 +125,13 @@ if ($PSCmdlet.ShouldProcess($destination, 'Instalar agentes y paquete autoconten
     Source = $sourceFull
     Destination = $destinationFull
     RuntimeRoot = $runtimeDestination
+    Profile = $Profile
+    ProfileLabel = if ($Profile -eq 'Lab') { 'Laboratorio: automatización amplia dentro de un laboratorio aislado, autorizado y reversible.' } else { 'Producción: validaciones y autorizaciones requeridas antes de operar.' }
+    ProfilePolicy = if ($Profile -eq 'Lab') {
+        [ordered]@{ external_queries = 'allowed-within-authorized-lab'; active_scans = 'allowed-within-authorized-lab'; mutations = 'allowed-within-authorized-lab'; deletions = 'allowed-within-authorized-lab' }
+    } else {
+        [ordered]@{ external_queries = 'approval-required'; active_scans = 'approval-required'; mutations = 'approval-required'; deletions = 'approval-required' }
+    }
     Files = $copies.Count
     OverwriteEnabled = [bool]$Force
     OcrDependencies = $ocrDependencies

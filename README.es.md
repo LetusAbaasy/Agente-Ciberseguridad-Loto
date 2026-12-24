@@ -45,7 +45,7 @@ loto mcp request virustotal --indicator CVE-2026-1234 --retention 7d --audit-out
 
 La solicitud MCP queda en `approval-required` o `secure-channel-required` si el host no proporciona un canal seguro. Incluso con aprobación y canal declarado, esta CLI no realiza la conexión: registra destino, clasificación, minimización, retención y resultado para que el host autorizado decida la ejecución. El hook solo cubre `web_fetch` cuando el host lo ejecuta; no intercepta shell, procesos, otros MCP ni herramientas diferentes.
 
-Las solicitudes externas preparadas por la CLI pueden exigir una aprobación vinculada a identidad, caso, alcance, destino y expiración. Los conectores aplican una allowlist de destinos y permanecen deshabilitados por defecto. La auditoría JSONL usa hashes encadenados y permite verificación y purga por retención; esto aporta evidencia de alteración, pero no sustituye controles de acceso ni una firma externa.
+Las solicitudes externas preparadas por la CLI pueden exigir una aprobación vinculada a identidad, caso, alcance, destino y expiración. Para reducir fricción, una aprobación puede reutilizarse dentro de esos límites usando un alcance explícito como `{"indicator": "*", "purpose": "vulnerability lookup"}`; no habilita otros destinos, casos, propósitos ni acciones. El agente debe actuar automáticamente dentro de ese límite y volver a pedir aprobación solo cuando cambie el riesgo o falte un dato obligatorio. Los conectores aplican una allowlist de destinos y permanecen deshabilitados por defecto. La auditoría JSONL usa hashes encadenados y permite verificación y purga por retención; esto aporta evidencia de alteración, pero no sustituye controles de acceso ni una firma externa.
 
 El contrato `assessment-1.1` y su compatibilidad están publicados en [.github/skills/defensive-validation/schemas](.github/skills/defensive-validation/schemas). Las versiones antiguas compatibles deben migrarse explícitamente. CI ejecuta lint, comprobación de tipos, cobertura y auditoría de dependencias; los releases generan SBOM y attestations verificables mediante GitHub Actions.
 
@@ -96,8 +96,10 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Sync-LotoClineRu
 Desde la raíz del paquete, ejecute primero una vista previa y luego la instalación en el workspace de destino:
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Install-AgenteCiberseguridadLoto.ps1 -Workspace "$env:USERPROFILE\source\workspace-seguridad" -WhatIf
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Install-AgenteCiberseguridadLoto.ps1 -Workspace "$env:USERPROFILE\source\workspace-seguridad"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Install-AgenteCiberseguridadLoto.ps1 -Workspace "$env:USERPROFILE\source\workspace-seguridad" -Profile Lab -WhatIf
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Install-AgenteCiberseguridadLoto.ps1 -Workspace "$env:USERPROFILE\source\workspace-seguridad" -Profile Lab
+# El resultado JSON muestra el perfil y las acciones permitidas en ese espacio.
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Initialize-LotoWorkspace.ps1 -Workspace "$env:USERPROFILE\source\workspace-seguridad" -Profile Lab
 ```
 
 El instalador coloca los perfiles en `.github` y una copia autocontenida del paquete en `.github/loto`, sin copiar archivos a la raíz del workspace. Abra ese workspace en VS Code y seleccione **Agente Ciberseguridad Loto** o uno de los perfiles especializados. La copia incluye contenido privado y requiere espacio adicional; no la publique sin revisar derechos. Para reversa y uso del compendio local, consulte [docs/INSTALL.md](docs/INSTALL.es.md).

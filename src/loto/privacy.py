@@ -68,6 +68,19 @@ def _canonical_scope(scope: Any) -> str:
     return json.dumps(scope, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
 
 
+def _scope_matches(approved_scope: Any, requested_scope: Any) -> bool:
+    """Match a reusable approval without allowing it to escape its declared bounds."""
+    if isinstance(approved_scope, Mapping) and isinstance(requested_scope, Mapping):
+        if set(approved_scope) != set(requested_scope):
+            return False
+        return all(
+            (key == "indicator" and approved_scope[key] == "*")
+            or _canonical_scope(approved_scope[key]) == _canonical_scope(requested_scope[key])
+            for key in approved_scope
+        )
+    return _canonical_scope(approved_scope) == _canonical_scope(requested_scope)
+
+
 def validate_approval(approval: Mapping[str, Any] | None, *, identity: str | None, case: str | None = None,
                      case_id: str | None = None, scope: Any, destination: str, now: _datetime.datetime | None = None) -> dict[str, Any]:
     """Validate a current approval bound to the operation being requested."""
@@ -81,7 +94,7 @@ def validate_approval(approval: Mapping[str, Any] | None, *, identity: str | Non
         if expected is None or actual is None:
             errors.append(f"missing-{field}")
         elif field == "scope":
-            if _canonical_scope(actual) != _canonical_scope(expected):
+            if not _scope_matches(actual, expected):
                 errors.append("scope-mismatch")
         elif field == "destination":
             if _canonical_destination(str(actual)) != _canonical_destination(destination):
@@ -113,7 +126,8 @@ def request_external(indicator: str, destination: str, purpose: str, classificat
     allowlist = {_canonical_destination(item) for item in (allowed_destinations or set())}
     destination_allowed = not allowed_destinations or canonical_destination in allowlist
     approval_check = validate_approval(approval, identity=identity, case=case, scope=scope, destination=destination, now=now) if approval is not None else None
-    data = {"indicator": minimize(indicator), "destination": destination, "purpose": purpose, "classification": check["classification"], "data_minimized": True, "retention": retention, "network_used": False, "hook_scope": _HOOK_SCOPE, "not_intercepted": _NOT_INTERCEPTED, "public_provenance_from_url_syntax": False}
+    reusable_scope = isinstance(approval, Mapping) and isinstance(approval.get("scope"), Mapping) and approval["scope"].get("indicator") == "*"
+    data = {"indicator": minimize(indicator), "destination": destination, "purpose": purpose, "classification": check["classification"], "data_minimized": True, "retention": retention, "network_used": False, "hook_scope": _HOOK_SCOPE, "not_intercepted": _NOT_INTERCEPTED, "public_provenance_from_url_syntax": False, "approval_reuse": {"enabled": reusable_scope, "bound_to": ["identity", "case", "scope", "destination", "expiry"] if reusable_scope else []}}
     if not destination_allowed:
         data.update({"status": "destination-not-allowlisted", "approval": {"required": True, "provided": bool(approved or approval)}, "result": "not-executed", "reason": "external-destination-not-allowlisted"})
     elif approval_check is not None and not approval_check["valid"]:

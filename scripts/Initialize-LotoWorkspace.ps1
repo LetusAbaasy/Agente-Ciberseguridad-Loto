@@ -75,9 +75,10 @@ foreach ($template in @($templates) + @($examples)) {
     if (-not (Test-Path -LiteralPath $template.Source -PathType Leaf)) { throw "Falta la plantilla: $($template.Source)" }
 }
 $switchWorkspace = $false
+$hasConfiguration = Test-Path -LiteralPath $configPath
 $configuredLanguage = 'es'
 $configuredProfile = 'Production'
-if (Test-Path -LiteralPath $configPath) {
+if ($hasConfiguration) {
     try { $config = [IO.File]::ReadAllText($configPath) | ConvertFrom-Json } catch { throw "Configuración de espacio de trabajo inválida: $configPath" }
     if ($null -eq $config -or $null -eq $config.PSObject.Properties['schema_version'] -or $null -eq $config.PSObject.Properties['workspace'] -or
         $config.schema_version -notin @('1.0', '1.1') -or [string]::IsNullOrWhiteSpace([string]$config.workspace) -or -not [IO.Path]::IsPathRooted([string]$config.workspace)) {
@@ -98,8 +99,20 @@ if (Test-Path -LiteralPath $configPath) {
 }
 
 if (-not $PSBoundParameters.ContainsKey('Language')) { $Language = $configuredLanguage }
-if (-not $PSBoundParameters.ContainsKey('Profile')) { $Profile = $configuredProfile }
-if ((Test-Path -LiteralPath $configPath) -and -not $switchWorkspace -and $Language -ne $configuredLanguage) {
+if (-not $PSBoundParameters.ContainsKey('Profile')) {
+    if (-not $hasConfiguration -and -not $WhatIfPreference) {
+        Write-Host ''
+        Write-Host 'Seleccione el perfil del espacio de trabajo:'
+        Write-Host '  1. Lab - automatización amplia dentro de un laboratorio aislado, autorizado y reversible.'
+        Write-Host '  2. Production - validaciones y autorizaciones requeridas antes de operar.'
+        do { $selection = (Read-Host 'Perfil [1/2]').Trim().ToLowerInvariant() } while ($selection -notin @('1', '2', 'lab', 'production'))
+        $Profile = if ($selection -in @('1', 'lab')) { 'Lab' } else { 'Production' }
+        Write-Host "Perfil seleccionado: $Profile"
+    } else {
+        $Profile = $configuredProfile
+    }
+}
+if ($hasConfiguration -and -not $switchWorkspace -and $Language -ne $configuredLanguage) {
     throw 'El espacio ya tiene otro idioma de carpetas; no se cambiará automáticamente.'
 }
 if ((Test-Path -LiteralPath $configPath) -and -not $switchWorkspace -and $Profile -ne $configuredProfile -and -not $PSBoundParameters.ContainsKey('Profile')) {
@@ -245,6 +258,12 @@ if ($PSCmdlet.ShouldProcess($workspacePath, 'Inicializar espacio de trabajo Loto
     workspace = $workspacePath
     language = $Language
     profile = $Profile
+    profile_label = if ($Profile -eq 'Lab') { 'Laboratorio: automatización amplia dentro de un laboratorio aislado, autorizado y reversible.' } else { 'Producción: validaciones y autorizaciones requeridas antes de operar.' }
+    profile_policy = if ($Profile -eq 'Lab') {
+        [ordered]@{ external_queries = 'allowed-within-authorized-lab'; active_scans = 'allowed-within-authorized-lab'; mutations = 'allowed-within-authorized-lab'; deletions = 'allowed-within-authorized-lab' }
+    } else {
+        [ordered]@{ external_queries = 'approval-required'; active_scans = 'approval-required'; mutations = 'approval-required'; deletions = 'approval-required' }
+    }
     authorization_mode = if ($Profile -eq 'Lab') { 'lab_authorization_required' } else { 'production_authorization_required' }
     configuration = $configPath
     templates = $templateDir

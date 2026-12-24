@@ -37,10 +37,10 @@ def _sha256(data: bytes) -> str:
 
 def _profile_policy(profile: str) -> dict[str, str]:
     return {
-        "external_queries": "approval-required" if profile != "lab" else "blocked",
-        "active_scans": "approval-required" if profile == "production" else "blocked",
-        "mutations": "approval-required" if profile == "production" else "blocked",
-        "deletions": "approval-required" if profile == "production" else "blocked",
+        "external_queries": "allowed-within-authorized-lab" if profile == "lab" else "approval-required",
+        "active_scans": "allowed-within-authorized-lab" if profile == "lab" else ("approval-required" if profile == "production" else "blocked"),
+        "mutations": "allowed-within-authorized-lab" if profile == "lab" else ("approval-required" if profile == "production" else "blocked"),
+        "deletions": "allowed-within-authorized-lab" if profile == "lab" else ("approval-required" if profile == "production" else "blocked"),
     }
 
 

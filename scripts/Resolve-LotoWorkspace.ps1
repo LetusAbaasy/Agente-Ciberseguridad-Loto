@@ -30,6 +30,13 @@ if (-not (Test-Path -LiteralPath $workspace -PathType Container)) { throw "El wo
 
 $resultsName = if ([string]$config.language -eq 'en') { 'results' } else { 'resultados' }
 $results = Join-Path $workspace $resultsName
+$profile = if ([string]$config.profile -in @('Lab', 'Production')) { [string]$config.profile } else { 'Production' }
+$policy = if ($profile -eq 'Lab') {
+    [ordered]@{ external_queries = 'allowed-within-authorized-lab'; active_scans = 'allowed-within-authorized-lab'; mutations = 'allowed-within-authorized-lab'; deletions = 'allowed-within-authorized-lab' }
+} else {
+    [ordered]@{ external_queries = 'approval-required'; active_scans = 'approval-required'; mutations = 'approval-required'; deletions = 'approval-required' }
+}
+$interactionMode = if ($profile -eq 'Lab') { 'auto-within-authorized-lab' } elseif ($profile -eq 'Production') { 'batch-approval' } else { 'auto-local-passive' }
 if ($RequireResultsDirectory -and -not (Test-Path -LiteralPath $results -PathType Container)) {
     throw "No existe el directorio de resultados del workspace: $results"
 }
@@ -41,5 +48,9 @@ if ($RequireResultsDirectory -and -not (Test-Path -LiteralPath $results -PathTyp
     workspace = $workspace
     results = $results
     language = [string]$config.language
-    profile = [string]$config.profile
-} | ConvertTo-Json -Depth 4
+    profile = $profile
+    profile_label = if ($profile -eq 'Lab') { 'Laboratorio: automatización amplia dentro de un laboratorio aislado, autorizado y reversible.' } else { 'Producción: validaciones y autorizaciones requeridas antes de operar.' }
+    interaction_mode = $interactionMode
+    policy = $policy
+    approval_reuse = [ordered]@{ enabled = ($profile -eq 'Production'); boundary = @('identity', 'case', 'scope', 'destination', 'expiry') }
+} | ConvertTo-Json -Depth 6
