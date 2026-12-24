@@ -20,6 +20,10 @@ jobs:
         shell: powershell
         run: .\scripts\Test-Assessment.ps1 -Path assessment.json
 
+      - name: Validate repository consistency
+        shell: powershell
+        run: .\scripts\Test-RepositoryConsistency.ps1
+
       - name: Validate documentation encoding and language pairs
         shell: powershell
         run: .\scripts\Test-LotoTextEncoding.ps1 -Path 'README.es.md,README.md,docs' -Recurse -Documentation

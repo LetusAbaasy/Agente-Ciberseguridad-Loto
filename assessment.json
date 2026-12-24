@@ -1685,6 +1685,7 @@
     }
   ],
   "limitations": [
+    "Este assessment es un snapshot histórico con corte del 2026-11-20; debe actualizarse y revisarse antes de usarlo como estado actual o publicarlo como evidencia vigente.",
     "No se ejecutó egress ni se descargó contenido.",
     "No se copiaron datos personales, secretos, evidencia, archivos generales ni contenido Restringido.",
     "La inteligencia de vulnerabilidades requiere fuentes vigentes; la consulta externa depende de una herramienta web segura del host y solo admite identificadores Públicos.",
@@ -1705,6 +1706,7 @@
     "reviewed_at": null,
     "pending_decisions": [
       "Revisar atribución, licencias, metadatos de terceros y manifiesto antes de cada release Público.",
+      "Actualizar este snapshot histórico y confirmar la fecha de corte antes de presentarlo como estado actual.",
       "Confirmar los siete agentes en el host destino.",
       "Revisar conflictos antes de cualquier sobrescritura.",
       "Aprobar fuentes locales y dominios Públicos externos para investigaciones de vulnerabilidades.",

@@ -280,7 +280,7 @@ The Copilot privacy hook attempts to inspect only `web_fetch` URLs when the host
 | [`docs/ATTACK-INTELLIGENCE.md`](docs/ATTACK-INTELLIGENCE.md) | ATT&CK/STIX search and validation |
 | [`docs/COLLABORATION.md`](docs/COLLABORATION.md) | Proposed secure collaboration workflow; no deployment |
 | [`docs/SECURITY-AUDIT-INTEGRATION.md`](docs/SECURITY-AUDIT-INTEGRATION.md) | Harness compatibility and assessment |
-| [`assessment.json`](assessment.json) | Example assessment 1.1 |
+| [`assessment.json`](assessment.json) | Historical example assessment 1.1, snapshot dated 2026-11-20; refresh and review before publication |
 | [`MANIFEST.sha256.json`](MANIFEST.sha256.json) | Package hashes, excluding the manifest itself |
 
 This copy retains local JSON/OCR references and historical Kali observations. OCR must be checked against the source document and syntax against the actual installation. See [publication guidance](docs/PUBLICATION.md).

@@ -283,7 +283,7 @@ El hook de privacidad de Copilot intenta filtrar solo `web_fetch` cuando el host
 | [docs/ATTACK-INTELLIGENCE.md](docs/ATTACK-INTELLIGENCE.es.md) | Búsqueda y validación de ATT&CK/STIX |
 | [docs/COLLABORATION.md](docs/COLLABORATION.es.md) | Flujo propuesto para colaboración segura, sin despliegue |
 | [docs/SECURITY-AUDIT-INTEGRATION.md](docs/SECURITY-AUDIT-INTEGRATION.es.md) | Compatibilidad y evaluación del harness |
-| [assessment.json](assessment.json) | Assessment 1.1 de ejemplo |
+| [assessment.json](assessment.json) | Assessment 1.1 histórico de ejemplo, con corte del 2026-11-20; actualizar y revisar antes de publicar |
 | [MANIFEST.sha256.json](MANIFEST.sha256.json) | Hashes del paquete, excluyendo el propio manifiesto |
 
 Esta copia conserva referencias JSON/OCR locales y observaciones históricas de Kali. El OCR debe contrastarse con el documento de origen y la sintaxis con la instalación real. Consulte [docs/PUBLICATION.md](docs/PUBLICATION.es.md).

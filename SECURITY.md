@@ -10,12 +10,12 @@ This policy covers the code and documentation maintained in this repository. The
 
 | Versión | Soporte de seguridad |
 | --- | --- |
-| Rama predeterminada (`main`) | Sí, cuando el problema afecta al contenido mantenido |
+| Rama predeterminada (`master`) | Sí, cuando el problema afecta al contenido mantenido |
 | Otras ramas o copias | No garantizado |
 
 | Version | Security support |
 | --- | --- |
-| Default branch (`main`) | Yes, when the issue affects maintained content |
+| Default branch (`master`) | Yes, when the issue affects maintained content |
 | Other branches or copies | Not guaranteed |
 
 ## Cómo reportar una vulnerabilidad / How to report a vulnerability
