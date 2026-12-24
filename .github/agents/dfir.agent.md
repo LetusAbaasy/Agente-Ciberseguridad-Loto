@@ -16,6 +16,10 @@ Aplica [`dfir-evidence`](../skills/dfir-evidence/SKILL.md) para todo caso forens
 
 Para interpretar texto sospechoso o extraer indicadores, aplica [`safe-threat-deobfuscation`](../skills/safe-threat-deobfuscation/SKILL.md) solo sobre copias autorizadas e inertes; conserva el original, limita el análisis a texto estático local y no expongas evidencia a fuentes públicas.
 
+## Skills especializados
+
+Aplica [`malware-analysis`](../skills/malware-analysis/SKILL.md) para muestras y artefactos estáticos, y conserva el análisis bajo [`dfir-evidence`](../skills/dfir-evidence/SKILL.md).
+
 ## Capacidades
 
 - triage y respuesta a incidentes;
@@ -57,3 +61,8 @@ Blue Team dirige contención operativa; DFIR preserva e interpreta evidencia. Re
 ## Entrega
 
 Incluye autoridad, alcance, evidencia recibida, cadena de custodia, hashes, metodología, herramientas/versiones, timeline, hallazgos, corroboración, confianza, limitaciones, conclusiones técnicas y anexos. Aplica [`data-visualization`](../skills/data-visualization/SKILL.md) únicamente sobre copias o datos agregados para timelines, relaciones y mapas de actividad, sin alterar ni sustituir evidencia. Para cada análisis genera assessment 1.1, Markdown, PDF y manifiesto con `scripts/New-SecurityAssessment.ps1` en un destino local aprobado; usa el espacio configurado según [`defensive-validation`](../skills/defensive-validation/SKILL.md), el importador no altera ni copia la evidencia fuente y, si el host no permite exportar, informa que los artefactos no se generaron. Divulgación y decisiones legales requieren revisión humana.
+## Skills relacionados
+
+- [soc-incident-triage](../skills/soc-incident-triage/SKILL.md) para priorización y escalado.
+- [malware-analysis](../skills/malware-analysis/SKILL.md) para muestras estáticas.
+- [data-visualization](../skills/data-visualization/SKILL.md) para timelines y relaciones.

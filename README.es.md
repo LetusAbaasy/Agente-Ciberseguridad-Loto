@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <strong>10 agentes</strong> · <strong>17 habilidades</strong> · <strong>Windows PowerShell 5.1</strong> · <strong>Apache-2.0 para material original</strong>
+  <strong>14 agentes</strong> · <strong>24 habilidades</strong> · <strong>Windows PowerShell 5.1</strong> · <strong>Apache-2.0 para material original</strong>
 </p>
 
 Agente Ciberseguridad Loto es un paquete autocontenido para apoyar tareas de AppSec, SOC, DFIR, seguridad de red y ejercicios Red/Purple Team. `.github/agents` y `.github/skills` son la fuente canónica; `.clinerules/agents` y `.clinerules/skills` son espejos generados para Cline.
@@ -142,6 +142,10 @@ Antes de consultar Internet, el agente revisa `historial-chats` o `chat-history`
 | GRC / Auditoría | Políticas, matrices de riesgo y controles de cumplimiento |
 | Threat Intelligence (CTI) | Campañas, actores y correlación defensiva |
 | CloudSec / DevSecOps | Cloud, Terraform, Kubernetes y CI/CD |
+| AI Security / Agent Security | LLM, agentes, MCP, ATLAS y AI RMF |
+| Detection Engineering | Sigma, YARA, SIEM, IDS, EDR y cobertura |
+| Malware Analysis | Malware estático y artefactos forenses |
+| Adversary Emulation Lab | Validación Red/Purple Team en laboratorio aislado |
 
 El coordinador usa delegación nativa cuando el host la ofrece. Para continuar un caso entre perfiles puede conservar un resumen mínimo protegido en la carpeta del caso, sin pedir al usuario que repita el contexto. Una selección de perfil no demuestra por sí sola que se haya delegado. Consulte [la guía de orquestación](.github/skills/agent-orchestration/SKILL.md).
 
@@ -263,7 +267,7 @@ El hook de privacidad de Copilot intenta filtrar solo `web_fetch` cuando el host
 
 | Recurso | Propósito |
 |---|---|
-| [.github/agents/](.github/agents/) | Agente principal y nueve perfiles especializados |
+| [.github/agents/](.github/agents/) | Agente principal y trece perfiles especializados |
 | [.github/skills/](.github/skills/) | Habilidades, esquemas, procedimientos y utilidades |
 | [.clinerules/agents/](.clinerules/agents/) | Espejo generado de agentes para Cline |
 | [.clinerules/skills/](.clinerules/skills/) | Espejo generado de habilidades para Cline |

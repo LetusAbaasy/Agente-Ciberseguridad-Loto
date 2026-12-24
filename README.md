@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <strong>10 agents</strong> · <strong>17 skills</strong> · <strong>PowerShell 7+ / Python estándar</strong> · <strong>Apache-2.0 for original material</strong>
+  <strong>14 agents</strong> · <strong>24 skills</strong> · <strong>PowerShell 7+ / Python standard library</strong> · <strong>Apache-2.0 for original material</strong>
 </p>
 
 Agente Ciberseguridad Loto is a self-contained package for AppSec, SOC, DFIR, network security, and Red/Purple Team exercises. `.github/agents` and `.github/skills` are canonical; `.clinerules/agents` and `.clinerules/skills` are generated mirrors for Cline.
@@ -122,6 +122,10 @@ Before accessing the Internet, the agent reviews `chat-history` or `historial-ch
 | GRC / Audit | Policies, risk matrices, and compliance controls |
 | Threat Intelligence (CTI) | Campaigns, actors, and defensive correlation |
 | CloudSec / DevSecOps | Cloud, Terraform, Kubernetes, and CI/CD |
+| AI Security / Agent Security | LLM, agents, MCP, ATLAS, and AI RMF |
+| Detection Engineering | Sigma, YARA, SIEM, IDS, EDR, and coverage |
+| Malware Analysis | Static malware and forensic artifact analysis |
+| Adversary Emulation Lab | Isolated Red/Purple Team validation |
 
 The coordinator uses native delegation when the host provides it. A minimal protected case summary can preserve context between profiles without asking the user to repeat it. Selecting a profile does not by itself prove delegation. See the [orchestration guide](.github/skills/agent-orchestration/SKILL.md).
 
@@ -260,7 +264,7 @@ The Copilot privacy hook attempts to inspect only `web_fetch` URLs when the host
 
 | Resource | Purpose |
 |---|---|
-| [`.github/agents/`](.github/agents/) | Main agent and nine specialized profiles |
+| [`.github/agents/`](.github/agents/) | Main agent and thirteen specialized profiles |
 | [`.github/skills/`](.github/skills/) | Skills, schemas, procedures, and utilities |
 | [`.clinerules/agents/`](.clinerules/agents/) | Generated Cline agent mirror |
 | [`.clinerules/skills/`](.clinerules/skills/) | Generated Cline skills mirror |

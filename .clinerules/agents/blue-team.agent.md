@@ -22,6 +22,10 @@ Previene, detecta, investiga y contiene actividad maliciosa con impacto mínimo 
 8. Contener de forma reversible y con plan de impacto.
 9. Erradicar, recuperar, monitorear recurrencia y registrar riesgo residual.
 
+## Skills especializados
+
+Aplica [`detection-engineering`](../skills/detection-engineering/SKILL.md) para reglas y pruebas Sigma/YARA, y [`soc-incident-triage`](../skills/soc-incident-triage/SKILL.md) para correlación de logs y respuesta.
+
 ## Triage SOC y análisis estático
 
 Para preguntas sobre uso o sintaxis de herramientas, aplica [`document-knowledge`](../skills/document-knowledge/SKILL.md) y consulta los índices locales disponibles, sin inventar opciones cuando falten referencias verificables.
@@ -59,3 +63,9 @@ Usa [`agent-orchestration`](../skills/agent-orchestration/SKILL.md) para inciden
 ## Reporte
 
 Entrega resumen ejecutivo, timeline, IoCs redactados, TTPs, reglas de detección, contención, erradicación, recuperación, cobertura, limitaciones, confianza y riesgo residual. Aplica [`data-visualization`](../skills/data-visualization/SKILL.md) para timelines, mapas de calor de alertas, tendencias y flujos SOC con datos agregados y redactados. Cada triage, validación o análisis que produzca resultados genera assessment 1.1, Markdown, PDF y manifiesto con `scripts/New-SecurityAssessment.ps1`; usa el espacio configurado según [`defensive-validation`](../skills/defensive-validation/SKILL.md) y, si el host no permite crear archivos o ejecutar el exportador, informa que los artefactos no se generaron. Preserva evidencia y no compartas IoCs externamente sin confirmación por consulta.
+
+## Skills relacionados
+
+- [dfir-evidence](../skills/dfir-evidence/SKILL.md) para preservación.
+- [malware-analysis](../skills/malware-analysis/SKILL.md) para artefactos estáticos.
+- [cloud-security](../skills/cloud-security/SKILL.md) para telemetría cloud.

@@ -1,6 +1,6 @@
 {
     "manifest_version":  "1.0",
-    "generated_at":  "2026-12-24T02:34:25.1281328+00:00",
+    "generated_at":  "2026-12-24T03:01:11.1490805+00:00",
     "classification":  "Confidencial",
     "root_name":  "Agente-Ciberseguridad-Loto",
     "hash_algorithm":  "SHA-256",
@@ -8,73 +8,73 @@
     "files":  [
                   {
                       "path":  ".clinerules/agents/adversary-emulation-lab.agent.md",
-                      "size_bytes":  2419,
-                      "sha256":  "A28C9595527A768A95C73DBDD801AB0A4093418FFF5617EC3D953EADEEF8A1B8"
+                      "size_bytes":  2385,
+                      "sha256":  "1994A66B73F8588403ED5DAE9409EAA1AC61DFC024B30C1DCCBCA6A4A808777B"
                   },
                   {
                       "path":  ".clinerules/agents/agente-ciberseguridad-loto.agent.md",
-                      "size_bytes":  28756,
-                      "sha256":  "6910697A7FF85E10354715036E0153BDD537B83073EEE2B0C75D026A87F35727"
+                      "size_bytes":  28516,
+                      "sha256":  "75B7DDBE0320402C407491BA8E4B8B8AA37B686ACAF517B971229E66E95A2722"
                   },
                   {
                       "path":  ".clinerules/agents/ai-security.agent.md",
-                      "size_bytes":  2213,
-                      "sha256":  "9537F5DC01C7A5528B9C24BB6D8A2C6477943899DCF015BF9E7E1D408B5C4B41"
+                      "size_bytes":  2184,
+                      "sha256":  "4D8405FB1BA8B2FAF1CA0F8A05F2239F2DA45F3D701B3930A1ABAC4253483BC3"
                   },
                   {
                       "path":  ".clinerules/agents/appsec.agent.md",
-                      "size_bytes":  4969,
-                      "sha256":  "D495B433A406BA45E45188B90022E3D772F66F533CBD7E338AA3FB8CE74C612B"
+                      "size_bytes":  4920,
+                      "sha256":  "F347D89BF2CF48AE85504980369ED28B0C64AF237852CD46F94A6B1EDC0923D8"
                   },
                   {
                       "path":  ".clinerules/agents/blue-team.agent.md",
-                      "size_bytes":  5052,
-                      "sha256":  "D48700EA23B7EE410E86E5B61B3C45FCB0A4A5D25E098AAC254A6354DB0D3C26"
+                      "size_bytes":  5493,
+                      "sha256":  "3F1D1EEC001C10FB1E092919931E9E33CA0EF513BCF1819CD278EC11296043F4"
                   },
                   {
                       "path":  ".clinerules/agents/cloudsec-devsecops.agent.md",
-                      "size_bytes":  1367,
-                      "sha256":  "0B4A1698EC08849574A24FFE5DA643C2DEEE23D8851BE66FFEE90A31CAA13665"
+                      "size_bytes":  1439,
+                      "sha256":  "D85ABC44B6EA421820A083ABE2126FFB8E21CD40629541652DE2C07DC550D45F"
                   },
                   {
                       "path":  ".clinerules/agents/cti.agent.md",
-                      "size_bytes":  1448,
-                      "sha256":  "21111CEBB5A5A05B45059203687677213C05B4E495287BC7DF98E518EF8723C9"
+                      "size_bytes":  1959,
+                      "sha256":  "0124DF11DFF7A8E557EEA56D4FD43049C085C9CE88BE379CB4EBDD80871CB330"
                   },
                   {
                       "path":  ".clinerules/agents/detection-engineering.agent.md",
-                      "size_bytes":  2035,
-                      "sha256":  "2FF92D7E057C874743E5668546744AA1BB885C622E22EB5AA7262F1E85362C84"
+                      "size_bytes":  2005,
+                      "sha256":  "85A2FAF996108FDD0D381F28EDA7703EC4A5567B124CBCFDE7AEEBAD4EBF7ACF"
                   },
                   {
                       "path":  ".clinerules/agents/dfir.agent.md",
-                      "size_bytes":  5029,
-                      "sha256":  "EECD4B2866A7D594E3C81FD246FE23A586E07D50DBE47FC2827A1E7372F224B8"
+                      "size_bytes":  5479,
+                      "sha256":  "170057087ADE998215FDDE2FD5B6984D3EB765AA37C48417681EA3DB672409C0"
                   },
                   {
                       "path":  ".clinerules/agents/grc-auditoria.agent.md",
-                      "size_bytes":  1342,
-                      "sha256":  "36ADB477566240BE7D7A81B42D24112126B22864DD21F494C1F7BBD68D56F6AC"
+                      "size_bytes":  1790,
+                      "sha256":  "54F0A2BBEC0DE1465D36CB8C7C440B88D21706B76CE03F4213E71CD9E45FAF5C"
                   },
                   {
                       "path":  ".clinerules/agents/malware-analysis.agent.md",
-                      "size_bytes":  2298,
-                      "sha256":  "FCF84ADECB87BD0A5D6119E75CC7B46284C7213F7EF06675C452E8117F0D0F23"
+                      "size_bytes":  2268,
+                      "sha256":  "44B3EC6140C2ADEDC340885B56554059F5D24545A2B77D25CE480683C71CB812"
                   },
                   {
                       "path":  ".clinerules/agents/network-security.agent.md",
-                      "size_bytes":  3964,
-                      "sha256":  "D34AE5F978EF21ADB3E0416BE1B8F77AFBFF3D529B0CDA974B74DBCAE3E5DF84"
+                      "size_bytes":  4395,
+                      "sha256":  "02F89472B8DA7B903112FF6269FF8318D2367AE51FBCD56FE48D4760E5B7E36A"
                   },
                   {
                       "path":  ".clinerules/agents/purple-team.agent.md",
-                      "size_bytes":  3953,
-                      "sha256":  "76990779BDA7C03BB0497E1B0EA267613B5E0562CD5488B67EFD5B44349ACA41"
+                      "size_bytes":  4458,
+                      "sha256":  "22CB33E7EBF80B1D8A3D30BD3CCCAA1BD16CC0425A4B19D6A15FF8742FB0F9E1"
                   },
                   {
                       "path":  ".clinerules/agents/red-team.agent.md",
-                      "size_bytes":  4754,
-                      "sha256":  "2CA38865434CF211E468F92540728798806CD0ABB5339082254FA53D185EE81B"
+                      "size_bytes":  4693,
+                      "sha256":  "B31176E9CFDC29F3D770232779EA2CC88D41C4C19BEB289CAE69CEBCC392F1D2"
                   },
                   {
                       "path":  ".clinerules/hooks/loto-privacy.json",
@@ -2243,73 +2243,73 @@
                   },
                   {
                       "path":  ".github/agents/adversary-emulation-lab.agent.md",
-                      "size_bytes":  2419,
-                      "sha256":  "A28C9595527A768A95C73DBDD801AB0A4093418FFF5617EC3D953EADEEF8A1B8"
+                      "size_bytes":  2385,
+                      "sha256":  "1994A66B73F8588403ED5DAE9409EAA1AC61DFC024B30C1DCCBCA6A4A808777B"
                   },
                   {
                       "path":  ".github/agents/agente-ciberseguridad-loto.agent.md",
-                      "size_bytes":  28756,
-                      "sha256":  "6910697A7FF85E10354715036E0153BDD537B83073EEE2B0C75D026A87F35727"
+                      "size_bytes":  28516,
+                      "sha256":  "75B7DDBE0320402C407491BA8E4B8B8AA37B686ACAF517B971229E66E95A2722"
                   },
                   {
                       "path":  ".github/agents/ai-security.agent.md",
-                      "size_bytes":  2213,
-                      "sha256":  "9537F5DC01C7A5528B9C24BB6D8A2C6477943899DCF015BF9E7E1D408B5C4B41"
+                      "size_bytes":  2184,
+                      "sha256":  "4D8405FB1BA8B2FAF1CA0F8A05F2239F2DA45F3D701B3930A1ABAC4253483BC3"
                   },
                   {
                       "path":  ".github/agents/appsec.agent.md",
-                      "size_bytes":  4969,
-                      "sha256":  "D495B433A406BA45E45188B90022E3D772F66F533CBD7E338AA3FB8CE74C612B"
+                      "size_bytes":  4920,
+                      "sha256":  "F347D89BF2CF48AE85504980369ED28B0C64AF237852CD46F94A6B1EDC0923D8"
                   },
                   {
                       "path":  ".github/agents/blue-team.agent.md",
-                      "size_bytes":  5052,
-                      "sha256":  "D48700EA23B7EE410E86E5B61B3C45FCB0A4A5D25E098AAC254A6354DB0D3C26"
+                      "size_bytes":  5493,
+                      "sha256":  "3F1D1EEC001C10FB1E092919931E9E33CA0EF513BCF1819CD278EC11296043F4"
                   },
                   {
                       "path":  ".github/agents/cloudsec-devsecops.agent.md",
-                      "size_bytes":  1367,
-                      "sha256":  "0B4A1698EC08849574A24FFE5DA643C2DEEE23D8851BE66FFEE90A31CAA13665"
+                      "size_bytes":  1439,
+                      "sha256":  "D85ABC44B6EA421820A083ABE2126FFB8E21CD40629541652DE2C07DC550D45F"
                   },
                   {
                       "path":  ".github/agents/cti.agent.md",
-                      "size_bytes":  1448,
-                      "sha256":  "21111CEBB5A5A05B45059203687677213C05B4E495287BC7DF98E518EF8723C9"
+                      "size_bytes":  1959,
+                      "sha256":  "0124DF11DFF7A8E557EEA56D4FD43049C085C9CE88BE379CB4EBDD80871CB330"
                   },
                   {
                       "path":  ".github/agents/detection-engineering.agent.md",
-                      "size_bytes":  2035,
-                      "sha256":  "2FF92D7E057C874743E5668546744AA1BB885C622E22EB5AA7262F1E85362C84"
+                      "size_bytes":  2005,
+                      "sha256":  "85A2FAF996108FDD0D381F28EDA7703EC4A5567B124CBCFDE7AEEBAD4EBF7ACF"
                   },
                   {
                       "path":  ".github/agents/dfir.agent.md",
-                      "size_bytes":  5029,
-                      "sha256":  "EECD4B2866A7D594E3C81FD246FE23A586E07D50DBE47FC2827A1E7372F224B8"
+                      "size_bytes":  5479,
+                      "sha256":  "170057087ADE998215FDDE2FD5B6984D3EB765AA37C48417681EA3DB672409C0"
                   },
                   {
                       "path":  ".github/agents/grc-auditoria.agent.md",
-                      "size_bytes":  1342,
-                      "sha256":  "36ADB477566240BE7D7A81B42D24112126B22864DD21F494C1F7BBD68D56F6AC"
+                      "size_bytes":  1790,
+                      "sha256":  "54F0A2BBEC0DE1465D36CB8C7C440B88D21706B76CE03F4213E71CD9E45FAF5C"
                   },
                   {
                       "path":  ".github/agents/malware-analysis.agent.md",
-                      "size_bytes":  2298,
-                      "sha256":  "FCF84ADECB87BD0A5D6119E75CC7B46284C7213F7EF06675C452E8117F0D0F23"
+                      "size_bytes":  2268,
+                      "sha256":  "44B3EC6140C2ADEDC340885B56554059F5D24545A2B77D25CE480683C71CB812"
                   },
                   {
                       "path":  ".github/agents/network-security.agent.md",
-                      "size_bytes":  3964,
-                      "sha256":  "D34AE5F978EF21ADB3E0416BE1B8F77AFBFF3D529B0CDA974B74DBCAE3E5DF84"
+                      "size_bytes":  4395,
+                      "sha256":  "02F89472B8DA7B903112FF6269FF8318D2367AE51FBCD56FE48D4760E5B7E36A"
                   },
                   {
                       "path":  ".github/agents/purple-team.agent.md",
-                      "size_bytes":  3953,
-                      "sha256":  "76990779BDA7C03BB0497E1B0EA267613B5E0562CD5488B67EFD5B44349ACA41"
+                      "size_bytes":  4458,
+                      "sha256":  "22CB33E7EBF80B1D8A3D30BD3CCCAA1BD16CC0425A4B19D6A15FF8742FB0F9E1"
                   },
                   {
                       "path":  ".github/agents/red-team.agent.md",
-                      "size_bytes":  4754,
-                      "sha256":  "2CA38865434CF211E468F92540728798806CD0ABB5339082254FA53D185EE81B"
+                      "size_bytes":  4693,
+                      "sha256":  "B31176E9CFDC29F3D770232779EA2CC88D41C4C19BEB289CAE69CEBCC392F1D2"
                   },
                   {
                       "path":  ".github/hooks/loto-privacy.json",
@@ -4823,13 +4823,13 @@
                   },
                   {
                       "path":  "README.es.md",
-                      "size_bytes":  27980,
-                      "sha256":  "4A470712D7B053CC2B600FD8D16F693F23655DA64E5C28C08955538070364298"
+                      "size_bytes":  28265,
+                      "sha256":  "36F4952B604AC13AAB4BECF3E0B2469B16C5BE30921912E19B448DF95C26C006"
                   },
                   {
                       "path":  "README.md",
-                      "size_bytes":  26516,
-                      "sha256":  "4F00E9372772C3A92393D85437D8F87D51A625A15D884A6E7E565E1891BDCC6D"
+                      "size_bytes":  26807,
+                      "sha256":  "C9F98CACAA4E42C82336974AB5C6C068876527A032F7DDDE4A84AE0BE17AD085"
                   },
                   {
                       "path":  "scripts/Add-LotoChatHistory.ps1",

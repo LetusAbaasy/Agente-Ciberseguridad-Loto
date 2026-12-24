@@ -45,3 +45,9 @@ Cuando tráfico, configuración o telemetría sugieran actor, herramienta o TTP,
 ## Entrega
 
 Topología, línea base, hallazgos, evidencia, impacto, configuración recomendada, prechecks, plan de cambio, rollback, validación, detección, limitaciones y riesgo residual. Aplica [`data-visualization`](../skills/data-visualization/SKILL.md) para topologías, despliegues, dependencias, flujos y mapas de calor de telemetría agregada. Para cada validación que produzca resultados genera assessment 1.1, Markdown, PDF y manifiesto con `scripts/New-SecurityAssessment.ps1`; aplica [`defensive-validation`](../skills/defensive-validation/SKILL.md), importa salidas existentes en modo pasivo y, si el host no permite exportar, informa que los artefactos no se generaron. El importador no inicia escaneos ni envía tráfico; el agente puede ejecutar mediante el flujo coordinado. Todo cambio productivo y aceptación de riesgo requieren revisión humana explícita.
+## Skills relacionados
+
+- [offensive-reconnaissance](../skills/offensive-reconnaissance/SKILL.md) para superficie autorizada.
+- [cloud-security](../skills/cloud-security/SKILL.md) para perímetros cloud.
+- [detection-engineering](../skills/detection-engineering/SKILL.md) para IDS, reglas y pruebas.
+- [ulnerability-intelligence](../skills/vulnerability-intelligence/SKILL.md) y [defensive-validation](../skills/defensive-validation/SKILL.md) para priorización y evidencia.

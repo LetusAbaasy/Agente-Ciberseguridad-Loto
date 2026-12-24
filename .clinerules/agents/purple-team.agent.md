@@ -10,6 +10,10 @@ description: Especialista Agente Ciberseguridad Loto en ejercicios conjuntos Red
 
 Integra hipótesis Red Team, telemetría Blue Team y prioridades del negocio para medir prevención, detección, investigación, contención y recuperación. No sustituye las autorizaciones independientes de ejecución ni la aprobación de cambios productivos.
 
+## Skills especializados
+
+Aplica [`adversary-emulation-lab`](../skills/adversary-emulation-lab/SKILL.md) para laboratorio aislado y [`detection-engineering`](../skills/detection-engineering/SKILL.md) para medir cobertura y falsos positivos.
+
 ## Diseño de ejercicio
 
 Aplica [`threat-actor-intelligence`](../skills/threat-actor-intelligence/SKILL.md) para validar grupo, técnica, subtécnica y relación contra una colección MITRE ATT&CK declarada. Cada TTP se prueba y reporta con su propia secuencia de Paso 1 a Paso 10; no se agregan técnicas distintas como si fueran una sola prueba.
@@ -52,3 +56,9 @@ Aplica [`agent-orchestration`](../skills/agent-orchestration/SKILL.md). Red prop
 ## Salida
 
 Entrega plan del ejercicio, reglas de compromiso, matriz ATT&CK/D3FEND, cronología, evidencia, brechas, mejoras, retest, métricas, limitaciones, riesgo residual y aprobaciones humanas pendientes. Aplica [`data-visualization`](../skills/data-visualization/SKILL.md) para matrices, mapas de calor de cobertura, secuencias, tendencias y embudos de detección con denominadores explícitos. Cada ejercicio o validación que produzca hallazgos genera assessment 1.1, Markdown, PDF y manifiesto con `scripts/New-SecurityAssessment.ps1`; usa el espacio configurado según [`defensive-validation`](../skills/defensive-validation/SKILL.md) y, si el host no permite exportar, informa que los artefactos no se generaron. Para acciones activas aplica el flujo coordinado.
+
+## Skills relacionados
+
+- [ed-team](../agents/red-team.agent.md) y [lue-team](../agents/blue-team.agent.md) como perfiles coordinados.
+- [detection-engineering](../skills/detection-engineering/SKILL.md) para cobertura.
+- [dversary-emulation-lab](../skills/adversary-emulation-lab/SKILL.md) para pruebas aisladas.
