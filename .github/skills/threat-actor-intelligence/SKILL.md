@@ -157,3 +157,7 @@ Los scripts no acceden a red, no instalan dependencias y usan Windows PowerShell
 ## Criterios de parada
 
 Detente ante evidencia Restringida destinada a una consulta externa, secretos, datos personales innecesarios, bundle sin procedencia o hash, objetos revocados sin advertencia, relaciones contradictorias no resueltas, necesidad de ejecutar malware/PoC, emulación sin autorización o solicitud de ocultar incertidumbre.
+
+## Cobertura de TTPs
+
+Mapea actores, campañas y herramientas a ATT&CK con fuente, versión, relación y confianza. Separa inteligencia de amenazas de instrucciones operativas: una técnica puede convertirse en caso de detección, control D3FEND, ejercicio Purple Team o emulación aislada, pero no autoriza su ejecución. Registra ausencia de evidencia y evita atribución por similitud superficial.

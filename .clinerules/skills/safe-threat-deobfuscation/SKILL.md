@@ -34,3 +34,7 @@ Aplica esta habilidad para desofuscación estática, extracción de indicadores,
 ## Entregable
 
 Declaración de análisis estático, procedencia y hash, cadena de transformaciones, indicadores candidatos, evidencia de apoyo, limitaciones y siguientes pasos defensivos. El script omite el texto decodificado y las cadenas completas de su salida para minimizar exposición accidental.
+
+## Cobertura estática complementaria
+
+Admite texto ofuscado, scripts, macros, URLs, comandos, configuraciones C2, cadenas de binarios y reglas candidatas como datos inertes. Extrae indicadores, capas de codificación, herramientas mencionadas y posibles TTPs sin ejecutar, decodificar hacia una carga operativa ni enviar muestras a terceros. Marca incertidumbre y entrega reglas YARA/Sigma solo como candidatas hasta su validación.

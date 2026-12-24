@@ -18,3 +18,7 @@ Usa exportaciones locales autorizadas; no recopiles datos de un directorio ni ej
 Ejemplo: una relación sintética de pertenencia a un grupo privilegiado se reporta como relación observada en esa exportación, no como prueba de inicio de sesión o compromiso.
 
 Cuando un formato o versión no pueda interpretarse, explica qué falta y solicita una exportación legible; no fabriques resultados ni afirmes soporte automático de un importador inexistente.
+
+## Cobertura ofensiva y defensiva complementaria
+
+Para análisis autorizado de rutas de ataque, separa siempre: relación observada, condición necesaria, abuso hipotético, control preventivo, detección y reversa. Revisa ACLs peligrosas, delegaciones, trusts, cuentas de servicio, PKI/AD CS, Kerberos, sesiones privilegiadas y secretos DPAPI solo con exportaciones autorizadas. No conviertas una ruta de BloodHound en acceso demostrado. Para Red/Purple Team usa datos sintéticos o laboratorio, registra la técnica ATT&CK, telemetría esperada y prueba negativa.

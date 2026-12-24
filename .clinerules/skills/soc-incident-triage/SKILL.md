@@ -5,6 +5,8 @@ description: Guía reproducible de triage SOC L1/L2, enriquecimiento prudente, s
 
 # Triage y respuesta SOC Agente Ciberseguridad Loto
 
+Consulta [`references/log-triage.md`](./references/log-triage.md) para normalización y correlación local.
+
 ## Cuándo aplicarla
 
 Usa esta habilidad ante alertas, clasificación o enriquecimiento de indicadores, priorización, recomendaciones de contención, escalado o preparación de un relevo SOC. El perfil principal es Blue Team; Agente Ciberseguridad Loto coordina y DFIR participa cuando haya evidencia que preservar o custodiar.
@@ -35,3 +37,7 @@ Usa esta habilidad ante alertas, clasificación o enriquecimiento de indicadores
 ## Entregable
 
 Paquete de caso con alcance y autoridad, cronología, observables y linaje, evidencia frente a inferencias, fuentes y vigencia, severidad provisional, contención propuesta con reversa, decisión de escalado, limitaciones y relevo breve.
+
+## Cobertura de telemetría y emulación
+
+Correlaciona identidad, endpoint, cloud, DNS, proxy, correo, Kubernetes y red en una línea temporal; busca cambios de privilegio, acceso anómalo, persistencia, C2 y exfiltración como hipótesis, no como hechos. Para Purple Team prepara eventos sintéticos, detecciones positivas/negativas y métricas de cobertura. Contén solo con autorización, reversa y preservación de evidencia.

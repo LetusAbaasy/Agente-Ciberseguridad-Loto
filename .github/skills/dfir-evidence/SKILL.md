@@ -9,6 +9,8 @@ description: Preserva, procesa, analiza y reporta evidencia digital con flujos r
 
 # DFIR y tratamiento de evidencia Agente Ciberseguridad Loto
 
+Consulta [`references/windows-event-logs.md`](./references/windows-event-logs.md) para extracción acotada de EVTX y correlación de eventos.
+
 ## Aplicación
 
 Usa esta habilidad para adquisición, preservación, triage, análisis, correlación, timeline, búsqueda, revisión de artefactos y elaboración de informes forenses. La experiencia técnica y esta guía no sustituyen autorización, competencia legal, cadena de custodia institucional ni revisión pericial.
@@ -157,3 +159,6 @@ Estructura mínima:
 10. Anexos: logs, manifiestos, consultas, exports y hashes.
 
 Toda divulgación, decisión legal, atribución, aceptación de riesgo o alteración del ciclo de vida de evidencia requiere aprobación humana.
+## Cobertura complementaria de artefactos
+
+Incluye, cuando el alcance lo justifique, navegadores, correo, LNK/Jump Lists, autoruns, contenedores, Linux, Android/iOS, memoria, PCAP, documentos Office/PDF y artefactos cloud. Prioriza extracción estática, hash, timeline y correlación; no ejecutes muestras ni macros. Cada parser debe registrar versión, límites, zona horaria, errores y campos omitidos. El OCR se aplica solo a páginas seleccionadas y sobre copias autorizadas.

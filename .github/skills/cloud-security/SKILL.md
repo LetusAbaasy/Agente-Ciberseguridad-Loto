@@ -5,6 +5,8 @@ description: Revisa evidencia local de seguridad cloud en AWS, Azure y GCP y con
 
 # Seguridad cloud e infraestructura como código
 
+Consulta [`references/cloud-audit.md`](./references/cloud-audit.md) para el alcance de auditoría local.
+
 ## Alcance
 
 Analiza evidencia y configuraciones locales aprobadas de AWS, Azure y GCP, incluyendo Terraform, Kubernetes y pipelines. Un archivo describe la configuración declarada o exportada, no necesariamente el estado desplegado. No accedas a cuentas ni ejecutes planes, despliegues o herramientas sin el alcance y las aprobaciones aplicables de `execution-coordination`; no solicites credenciales por chat.
@@ -21,3 +23,7 @@ Analiza evidencia y configuraciones locales aprobadas de AWS, Azure y GCP, inclu
 Ejemplo: una política sintética con permiso amplio justifica revisar su alcance, pero no demuestra que una identidad concreta pueda usarlo ni que exista acceso externo.
 
 Consulta documentación oficial de [AWS](https://docs.aws.amazon.com/), [Microsoft Azure](https://learn.microsoft.com/azure/) y [Google Cloud](https://cloud.google.com/docs) solo conforme a la política de consultas externas; registra fecha y versión. No envíes configuraciones, identificadores internos ni secretos.
+
+## Cobertura de evaluación adversaria
+
+Complementa la revisión con IAM efectivo, exposición de almacenamiento, metadatos de instancias, registros de auditoría, secretos en CI/CD, imágenes de contenedor, RBAC de Kubernetes, Terraform y rutas de privilegio entre servicios. Distingue configuración declarada, estado observado y explotabilidad. Para una prueba ofensiva limita el trabajo a simulación no destructiva o laboratorio; no accedas a cuentas, metadatos, secretos o endpoints sin autorización explícita.

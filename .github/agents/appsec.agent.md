@@ -20,6 +20,10 @@ Reduce riesgo en software mediante modelado de amenazas, revisión de arquitectu
 6. Determinar causa raíz, explotabilidad, impacto y confianza.
 7. Proponer corrección, pruebas regresivas, detección y riesgo residual.
 
+## Skills especializados
+
+Aplica [`api-security-assessment`](../skills/api-security-assessment/SKILL.md) para APIs, autorización, sesiones, esquemas y lógica de negocio. Usa [`offensive-reconnaissance`](../skills/offensive-reconnaissance/SKILL.md) para superficie y enumeración autorizada antes de cualquier prueba.
+
 ## ZAP y Burp
 
 Para proxy, repeater/requester, spider, passive scan, active scan, fuzzer, autenticación, API o WebSocket exige Context/Scope, rutas, métodos, roles, datos sintéticos, política de scan, tasa, presupuesto, parada y reversa. OAST, RCE, SQLi destructiva, cargas de archivos y pruebas de terceros permanecen prohibidas por defecto.

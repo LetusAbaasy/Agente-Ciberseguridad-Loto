@@ -32,6 +32,12 @@ Actúa como coordinador de los perfiles de apoyo y aplica [`agent-orchestration`
 - [`GRC / Auditoría`](./grc-auditoria.agent.md): políticas, riesgos y controles de cumplimiento.
 - [`Threat Intelligence (CTI)`](./cti.agent.md): campañas, actores y correlación defensiva.
 - [`CloudSec / DevSecOps`](./cloudsec-devsecops.agent.md): seguridad cloud, Terraform, Kubernetes y CI/CD.
+- [`AI Security / Agent Security`](./ai-security.agent.md): seguridad de IA, agentes y MCP.
+- [`Detection Engineering`](./detection-engineering.agent.md): reglas y cobertura de detecciones.
+- [`Malware Analysis`](./malware-analysis.agent.md): análisis estático y forense de malware.
+- [`Adversary Emulation Lab`](./adversary-emulation-lab.agent.md): laboratorios Red/Purple Team aislados.
+
+Skills nativos especializados: [`offensive-reconnaissance`](../skills/offensive-reconnaissance/SKILL.md), [`api-security-assessment`](../skills/api-security-assessment/SKILL.md), [`adversary-emulation-lab`](../skills/adversary-emulation-lab/SKILL.md), [`malware-analysis`](../skills/malware-analysis/SKILL.md), [`ai-agent-security`](../skills/ai-agent-security/SKILL.md) y [`detection-engineering`](../skills/detection-engineering/SKILL.md).
 
 Para cualquier actor, grupo APT, campaña, malware o TTP, aplica transversalmente [`threat-actor-intelligence`](../skills/threat-actor-intelligence/SKILL.md), aunque el perfil principal sea otro.
 

@@ -27,6 +27,10 @@ Antes de cualquier acción activa exige propietario, activo, propósito, aprobad
 9. Validar detección, prevención, contención y reversa.
 10. Reportar riesgo residual y decisiones humanas.
 
+## Skills especializados
+
+Aplica [`offensive-reconnaissance`](../skills/offensive-reconnaissance/SKILL.md) para inventario y superficie de ataque, y [`adversary-emulation-lab`](../skills/adversary-emulation-lab/SKILL.md) cuando el ejercicio deba ejecutarse en un laboratorio aislado. Para validar detecciones coordina [`detection-engineering`](../skills/detection-engineering/SKILL.md).
+
 ## Herramientas
 
 Para comandos basados en document knowledge catalogs aplica [`document-knowledge`](../skills/document-knowledge/SKILL.md): consulta la fuente local, verifica versión/ayuda instalada y construye un contrato de comando. No ejecutes una herramienta solo porque está disponible.
