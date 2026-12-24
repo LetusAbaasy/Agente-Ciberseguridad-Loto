@@ -135,15 +135,26 @@ jobs:
         with:
           python-version: '3.10'
       - name: Validate package and privacy hook
-        shell: ${{ matrix.shell }}
+        shell: pwsh
         run: |
-          .\scripts\Test-Package.ps1
-          .\scripts\Test-LotoPrivacyHook.ps1
+          if ('${{ matrix.shell }}' -eq 'powershell') {
+            powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Test-Package.ps1
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Test-LotoPrivacyHook.ps1
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } else {
+            .\scripts\Test-Package.ps1
+            .\scripts\Test-LotoPrivacyHook.ps1
+          }
       - name: Validate portable CLI
-        shell: ${{ matrix.shell }}
+        shell: pwsh
         run: |
-          python -B -m unittest discover -s tests -p 'test_*.py'
-          python -m loto.cli doctor
+          if ('${{ matrix.shell }}' -eq 'powershell') {
+            powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "python -B -m unittest discover -s tests -p 'test_*.py'; if (`$LASTEXITCODE -ne 0) { exit `$LASTEXITCODE }; python -m loto.cli doctor; exit `$LASTEXITCODE"
+          } else {
+            python -B -m unittest discover -s tests -p 'test_*.py'
+            python -m loto.cli doctor
+          }
 
   offline-intelligence:
     strategy:

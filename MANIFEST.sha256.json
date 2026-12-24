@@ -1,6 +1,6 @@
 {
     "manifest_version":  "1.0",
-    "generated_at":  "2026-12-24T03:55:54.8790937+00:00",
+    "generated_at":  "2026-12-24T04:01:28.7837375+00:00",
     "classification":  "Confidencial",
     "root_name":  "Agente-Ciberseguridad-Loto",
     "hash_algorithm":  "SHA-256",
@@ -4478,8 +4478,8 @@
                   },
                   {
                       "path":  ".github/workflows/validate.yml",
-                      "size_bytes":  6473,
-                      "sha256":  "0875A3F6E9FEDBFF7FCE9D169CE011804F79699B30C5C54155C3489821C0AE6A"
+                      "size_bytes":  7181,
+                      "sha256":  "BC3A208310BB06382E8676A175E5B9F640770BCD759C5E1CA55D0DC5787F64FE"
                   },
                   {
                       "path":  ".gitignore",
