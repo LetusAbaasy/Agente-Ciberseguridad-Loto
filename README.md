@@ -8,12 +8,12 @@
 </p>
 
 <p align="center">
-  <strong>14 agents</strong> · <strong>24 skills</strong> · <strong>PowerShell 7+ / Python standard library</strong> · <strong>Apache-2.0 for original material</strong>
+  <strong>14 agents</strong> · <strong>842 skills</strong> · <strong>PowerShell 7+ / Python standard library</strong> · <strong>Apache-2.0 for original material</strong>
 </p>
 
 Agente Ciberseguridad Loto is a self-contained package for AppSec, SOC, DFIR, network security, and Red/Purple Team exercises. `.github/agents` and `.github/skills` are canonical; `.clinerules/agents` and `.clinerules/skills` are generated mirrors for Cline.
 
-The project prioritizes local analysis and traceable evidence. Its instructions do not establish authorization, replace responsible human decision-makers, or launch scans by themselves.
+The project prioritizes local analysis and traceable evidence. Its instructions do not establish authorization, replace responsible human decision-makers, or launch scans by themselves. The canonical agent and skill inventory is [PROJECT-INVENTORY.json](docs/PROJECT-INVENTORY.json); regenerate it with `scripts\New-ProjectInventory.ps1`.
 
 
 ## Quick start
@@ -24,7 +24,6 @@ The project prioritizes local analysis and traceable evidence. Its instructions 
 - PowerShell 7+ or Python 3.10+ (standard library only) for the portable assessment tools.
 - Windows PowerShell 5.1 remains a compatibility path for legacy installer and validator scripts.
 - Python 3.10+ for the cross-platform `loto` CLI (standard library only).
-- Windows PowerShell 5.1 remains a compatibility path for legacy installer and validator scripts.
 
 ### Cross-platform CLI
 

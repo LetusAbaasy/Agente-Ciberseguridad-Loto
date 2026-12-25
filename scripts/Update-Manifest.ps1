@@ -47,7 +47,9 @@ function Get-Entries {
                 ($isProjectPackage -and $relative -match '^\.loto-local(?:/|$)') -or
                 $relative -match '^\.codebase-memory/graph\.db\.zst$' -or
                 $relative -match '(^|/)__pycache__(?:/|$)' -or
-                $relative -match '\.(?:pyc|pyo)$') { continue }
+                $relative -match '\.(?:pyc|pyo)$' -or
+                $relative -match '(^|/)\.coverage(?:\..*)?$' -or
+                $relative -match '(^|/)(?:\.mypy_cache|\.ruff_cache)(?:/|$)') { continue }
             Assert-SafeItem -Item $item
             if ($item.PSIsContainer) { $directories.Push($item.FullName); continue }
             if ([IO.Path]::GetFullPath($item.FullName) -eq $Excluded) { continue }

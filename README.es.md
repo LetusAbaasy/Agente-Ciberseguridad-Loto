@@ -8,12 +8,12 @@
 </p>
 
 <p align="center">
-  <strong>14 agentes</strong> · <strong>24 habilidades</strong> · <strong>Windows PowerShell 5.1</strong> · <strong>Apache-2.0 para material original</strong>
+  <strong>14 agentes</strong> · <strong>842 habilidades</strong> · <strong>Windows PowerShell 5.1</strong> · <strong>Apache-2.0 para material original</strong>
 </p>
 
 Agente Ciberseguridad Loto es un paquete autocontenido para apoyar tareas de AppSec, SOC, DFIR, seguridad de red y ejercicios Red/Purple Team. `.github/agents` y `.github/skills` son la fuente canónica; `.clinerules/agents` y `.clinerules/skills` son espejos generados para Cline.
 
-El proyecto prioriza el análisis local y la evidencia trazable. Sus instrucciones no acreditan autorización, no sustituyen a los responsables humanos y no ejecutan escaneos por sí solas.
+El proyecto prioriza el análisis local y la evidencia trazable. Sus instrucciones no acreditan autorización, no sustituyen a los responsables humanos y no ejecutan escaneos por sí solas. El inventario canónico de agentes y habilidades está en [PROJECT-INVENTORY.json](docs/PROJECT-INVENTORY.json); se regenera con `scripts\New-ProjectInventory.ps1`.
 
 **Proyecto público:** esta copia conserva únicamente material original del proyecto y referencias locales con procedencia revisable. Los índices JSON/OCR pueden contener datos derivados o históricos; revise su clasificación y licencia antes de distribuirlos. Apache-2.0 no cubre material de terceros no incorporado al árbol.
 

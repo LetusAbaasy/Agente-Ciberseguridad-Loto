@@ -10,7 +10,7 @@
 
 ## Current project state
 
-The current state, distinct from the historical checks listed below, contains 10 profiles and 17 skills. It includes additional importers, GRC/CTI/CloudSec profiles, Cloud/Active Directory/compliance skills, diagnostics and inventory, handoffs, portable backup, historical comparison, local intelligence, and a prepared WSL bridge.
+The current state, distinct from the historical checks listed below, contains 14 agents and 842 canonical skills. The generated inventory is recorded in [`PROJECT-INVENTORY.json`](PROJECT-INVENTORY.json). It includes additional importers, GRC/CTI/CloudSec profiles, Cloud/Active Directory/compliance skills, diagnostics and inventory, handoffs, portable backup, historical comparison, local intelligence, and a prepared WSL bridge. Historical counts below are retained only as historical records.
 
 Actual loading in VS Code/Copilot, complete hook integration, automatic execution of scan adapters, recurring real downloads, and Linux/macOS portability are not approved or verified by this report. Consult [VALIDATION.md](VALIDATION.md) and [LIMITATIONS.md](LIMITATIONS.md) for the current operational state.
 

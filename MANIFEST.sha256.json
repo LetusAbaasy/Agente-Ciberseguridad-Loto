@@ -1,10 +1,10 @@
 {
     "manifest_version":  "1.0",
-    "generated_at":  "2026-12-25T22:35:06.5098841+00:00",
+    "generated_at":  "2026-12-25T23:13:55.9083736+00:00",
     "classification":  "Confidencial",
     "root_name":  "Agente-Ciberseguridad-Loto",
     "hash_algorithm":  "SHA-256",
-    "file_count":  8453,
+    "file_count":  8432,
     "files":  [
                   {
                       "path":  ".clinerules/agents/adversary-emulation-lab.agent.md",
@@ -20615,11 +20615,6 @@
                       "path":  ".codebase-memory/artifact.json",
                       "size_bytes":  311,
                       "sha256":  "059CA8B294583D5CFC9A45DC5A1587DEC01CD125AC864B1B0A012DFBE653AD57"
-                  },
-                  {
-                      "path":  ".coverage",
-                      "size_bytes":  131072,
-                      "sha256":  "182E254251A1B818B7AD130E3ECD34DA871943EBC77C0C65521C983E829DABC4"
                   },
                   {
                       "path":  ".githooks/pre-commit",
@@ -41253,128 +41248,18 @@
                   },
                   {
                       "path":  ".github/workflows/validate.yml",
-                      "size_bytes":  7312,
-                      "sha256":  "23E0456772EBD4F2C1E94E340DEBF2BD4D1EFF91DAC8CC97ED664A9B5070B910"
+                      "size_bytes":  7328,
+                      "sha256":  "DEA3D45C9E15C3571FB6A1884D05A1FEEBFFCE917408A96691C8F9E3BFB79482"
                   },
                   {
                       "path":  ".gitignore",
-                      "size_bytes":  72,
-                      "sha256":  "29A6D82333E433B611B6E27272336821D885B53F55031050B34A85C7A83E0BC9"
+                      "size_bytes":  111,
+                      "sha256":  "02C10070EFA9963FC190DF5FF7AB7B418B1771CDB39C45DED4E28F0C090796CC"
                   },
                   {
                       "path":  ".mcp.json",
                       "size_bytes":  552,
                       "sha256":  "6BD54273F4D8C21E14824E9DAC51185C5C770BBC4468711AB0AB70B2BF47B4AE"
-                  },
-                  {
-                      "path":  ".mypy_cache/.gitignore",
-                      "size_bytes":  36,
-                      "sha256":  "FFBB394643C112F2356BB5F3184E95E33FD732146892F4EEEAD126975570FF39"
-                  },
-                  {
-                      "path":  ".mypy_cache/3.13/cache.0.db",
-                      "size_bytes":  151552,
-                      "sha256":  "FA389B5158698B0BB1D0BC80A036F2493714FB4EEAA31CA1A7780F9C8B352FD1"
-                  },
-                  {
-                      "path":  ".mypy_cache/3.13/cache.1.db",
-                      "size_bytes":  188416,
-                      "sha256":  "D67B2956FC0927F5D441934EDAB9B4AFA0A71B292D81134715CEC602BA673AB9"
-                  },
-                  {
-                      "path":  ".mypy_cache/3.13/cache.10.db",
-                      "size_bytes":  458752,
-                      "sha256":  "3048BAB1843C9CDAD76769D88CED0BB536E2B001BF9D5731832F5B0E7117D728"
-                  },
-                  {
-                      "path":  ".mypy_cache/3.13/cache.11.db",
-                      "size_bytes":  159744,
-                      "sha256":  "45C1B3B164A9D656CC667D84C254EC1D83CC3BE23C784CE15BF7C7EDA347083E"
-                  },
-                  {
-                      "path":  ".mypy_cache/3.13/cache.12.db",
-                      "size_bytes":  110592,
-                      "sha256":  "395B02CCD03634A392F75469018D31CC995845793BF24A4283967E677C61E2FD"
-                  },
-                  {
-                      "path":  ".mypy_cache/3.13/cache.13.db",
-                      "size_bytes":  90112,
-                      "sha256":  "929F2F7E789B09D2205FFA1F744DE6FF97BDF19C8C11A4B0BCDF05D2FD5F7FAF"
-                  },
-                  {
-                      "path":  ".mypy_cache/3.13/cache.14.db",
-                      "size_bytes":  106496,
-                      "sha256":  "500A7005FA96292152C1551DA36938FCF08E18B0028855C882C68467973E373B"
-                  },
-                  {
-                      "path":  ".mypy_cache/3.13/cache.15.db",
-                      "size_bytes":  286720,
-                      "sha256":  "82B0ED107FD2B7BD0F3721E27986989515A0A87966379D63746B687605DD5234"
-                  },
-                  {
-                      "path":  ".mypy_cache/3.13/cache.2.db",
-                      "size_bytes":  90112,
-                      "sha256":  "CB566DE1AD117EAFBF8D5F8E3C5B49C59CCFDF981E23647189D2E1A0BD23553D"
-                  },
-                  {
-                      "path":  ".mypy_cache/3.13/cache.3.db",
-                      "size_bytes":  69632,
-                      "sha256":  "A61ED2EB0755BE3030943FBBB8DB12E94B95DB4B3597D61047B5550C24F13E34"
-                  },
-                  {
-                      "path":  ".mypy_cache/3.13/cache.4.db",
-                      "size_bytes":  143360,
-                      "sha256":  "362DA708A6C06DA2F3A536D30591EFA166EFDD60416AD918755C10BA17B39926"
-                  },
-                  {
-                      "path":  ".mypy_cache/3.13/cache.5.db",
-                      "size_bytes":  118784,
-                      "sha256":  "8368C6B638CAB433D63C81C2A640D21F597561F17E63FE2A3A986EE2C5CD2A76"
-                  },
-                  {
-                      "path":  ".mypy_cache/3.13/cache.6.db",
-                      "size_bytes":  81920,
-                      "sha256":  "72C1EEAC36319FA82D8A0F33249A3949DF170E5CF5B5793D4B8283407DFBC86C"
-                  },
-                  {
-                      "path":  ".mypy_cache/3.13/cache.7.db",
-                      "size_bytes":  24576,
-                      "sha256":  "396EB2BB92744297B6E116277BD3D0C539D534F0A67576DD18F567B62DE97BCA"
-                  },
-                  {
-                      "path":  ".mypy_cache/3.13/cache.8.db",
-                      "size_bytes":  143360,
-                      "sha256":  "54A4C731EF6725329B86816881FACB83808824165D4D90F94E94BD70F71087CD"
-                  },
-                  {
-                      "path":  ".mypy_cache/3.13/cache.9.db",
-                      "size_bytes":  536576,
-                      "sha256":  "0600939A5343A66C1AEBBF49D38261F2BDBCD23A839D8CE51619A9F1B0A2A44D"
-                  },
-                  {
-                      "path":  ".mypy_cache/CACHEDIR.TAG",
-                      "size_bytes":  193,
-                      "sha256":  "70EBB54FACB76F7DAB3058261EEFB43A2315D28D10FCF90A85538C05A72B8D1E"
-                  },
-                  {
-                      "path":  ".ruff_cache/.gitignore",
-                      "size_bytes":  35,
-                      "sha256":  "9E3A60F1E6EC4AE60215C11D54B171392745EC25E9DDED433D5BD921363AF316"
-                  },
-                  {
-                      "path":  ".ruff_cache/0.17.8/12250822407895110961",
-                      "size_bytes":  1212,
-                      "sha256":  "1DB6B4B95602FAD10CB1B6A10659E4D5CE84DC709BD75FC7A6DDC60F3F863414"
-                  },
-                  {
-                      "path":  ".ruff_cache/0.17.8/777878560635471755",
-                      "size_bytes":  292,
-                      "sha256":  "6C3AD8F1D9A8D0973178BEFE853E5A25494A7C5375D3C7DF8D807AA1965ABD10"
-                  },
-                  {
-                      "path":  ".ruff_cache/CACHEDIR.TAG",
-                      "size_bytes":  43,
-                      "sha256":  "5953156D7E0C564A427251316EAF26F8870E6483AE2197F916B630E4F93E31AE"
                   },
                   {
                       "path":  ".vscode/mcp.json",
@@ -41428,13 +41313,13 @@
                   },
                   {
                       "path":  "docs/AUDIT-REPORT.es.md",
-                      "size_bytes":  18722,
-                      "sha256":  "FF8847F02ED77AF8E48E6DB51C4767B8FE98AD0F793DEAD206060B54FF541050"
+                      "size_bytes":  18904,
+                      "sha256":  "53BBE952EB3DED8A0C0FB29DFF411D6AECE9F6B331BE80C8C6D81418E2E73F0E"
                   },
                   {
                       "path":  "docs/AUDIT-REPORT.md",
-                      "size_bytes":  17560,
-                      "sha256":  "F959BE284A0D543554B3F3D19B8A8A5F8F87E2A780780C497AE6618D6A2C3D50"
+                      "size_bytes":  17725,
+                      "sha256":  "BB56C28714A52B8AAFD8194217B7B0D766739AF9796AE21B1449EF3A517B4D8D"
                   },
                   {
                       "path":  "docs/COLLABORATION.es.md",
@@ -41525,6 +41410,11 @@
                       "path":  "docs/PLANTILLAS.md",
                       "size_bytes":  12947,
                       "sha256":  "85A229F4E564A6F8718DB8012F4EE31B913A5C94399743D18E0083D7A9550A4C"
+                  },
+                  {
+                      "path":  "docs/PROJECT-INVENTORY.json",
+                      "size_bytes":  54773,
+                      "sha256":  "DCDA74A8F0F4FA35C3A7A078E04A20B9E8DB83342F47842C47849B61663A129C"
                   },
                   {
                       "path":  "docs/PUBLICATION.es.md",
@@ -41718,13 +41608,13 @@
                   },
                   {
                       "path":  "README.es.md",
-                      "size_bytes":  29970,
-                      "sha256":  "F14F54F582CE9EEE0D52ACE34A0EF17EFBAB1AD3F0064637D5DC0D853970B86D"
+                      "size_bytes":  30136,
+                      "sha256":  "EDDCF1A976771C57A0A1D993C706294BDF2E6ECA74BCCD3C966FAFAC42AF7A9E"
                   },
                   {
                       "path":  "README.md",
-                      "size_bytes":  27785,
-                      "sha256":  "014CE023B8928532989EE8DD1B05DBD2F3DF4E502D593A7B55844059EEEBB62E"
+                      "size_bytes":  27840,
+                      "sha256":  "B9C0CC33E6FADED409C02AEC27ABECA6CDA2F6A1B0736D5B7F8CB48C73F5E195"
                   },
                   {
                       "path":  "scripts/Add-LotoChatHistory.ps1",
@@ -41895,6 +41785,11 @@
                       "path":  "scripts/New-LotoVagrantLab.ps1",
                       "size_bytes":  5361,
                       "sha256":  "700A1C9168710CDF228B5A3410C47114DEF5BF511681F3498BC1B95FC1D12D69"
+                  },
+                  {
+                      "path":  "scripts/New-ProjectInventory.ps1",
+                      "size_bytes":  1606,
+                      "sha256":  "3B56509DD4F8D29D18D675CDBFC44562591A486D9E1076FAAF4620CCD441CF03"
                   },
                   {
                       "path":  "scripts/New-SecurityAssessment.ps1",
@@ -42133,8 +42028,8 @@
                   },
                   {
                       "path":  "scripts/Update-Manifest.ps1",
-                      "size_bytes":  5492,
-                      "sha256":  "8919672046BDC125320B8656ACC4C667BB2CD7677290967D41E1FB953BBD191F"
+                      "size_bytes":  5640,
+                      "sha256":  "B604846F846806008EF6FBAD741EBE371F947B84FE8E0B44C6117A1682F26181"
                   },
                   {
                       "path":  "SECURITY.md",

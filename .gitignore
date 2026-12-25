@@ -2,3 +2,6 @@
 /.codebase-memory/graph.db.zst
 __pycache__/
 *.py[cod]
+.coverage
+.mypy_cache/
+.ruff_cache/

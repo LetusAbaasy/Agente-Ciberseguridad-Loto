@@ -198,4 +198,4 @@ jobs:
           coverage run --branch -m unittest discover -s tests -p 'test_*.py'
           coverage report --fail-under=50
       - name: Audit dependencies
-        run: pip-audit --strict
+        run: pip-audit --strict --skip-editable
