@@ -72,7 +72,7 @@ For enterprises managing hundreds of repositories, GHAS supports configuring cod
 
 1. Go to Repository Settings > Code security > Code scanning
 2. Click "Set up" in el CodeQL analysis row y select "Default"
-3. Revisi?n el auto-detected languages y query suite (default o extended)
+3. Revisión el auto-detected languages y query suite (default o extended)
 4. Click "Habilitar CodeQL" to activate scanning on push y pull request events
 
 ### Step 3 --- Advanced Setup con Custom Workflow
@@ -150,7 +150,7 @@ Install organization-specific query packs by referencing them in el workflow:
 2. Activate push protection to block commits containing detected secrets
 3. Configure custom patterns para organization-specific secrets (API keys, internal tokens)
 
-### Step 7 --- Dependency Revisi?n y Dependabot
+### Step 7 --- Dependency Revisión y Dependabot
 
 1. Habilitar Dependabot alerts y security updates
 2. Configure `.github/dependabot.yml` para automated dependency version updates
@@ -191,7 +191,7 @@ The organization-level security overview provides:
 
 - Track mean time to remediate (MTTR) para code scanning alerts
 - Monitor false positive rates y tune query configurations accordingly
-- Revisi?n alert dismissal reasons to identify areas para developer training
+- Revisión alert dismissal reasons to identify areas para developer training
 - Use el API (`/repos/{owner}/{repo}/code-scanning/alerts`) para custom reporting dashboards
 
 ## Com?n Pitfalls

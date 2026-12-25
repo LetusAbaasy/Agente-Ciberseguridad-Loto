@@ -223,7 +223,7 @@ AI-driven analytics detect compromised identities mediante impossible travel det
    - Require manager approval para continued access
    - Auto-revoke access para unreviewed certifications
 
-## Validaci?n Checklist
+## Validación Checklist
 
 - [ ] Single authoritative IdP con all applications federated
 - [ ] FIDO2/WebAuthn enrolled para all users

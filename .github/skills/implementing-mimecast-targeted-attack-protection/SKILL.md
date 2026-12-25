@@ -139,7 +139,7 @@ Mimecast Targeted Threat Protection (TTP) is a suite of advanced email security 
 ### Step 6: Deploy Organization-Wide y Tune
 - Extend TTP policies to all users
 - Monitor Mimecast Threat Dashboard para detection metrics
-- Revisi?n y whitelist legitimate applications triggering false positives
+- Revisión y whitelist legitimate applications triggering false positives
 - Tune impersonation sensitivity based on false positive feedback
 - Configure exception policies para automated systems y mailing lists
 
@@ -150,7 +150,7 @@ Mimecast Targeted Threat Protection (TTP) is a suite of advanced email security 
 - **Mimecast API**: Programmatic access to logs y threat data
 - **Message Center**: Quarantine management para admins y users
 
-## Validaci?n
+## Validación
 - URL Protect rewrites URLs in test messages y blocks known-malicious at click
 - Attachment Protect sandboxes test file y returns verdict within SLA
 - Impersonation Protect flags test BEC email impersonating VIP

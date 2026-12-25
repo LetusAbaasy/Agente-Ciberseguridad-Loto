@@ -111,11 +111,11 @@ Rastrea los outputs de la billetera de rescate hacia direcciones descendientes:
 
 ```
 Fund Flow Analysis:
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
-Victim Payment â”€â”€â–º Ransom Wallet â”€â”€â–º Consolidation Wallet
-                                  â”œâ”€â–º Mixer/Tumbler Service
-                                  â”œâ”€â–º Exchange Deposit Address
-                                  â””â”€â–º Peel Chain (sequential small outputs)
+━━━━━━━━━━━━━━━━━━
+Victim Payment ──► Ransom Wallet ──► Consolidation Wallet
+                                  ├─► Mixer/Tumbler Service
+                                  ├─► Exchange Deposit Address
+                                  └─► Peel Chain (sequential small outputs)
 
 Key indicators:
   - Consolidation: Multiple ransom payments aggregated into one wallet
@@ -155,9 +155,9 @@ Total Sent:          4.25 BTC (wallet fully drained)
 Number of Payments:  3 (likely 3 separate victims)
 
 FUND FLOW:
-  Payment 1: 1.5 BTC â†’ Consolidation wallet â†’ Binance deposit
-  Payment 2: 1.0 BTC â†’ Wasabi Mixer â†’ Unknown
-  Payment 3: 1.75 BTC â†’ Peel chain (12 hops) â†’ OKX deposit
+  Payment 1: 1.5 BTC → Consolidation wallet → Binance deposit
+  Payment 2: 1.0 BTC → Wasabi Mixer → Unknown
+  Payment 3: 1.75 BTC → Peel chain (12 hops) → OKX deposit
 
 CLUSTER ANALYSIS:
   Related wallets: 47 addresses identified in same cluster

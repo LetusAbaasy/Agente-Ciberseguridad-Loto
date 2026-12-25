@@ -87,7 +87,7 @@ Envelope encryption is a strategy where data is encrypted con a data encryption 
 - Use encryption context para authenticated encryption metadata
 - Handle KMS throttling con exponential backoff
 
-## Validaci?n Criteria
+## Validación Criteria
 
 - [ ] GenerateDataKey returns plaintext y encrypted DEK
 - [ ] Datos encrypts correctly con plaintext DEK mediante AES-256-GCM

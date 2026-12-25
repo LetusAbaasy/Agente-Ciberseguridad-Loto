@@ -274,14 +274,14 @@ EventCode,Description,ATT_CK_Technique,Severity
 ## Formato de salida
 
 ```
-WINDOWS EVENT LOG ANALYSIS â€” HOST: WORKSTATION-042
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
+WINDOWS EVENT LOG ANALYSIS — HOST: WORKSTATION-042
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 Period:     2024-03-14 to 2024-03-15
 Events:     12,847 total (Security: 9,231 | Sysmon: 3,616)
 
 Authentication Summary:
   Successful Logons (4624):    487 (Type 3: 312, Type 10: 45, Type 2: 130)
-  Failed Logons (4625):        847 (from 192.168.1.105 â€” BRUTE FORCE)
+  Failed Logons (4625):        847 (from 192.168.1.105 — BRUTE FORCE)
   Explicit Creds (4648):       12
 
 Suspicious Findings:
@@ -292,8 +292,8 @@ Suspicious Findings:
   [MEDIUM] PowerShell encoded command execution at 14:45
 
 ATT&CK Mapping:
-  T1110.001 â€” Password Guessing (847 failed logons)
-  T1136.001 â€” Local Account Creation (backdoor_admin)
-  T1053.005 â€” Scheduled Task (persistence)
-  T1059.001 â€” PowerShell (encoded execution)
+  T1110.001 — Password Guessing (847 failed logons)
+  T1136.001 — Local Account Creation (backdoor_admin)
+  T1053.005 — Scheduled Task (persistence)
+  T1059.001 — PowerShell (encoded execution)
 ```

@@ -184,7 +184,7 @@ Agrupa los datos de vulnerabilidad en componentes y puntuaciones de riesgo globa
 
 ```
 Risk Score Calculation:
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
+━━━━━━━━━━━━━━━━━━━━━━
 Component Risk = max(CVSS scores of all CVEs affecting the component)
 
 Weighted Risk = Component Risk * Dependency Factor

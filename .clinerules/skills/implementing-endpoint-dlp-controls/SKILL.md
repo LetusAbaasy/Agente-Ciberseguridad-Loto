@@ -171,4 +171,4 @@ DLP incident response:
 - **Over-blocking in enforcement mode**: Deploy DLP in audit mode first. Blocking common workflows sin warning causes productivity loss.
 - **Too many SIT false positives**: Phone numbers, dates, y random number sequences puede match PCI/SSN patterns. Tune confidence levels y require corroborating keywords.
 - **Ignoring user education**: DLP is most effective when users understand why data is protected. Pol?tica tips deber?a explain el restriction y provide approved alternatives.
-- **Not monitoring overrides**: If users frequently override DLP blocks, el policy is either too restrictive o users are ignoring data protection requirements. Revisi?n override reasons.
+- **Not monitoring overrides**: If users frequently override DLP blocks, el policy is either too restrictive o users are ignoring data protection requirements. Revisión override reasons.

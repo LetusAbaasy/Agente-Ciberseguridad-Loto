@@ -101,10 +101,10 @@ sudo chipsec_main -m common
 # BIOS write protection: checks BIOS_CNTL BLE/SMM_BWP and SPI protected ranges
 sudo chipsec_main -m common.bios_wp
 
-# SPI flash descriptor lock (FLOCKDN) â€” are flash region accesses locked?
+# SPI flash descriptor lock (FLOCKDN) — are flash region accesses locked?
 sudo chipsec_main -m common.spi_lock
 
-# SMRR programming â€” protects SMRAM from cache-based attacks
+# SMRR programming — protects SMRAM from cache-based attacks
 sudo chipsec_main -m common.smrr
 
 # SMM BIOS write protection

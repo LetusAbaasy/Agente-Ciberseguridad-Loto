@@ -161,7 +161,7 @@ for category in mapped_data["categories"]:
     print(f"  Recipients: {', '.join(category['recipients'])}")
 ```
 
-### Step 4: Exemption Revisi?n
+### Step 4: Exemption Revisión
 
 Apply exemptions where lawful (third-party data, legal privilege, trade secrets)
 antes compiling el response.

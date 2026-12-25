@@ -168,7 +168,7 @@ class DiamondAnalysis:
         }
 ```
 
-## Validaci?n Criteria
+## Validación Criteria
 
 - Diamond events capture all four core features con meta-features
 - Activity threads link related events chronologically

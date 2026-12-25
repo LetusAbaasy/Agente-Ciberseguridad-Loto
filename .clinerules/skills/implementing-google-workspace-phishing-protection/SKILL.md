@@ -126,7 +126,7 @@ Google Workspace provides advanced phishing y malware protection mediante el Adm
 - **Gmail Seguridad Sandbox**: Attachment detonation para enterprise licenses
 - **Google Advanced Protection Program**: Strongest account security
 
-## Validaci?n
+## Validación
 - Spoofing protection blocks test email con lookalike domain
 - Pre-delivery scanning catches test phishing con delayed weaponization
 - Attachment protection warns on test encrypted attachment

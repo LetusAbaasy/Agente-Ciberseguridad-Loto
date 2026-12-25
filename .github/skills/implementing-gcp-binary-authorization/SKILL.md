@@ -222,7 +222,7 @@ steps:
           --keyversion="1"
 ```
 
-## Continuous Validaci?n
+## Continuous Validación
 
 ```bash
 # Enable CV on a GKE cluster

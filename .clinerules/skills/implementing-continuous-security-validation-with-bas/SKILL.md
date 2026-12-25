@@ -32,7 +32,7 @@ mitre_attack:
 - T1203
 - T1068
 ---
-# Implementaci?n de validaci?n continua de seguridad con BAS
+# Implementaci?n de validación continua de seguridad con BAS
 
 ## Descripci?n general
 Breach y Attack Simulation (BAS) es un automated, continuous approach un validating seguridad control effectiveness mediante safely executing real-world ataque techniques against production seguridad infrastructure. Unlike traditional penetration testing (point-in-time), BAS platforms continuously simulate amenazas mapped un MITRE ATT&CK, testing endpoint protection, red seguridad, correo electr?nico gateways, SIEM detecci?n, y incident response capabilities. Leading platforms incluir SafeBreach, AttackIQ, Picus seguridad (2024 Gartner Customers' Choice), Cymulate, Pentera, y SCYTHE. BAS 2.0 solutions safely emulate real ataqueer behavior en el entire IT entorno sin requiring pre-deployed agents en every endpoint.
@@ -40,7 +40,7 @@ Breach y Attack Simulation (BAS) es un automated, continuous approach un validat
 
 ## Cu?ndo usarlo
 
-- Al implementar o configurar implementing continuous validaci?n de seguridad con bas capabilities en su entorno
+- Al implementar o configurar implementing continuous validación de seguridad con bas capabilities en su entorno
 - Al establecer controles de seguridad alineados con los requisitos de cumplimiento
 - Al crear o mejorar la arquitectura de seguridad para este dominio
 - Al realizar evaluaciones de seguridad que requieren esta implementaci?n
@@ -71,7 +71,7 @@ Breach y Attack Simulation (BAS) es un automated, continuous approach un validat
 
 | Tactic | Ejemplo BAS Simulations | Controls Tested |
 |--------|------------------------|-----------------|
-| Initial Acceder un | Phishing payload delivery, exploit p?blico apps | Email gateway, WAF, IPS |
+| Initial Acceder un | Phishing payload delivery, exploit público apps | Email gateway, WAF, IPS |
 | Execution | PowerShell, WMI, malicious macros | EDR, aplicaci?n control |
 | Persistence | Registry run keys, scheduled tasks, servicios | EDR, SIEM detecci?n reglas |
 | Privilege Escalation | Token manipulation, UAC bypass | EDR, PAM, SIEM |

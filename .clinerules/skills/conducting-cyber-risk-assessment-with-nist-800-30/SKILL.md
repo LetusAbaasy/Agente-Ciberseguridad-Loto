@@ -41,7 +41,7 @@ mitre_attack:
 ## Cuándo Usar
 
 - Cuando la organización necesita una evaluación real de *riesgo* — un análisis de amenazas específicas, probabilidades e impactos — en lugar de una puntuación de madurez frente a un marco. (La madurez te dice cuán maduros son tus procesos; una evaluación de riesgo te dice qué podría dañarte y en qué medida.)
-- Cuando otro marco requiere un análisis de riesgo documentado como entrada obligatoria: NIST CSF (ID.RA), ISO 27001 (Cláusula 6.1.2), NIST RMF / 800-37 (los pasos Prepare y Select), SOC 2 (CC3), PCI DSS, o HIPAA (Â§164.308(a)(1)(ii)(A)).
+- Cuando otro marco requiere un análisis de riesgo documentado como entrada obligatoria: NIST CSF (ID.RA), ISO 27001 (Cláusula 6.1.2), NIST RMF / 800-37 (los pasos Prepare y Select), SOC 2 (CC3), PCI DSS, o HIPAA (§164.308(a)(1)(ii)(A)).
 - Cuando se implementa un sistema nuevo o se realiza un cambio significativo y es necesario comprender su riesgo antes de la autorización o lanzamiento.
 - Cuando la dirección pide conocer los riesgos principales de la organización, clasificados con una justificación que puedan defender ante el consejo o reguladores.
 - Cuando se crea o se actualiza un registro empresarial de riesgos.

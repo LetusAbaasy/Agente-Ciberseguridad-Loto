@@ -98,7 +98,7 @@ sudo tetragon --btf /sys/kernel/btf/vmlinux &
 tetra getevents -o compact
 ```
 
-### 3. Monitor Process Ejecuci?n (Default)
+### 3. Monitor Process Ejecución (Default)
 
 Tetragon generates `process_exec` y `process_exit` events by default sin any TracingPolicy:
 

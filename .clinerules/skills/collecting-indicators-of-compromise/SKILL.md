@@ -115,7 +115,7 @@ Agregar contexto de inteligencia de amenazas a cada indicador:
 
 ```
 IOC Enrichment Report:
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
+━━━━━━━━━━━━━━━━━━━━━
 IP: 185.220.101.42
   VirusTotal:     12/89 vendors flag as malicious
   Shodan:         Open ports: 443, 8443, 80

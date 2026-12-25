@@ -107,7 +107,7 @@ roadrecon gather --mfa
 
 ```bash
 roadrecon gui
-# Browse to http://127.0.0.1:5000 â€” users, groups, roles, applications,
+# Browse to http://127.0.0.1:5000 — users, groups, roles, applications,
 # service principals, devices, and conditional-access policies, all offline.
 ```
 

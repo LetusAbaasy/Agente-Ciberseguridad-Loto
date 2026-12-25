@@ -160,13 +160,13 @@ Analice los registros para técnicas comunes de ataque en la nube:
 
 ```
 Common Cloud Attack Patterns:
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
-1. Credential Compromise â†’ IAM Privilege Escalation â†’ Resource Abuse
-2. Public S3/Blob â†’ Data Exfiltration
-3. SSRF from Web App â†’ IMDS Token Theft â†’ Lateral Movement
-4. Compromised CI/CD Pipeline â†’ Malicious Deployment
-5. Cross-Account Role Abuse â†’ Multi-Account Pivot
-6. Lambda/Function Abuse â†’ Crypto-mining or Data Processing
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. Credential Compromise → IAM Privilege Escalation → Resource Abuse
+2. Public S3/Blob → Data Exfiltration
+3. SSRF from Web App → IMDS Token Theft → Lateral Movement
+4. Compromised CI/CD Pipeline → Malicious Deployment
+5. Cross-Account Role Abuse → Multi-Account Pivot
+6. Lambda/Function Abuse → Crypto-mining or Data Processing
 ```
 
 **Investigación de Robo de Tokens IMDS (AWS):**

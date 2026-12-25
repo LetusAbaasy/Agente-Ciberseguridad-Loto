@@ -44,7 +44,7 @@ Use este skill when:
 - Staffing decisions need objective workload y capacity datos
 - Compliance audits require documented SOC performance evidence
 
-**No usar** metrics como punitive measures against analistas â€” metrics debe drive proceso mejora, no individual performance direcci?n.
+**No usar** metrics como punitive measures against analistas — metrics debe drive proceso mejora, no individual performance direcci?n.
 
 ## Requisitos previos
 
@@ -253,11 +253,11 @@ Analyst Training Program,2024-01-01,2024-06-30,In Progress,TP Rate,31%,41%
 
 | Term | Definici?n |
 |------|-----------|
-| **MTTD** | Mean Time un Detectar â€” average time desde amenaza occurrence un SOC alert generation |
-| **MTTR** | Mean Time un Responder â€” average time desde detecci?n un incidente resoluci?n |
-| **MTTA** | Mean Time un Acknowledge â€” average time desde alert generation un analista assignment |
-| **Signal-to-Noise Ratio** | Ratio de true positive alerts un total alerts â€” higher es better |
-| **Dwell Time** | Duration un attacker remains undetected en el environment â€” key indicator de detecci?n effectiveness |
+| **MTTD** | Mean Time un Detectar — average time desde amenaza occurrence un SOC alert generation |
+| **MTTR** | Mean Time un Responder — average time desde detecci?n un incidente resoluci?n |
+| **MTTA** | Mean Time un Acknowledge — average time desde alert generation un analista assignment |
+| **Signal-to-Noise Ratio** | Ratio de true positive alerts un total alerts — higher es better |
+| **Dwell Time** | Duration un attacker remains undetected en el environment — key indicator de detecci?n effectiveness |
 | **Analyst Utilization** | Percentage de analista time spent en productive investigaci?n vs. overhead tasks |
 
 ## Herramientas y sistemas
@@ -279,8 +279,8 @@ Analyst Training Program,2024-01-01,2024-06-30,In Progress,TP Rate,31%,41%
 ## Formato de salida
 
 ```
-SOC PERFORMANCE REPORT â€” March 2024
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
+SOC PERFORMANCE REPORT — March 2024
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 KEY METRICS:
   Metric              Current    Target     Trend    Status

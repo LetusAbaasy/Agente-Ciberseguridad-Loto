@@ -328,7 +328,7 @@ detection_configuration:
 **Context**: A Dragos sensor deployed at un electric utility detects unusual OPC UA browsing activity y exfiltration of device configuration data desde un engineering workstation.
 
 **Approach**:
-1. Revisi?n el Dragos notification para MITRE ATT&CK ICS technique mapping
+1. Revisión el Dragos notification para MITRE ATT&CK ICS technique mapping
 2. Identify el source host performing OPC UA browsing (check if it is un authorized engineering workstation)
 3. Comprobar Dragos threat intelligence correlation para VOLTZITE TTPs
 4. Examine el scope of data accessed (GIS data, network diagrams, ICS configuration files)

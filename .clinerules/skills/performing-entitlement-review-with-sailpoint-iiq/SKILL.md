@@ -1,8 +1,8 @@
 ---
 name: performing-entitlement-review-with-sailpoint-iiq
 description: 'Ejecuta revisiones de derechos y campa?as de certificaci?n de acceso en SailPoint
-  IdentityIQ, cubriendo certificaciones de responsables, revisiones de derechos espec?ficas, validaci?n del
-  acceso basado en roles, correcci?n de infracciones de segregaci?n de funciones y flujos de trabajo de
+  IdentityIQ, cubriendo certificaciones de responsables, revisiones de derechos espec?ficas, validación del
+  acceso basado en roles, corrección de infracciones de segregaci?n de funciones y flujos de trabajo de
   revocaci?n automatizados. ?salo al realizar la recertificaci?n peri?dica del acceso de usuarios, auditar la
   gobernanza de acceso de SailPoint IIQ o investigar infracciones de SOD.'
 domain: cybersecurity
@@ -53,7 +53,7 @@ mitre_f3:
     source: f3
 ---
 
-# Realizar una revisi?n de derechos con SailPoint IdentityIQ
+# Realizar una revisión de derechos con SailPoint IdentityIQ
 
 ## Cu?ndo utilizarlo
 
@@ -62,9 +62,9 @@ mitre_f3:
 - Se necesitan revisiones espec?ficas de derechos para aplicaciones sensibles o roles con privilegios elevados.
 - Es necesario identificar y corregir las infracciones de segregaci?n de funciones (SOD).
 - Es necesario descubrir y limpiar cuentas hu?rfanas y derechos excesivos.
-- Los hallazgos de auditor?a requieren pruebas de la revisi?n peri?dica del acceso y seguimiento de las medidas correctivas.
+- Los hallazgos de auditor?a requieren pruebas de la revisión peri?dica del acceso y seguimiento de las medidas correctivas.
 
-**No lo utilices** para decisiones de control de acceso en tiempo real; las certificaciones de IdentityIQ son procesos de revisi?n peri?dica dise?ados para la gobernanza y la validaci?n del cumplimiento.
+**No lo utilices** para decisiones de control de acceso en tiempo real; las certificaciones de IdentityIQ son procesos de revisión peri?dica dise?ados para la gobernanza y la validación del cumplimiento.
 
 ## Requisitos previos
 
@@ -220,7 +220,7 @@ context.saveObject(sodPolicy);
 context.commitTransaction();
 ```
 
-### Paso 4: Configurar flujos de trabajo de revocaci?n y correcci?n
+### Paso 4: Configurar flujos de trabajo de revocaci?n y corrección
 
 Automatiza la eliminaci?n del acceso cuando los certificadores revoquen derechos:
 
@@ -408,13 +408,13 @@ System.out.println(auditReport.toString());
 
 | T?rmino | Definici?n |
 |------|------------|
-| **Campa?a de certificaci?n** | Proceso de revisi?n organizado en el que certificadores designados validan si los usuarios deben conservar sus derechos de acceso actuales en una o m?s aplicaciones |
-| **Revisi?n de acceso** | Unidad de revisi?n individual dentro de una campa?a en la que un certificador examina derechos espec?ficos de un usuario y decide aprobarlos o revocarlos |
+| **Campa?a de certificaci?n** | Proceso de revisión organizado en el que certificadores designados validan si los usuarios deben conservar sus derechos de acceso actuales en una o m?s aplicaciones |
+| **Revisión de acceso** | Unidad de revisión individual dentro de una campa?a en la que un certificador examina derechos espec?ficos de un usuario y decide aprobarlos o revocarlos |
 | **Derecho** | Permiso espec?fico, pertenencia a un grupo, rol o derecho de acceso concedido a una identidad en una aplicaci?n de destino |
 | **Certificador** | Revisor responsable de tomar decisiones de acceso, normalmente un responsable, propietario de aplicaci?n o propietario de datos |
 | **Revocaci?n** | Decisi?n de eliminar un derecho de un usuario, que activa una solicitud de aprovisionamiento a la aplicaci?n de destino para retirar el acceso |
 | **Infracci?n de SOD** | Conflicto de segregaci?n de funciones en el que un usuario posee derechos de dos o m?s grupos de acceso incompatibles, lo que crea un riesgo de segregaci?n |
-| **Correcci?n** | Proceso automatizado o manual para eliminar el acceso revocado de los sistemas de destino despu?s de las decisiones de certificaci?n |
+| **Corrección** | Proceso automatizado o manual para eliminar el acceso revocado de los sistemas de destino despu?s de las decisiones de certificaci?n |
 
 ## Herramientas y sistemas
 
@@ -425,13 +425,13 @@ System.out.println(auditReport.toString());
 
 ## Escenarios comunes
 
-### Escenario: revisi?n trimestral de acceso para el cumplimiento de SOX
+### Escenario: revisión trimestral de acceso para el cumplimiento de SOX
 
-**Contexto**: Una empresa que cotiza en bolsa debe demostrar revisiones trimestrales del acceso a todas las aplicaciones financieras conforme a la Secci?n 404 de SOX. El proceso manual de revisi?n anterior tardaba 6 semanas y produc?a resultados incoherentes.
+**Contexto**: Una empresa que cotiza en bolsa debe demostrar revisiones trimestrales del acceso a todas las aplicaciones financieras conforme a la Secci?n 404 de SOX. El proceso manual de revisión anterior tardaba 6 semanas y produc?a resultados incoherentes.
 
 **Enfoque**:
 1. Define el alcance de las aplicaciones: SAP ERP, Oracle Financials, plataformas bancarias y sistemas de tesorer?a.
-2. Configura certificaciones de responsables con un per?odo activo de 30 d?as para la revisi?n general del acceso.
+2. Configura certificaciones de responsables con un per?odo activo de 30 d?as para la revisión general del acceso.
 3. Crea certificaciones espec?ficas de derechos para roles financieros privilegiados, con el propietario de la aplicaci?n como certificador.
 4. Habilita comprobaciones de pol?ticas SOD para se?alar conflictos de AP/AR, contabilizaci?n/aprobaci?n de GL y administraci?n de usuarios/transacciones.
 5. Configura recordatorios autom?ticos a los 7, 14 y 21 d?as, con escalamiento al equipo de cumplimiento el d?a 25.
@@ -443,7 +443,7 @@ System.out.println(auditReport.toString());
 - No rellenar previamente las descripciones de los derechos hace que los certificadores aprueben todo lo que no entienden.
 - Configurar campa?as demasiado cortas (menos de 21 d?as) produce aprobaciones autom?ticas y revisiones de baja calidad.
 - No validar que las revocaciones se aprovisionen realmente en los sistemas de destino deja el acceso activo aunque se haya aprobado su retirada en papel.
-- Omitir del alcance de revisi?n las cuentas de servicio que tienen acceso a sistemas financieros.
+- Omitir del alcance de revisión las cuentas de servicio que tienen acceso a sistemas financieros.
 
 ## Formato de salida
 

@@ -48,7 +48,7 @@ La propiedad definitoria que explotan los equipos rojos: los tokens de acceso ge
 - Host del atacante con Linux o Windows, Python 3.8+ y PowerShell 7+
 - TokenTácticas (PowerShell) y ROADtools (Python) instalados:
   ```bash
-  # ROADtools (roadrecon + roadtx) â€” Dirk-jan Mollema / Outsider Security
+  # ROADtools (roadrecon + roadtx) — Dirk-jan Mollema / Outsider Security
   pip install roadtools roadtools_auth
   # roadtx (ROADtools Token eXchange) ships in roadtools_auth
   roadtx --help

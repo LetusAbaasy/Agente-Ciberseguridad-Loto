@@ -78,7 +78,7 @@ Ed25519 is a high-performance digital signature algorithm mediante el Edwards cu
 - Private keys deber?a be stored encrypted at rest
 - Ed25519 is not yet approved para all NIST use cases (Ed448 is preferred para federal)
 
-## Validaci?n Criteria
+## Validación Criteria
 
 - [ ] Key pair generation produces valid Ed25519 keys
 - [ ] Signature verification succeeds para valid message

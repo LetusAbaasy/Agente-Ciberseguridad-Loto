@@ -1,12 +1,12 @@
 ---
 name: performing-dynamic-analysis-of-android-app
-description: 'Realiza an?lisis din?mico en tiempo de ejecuci?n de aplicaciones Android mediante Frida,
-  Objection y Android Debug Bridge para observar el comportamiento de la aplicaci?n durante la ejecuci?n,
-  interceptar llamadas a funciones, modificar valores en tiempo de ejecuci?n e identificar vulnerabilidades
+description: 'Realiza an?lisis din?mico en tiempo de ejecución de aplicaciones Android mediante Frida,
+  Objection y Android Debug Bridge para observar el comportamiento de la aplicaci?n durante la ejecución,
+  interceptar llamadas a funciones, modificar valores en tiempo de ejecución e identificar vulnerabilidades
   que el an?lisis est?tico no detecta. Util?celo al probar aplicaciones Android en busca de fallos de seguridad
-  en tiempo de ejecuci?n, interceptar m?todos sensibles, omitir protecciones del lado del cliente o analizar
+  en tiempo de ejecución, interceptar m?todos sensibles, omitir protecciones del lado del cliente o analizar
   aplicaciones ofuscadas. Se activa para solicitudes relacionadas con an?lisis din?mico de Android, interceptaci?n
-  en tiempo de ejecuci?n, instrumentaci?n de Frida para Android o an?lisis del comportamiento de aplicaciones en vivo.
+  en tiempo de ejecución, instrumentaci?n de Frida para Android o an?lisis del comportamiento de aplicaciones en vivo.
 
   '
 domain: cybersecurity
@@ -35,9 +35,9 @@ mitre_attack:
 ## Cu?ndo utilizarlo
 
 Utilice esta habilidad cuando:
-- Los resultados del an?lisis est?tico necesiten validaci?n en tiempo de ejecuci?n en un dispositivo Android real
+- Los resultados del an?lisis est?tico necesiten validación en tiempo de ejecución en un dispositivo Android real
 - La aplicaci?n objetivo utilice ofuscaci?n (DexGuard, empaquetadores personalizados) que impida un an?lisis est?tico eficaz
-- Las pruebas requieran observar llamadas API reales, datos descifrados o valores generados en tiempo de ejecuci?n
+- Las pruebas requieran observar llamadas API reales, datos descifrados o valores generados en tiempo de ejecución
 - Se eval?en implementaciones de detecci?n de root, detecci?n de manipulaci?n o antidepuraci?n
 
 **No utilice** esta habilidad en entornos de producci?n sin autorizaci?n: la instrumentaci?n din?mica puede alterar el comportamiento de la aplicaci?n y activar alertas de seguridad.
@@ -173,7 +173,7 @@ Java.perform(function() {
 });
 ```
 
-### Paso 6: Analizar la comunicaci?n de red en tiempo de ejecuci?n
+### Paso 6: Analizar la comunicaci?n de red en tiempo de ejecución
 
 ```javascript
 // network_monitor.js - Monitor all HTTP requests
@@ -228,11 +228,11 @@ memory search "api_key" --string
 
 | T?rmino | Definici?n |
 |------|-----------|
-| **Instrumentaci?n din?mica** | Modificar el comportamiento de la aplicaci?n en tiempo de ejecuci?n mediante la inyecci?n de c?digo en el proceso en ejecuci?n |
+| **Instrumentaci?n din?mica** | Modificar el comportamiento de la aplicaci?n en tiempo de ejecución mediante la inyecci?n de código en el proceso en ejecución |
 | **Interceptaci?n de m?todos** | Reemplazar o envolver implementaciones de funciones para interceptar argumentos y valores devueltos |
 | **Frida Server** | Demonio que se ejecuta en el dispositivo objetivo y recibe comandos de instrumentaci?n del host |
-| **Entorno de ejecuci?n Dalvik/ART** | Entornos de ejecuci?n de Android; Frida intercepta m?todos Java/Kotlin en el nivel de ART |
-| **Inspecci?n del heap** | Examinar objetos activos en el heap de memoria de la aplicaci?n para extraer datos en tiempo de ejecuci?n |
+| **Entorno de ejecución Dalvik/ART** | Entornos de ejecución de Android; Frida intercepta m?todos Java/Kotlin en el nivel de ART |
+| **Inspecci?n del heap** | Examinar objetos activos en el heap de memoria de la aplicaci?n para extraer datos en tiempo de ejecución |
 
 ## Herramientas y sistemas
 
@@ -240,11 +240,11 @@ memory search "api_key" --string
 - **Objection**: Contenedor de Frida de alto nivel con comandos predefinidos para pruebas de seguridad de Android e iOS
 - **frida-trace**: Utilidad de trazado automatizado de m?todos para un reconocimiento r?pido del comportamiento de la aplicaci?n
 - **Drozer**: Marco de evaluaci?n de seguridad de Android para probar IPC y componentes exportados
-- **Android Studio Profiler**: Supervisi?n en tiempo de ejecuci?n de la actividad de CPU, memoria y red
+- **Android Studio Profiler**: Supervisi?n en tiempo de ejecución de la actividad de CPU, memoria y red
 
 ## Errores frecuentes
 
-- **Incompatibilidad de versiones de Frida**: Frida server en el dispositivo debe coincidir con la versi?n de frida-tools del host. Las incompatibilidades de versi?n provocan fallos de conexi?n.
+- **Incompatibilidad de versiones de Frida**: Frida server en el dispositivo debe coincidir con la versión de frida-tools del host. Las incompatibilidades de versión provocan fallos de conexi?n.
 - **Detecci?n de Frida**: Algunas aplicaciones detectan Frida comprobando el proceso de Frida server, buscando firmas de Frida en la memoria o supervisando `/proc/self/maps`. Utilice la inyecci?n de Frida Gadget o compilaciones personalizadas del servidor.
-- **Nombres de clases ofuscados**: Cuando se aplica ProGuard/R8, los nombres de clases y m?todos se acortan (por ejemplo, `a.b.c.d()`). Utilice `android hooking search classes` para descubrir los nombres reales en tiempo de ejecuci?n.
+- **Nombres de clases ofuscados**: Cuando se aplica ProGuard/R8, los nombres de clases y m?todos se acortan (por ejemplo, `a.b.c.d()`). Utilice `android hooking search classes` para descubrir los nombres reales en tiempo de ejecución.
 - **Aplicaciones multidex**: Las aplicaciones grandes divididas entre varios archivos DEX pueden no tener todas las clases cargadas al inicio. Intercepte los cargadores de clases o utilice `Java.enumerateLoadedClasses()` despu?s de que la aplicaci?n se haya inicializado por completo.

@@ -312,8 +312,8 @@ index=threat_intel sourcetype="threat_intel_manager"
 ## Formato de Salida
 
 ```
-THREAT INTEL FEED STATUS â€” Daily Report
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
+THREAT INTEL FEED STATUS — Daily Report
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 Date:         2024-03-15
 Total IOCs:   45,892 active indicators
 

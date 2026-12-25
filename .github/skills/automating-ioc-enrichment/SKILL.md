@@ -50,12 +50,12 @@ Usa esta habilidad cuando:
 
 Define el flujo de enriquecimiento para cada tipo de IOC:
 ```
-SIEM Alert â†’ Extract IOCs â†’ Classify Type â†’ Route to enrichment functions
-  IP Address â†’ AbuseIPDB + Shodan + VirusTotal IP + MISP
-  Domain â†’ VirusTotal Domain + PassiveTotal + Shodan + MISP
-  URL â†’ URLScan.io + VirusTotal URL + Google Safe Browse
-  File Hash â†’ VirusTotal Files + MalwareBazaar + MISP
-â†’ Aggregate results â†’ Calculate confidence score â†’ Update alert â†’ Notify analyst
+SIEM Alert → Extract IOCs → Classify Type → Route to enrichment functions
+  IP Address → AbuseIPDB + Shodan + VirusTotal IP + MISP
+  Domain → VirusTotal Domain + PassiveTotal + Shodan + MISP
+  URL → URLScan.io + VirusTotal URL + Google Safe Browse
+  File Hash → VirusTotal Files + MalwareBazaar + MISP
+→ Aggregate results → Calculate confidence score → Update alert → Notify analyst
 ```
 
 ### Paso 2: Implementar Funciones de Enriquecimiento en Python

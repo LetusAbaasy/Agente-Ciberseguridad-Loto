@@ -42,7 +42,7 @@ Una matriz de escalamiento del SOC define c?mo los incidentes de seguridad se mu
 ## Requisitos previos
 
 - Familiaridad con los conceptos y herramientas de operaciones del SOC
-- Acceso a un entorno de prueba o laboratorio para ejecuci?n segura
+- Acceso a un entorno de prueba o laboratorio para ejecución segura
 - Python 3.8+ con dependencias requeridas instaladas
 - Autorizaci?n adecuada para cualquier actividad de testing
 

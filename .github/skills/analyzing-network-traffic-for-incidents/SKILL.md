@@ -104,7 +104,7 @@ Rastrear el movimiento del adversario entre sistemas internos:
 
 ```
 Key protocols for lateral movement detection:
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 SMB (TCP 445):     PsExec, file share access, ransomware propagation
 RDP (TCP 3389):    Remote desktop sessions
 WinRM (TCP 5985):  PowerShell remoting
@@ -231,7 +231,7 @@ Total PCAP Size:  4.7 GB
 C2 COMMUNICATIONS
 Source:           10.1.5.42 (WKSTN-042)
 Destination:      185.220.101.42:443 (HTTPS)
-Beacon Interval:  60 seconds Â± 12% jitter
+Beacon Interval:  60 seconds ± 12% jitter
 Sessions:         237 connections over 4 hours
 JA3 Hash:         a0e9f5d64349fb13191bc781f81f42e1
 TLS Certificate:  CN=update.evil[.]com (self-signed)
@@ -239,9 +239,9 @@ Total Data Sent:  147 MB (outbound)
 Total Data Recv:  2.3 MB (inbound - commands)
 
 LATERAL MOVEMENT
-10.1.5.42 â†’ 10.1.10.15 (SMB, TCP 445) - 14:35 UTC
-10.1.5.42 â†’ 10.1.10.20 (RDP, TCP 3389) - 14:42 UTC
-10.1.5.42 â†’ 10.1.1.5  (LDAP, TCP 389) - 15:10 UTC
+10.1.5.42 → 10.1.10.15 (SMB, TCP 445) - 14:35 UTC
+10.1.5.42 → 10.1.10.20 (RDP, TCP 3389) - 14:42 UTC
+10.1.5.42 → 10.1.1.5  (LDAP, TCP 389) - 15:10 UTC
 
 EXFILTRATION SUMMARY
 Protocol:         HTTPS to C2 server

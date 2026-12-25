@@ -91,7 +91,7 @@ vol3 -f memory.dmp windows.pslist --dump
 
 ```
 Suspicious Process Indicators:
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 - svchost.exe not spawned by services.exe (wrong parent)
 - csrss.exe/lsass.exe with unusual parent process
 - Multiple instances of lsass.exe (should be only one)

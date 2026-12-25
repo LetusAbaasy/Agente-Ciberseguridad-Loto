@@ -58,7 +58,7 @@ Internal enrichment connectors son triggered autom?ticamente when new observable
 
 ### Confidence Scoring
 
-OpenCTI uses un 0-100 confidence scale para indicators. Enrichment connectors puede update confidence scores seg?n external validaci?n: VirusTotal detecci?n ratios, Shodan exposure datos, AbuseIPDB report counts, y GreyNoise classification resultados.
+OpenCTI uses un 0-100 confidence scale para indicators. Enrichment connectors puede update confidence scores seg?n external validación: VirusTotal detecci?n ratios, Shodan exposure datos, AbuseIPDB report counts, y GreyNoise classification resultados.
 
 ## Flujo de trabajo
 

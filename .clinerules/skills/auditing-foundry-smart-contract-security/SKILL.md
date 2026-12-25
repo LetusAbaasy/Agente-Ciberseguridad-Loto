@@ -76,10 +76,10 @@ cat foundry.toml               # note solc version, optimizer, remappings, evm_v
 ### Paso 2: Análisis estático (rápido, ejecutar cada vez)
 
 ```bash
-# Slither â€” full project (uses foundry.toml + remappings automatically)
+# Slither — full project (uses foundry.toml + remappings automatically)
 slither . --json slither-report.json
 
-# Aderyn â€” Cyfrin Rust analyzer, complementary detectors
+# Aderyn — Cyfrin Rust analyzer, complementary detectors
 aderyn . -o aderyn-report.json
 ```
 
@@ -92,7 +92,7 @@ python3 scripts/agent.py --project . --output audit-report.json
 ### Paso 3: Ejecución simbólica en contratos críticos (opcional, lento)
 
 ```bash
-# Only on the highest-value contract(s) â€” Mythril is path-explosive
+# Only on the highest-value contract(s) — Mythril is path-explosive
 myth analyze src/Vault.sol --solc-json mythril.config.json --execution-timeout 300 -o json
 # or: python3 scripts/agent.py --project . --mythril src/Vault.sol
 ```
@@ -123,7 +123,7 @@ DoS, front-running/MEV y trampas específicas de ERC (race approve, fee-on-trans
 gitleaks detect --no-banner            # no private keys / mnemonics / .env committed
 git ls-files | grep -E '\.env$|keystore' && echo "WARN: secrets tracked by git"
 
-# Import the deploy key ONCE into an encrypted keystore â€” never a plaintext PRIVATE_KEY env
+# Import the deploy key ONCE into an encrypted keystore — never a plaintext PRIVATE_KEY env
 cast wallet import deployer --interactive
 
 # Deploy via the keystore account (testnet first), simulate before --broadcast

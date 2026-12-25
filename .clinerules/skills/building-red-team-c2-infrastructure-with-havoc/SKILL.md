@@ -39,7 +39,7 @@ mitre_attack:
 
 ## Descripci?n general
 
-Havoc es un modern, de c?digo abierto post-exploitation command and control (C2) marco created por C5pider. It provides un collaborative multi-operator interface similar un Cobalt Strike, featuring el Demon agent para Windows post-exploitation, customizable profiles para traffic malleable configurations, y support para HTTP/HTTPS/SMB listeners. Esta habilidad abarca deploying production-grade Havoc C2 infrastructure con proper OPSEC considerations para authorized red equipo engagements.
+Havoc es un modern, de código abierto post-exploitation command and control (C2) marco created por C5pider. It provides un collaborative multi-operator interface similar un Cobalt Strike, featuring el Demon agent para Windows post-exploitation, customizable profiles para traffic malleable configurations, y support para HTTP/HTTPS/SMB listeners. Esta habilidad abarca deploying production-grade Havoc C2 infrastructure con proper OPSEC considerations para authorized red equipo engagements.
 
 
 ## Cu?ndo usarlo
@@ -60,24 +60,24 @@ Havoc es un modern, de c?digo abierto post-exploitation command and control (C2)
 ## Arquitectura
 
 ```
-â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
+┌──────────────────────────────────────────────────────────────┐
 â”‚                    HAVOC C2 ARCHITECTURE                      â”‚
-â”œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¤
+├──────────────────────────────────────────────────────────────┤
 â”‚                                                               â”‚
-â”‚  â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”     â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”     â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â” â”‚
-â”‚  â”‚  Havoc    â”‚â”€â”€â”€â”€â–¶â”‚  HTTPS       â”‚â”€â”€â”€â”€â–¶â”‚  Target Network  â”‚ â”‚
+â”‚  ┌──────────┐     ┌──────────────┐     ┌──────────────────┐ â”‚
+â”‚  â”‚  Havoc    â”‚────▶â”‚  HTTPS       â”‚────▶â”‚  Target Network  â”‚ â”‚
 â”‚  â”‚  Client   â”‚     â”‚  Redirector  â”‚     â”‚  (Demon Agent)   â”‚ â”‚
 â”‚  â”‚  (Kali)   â”‚     â”‚  (Nginx/CDN) â”‚     â”‚                  â”‚ â”‚
-â”‚  â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜     â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜     â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜ â”‚
+â”‚  └──────────┘     └──────────────┘     └──────────────────┘ â”‚
 â”‚       â”‚                   â”‚                                   â”‚
-â”‚       â”‚           â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”                            â”‚
-â”‚       â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â–¶â”‚  Havoc       â”‚                            â”‚
+â”‚       â”‚           ┌──────────────┐                            â”‚
+â”‚       └──────────▶â”‚  Havoc       â”‚                            â”‚
 â”‚                   â”‚  Teamserver  â”‚                            â”‚
 â”‚                   â”‚  (Ubuntu VPS)â”‚                            â”‚
 â”‚                   â”‚  Port 40056  â”‚                            â”‚
-â”‚                   â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜                            â”‚
+â”‚                   └──────────────┘                            â”‚
 â”‚                                                               â”‚
-â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
+└──────────────────────────────────────────────────────────────┘
 ```
 
 ## Step 1: Install Havoc Teamserver

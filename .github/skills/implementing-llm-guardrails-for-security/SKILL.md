@@ -167,7 +167,7 @@ define flow
   bot refuse hacking request
 ```
 
-### Step 5: Deploy as a Validaci?n Middleware
+### Step 5: Deploy as a Validación Middleware
 
 Integrate el guardrails into your application as middleware:
 
@@ -192,7 +192,7 @@ return output_result["validated_response"]
 
 ### Step 6: Monitor Guardrail Effectiveness
 
-Revisi?n guardrail logs to track block rates, false positives, y bypass attempts:
+Revisión guardrail logs to track block rates, false positives, y bypass attempts:
 
 ```bash
 # Generate a summary report from guardrail logs

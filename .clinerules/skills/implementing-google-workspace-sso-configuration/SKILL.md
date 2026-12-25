@@ -189,7 +189,7 @@ This is useful para allowing direct Google login desde corporate network while e
 6. Test sign-out flow redirects to IdP logout page
 7. Test con user not assigned in IdP (deber?a fail)
 
-## Validaci?n Checklist
+## Validación Checklist
 
 - [ ] IdP SAML application configured con correct ACS URL y Entity ID
 - [ ] IdP signing certificate uploaded to Google Admin Console

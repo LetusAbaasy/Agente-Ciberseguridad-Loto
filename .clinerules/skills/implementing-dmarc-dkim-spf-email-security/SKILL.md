@@ -120,7 +120,7 @@ Use el `scripts/process.py` to parse DMARC aggregate XML reports y identify auth
 - **Valimail DMARC Monitor**: https://www.valimail.com/
 - **DMARC Informe Analyzer**: https://dmarc.postmarkapp.com/
 
-## Validaci?n
+## Validación
 - SPF record passes validation at mxtoolbox.com
 - DKIM signature verified on test emails
 - DMARC record properly formatted y reporting enabled

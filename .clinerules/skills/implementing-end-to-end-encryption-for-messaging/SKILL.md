@@ -74,7 +74,7 @@ Each message uses a unique encryption key derived desde a ratcheting chain. Afte
 - Protect identity keys con device-level security
 - Verify identity keys out-of-band (safety numbers)
 
-## Validaci?n Criteria
+## Validación Criteria
 
 - [ ] X25519 key exchange produces shared secret
 - [ ] Messages encrypt y decrypt correctly between two parties

@@ -63,7 +63,7 @@ Use este skill when:
 - Tabletop exercises reveal gaps en ransomware respuesta coordination
 - Compliance requisitos (NIST CSF, ISO 27001) mandate documented incidente playbooks
 
-**No usar** durante un activo ransomware incidente como el sole guide â€” have pre-built playbooks tested y rehearsed antes de incidentes occur.
+**No usar** durante un activo ransomware incidente como el sole guide — have pre-built playbooks tested y rehearsed antes de incidentes occur.
 
 ## Requisitos previos
 
@@ -120,22 +120,22 @@ sequence by host.name with maxspan=2m
 ```
 RANSOMWARE ALERT TRIAGE
 â”‚
-â”œâ”€â”€ Is encryption actively occurring?
-â”‚   â”œâ”€â”€ YES â†’ IMMEDIATE: Isolate host from network (Step 3)
+├── Is encryption actively occurring?
+â”‚   ├── YES → IMMEDIATE: Isolate host from network (Step 3)
 â”‚   â”‚         Do NOT power off (preserve memory for forensics)
-â”‚   â””â”€â”€ NO â†’ Is this a pre-encryption indicator?
-â”‚       â”œâ”€â”€ Shadow copy deletion â†’ HIGH PRIORITY: Isolate and investigate
-â”‚       â”œâ”€â”€ Known ransomware hash â†’ HIGH PRIORITY: Block hash, scan enterprise
-â”‚       â””â”€â”€ Suspicious process behavior â†’ MEDIUM: Investigate, prepare isolation
+â”‚   └── NO → Is this a pre-encryption indicator?
+â”‚       ├── Shadow copy deletion → HIGH PRIORITY: Isolate and investigate
+â”‚       ├── Known ransomware hash → HIGH PRIORITY: Block hash, scan enterprise
+â”‚       └── Suspicious process behavior → MEDIUM: Investigate, prepare isolation
 â”‚
-â”œâ”€â”€ How many hosts affected?
-â”‚   â”œâ”€â”€ Single host â†’ Contained incident, follow host isolation procedure
-â”‚   â”œâ”€â”€ Multiple hosts (2-10) â†’ Escalate to Tier 2, begin enterprise-wide scan
-â”‚   â””â”€â”€ Enterprise-wide (>10) â†’ Activate full IR team, engage external retainer
+├── How many hosts affected?
+â”‚   ├── Single host → Contained incident, follow host isolation procedure
+â”‚   ├── Multiple hosts (2-10) → Escalate to Tier 2, begin enterprise-wide scan
+â”‚   └── Enterprise-wide (>10) → Activate full IR team, engage external retainer
 â”‚
-â””â”€â”€ Is data exfiltration confirmed?
-    â”œâ”€â”€ YES â†’ Double extortion scenario, engage legal for breach notification
-    â””â”€â”€ NO/UNKNOWN â†’ Check for Cobalt Strike/C2 beacons, review outbound transfers
+└── Is data exfiltration confirmed?
+    ├── YES → Double extortion scenario, engage legal for breach notification
+    └── NO/UNKNOWN → Check for Cobalt Strike/C2 beacons, review outbound transfers
 ```
 
 ### Paso 3: Containment Procedures
@@ -160,7 +160,7 @@ Invoke-RestMethod -Uri "https://api.securitycenter.microsoft.com/api/machines/$m
 
 **Firewall Emergency Rules:**
 ```
-# Palo Alto â€” Block SMB lateral spread
+# Palo Alto — Block SMB lateral spread
 set rulebase security rules RansomwareContainment from Trust to Trust
 set rulebase security rules RansomwareContainment application ms-ds-smb
 set rulebase security rules RansomwareContainment action deny
@@ -247,11 +247,11 @@ POST-INCIDENT REVIEW TEMPLATE
 | Term | Definici?n |
 |------|-----------|
 | **Double Extortion** | Ransomware tactic combining datos encryption con datos theft, threatening public release if ransom unpaid |
-| **Dwell Time** | Duration between inicial compromise y detecci?n â€” ransomware operators average 5-9 d?como antes de encryption |
-| **MTTC** | Mean Time un Contain â€” time desde detecci?n un exitoso isolation de affected sistemas |
+| **Dwell Time** | Duration between inicial compromise y detecci?n — ransomware operators average 5-9 d?como antes de encryption |
+| **MTTC** | Mean Time un Contain — time desde detecci?n un exitoso isolation de affected sistemas |
 | **Kill Chain** | Ransomware progression: Initial Access -> Execution -> Persistence -> Privilege Escalation -> Lateral Movement -> Collection -> Exfiltration -> Impact |
 | **Immutable Backup** | Backup almacenamiento que cannot be modified o deleted para un defined retention period (WORM almacenamiento) |
-| **RTO/RPO** | Recovery Time Objective / Recovery Point Objective â€” maximum acceptable downtime y datos loss thresholds |
+| **RTO/RPO** | Recovery Time Objective / Recovery Point Objective — maximum acceptable downtime y datos loss thresholds |
 
 ## Herramientas y sistemas
 
@@ -263,17 +263,17 @@ POST-INCIDENT REVIEW TEMPLATE
 
 ## Escenarios habituales
 
-- **LockBit Attack**: Detected via SMB lateral movement y mass archivo encryption â€” isolate, scan para Cobalt Strike beacons
-- **BlackCat/ALPHV**: Detected via ransomware note creation â€” check para datos exfiltration via Rclone o Mega upload
-- **Conti/Royal**: Detected via shadow copy deletion â€” check para prior BazarLoader/Emotet inicial acceso
-- **RansomHub**: Detected via anomalous proceso execution â€” investigate para compromised VPN o RDP credentials
-- **Play Ransomware**: Detected via service account abuse â€” audit AD para newly created accounts y group membership changes
+- **LockBit Attack**: Detected via SMB lateral movement y mass archivo encryption — isolate, scan para Cobalt Strike beacons
+- **BlackCat/ALPHV**: Detected via ransomware note creation — check para datos exfiltration via Rclone o Mega upload
+- **Conti/Royal**: Detected via shadow copy deletion — check para prior BazarLoader/Emotet inicial acceso
+- **RansomHub**: Detected via anomalous proceso execution — investigate para compromised VPN o RDP credentials
+- **Play Ransomware**: Detected via service account abuse — audit AD para newly created accounts y group membership changes
 
 ## Formato de salida
 
 ```
-RANSOMWARE PLAYBOOK EXECUTION â€” IR-2024-0500
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
+RANSOMWARE PLAYBOOK EXECUTION — IR-2024-0500
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 Phase 1 - Detection:
   Alert:      Mass file encryption detected on FILESERVER-03
   Variant:    LockBit 3.0 (confirmed via ID Ransomware)
@@ -288,12 +288,12 @@ Phase 2 - Containment:
 Phase 3 - Eradication:
   [DONE] 3 additional hosts with C2 beacon identified and isolated
   [DONE] Cobalt Strike C2 domain (c2[.]evil[.]com) sinkholed
-  [DONE] Enterprise-wide IOC scan completed â€” no additional infections
+  [DONE] Enterprise-wide IOC scan completed — no additional infections
 
 Phase 4 - Recovery:
   [DONE] FILESERVER-03 rebuilt from gold image
   [DONE] Data restored from immutable Veeam backup (RPO: 4 hours)
-  [DONE] Systems monitored 72 hours â€” no reinfection
+  [DONE] Systems monitored 72 hours — no reinfection
   MTTR:       18 hours
 
 Total Affected: 1 server, 3 workstations

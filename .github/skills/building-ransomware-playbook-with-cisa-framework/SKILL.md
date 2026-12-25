@@ -76,7 +76,7 @@ Establecer defensas específicas contra ransomware antes de un incidente:
 
 ```
 CISA Preparation Checklist:
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
+━━━━━━━━━━━━━━━━━━━━━━━━━━
 [ ] Maintain offline, encrypted backups tested for restoration
 [ ] Create and exercise a cyber incident response plan (IRP)
 [ ] Implement network segmentation between IT and OT networks
@@ -97,7 +97,7 @@ Identificar indicadores de ransomware y evaluar el alcance:
 
 ```
 Detection Indicators:
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
+━━━━━━━━━━━━━━━━━━━━
 - Mass file rename operations with new extensions (.locked, .encrypted)
 - Ransom notes appearing in directories (README.txt, DECRYPT.html)
 - Volume Shadow Copy deletion (vssadmin delete shadows)
@@ -121,7 +121,7 @@ Detener la propagaci?n y preservar evidencia:
 
 ```
 Immediate Containment (First 1-4 hours):
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 1. Isolate affected systems from the network (disable NICs, VLAN quarantine)
 2. If unable to disconnect, power down affected systems
 3. Disable shared drives to prevent encryption spread
@@ -142,7 +142,7 @@ Eliminar la amenaza y restaurar operaciones:
 
 ```
 CISA Recovery Steps:
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
+━━━━━━━━━━━━━━━━━━━
 1. Rebuild affected systems from known-clean images (do NOT decrypt in place)
 2. Restore data from offline backups (verify backup integrity first)
 3. Reset ALL passwords including service accounts, krbtgt (twice, 12h apart)
@@ -163,7 +163,7 @@ Documentar lecciones aprendidas y mejorar defensas:
 
 ```
 Post-Incident Report Template:
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 1. Executive summary: What happened, impact, resolution
 2. Timeline: Detection to full recovery with timestamps
 3. Root cause analysis: Initial access vector and propagation path

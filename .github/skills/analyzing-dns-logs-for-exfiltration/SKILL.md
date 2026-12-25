@@ -169,9 +169,9 @@ index=dns sourcetype="stream:dns" query_type="TXT"
         values(query) AS domains by src_ip
 | where txt_queries > 100
 | eval suspicion = case(
-    txt_queries > 1000, "CRITICAL â€” Likely DNS tunneling",
-    txt_queries > 500, "HIGH â€” Possible DNS tunneling",
-    txt_queries > 100, "MEDIUM â€” Unusual TXT volume"
+    txt_queries > 1000, "CRITICAL — Likely DNS tunneling",
+    txt_queries > 500, "HIGH — Possible DNS tunneling",
+    txt_queries > 100, "MEDIUM — Unusual TXT volume"
   )
 | sort - txt_queries
 | table src_ip, txt_queries, unique_txt_domains, suspicion
@@ -206,7 +206,7 @@ dest IN ("1.1.1.1", "1.0.0.1", "8.8.8.8", "8.8.4.4",
 dest_port=443
 | stats sum(bytes_out) AS total_bytes, count AS connections by src_ip, dest
 | where connections > 100 OR total_bytes > 10485760
-| eval alert = "Possible DoH bypass â€” DNS queries sent over HTTPS to public resolver"
+| eval alert = "Possible DoH bypass — DNS queries sent over HTTPS to public resolver"
 | sort - total_bytes
 ```
 
@@ -275,8 +275,8 @@ index=dns src_ip="192.168.1.105" query="*.evil-tunnel.com" earliest=-24h
 ## Formato de salida
 
 ```
-DNS EXFILTRATION ANALYSIS â€” WORKSTATION-042
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
+DNS EXFILTRATION ANALYSIS — WORKSTATION-042
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 Period:       2024-03-14 to 2024-03-15
 Source:       192.168.1.105 (WORKSTATION-042, Finance Dept)
 
@@ -295,10 +295,10 @@ Findings:
     Entropy Range:      3.6 - 4.1
 
 Process Attribution:
-  Process:   svchost_update.exe (masquerading â€” not legitimate svchost)
+  Process:   svchost_update.exe (masquerading — not legitimate svchost)
   PID:       4892
   Parent:    explorer.exe
-  Hash:      SHA256: a1b2c3d4... (VT: 34/72 malicious â€” Cobalt Strike beacon)
+  Hash:      SHA256: a1b2c3d4... (VT: 34/72 malicious — Cobalt Strike beacon)
 
 Containment:
   [DONE] Host isolated via EDR

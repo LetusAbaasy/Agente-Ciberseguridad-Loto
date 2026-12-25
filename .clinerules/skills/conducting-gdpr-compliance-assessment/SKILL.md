@@ -218,29 +218,29 @@ Organization: XYZ Corp | Assessment Date: 2026-08-24
 Assessor: Jane Smith, CIPP/E | DPO: dpo@xyzcorp.com
 
 EXECUTIVE SUMMARY
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
+━━━━━━━━━━━━━━━━━
 Overall Status: PARTIAL COMPLIANCE (67/100)
 Critical Gaps: 3 | High: 5 | Medium: 8 | Low: 12
 
 CRITICAL FINDINGS
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
+━━━━━━━━━━━━━━━━━
 1. Article 33: No breach notification procedures (72-hour deadline unmet)
 2. Chapter V: International transfers to US without SCCs (Schrems II violation)
 3. Article 30: Records incomplete (retention periods missing for 40% of activities)
 
 ARTICLE-BY-ARTICLE STATUS
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
-âœ… Article 3: Applicability confirmed (EU establishment)
-âš ï¸  Article 6: Lawful basis documented but 3 activities use invalid bundled consent
-âœ… Article 15-23: DSAR procedures operational (18-day avg response time)
-âŒ Article 28: 40% of processors lack signed DPAs
-âš ï¸  Article 32: Encryption at rest implemented but no MFA on admin accounts
-âŒ Article 33/34: No breach notification procedures
-âš ï¸  Article 35: DPIA completed for profiling but not reviewed in 18 months
-âŒ Chapter V: US transfers without SCCs
+━━━━━━━━━━━━━━━━━━━━━━━━
+✅ Article 3: Applicability confirmed (EU establishment)
+⚠️  Article 6: Lawful basis documented but 3 activities use invalid bundled consent
+✅ Article 15-23: DSAR procedures operational (18-day avg response time)
+❌ Article 28: 40% of processors lack signed DPAs
+⚠️  Article 32: Encryption at rest implemented but no MFA on admin accounts
+❌ Article 33/34: No breach notification procedures
+⚠️  Article 35: DPIA completed for profiling but not reviewed in 18 months
+❌ Chapter V: US transfers without SCCs
 
 REMEDIATION ROADMAP
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
+━━━━━━━━━━━━━━━━━━━
 Priority 1 (0-30 days, $50K):
   - Implement breach notification procedures + incident register
   - Execute SCCs with AWS, Stripe (Module 2)
@@ -256,7 +256,7 @@ Priority 3 (3-6 months, $40K):
   - Automated DSAR response workflow
   - Annual GDPR training for staff
 
-COMPLIANCE SCORE: 67/100 â†’ Target 90/100 (6 months post-remediation)
+COMPLIANCE SCORE: 67/100 → Target 90/100 (6 months post-remediation)
 ```
 
 ## Lista de Verificación

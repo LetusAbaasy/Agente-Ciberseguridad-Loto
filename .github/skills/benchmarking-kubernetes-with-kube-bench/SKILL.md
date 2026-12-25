@@ -179,13 +179,13 @@ Cada comprobación fallida imprime una recomendación de remediación. Aplicar l
 
 ```bash
 # Example remediation for a common control-plane FAIL:
-# CIS 1.2.x â€” ensure anonymous-auth is disabled on the API server.
+# CIS 1.2.x — ensure anonymous-auth is disabled on the API server.
 # Edit the static pod manifest and set the flag:
 sudo vi /etc/kubernetes/manifests/kube-apiserver.yaml
 #   - --anonymous-auth=false
 # The kubelet restarts the static pod automatically.
 
-# Example node remediation â€” kubelet config file permissions (CIS 4.1.x):
+# Example node remediation — kubelet config file permissions (CIS 4.1.x):
 sudo chmod 600 /etc/kubernetes/kubelet/kubelet-config.json
 sudo chown root:root /etc/kubernetes/kubelet/kubelet-config.json
 ```

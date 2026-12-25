@@ -45,7 +45,7 @@ Además del poisoning, los servidores MCP introducen riesgos de infraestructura 
 # uv provides uvx (recommended runner for mcp-scan)
 curl -LsSf https://astral.sh/uv/install.sh | sh    # or: pipx install uv
 
-# mcp-scan (Invariant Labs) â€” no global install needed with uvx
+# mcp-scan (Invariant Labs) — no global install needed with uvx
 uvx mcp-scan@latest --help
 
 # For the runtime proxy mode (separate extra)

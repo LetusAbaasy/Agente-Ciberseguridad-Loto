@@ -116,12 +116,12 @@ The 2022 revision restructured 93 controls into four categories:
    - Riesgo Evaluaci?n Process (Clause 6.1.2)
    - Riesgo Treatment Process (Clause 6.1.3)
    - Interna Auditor?a Programme (Clause 9.2)
-   - Management Revisi?n Process (Clause 9.3)
+   - Management Revisión Process (Clause 9.3)
    - Corrective Acci?n Procedure (Clause 10.1)
 4. Deploy technical controls y security tooling
 5. Conduct security awareness training para all personnel
 
-### Phase 5: Interna Auditor?a y Management Revisi?n (Weeks 31-36)
+### Phase 5: Interna Auditor?a y Management Revisión (Weeks 31-36)
 1. Plan y execute internal audit programme covering all clauses y applicable controls
 2. Document audit findings y nonconformities
 3. Implement corrective actions con root cause analysis
@@ -152,7 +152,7 @@ The 2022 revision restructured 93 controls into four categories:
 - Riesgo Register y Riesgo Treatment Plan
 - Statement of Applicability (SoA)
 - Interna Auditor?a Reports
-- Management Revisi?n Minutes
+- Management Revisión Minutes
 - Corrective Acci?n Register
 - Metrics y KPI Dashboard
 

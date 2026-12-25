@@ -28,7 +28,7 @@ Antes de crear, copiar, validar o enlazar cualquier resultado, resuelve el works
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Resolve-LotoWorkspace.ps1 -RequireResultsDirectory
 ```
 
-La salida `workspace` es la ?nica ra?z aprobada para resultados. En el perfil espa?ol usa `$workspace\resultados\<caso>`; en el perfil ingl?s usa `$workspace\results\<case>`. Si `.loto-local\workspace.json` falta, no coincide con `.loto-local` o la validaci?n falla, det?n la generaci?n y solicita correcci?n; no crees una carpeta `resultados` en la ra?z del repositorio. Despu?s de generar el expediente, valida el manifiesto desde esa misma ruta y enlaza siempre la ruta absoluta real.
+La salida `workspace` es la ?nica ra?z aprobada para resultados. En el perfil espa?ol usa `$workspace\resultados\<caso>`; en el perfil ingl?s usa `$workspace\results\<case>`. Si `.loto-local\workspace.json` falta, no coincide con `.loto-local` o la validación falla, det?n la generaci?n y solicita corrección; no crees una carpeta `resultados` en la ra?z del repositorio. Despu?s de generar el expediente, valida el manifiesto desde esa misma ruta y enlaza siempre la ruta absoluta real.
 
 ## Modelo común de evidencia
 

@@ -1,6 +1,6 @@
 ---`r`n---
 name: building-patch-tuesday-response-process
-description: Establecer un proceso operativo repetible para clasificar, probar y desplegar actualizaciones de seguridad de Microsoft del Patch Tuesday (Windows, Office, Exchange, SQL Server y Azure) mediante WSUS/SCCM dentro de SLA de remediaci?n basados en riesgo, desde la revisi?n de avisos hasta la validaci?n. Usar al crear o mejorar un flujo mensual de gesti?n de parches o priorizar los CVE que deben remediarse primero.
+description: Establecer un proceso operativo repetible para clasificar, probar y desplegar actualizaciones de seguridad de Microsoft del Patch Tuesday (Windows, Office, Exchange, SQL Server y Azure) mediante WSUS/SCCM dentro de SLA de remediaci?n basados en riesgo, desde la revisión de avisos hasta la validación. Usar al crear o mejorar un flujo mensual de gesti?n de parches o priorizar los CVE que deben remediarse primero.
 domain: cybersecurity
 subdomain: vulnerability-management
 tags:
@@ -25,7 +25,7 @@ mitre_attack:
 ---`r`n# Construcci?n del proceso de respuesta al Patch Tuesday
 
 ## Descripci?n general
-Microsoft releases seguridad updates en el second Tuesday de cada month ("Patch Tuesday"), addressing vulnerabilities across Windows, Office, Exchange, SQL Server, Azure services, y otro products. In 2025, Microsoft patched over 1,129 vulnerabilities across el year -- un 11.9% increase desde 2024 -- making un estructurado respuesta proceso cr?tico. El leading risk types include elevation de privilege (49%), remote code execution (34%), y informaci?n disclosure (7%). Esta habilidad abarca building un repeatable Patch Tuesday respuesta flujo de trabajo desde inicial advisory review mediante testing, deployment, y validaci?n.
+Microsoft releases seguridad updates en el second Tuesday de cada month ("Patch Tuesday"), addressing vulnerabilities across Windows, Office, Exchange, SQL Server, Azure services, y otro products. In 2025, Microsoft patched over 1,129 vulnerabilities across el year -- un 11.9% increase desde 2024 -- making un estructurado respuesta proceso cr?tico. El leading risk types include elevation de privilege (49%), remote code execution (34%), y informaci?n disclosure (7%). Esta habilidad abarca building un repeatable Patch Tuesday respuesta flujo de trabajo desde inicial advisory review mediante testing, deployment, y validación.
 
 
 ## Cu?ndo usarlo

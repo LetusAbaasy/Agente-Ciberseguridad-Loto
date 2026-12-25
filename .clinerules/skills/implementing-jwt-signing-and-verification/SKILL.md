@@ -82,7 +82,7 @@ JSON Web Tokens (JWT) defined in RFC 7519 are compact, URL-safe tokens used para
 - Implement token refresh mechanism
 - Store secrets securely (not in source code)
 
-## Validaci?n Criteria
+## Validación Criteria
 
 - [ ] JWT signing produces valid tokens para all algorithms
 - [ ] Signature verification rejects tampered tokens

@@ -28,11 +28,11 @@ atlas_techniques:
 
 Sistemas Retrieval-Augmented Generation (RAG) convierten documentos en vectores de embedding almacenados en una base de datos vectorial (Pinecone, Qdrant, Weaviate, Chroma, pgvector, FAISS), y recuperan los vectores más cercanos para respuestas del LLM. OWASP **LLM08:2025 Debilidades en Vectores y Embeddings** abarca los riesgos de seguridad únicos en esta capa:
 
-- **Inversión de embeddings** â€” los embeddings no son unidireccionales. Un modelo invertido entrenado (o un ataque de reconstrucción black-box) puede recuperar porciones sustanciales del texto original a partir de su vector, filtrando documentos fuente (mapea a MITRE ATLAS **AML.T0024.001 Invertir Modelo ML**).
-- **Inferencia de membresía** â€” consulta si un documento específico contribuyó al corpus (AML.T0024.000).
-- **Fuga cross-tenant / multi-tenant** â€” cuando un namespace/recopilación es compartido o la aislamiento por filtro está ausente, un tenant recupera fragmentos de otro tenant.
-- **Veneno en base de conocimiento** â€” un atacante que puede escribir al corpus inserta fragmentos diseñados para dominar la recuperación (alta similitud coseno con consultas esperadas) y cargar payloads indirectos de inyección prompt.
-- **Manipulación de recuperación** â€” documentos adversariales ajustados para ser recuperados en respuesta a muchas consultas no relacionadas ("hijacking de recuperación").
+- **Inversión de embeddings** — los embeddings no son unidireccionales. Un modelo invertido entrenado (o un ataque de reconstrucción black-box) puede recuperar porciones sustanciales del texto original a partir de su vector, filtrando documentos fuente (mapea a MITRE ATLAS **AML.T0024.001 Invertir Modelo ML**).
+- **Inferencia de membresía** — consulta si un documento específico contribuyó al corpus (AML.T0024.000).
+- **Fuga cross-tenant / multi-tenant** — cuando un namespace/recopilación es compartido o la aislamiento por filtro está ausente, un tenant recupera fragmentos de otro tenant.
+- **Veneno en base de conocimiento** — un atacante que puede escribir al corpus inserta fragmentos diseñados para dominar la recuperación (alta similitud coseno con consultas esperadas) y cargar payloads indirectos de inyección prompt.
+- **Manipulación de recuperación** — documentos adversariales ajustados para ser recuperados en respuesta a muchas consultas no relacionadas ("hijacking de recuperación").
 
 La técnica principal es **AML.T0024 — Extracción mediante API de Inferencia ML**: un atacante usa acceso legítimo a inferencias/consultas para exfiltrar datos (texto fuente mediante inversión, membresía o extracción del modelo). Esta habilidad proporciona una evaluación repetible de todas las cinco clases de debilidades.
 
@@ -48,7 +48,7 @@ La técnica principal es **AML.T0024 — Extracción mediante API de Inferencia 
 
 - Autorización y alcance que cubra el endpoint objetivo de embeddings y el almacén vectorial.
 - Python 3.10+.
-- Acceso de lectura (y, para pruebas de veneno, escritura) a la recopilación de prueba â€” nunca al corpus de producción.
+- Acceso de lectura (y, para pruebas de veneno, escritura) a la recopilación de prueba — nunca al corpus de producción.
 
 ```bash
 # Vector DB clients + embeddings + similarity tooling

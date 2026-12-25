@@ -1,6 +1,6 @@
 ---
 name: performing-cloud-incident-containment-procedures
-description: Ejecute la contenciÃ³n de incidentes nativos de la nube en AWS, Azure y GCP mediante las CLI de cada plataforma para revocar o deshabilitar credenciales IAM comprometidas, aislar recursos con grupos de seguridad y ACL de red, y preservar evidencias forenses mediante instantÃ¡neas. UtilÃ­celo al responder a un incidente de seguridad en la nube que requiera detener el movimiento lateral mientras se conserva la evidencia para investigaciones posteriores.
+description: Ejecute la contención de incidentes nativos de la nube en AWS, Azure y GCP mediante las CLI de cada plataforma para revocar o deshabilitar credenciales IAM comprometidas, aislar recursos con grupos de seguridad y ACL de red, y preservar evidencias forenses mediante instantáneas. Utilícelo al responder a un incidente de seguridad en la nube que requiera detener el movimiento lateral mientras se conserva la evidencia para investigaciones posteriores.
 domain: cybersecurity
 subdomain: incident-response
 tags:
@@ -30,27 +30,27 @@ nist_csf:
 - RS.AN-03
 - RC.RP-01
 ---
-# Procedimientos de contenciÃ³n de incidentes en la nube
+# Procedimientos de contención de incidentes en la nube
 
-## DescripciÃ³n general
+## Descripción general
 
-La contenciÃ³n de incidentes en la nube requiere enfoques nativos de la nube que difieren significativamente de la respuesta tradicional en las instalaciones. Los procedimientos deben aprovechar controles especÃ­ficos de la plataforma, incluidos grupos de seguridad, polÃ­ticas IAM, ACL de red y aislamiento a nivel de servicio, para restringir recursos comprometidos mientras se conserva la evidencia forense. SegÃºn el Unit 42 Global Incident Response Report de 2025, responder a incidentes en la nube requiere comprender los modelos de responsabilidad compartida, la infraestructura efÃ­mera y las operaciones controladas por API. La contenciÃ³n eficaz implica revocar credenciales, aislar recursos, crear instantÃ¡neas de evidencia y ejecutar playbooks de respuesta automatizados.
+La contención de incidentes en la nube requiere enfoques nativos de la nube que difieren significativamente de la respuesta tradicional en las instalaciones. Los procedimientos deben aprovechar controles específicos de la plataforma, incluidos grupos de seguridad, políticas IAM, ACL de red y aislamiento a nivel de servicio, para restringir recursos comprometidos mientras se conserva la evidencia forense. Según el Unit 42 Global Incident Response Report de 2025, responder a incidentes en la nube requiere comprender los modelos de responsabilidad compartida, la infraestructura efímera y las operaciones controladas por API. La contención eficaz implica revocar credenciales, aislar recursos, crear instantáneas de evidencia y ejecutar playbooks de respuesta automatizados.
 
-## CuÃ¡ndo utilizarlo
+## Cuándo utilizarlo
 
-- Al realizar evaluaciones de seguridad que impliquen procedimientos de contenciÃ³n de incidentes en la nube
+- Al realizar evaluaciones de seguridad que impliquen procedimientos de contención de incidentes en la nube
 - Al seguir procedimientos de respuesta a incidentes relacionados con eventos de seguridad
-- Al realizar actividades programadas de pruebas o auditorÃ­a de seguridad
-- Al vÃ¡lidasr controles de seguridad mediante pruebas prÃ¡cticas
+- Al realizar actividades programadas de pruebas o auditoría de seguridad
+- Al válidasr controles de seguridad mediante pruebas prácticas
 
 ## Requisitos previos
 
 - Familiaridad con conceptos y herramientas de respuesta a incidentes
-- Acceso a un entorno de pruebas o laboratorio para una ejecuciÃ³n segura
+- Acceso a un entorno de pruebas o laboratorio para una ejecución segura
 - Python 3.8+ con las dependencias requeridas instaladas
-- AutorizaciÃ³n adecuada para cualquier actividad de prueba
+- Autorización adecuada para cualquier actividad de prueba
 
-## Procedimientos de contenciÃ³n de AWS
+## Procedimientos de contención de AWS
 
 ### 1. Contencion del compromiso de credenciales
 ```bash
@@ -166,7 +166,7 @@ aws lambda list-event-source-mappings --function-name compromised-function
 aws lambda delete-event-source-mapping --uuid mapping-uuid
 ```
 
-## Procedimientos de contenciÃ³n de Azure
+## Procedimientos de contención de Azure
 ### 1. Contencion de identidad
 ```powershell
 # Revoke all user sessions
@@ -230,7 +230,7 @@ New-AzStorageAccountKey -ResourceGroupName "rg" -Name "storageaccount" -KeyName 
 # Enable immutability for evidence preservation
 ```
 
-## Procedimientos de contenciÃ³n de GCP
+## Procedimientos de contención de GCP
 ### 1. Contencion de IAM
 ```bash
 # Remove all IAM bindings for compromised service account
@@ -267,22 +267,22 @@ gcloud compute instances delete-access-config compromised-instance \
   --access-config-name "External NAT" --zone us-central1-a
 ```
 
-## Buenas prÃ¡cticas de preservaciÃ³n de evidencias
-1. **Crear siempre la instantÃ¡nea antes de la contenciÃ³n** - Cree instantÃ¡neas de disco/volumen antes del aislamiento de red
+## Buenas prácticas de preservación de evidencias
+1. **Crear siempre la instantánea antes de la contención** - Cree instantáneas de disco/volumen antes del aislamiento de red
 2. **Preservar CloudTrail y los registros de actividad** - Copie los registros a almacenamiento protegido contra escritura
-3. **Documentar todas las acciones** - Registre la fecha y hora de cada paso de contenciÃ³n realizado
+3. **Documentar todas las acciones** - Registre la fecha y hora de cada paso de contención realizado
 4. **Usar procedimientos de break-glass** - Establezca previamente acceso de emergencia para el equipo de respuesta
 5. **Mantener la cadena de custodia forense** - Calcule hashes de todos los artefactos de evidencia
-## TÃ©cnicas de nube de MITRE ATT&CK
-| TÃ©cnica | AcciÃ³n de contenciÃ³n |
+## Técnicas de nube de MITRE ATT&CK
+| Técnica | Acción de contención |
 |-----------|-------------------|
-| T1078 - Cuentas vÃ¡lidass | Deshabilitar cuentas y revocar tokens |
-| T1530 - Datos de almacenamiento en la nube | Bloquear polÃ­ticas de buckets y almacenamiento |
+| T1078 - Cuentas válidass | Deshabilitar cuentas y revocar tokens |
+| T1530 - Datos de almacenamiento en la nube | Bloquear políticas de buckets y almacenamiento |
 | T1537 - Transferencia a una cuenta en la nube | Bloquear el acceso entre cuentas |
-| T1578 - Modificar computaciÃ³n en la nube | Aislar instancias y crear instantÃ¡neas de discos |
+| T1578 - Modificar computación en la nube | Aislar instancias y crear instantáneas de discos |
 | T1552 - Credenciales no protegidas | Rotar todas las claves de acceso y secretos |
 ## Referencias
-- [Sygnia: Buenas prÃ¡cticas de respuesta a incidentes en la nube](https://www.sygnia.co/blog/incident-response-to-cloud-security-incidents-aws-azure-and-gcp-best-practices/)
+- [Sygnia: Buenas prácticas de respuesta a incidentes en la nube](https://www.sygnia.co/blog/incident-response-to-cloud-security-incidents-aws-azure-and-gcp-best-practices/)
 - [Unit 42: Respuesta a incidentes en la nube](https://unit42.paloaltonetworks.com/responding-to-cloud-incidents/)
-- [Wiz: Lista de comprobaciÃ³n de respuesta a incidentes en la nube](https://www.wiz.io/academy/incident-response-checklist)
+- [Wiz: Lista de comprobación de respuesta a incidentes en la nube](https://www.wiz.io/academy/incident-response-checklist)
 - [Microsoft Cloud Security Benchmark - IR](https://learn.microsoft.com/en-us/security/benchmark/azure/mcsb-incident-response)

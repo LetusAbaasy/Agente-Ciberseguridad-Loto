@@ -92,7 +92,7 @@ for entry in pe.DIRECTORY_ENTRY_IMPORT:
 
 ```
 Common Ransomware Encryption Schemes:
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 AES-256-CBC + RSA-2048:    Most common hybrid scheme (LockBit, REvil, Conti)
 AES-256-CTR + RSA-4096:    Stream cipher mode variant (BlackCat/ALPHV)
 ChaCha20 + RSA-4096:       Modern stream cipher (Hive, Royal)
@@ -108,7 +108,7 @@ Reverse engineer cómo se generan y almacenan las claves de cifrado:
 
 ```
 Key Management Patterns in Ransomware:
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 1. STRONG (no recovery possible without key):
    - Per-file AES key generated with CryptGenRandom
    - AES key encrypted with embedded RSA public key

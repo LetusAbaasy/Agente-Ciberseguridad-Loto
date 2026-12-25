@@ -256,7 +256,7 @@ kubectl label --dry-run=server --overwrite namespace my-namespace \
 | Seccomp | RuntimeDefault o Localhost | Must specify seccomp profile (restricted) |
 | Sysctls | Safe set only | Limited to safe sysctls |
 
-## Validaci?n Commands
+## Validación Commands
 
 ```bash
 # Verify namespace labels

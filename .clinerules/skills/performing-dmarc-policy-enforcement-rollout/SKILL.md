@@ -28,7 +28,7 @@ mitre_attack:
 - T1534
 - T1036
 ---
-# Ejecuci?n del despliegue de la pol?tica DMARC
+# Ejecución del despliegue de la pol?tica DMARC
 
 ## Descripci?n general
 La autenticaci?n, los informes y la conformidad de mensajes basada en dominios (DMARC) es la piedra angular de la protecci?n del correo electr?nico contra la suplantaci?n de identidad. Un despliegue de DMARC avanza por tres fases: monitoreo (p=none), cuarentena (p=quarantine) y aplicaci?n completa (p=reject). Cuando se configura p=reject, cualquier correo electr?nico que no supere las comprobaciones de SPF y DKIM se rechaza directamente. Google y Yahoo ahora exigen DMARC a los remitentes masivos (5,000+ correos electr?nicos), lo que ha impulsado una reducci?n del 65 % de los mensajes no autenticados. El despliegue suele tardar entre 3 y 6 meses para realizarse de forma segura.
@@ -36,7 +36,7 @@ La autenticaci?n, los informes y la conformidad de mensajes basada en dominios (
 
 ## Cu?ndo usarlo
 
-- Al realizar evaluaciones de seguridad que impliquen la ejecuci?n de un despliegue de aplicaci?n de la pol?tica DMARC
+- Al realizar evaluaciones de seguridad que impliquen la ejecución de un despliegue de aplicaci?n de la pol?tica DMARC
 - Al seguir procedimientos de respuesta a incidentes relacionados con eventos de seguridad
 - Al realizar pruebas de seguridad o actividades de auditor?a programadas
 - Al validar controles de seguridad mediante pruebas pr?cticas
@@ -109,7 +109,7 @@ v=DMARC1; p=quarantine; pct=25; rua=mailto:dmarc-agg@company.com; ruf=mailto:dma
 - Despu?s de mantener una cuarentena estable al 100 %, pase a rechazo al 10 %: `v=DMARC1; p=reject; pct=10; rua=...`
 - Aumente pct gradualmente: 10% -> 25% -> 50% -> 100%
 - Monitoree atentamente que no se rechace correo leg?timo
-- Establezca un procedimiento de reversi?n de emergencia (volver a cuarentena)
+- Establezca un procedimiento de reversión de emergencia (volver a cuarentena)
 - Aplique la pol?tica de subdominios: `sp=reject` para los subdominios
 
 ### Paso 6: Monitoreo y mantenimiento continuos
@@ -127,7 +127,7 @@ v=DMARC1; p=quarantine; pct=25; rua=mailto:dmarc-agg@company.com; ruf=mailto:dma
 - **MX Toolbox**: B?squeda de registros DNS y validador de DMARC
 - **Google Admin Toolbox**: Herramientas de comprobaci?n y diagn?stico de DMARC
 
-## Validaci?n
+## Validación
 - El registro DMARC est? publicado y se resuelve correctamente en _dmarc.domain.com
 - Todas las fuentes de env?o leg?timas superan la alineaci?n de SPF y/o DKIM
 - Los informes agregados muestran que m?s del 99 % del correo leg?timo supera DMARC

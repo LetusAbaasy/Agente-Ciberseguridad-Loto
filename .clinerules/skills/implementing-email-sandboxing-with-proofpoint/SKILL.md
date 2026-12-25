@@ -91,7 +91,7 @@ Recommended attachment policy:
 - Configure daily threat digest emails to security team
 - Set up real-time alerts para targeted attacks
 - Monitor VAP report para high-risk users
-- Revisi?n campaign clusters para coordinated attacks
+- Revisión campaign clusters para coordinated attacks
 
 ### Step 5: Integrate con SIEM
 - Configure syslog/API export to SIEM
@@ -104,7 +104,7 @@ Recommended attachment policy:
 - **Proofpoint API**: https://help.proofpoint.com/Threat_Insight_Dashboard/API_Documentation
 - **Proofpoint Community**: https://community.proofpoint.com/
 
-## Validaci?n
+## Validación
 - Attachment detonation catches EICAR test file y macro-enabled document
 - URL Defense rewrites y blocks known phishing URLs
 - TAP Dashboard displays threat summary
