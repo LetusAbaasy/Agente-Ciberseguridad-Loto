@@ -2,7 +2,7 @@
 
 # Limitations and Human Decisions Pending
 
-**Distribution classification:** Confidential; private project
+**Distribution classification:** Public package; private case data remains excluded
 
 ## Technical limitations
 

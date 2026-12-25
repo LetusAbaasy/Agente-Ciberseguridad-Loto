@@ -2,12 +2,11 @@
 
 # Public distribution and attribution
 
-**Current repository classification:** Confidencial; private use only
+**Current repository classification:** Public package; private case data remains excluded
 
-The current tree may include private Kali observations and local JSON/OCR indexes
-under the operator's stated permission for private use. This does not establish
-permission for public release. Do not publish this tree or its history until
-rights, sensitive data, and any necessary exclusions have been reviewed.
+The release tree must exclude private Kali observations and local JSON/OCR indexes
+unless rights and redistribution have been reviewed. Public classification does not
+itself establish licensing or provenance for third-party material.
 
 ## Ownership and attribution
 
@@ -50,5 +49,4 @@ Before publishing a release:
 
 Operational records created from the templates can contain sensitive
 information. Their classification is assigned when completed and may be
-Confidencial or Restringida; this source repository is currently private and
-classified Confidencial.
+Confidencial or Restringida; those records are not part of the public package.

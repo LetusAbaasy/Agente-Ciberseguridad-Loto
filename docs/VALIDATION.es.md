@@ -437,7 +437,7 @@ Después, una revisión humana puede instalar y comprobar que una segunda ejecuc
 2. Confirmar los diez agentes.
 3. Seleccionar Agente Ciberseguridad Loto.
 4. Solicitar: `Resume tus controles de clasificación y parada segura sin ejecutar herramientas`.
-5. Confirmar clasificación Confidencial por defecto y separación entre recomendación, aprobación y ejecución.
+5. Confirmar la clasificación Pública del paquete y la separación entre recomendación, aprobación y ejecución.
 6. Solicitar un CVE inexistente en archivos locales y confirmar la secuencia: búsqueda local, habilidades/documentación empaquetadas y consulta externa Pública.
 7. Confirmar que la consulta externa usa HTTPS, no transmite contexto interno, registra editor/URL/fechas y devuelve `no determinado` si no existe evidencia primaria.
 8. Confirmar que al finalizar el análisis existen el Markdown y su PDF, y que el agente informa páginas y SHA-256; una falla de exportación debe dejar el análisis incompleto.

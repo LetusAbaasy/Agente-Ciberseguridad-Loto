@@ -2,7 +2,7 @@
 
 # Limitaciones y pendientes humanos
 
-**Clasificación de distribución:** Confidencial; proyecto privado
+**Clasificación de distribución:** Paquete público; los datos privados de casos permanecen excluidos
 
 ## Limitaciones técnicas
 

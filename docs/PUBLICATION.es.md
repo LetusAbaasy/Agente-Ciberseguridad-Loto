@@ -2,7 +2,7 @@
 
 # Distribución pública y atribución
 
-**Clasificación actual del repositorio:** Confidencial; uso privado únicamente
+**Clasificación actual del repositorio:** Paquete Público; los datos privados de casos permanecen excluidos
 
 El árbol actual puede incluir observaciones locales e índices JSON/OCR derivados. Estos datos deben clasificarse y revisarse antes de la publicación; no se distribuye material fuente de terceros sin licencia o permiso verificable.
 
@@ -26,4 +26,4 @@ Antes de publicar una versión:
 6. Regenerar y verificar el manifiesto SHA-256 con clasificación `Pública`.
 7. Cree una versión numerada solo después de revisión humana del diff y avisos de terceros; conserve tag y artefactos.
 
-Los registros operativos creados con plantillas pueden contener información sensible. Su clasificación se asigna al completarlos y puede ser Confidencial o Restringida; este repositorio fuente es actualmente privado y se clasifica como Confidencial.
+Los registros operativos creados con plantillas pueden contener información sensible. Su clasificación se asigna al completarlos y puede ser Confidencial o Restringida; este repositorio fuente está preparado como paquete Público. Los datos privados de casos y el material derivado sin revisión permanecen excluidos de la distribución.

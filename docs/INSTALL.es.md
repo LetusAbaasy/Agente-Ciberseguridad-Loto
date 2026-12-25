@@ -2,7 +2,7 @@
 
 # Instalación local
 
-**Clasificación de distribución:** Confidencial; proyecto privado
+**Clasificación de distribución:** Paquete público; los datos privados de casos permanecen excluidos
 
 ## Prerrequisito funcional
 

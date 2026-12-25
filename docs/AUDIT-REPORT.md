@@ -2,7 +2,7 @@
 
 # Loto Cybersecurity Agent Audit Report
 
-**Historical report classification:** Public; the current project is Confidential and private.  
+**Report and package classification:** Public; private case data remains excluded.
 **Scope:** local `.github` reference in read-only mode and `Agente-Ciberseguridad-Loto` package.  
 **Method:** inventory, hash comparison, reference review, minimization, dependency substitution, and offline validation.  
 **Public lookup for this update:** the `mitre-attack` organization and `attack-stix-data` and `attack-data-model` repositories were verified using safe host tools; the STIX collection was neither downloaded nor incorporated.
@@ -27,7 +27,7 @@ Actual loading in VS Code/Copilot, complete hook integration, automatic executio
 
 The source package is prepared for Public distribution under Apache-2.0. `NOTICE`, `CITATION.cff`, and `docs/PUBLICATION.md` attribute original material to Sergio Martinez (`@LetusAbaasy`) and link the repository. That license covers only original material with verifiable rights; it does not turn notices or acknowledgments into permission to redistribute third-party material.
 
-In that review, the local document knowledge collection had no verifiable license, so its files and metadata were excluded from the planned public package. The current private copy is governed by the operator's declared authorization and the limitations stated at the beginning of this report.
+In that review, the local document knowledge collection had no verifiable license, so its files and metadata were excluded from the planned public package. The historical private copy was governed by the operator's declared authorization; private case data remains outside the public package.
 
 Records produced using templates must be classified according to their content and may be Confidential or Restricted. Source-repository Public status does not reduce controls over those records.
 
@@ -97,7 +97,7 @@ Actual loading in VS Code/Copilot, visual DOCX review, and human inspection of G
 
 ## Historical validation of the previous package
 
-The following results document a prior state and do not represent validation of the current private project. Use the current [`VALIDATION.md`](VALIDATION.md) workflow and GitHub Actions workflow to check each change.
+The following results document a prior state and do not represent validation of the current package. Use the current [`VALIDATION.md`](VALIDATION.md) workflow and GitHub Actions workflow to check each change.
 
 - Syntax analysis: 17 PowerShell scripts with no errors.
 - PDF export: multipage PDF 1.4, corporate header, classification, typographic hierarchy, lists, quotes, tables, code blocks, accents, footer, `startxref`, and SHA-256 validated without external dependencies.

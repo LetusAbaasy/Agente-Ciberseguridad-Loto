@@ -376,7 +376,7 @@ if (-not $SkipManifest) {
             if ($manifestResult.status -ne 'verified') { Add-Error ('manifest:' + ($manifestOutput -join ' ')) }
             else {
                 $manifestPayload = Get-Content -LiteralPath (Join-Path $rootPath 'MANIFEST.sha256.json') -Raw -Encoding UTF8 | ConvertFrom-Json
-                if ([string]$manifestPayload.classification -ne 'Confidencial') { Add-Error 'manifest_classification_not_confidential' }
+                if ([string]$manifestPayload.classification -ne 'Pública') { Add-Error 'manifest_classification_not_public' }
                 if ($manifestPayload.human_review_required_before_distribution -ne $true) { Add-Error 'manifest_human_review_not_required' }
                 $observations.Add('manifest_verified')
             }

@@ -1,7 +1,7 @@
 {
     "manifest_version":  "1.0",
-    "generated_at":  "2026-12-25T23:13:55.9083736+00:00",
-    "classification":  "Confidencial",
+    "generated_at":  "2026-12-25T23:41:45.8667630+00:00",
+    "classification":  "Pública",
     "root_name":  "Agente-Ciberseguridad-Loto",
     "hash_algorithm":  "SHA-256",
     "file_count":  8432,
@@ -41313,13 +41313,13 @@
                   },
                   {
                       "path":  "docs/AUDIT-REPORT.es.md",
-                      "size_bytes":  18904,
-                      "sha256":  "53BBE952EB3DED8A0C0FB29DFF411D6AECE9F6B331BE80C8C6D81418E2E73F0E"
+                      "size_bytes":  18905,
+                      "sha256":  "2186A96C2332F3F830EA21ADFFE63016311CF985E135EA5BB53F1363D3C61DE0"
                   },
                   {
                       "path":  "docs/AUDIT-REPORT.md",
-                      "size_bytes":  17725,
-                      "sha256":  "BB56C28714A52B8AAFD8194217B7B0D766739AF9796AE21B1449EF3A517B4D8D"
+                      "size_bytes":  17702,
+                      "sha256":  "4A8E5EE31DCE80855DB74E53DD2289903EB26A51BC59A8E9DDA371A2D90DAA2B"
                   },
                   {
                       "path":  "docs/COLLABORATION.es.md",
@@ -41333,13 +41333,13 @@
                   },
                   {
                       "path":  "docs/INSTALL.es.md",
-                      "size_bytes":  24981,
-                      "sha256":  "14CB4462752F8FA02A2A896BC344EA75E297B59DFE1A35DA61472405807AD31F"
+                      "size_bytes":  25017,
+                      "sha256":  "CC523D9A7089A761559FA467C7409C44E436265D0A5CE66D2B6E8607B1C857E4"
                   },
                   {
                       "path":  "docs/INSTALL.md",
-                      "size_bytes":  23373,
-                      "sha256":  "D2B0CE3C538EF297D42521405B3CAB4F73131CBEC8543F6A4FE4B4612881DC54"
+                      "size_bytes":  23394,
+                      "sha256":  "E8E85EB77689AE76D8DF6B7809A1A1AE4A9DE9C7D6310EB761D9EFDC65F4DFA4"
                   },
                   {
                       "path":  "docs/KNOWLEDGE-LIBRARY-OPERATIONS.es.md",
@@ -41393,13 +41393,13 @@
                   },
                   {
                       "path":  "docs/LIMITATIONS.es.md",
-                      "size_bytes":  15139,
-                      "sha256":  "2DD62522B76F790BDD9A6F919A010B991C16B7C9B9FA35FF8C97FA6F1D88157B"
+                      "size_bytes":  15175,
+                      "sha256":  "8A0976F7ED19244A99F9FFDCA3E94EF47735856F8529E380D7C8FA672A438D84"
                   },
                   {
                       "path":  "docs/LIMITATIONS.md",
-                      "size_bytes":  14194,
-                      "sha256":  "0046DE4AF80B5C1D1404E4A4E87D1B21D10DA1C86DFF80F1A4B05D0D2E09C7FB"
+                      "size_bytes":  14215,
+                      "sha256":  "9597614062B10B92881B6112C847DD4434E451B941DF10728F31529F80ABD131"
                   },
                   {
                       "path":  "docs/PLANTILLAS.es.md",
@@ -41414,17 +41414,17 @@
                   {
                       "path":  "docs/PROJECT-INVENTORY.json",
                       "size_bytes":  54773,
-                      "sha256":  "DCDA74A8F0F4FA35C3A7A078E04A20B9E8DB83342F47842C47849B61663A129C"
+                      "sha256":  "53519A40677923C31654847A9D89242863D0509A1145529F54FABBB13B89567C"
                   },
                   {
                       "path":  "docs/PUBLICATION.es.md",
-                      "size_bytes":  3005,
-                      "sha256":  "D3075283F18347597CE481B274C4DA22037A8BF984409D27251CCE115C7F815C"
+                      "size_bytes":  3123,
+                      "sha256":  "CF0CEA22755B169E25430475B43374291645015BC029C840670A6191BCC0DB38"
                   },
                   {
                       "path":  "docs/PUBLICATION.md",
-                      "size_bytes":  2956,
-                      "sha256":  "B0C195C1F6B5122A030A712E21F1811D1B54021B4D3C8683684965363DDF7599"
+                      "size_bytes":  2873,
+                      "sha256":  "9DCF4A8479E42EA110F219D254040163B940BD9C6AB91FF4226F32D7AAA05FD8"
                   },
                   {
                       "path":  "docs/SECURITY-AUDIT-INTEGRATION.es.md",
@@ -41458,13 +41458,13 @@
                   },
                   {
                       "path":  "docs/VALIDATION.es.md",
-                      "size_bytes":  59582,
-                      "sha256":  "5F06FC1B198248054C75D268B3CA486C4C569BC4A092773919D411E02F2D6931"
+                      "size_bytes":  59584,
+                      "sha256":  "A69FB491446ADB719A28A2F2B862540711235531732FB6D2CA7552A74CD96CFC"
                   },
                   {
                       "path":  "docs/VALIDATION.md",
-                      "size_bytes":  52201,
-                      "sha256":  "92DB737394D3CAFCDF2CD4A4FEE65ED3B8D332D1CC6D1AC20326AD11EED6D566"
+                      "size_bytes":  52192,
+                      "sha256":  "5811CD721300F4A3473C7F3018DD40381C5BE280F5078C7FF2315BAC3A4AAAB8"
                   },
                   {
                       "path":  "docs/visualizations/loto-agent-operation.es.mmd",
@@ -41988,8 +41988,8 @@
                   },
                   {
                       "path":  "scripts/Test-Package.ps1",
-                      "size_bytes":  35018,
-                      "sha256":  "20860DBA84B4290FC3A1B6B7F7286ABE6E1A56F79C6ECADAD79CC446BBD909D0"
+                      "size_bytes":  35008,
+                      "sha256":  "242910A4F19E80359247DE8FD43B671F299A090EC8882923DFADCED6E3FEACEA"
                   },
                   {
                       "path":  "scripts/Test-PdfExport.ps1",

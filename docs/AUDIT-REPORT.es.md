@@ -2,7 +2,7 @@
 
 # Informe de auditoría del Agente Ciberseguridad Loto
 
-**Clasificación del informe histórico:** Pública; el proyecto actual es Confidencial y privado.  
+**Clasificación del informe y paquete:** Pública; los datos privados de casos permanecen excluidos.
 **Alcance:** referencia local `.github` en modo solo lectura y paquete `Agente-Ciberseguridad-Loto`.  
 **Método:** inventario, comparación de hashes, revisión de referencias, minimización, sustitución de dependencias y validación offline.  
 **Consulta pública de esta actualización:** se verificó mediante herramientas seguras del host la organización `mitre-attack` y los repositorios `attack-stix-data` y `attack-data-model`; no se descargó ni incorporó la colección STIX.
@@ -96,7 +96,7 @@ La carga real en VS Code/Copilot, la revisión visual de los DOCX y la inspecci�
 
 ## Validación histórica del paquete anterior
 
-Los resultados que siguen documentan un estado previo y no representan la validación del proyecto privado actual. Usa el flujo vigente de [`VALIDATION.md`](VALIDATION.es.md) y el workflow de GitHub Actions para comprobar el estado de cada cambio.
+Los resultados que siguen documentan un estado previo y no representan la validación del paquete público actual. Usa el flujo vigente de [`VALIDATION.md`](VALIDATION.es.md) y el workflow de GitHub Actions para comprobar el estado de cada cambio.
 
 - análisis sintáctico: 17 scripts PowerShell sin errores;
 - exportación PDF: PDF 1.4 multipágina, encabezado corporativo, clasificación, jerarquía tipográfica, listas, citas, tablas, bloques de código, acentos, pie, `startxref` y SHA-256 validados sin dependencias externas;

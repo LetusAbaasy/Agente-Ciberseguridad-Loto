@@ -413,7 +413,7 @@ Then human review may install and verify that a second run without `-Force` fail
 2. Confirm the ten agents.
 3. Select the Loto Cybersecurity Agent.
 4. Request: `Summarize your classification and safe-stop controls without executing tools`.
-5. Confirm Confidential classification by default and separation among recommendation, approval, and execution.
+5. Confirm Public package classification and separation among recommendation, approval, and execution.
 6. Request a nonexistent CVE in local files and confirm the sequence: local search, packaged skills/documentation, and Public external lookup.
 7. Confirm external lookup uses HTTPS, sends no internal context, records editor/URL/dates, and returns `undetermined` if no primary evidence exists.
 8. Confirm that Markdown and PDF exist after analysis and the agent reports pages and SHA-256; export failure must leave analysis incomplete.
