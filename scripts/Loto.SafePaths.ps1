@@ -49,7 +49,7 @@ function Assert-SafePath {
     while ($current) {
         if (Test-Path -LiteralPath $current) { Assert-SafeItem -Item (Get-Item -LiteralPath $current -Force) }
         $parent = Split-Path -Parent $current
-        if ($parent -eq $current) { break }
+        if ([string]::IsNullOrEmpty($parent) -or $parent -eq $current) { break }
         $current = $parent
     }
 }

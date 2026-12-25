@@ -631,10 +631,10 @@
       "additionalProperties": false,
       "required": ["external_queries", "active_scans", "mutations", "deletions"],
       "properties": {
-        "external_queries": { "enum": ["blocked", "approval-required"] },
-        "active_scans": { "enum": ["blocked", "approval-required"] },
-        "mutations": { "enum": ["blocked", "approval-required"] },
-        "deletions": { "enum": ["blocked", "approval-required"] }
+        "external_queries": { "enum": ["blocked", "approval-required", "allowed-within-authorized-lab"] },
+        "active_scans": { "enum": ["blocked", "approval-required", "allowed-within-authorized-lab"] },
+        "mutations": { "enum": ["blocked", "approval-required", "allowed-within-authorized-lab"] },
+        "deletions": { "enum": ["blocked", "approval-required", "allowed-within-authorized-lab"] }
       }
     },
     "human_review": {

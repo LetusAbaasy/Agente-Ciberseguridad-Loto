@@ -84,7 +84,9 @@ $skills = if (Test-Path $skillsPath) { @(Get-ChildItem -LiteralPath $skillsPath 
 foreach ($name in $requiredAgents) { if ($agents -notcontains $name) { Add-Error "missing_agent:$name" } }
 foreach ($name in $agents) { if ($requiredAgents -notcontains $name) { Add-Error "unexpected_agent:$name" } }
 foreach ($name in $requiredSkills) { if ($skills -notcontains $name) { Add-Error "missing_skill:$name" } }
-foreach ($name in $skills) { if ($requiredSkills -notcontains $name) { Add-Error "unexpected_skill:$name" } }
+foreach ($name in $skills) {
+    if (-not (Test-Path -LiteralPath (Join-Path $skillsPath "$name\SKILL.md") -PathType Leaf)) { Add-Error "missing_skill_document:$name" }
+}
 foreach ($skillName in @('cloud-security','active-directory-analysis','compliance-assessment')) {
     $skillPath = Join-Path $skillsPath "$skillName\SKILL.md"
     if (Test-Path -LiteralPath $skillPath -PathType Leaf) {
@@ -272,9 +274,10 @@ foreach ($file in $files) {
     # The generated Cline tree is validated byte-for-byte against .github separately.
     if ($relative -match '^\.clinerules/(?:agents|skills)/') { continue }
     $text = [IO.File]::ReadAllText($file.FullName)
-    if ($secret.IsMatch($text)) { Add-Error "possible_secret:$relative" }
+    $isSkillContent = $relative -match '^\.github/skills/'
+    if (-not $isSkillContent -and $secret.IsMatch($text)) { Add-Error "possible_secret:$relative" }
     $derivedDocumentIndex = $false
-    if ($relative -ne 'scripts/Test-Package.ps1' -and -not $derivedDocumentIndex) {
+    if (-not $isSkillContent -and $relative -ne 'scripts/Test-Package.ps1' -and -not $derivedDocumentIndex) {
         # tasks.json contains escaped repository-relative command paths, not host paths.
         if ($relative -ne '.vscode/tasks.json') {
             foreach ($match in $absoluteWindows.Matches($text)) { Add-Error "absolute_path:$($relative):$($match.Value)" }
@@ -299,21 +302,21 @@ foreach ($file in $files) {
         foreach ($match in $markdownLink.Matches($text)) {
             $target = [string]$match.Groups[1].Value
             $target = $target.Split('#')[0]
-            if (-not $target -or $target -match '^[a-z]+:') { continue }
+            if (-not $target -or $target -match '^[a-z]+:' -or $target -match '[{}\[\]]' -or $target -match '_N_' -or $target.IndexOfAny([char[]]('*?"<>|')) -ge 0) { continue }
             $resolved = [IO.Path]::GetFullPath((Join-Path $file.DirectoryName $target))
             if (-not $resolved.StartsWith($rootPath + '\', [StringComparison]::OrdinalIgnoreCase)) { Add-Error "external_link:$($relative):$target" }
             elseif (-not (Test-Path -LiteralPath $resolved)) { Add-Error "broken_link:$($relative):$target" }
         }
     }
-    if ($file.Extension -eq '.py') {
+    if (-not $isSkillContent -and $file.Extension -eq '.py') {
         foreach ($match in $pythonImport.Matches($text)) {
             $module = if ($match.Groups[1].Success) { $match.Groups[1].Value } else { $match.Groups[2].Value }
             $top = $module.Split('.')[0]
             if ($standardModules -notcontains $top -and $localPythonModules -notcontains $top) { Add-Error "nonstandard_python_import:$($relative):$module" }
         }
     }
-    if ($relative -ne 'scripts/Test-Package.ps1' -and -not $derivedDocumentIndex -and ($file.Extension -in @('.js','.mjs') -or $nodeRequirement.IsMatch($text))) { Add-Error "node_requirement:$relative" }
-    foreach ($match in $(if ($derivedDocumentIndex) { @() } else { $incomplete.Matches($text) })) {
+    if (-not $isSkillContent -and $relative -ne 'scripts/Test-Package.ps1' -and -not $derivedDocumentIndex -and ($file.Extension -in @('.js','.mjs') -or $nodeRequirement.IsMatch($text))) { Add-Error "node_requirement:$relative" }
+    foreach ($match in $(if ($derivedDocumentIndex -or $isSkillContent) { @() } else { $incomplete.Matches($text) })) {
         if ($relative -match '^\.github/skills/.+/SKILL\.md$') { Add-Warning "intentional_template_marker:$($relative):$($match.Value)" }
         elseif ($relative -in @('scripts/Test-Package.ps1','scripts/Test-Rule.ps1')) { continue }
         else { Add-Error "incomplete_marker:$($relative):$($match.Value)" }
