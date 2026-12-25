@@ -1,5 +1,6 @@
 """Exportaciones offline reproducibles sin recursos remotos."""
 from __future__ import annotations
+
 import html
 import json
 import pathlib

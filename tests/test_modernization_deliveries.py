@@ -9,8 +9,8 @@ ROOT = pathlib.Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from loto.application import AssessmentService
-from loto.observability import append_event, purge_audit, verify_audit
 from loto.compatibility import compatibility
+from loto.observability import append_event, verify_audit
 
 
 class ModernizationDeliveryTests(unittest.TestCase):
@@ -157,7 +157,13 @@ class ModernizationDeliveryTests(unittest.TestCase):
         self.assertTrue(all(item["network"] is False and item["executes_input"] is False for item in plugins))
 
     def test_exports_and_rules_require_review(self):
-        from loto.exports import dashboard_dual, export_docx, export_markdown, export_pdf, validate_docx
+        from loto.exports import (
+            dashboard_dual,
+            export_docx,
+            export_markdown,
+            export_pdf,
+            validate_docx,
+        )
         from loto.rules import candidate, validate
         with tempfile.TemporaryDirectory() as root:
             target = pathlib.Path(root)

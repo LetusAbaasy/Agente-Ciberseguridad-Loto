@@ -1,15 +1,15 @@
 import importlib.util
-import json
 import pathlib
+import sys
 import tempfile
 import unittest
-import sys
 
 ROOT = pathlib.Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 spec = importlib.util.spec_from_file_location("loto_import_parsers", ROOT / "scripts" / "loto_import_parsers.py")
 PARSERS = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(PARSERS)
+ImportParserError = PARSERS.ImportParserError
 
 
 class HardeningTests(unittest.TestCase):
@@ -17,14 +17,14 @@ class HardeningTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as root:
             source = pathlib.Path(root) / "input.xml"
             source.write_text("<!DOCTYPE foo [ <!ENTITY xxe SYSTEM 'file:///etc/passwd'> ]><nmaprun>&xxe;</nmaprun>", encoding="utf-8")
-            with self.assertRaises(Exception):
+            with self.assertRaises(ImportParserError):
                 PARSERS.parse_input(source, "nmap")
 
     def test_large_input_is_rejected_before_parsing(self):
         with tempfile.TemporaryDirectory() as root:
             source = pathlib.Path(root) / "input.json"
             source.write_bytes(b"{" + b"a" * (64 * 1024 * 1024) + b"}")
-            with self.assertRaises(Exception):
+            with self.assertRaises(ImportParserError):
                 PARSERS.parse_input(source, "json")
 
     def test_external_connector_is_gated_without_secure_channel(self):

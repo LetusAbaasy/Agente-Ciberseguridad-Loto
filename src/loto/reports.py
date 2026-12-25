@@ -1,5 +1,6 @@
 """Reportes HTML y Markdown sin dependencias externas."""
 from __future__ import annotations
+
 import html
 import json
 import pathlib

@@ -1,5 +1,6 @@
 """CLI offline del MVP de Loto."""
 from __future__ import annotations
+
 import argparse
 import hashlib
 import json
@@ -7,23 +8,33 @@ import os
 import pathlib
 import sys
 from datetime import datetime, timezone
+
 from . import __version__
-from .assessment import load_assessment, schema_errors
 from .application import AssessmentService
+from .assessment import load_assessment, schema_errors
+from .cases import create_manifest, init_case, inspect_case, verify_case
+from .editors import TARGETS
+from .editors import sync as sync_editor
+from .exports import (
+    dashboard_dual,
+    export_docx,
+    export_markdown,
+    export_pdf,
+    validate_docx,
+)
+from .graph import write_graph
+from .integrations import CONNECTORS, connector, request
 from .migration import MigrationError
 from .observability import append_event
-from .reports import html_report, markdown
-from .provenance import record
-from .parsers import SUPPORTED_FORMATS, load_records
-from .profiles import PROFILES, policy
-from .graph import write_graph
-from .rules import FORMATS as RULE_FORMATS, validate as validate_rule, write_candidate
-from .integrations import CONNECTORS, connector, request
-from .exports import dashboard_dual, export_docx, export_markdown, export_pdf, validate_docx
-from .editors import TARGETS, sync as sync_editor
-from .security import generate_sbom, release_check
-from .cases import init_case, inspect_case, create_manifest, verify_case
 from .parser_plugins import registry as parser_registry
+from .parsers import SUPPORTED_FORMATS
+from .profiles import PROFILES, policy
+from .provenance import record
+from .reports import html_report, markdown
+from .rules import FORMATS as RULE_FORMATS
+from .rules import validate as validate_rule
+from .rules import write_candidate
+from .security import generate_sbom, release_check
 
 
 def language(value: str | None) -> str:
@@ -363,9 +374,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if not mismatches else 1
     try:
         if args.command == "validate":
-            result = service.validate_path(pathlib.Path(args.input))
-            print(json.dumps(result.as_dict(), ensure_ascii=False))
-            return 0 if result.status == "valid" else 1
+            validation_result = service.validate_path(pathlib.Path(args.input))
+            print(json.dumps(validation_result.as_dict(), ensure_ascii=False))
+            return 0 if validation_result.status == "valid" else 1
         if args.command == "report":
             doc = load_assessment(pathlib.Path(args.input))
             pathlib.Path(args.output).write_text(markdown(doc, lang), encoding="utf-8")

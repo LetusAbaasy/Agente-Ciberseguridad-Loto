@@ -8,7 +8,7 @@ import re
 from datetime import datetime, timedelta, timezone
 from typing import Any, TextIO
 
-_SENSITIVE = re.compile(r"password|passwd|token|secret|api[_-]?key|authorization|cookie|credential", re.I)
+_SENSITIVE = re.compile(r"password|passwd|token|secret|api[_-]?key|authorization|cookie|credential", re.IGNORECASE)
 _GENESIS = "0" * 64
 
 

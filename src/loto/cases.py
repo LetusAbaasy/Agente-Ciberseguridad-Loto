@@ -32,7 +32,7 @@ def _safe_child(root: pathlib.Path, child: pathlib.Path) -> pathlib.Path:
 
 
 def _entries(root: pathlib.Path) -> list[dict[str, Any]]:
-    entries = []
+    entries: list[dict[str, Any]] = []
     for path in sorted(root.rglob("*")):
         if not path.is_file() or path.name == _MANIFEST:
             continue
@@ -47,7 +47,7 @@ def init_case(path: pathlib.Path, case_id: str, classification: str = "Confidenc
     path.mkdir(parents=True, exist_ok=True)
     for name in CASE_DIRECTORIES:
         (path / name).mkdir()
-    case = {"schema_version": "1.0", "case_id": case_id, "created_at": datetime.now(timezone.utc).isoformat(), "classification": classification, "profile": profile, "owner": owner, "retention": retention, "status": "open", "execution_allowed": False, "human_review_required": True, "network_used": False}
+    case: dict[str, Any] = {"schema_version": "1.0", "case_id": case_id, "created_at": datetime.now(timezone.utc).isoformat(), "classification": classification, "profile": profile, "owner": owner, "retention": retention, "status": "open", "execution_allowed": False, "human_review_required": True, "network_used": False}
     (path / "case.json").write_text(json.dumps(case, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (path / "assessment.json").write_text(json.dumps({"schema_version": "1.1", "findings": []}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     create_manifest(path)

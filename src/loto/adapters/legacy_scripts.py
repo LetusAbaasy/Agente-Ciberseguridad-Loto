@@ -22,7 +22,7 @@ class LegacyScriptAdapter:
     importer: ModuleType
 
     @classmethod
-    def discover(cls, start: pathlib.Path | None = None) -> "LegacyScriptAdapter | None":
+    def discover(cls, start: pathlib.Path | None = None) -> LegacyScriptAdapter | None:
         origin = (start or pathlib.Path(__file__)).resolve()
         for parent in origin.parents:
             parser_path = parent / "scripts" / "loto_import_parsers.py"

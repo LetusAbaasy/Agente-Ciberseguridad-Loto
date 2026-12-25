@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from typing import Any
+
 from .parsers import SUPPORTED_FORMATS, load_records
 
 _METADATA: dict[str, dict[str, Any]] = {

@@ -1,8 +1,10 @@
 """Plantillas declarativas de integraciones externas, deshabilitadas por defecto."""
 from __future__ import annotations
-from typing import Any
-from pathlib import Path
+
 from collections.abc import Mapping
+from pathlib import Path
+from typing import Any
+
 from .privacy import request_external
 
 CONNECTORS: dict[str, dict[str, Any]] = {
@@ -38,7 +40,7 @@ def request(name: str, indicator: str, classification: str, destination: str | N
         case=case,
         case_id=case_id,
         scope=scope,
-        allowed_destinations={template["destination"]},
+        allowed_destinations=[template["destination"]],
         now=now,
     )
     result["connector"] = name

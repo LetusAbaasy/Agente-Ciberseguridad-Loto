@@ -58,12 +58,15 @@ def normalize(kind: str, payload: Any, digest: str, profile: str = "fast-triage"
             if isinstance(row, dict):
                 findings.append(_finding(len(findings) + 1, str(row.get("title") or row.get("name") or row.get("message") or "Resultado importado"), str(row.get("severity") or "not_determined").lower(), source_record=row))
     elif isinstance(payload, dict):
-        raw = payload.get("findings") or payload.get("results") or payload.get("runs", [{}])[0].get("results", []) if isinstance(payload.get("runs", [{}]), list) else []
+        runs = payload.get("runs")
+        run_results = runs[0].get("results", []) if isinstance(runs, list) and runs and isinstance(runs[0], dict) else []
+        raw: Any = payload.get("findings") or payload.get("results") or run_results
         if not isinstance(raw, list):
             raw = []
         for row in raw:
             if isinstance(row, dict):
-                message = row.get("message") if isinstance(row.get("message"), dict) else {}
+                message_value = row.get("message")
+                message: dict[str, Any] = message_value if isinstance(message_value, dict) else {}
                 title = message.get("text") or row.get("title") or row.get("ruleId") or "Resultado importado"
                 findings.append(_finding(len(findings) + 1, str(title), str(row.get("level") or row.get("severity") or "not_determined").lower(), source_record=row))
         if not findings and payload.get("schema_version"):
@@ -125,5 +128,5 @@ def schema_errors(document: dict[str, Any]) -> list[str]:
 def load_assessment(path: pathlib.Path) -> dict[str, Any]:
     value = json.loads(path.read_text(encoding="utf-8-sig"))
     if not isinstance(value, dict) or not isinstance(value.get("findings"), list):
-        raise ValueError("El assessment debe ser un objeto JSON con findings[].")
+        raise TypeError("El assessment debe ser un objeto JSON con findings[].")
     return value

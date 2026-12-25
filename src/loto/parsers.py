@@ -1,5 +1,6 @@
 """Parsers locales seguros para formatos comunes del Release 2."""
 from __future__ import annotations
+
 import csv
 import json
 import pathlib
@@ -7,8 +8,8 @@ import re
 from typing import Any
 
 SUPPORTED_FORMATS = {"auto", "json", "sarif", "csv", "nmap", "nuclei", "burp", "zap", "wazuh", "bloodhound", "gitleaks", "checkov", "trivy", "ioc", "email"}
-_SECRET_KEY = re.compile(r"password|passwd|token|secret|api[_-]?key|authorization|cookie", re.I)
-_EMAIL = re.compile(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.I)
+_SECRET_KEY = re.compile(r"password|passwd|token|secret|api[_-]?key|authorization|cookie", re.IGNORECASE)
+_EMAIL = re.compile(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.IGNORECASE)
 
 
 def redact(value: Any) -> Any:

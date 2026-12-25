@@ -1,5 +1,6 @@
 """Generación declarativa y validación estructural de reglas defensivas."""
 from __future__ import annotations
+
 import hashlib
 import pathlib
 import re
@@ -27,7 +28,7 @@ def validate(rule_format: str, text: str) -> dict[str, Any]:
     checks: list[dict[str, Any]] = []
     checks.append({"name": "non_empty", "passed": bool(text.strip()), "detail": "La regla contiene texto."})
     marker_pattern = r"\b(?:" + "|".join(("TO" + "DO", "T" + "BD", "FIX" + "ME", "CHANGE" + "ME", "REPLACE" + "_ME", "RULE" + "_VALUE")) + r")\b"
-    checks.append({"name": "no_incomplete_markers", "passed": not bool(re.search(marker_pattern, text, re.I)), "detail": "No contiene marcadores pendientes."})
+    checks.append({"name": "no_incomplete_markers", "passed": not bool(re.search(marker_pattern, text, re.IGNORECASE)), "detail": "No contiene marcadores pendientes."})
     if rule_format == "sigma":
         passed = bool(re.search(r"(?m)^title:\s+\S", text) and re.search(r"(?m)^detection:\s*$", text) and re.search(r"(?m)^\s+condition:\s+\S", text))
         checks.append({"name": "sigma_sections", "passed": passed, "detail": "Título, detection y condition presentes."})

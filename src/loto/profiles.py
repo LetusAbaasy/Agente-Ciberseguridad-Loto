@@ -1,5 +1,6 @@
 """Perfiles de trabajo y límites visibles para el usuario."""
 from __future__ import annotations
+
 from typing import Any
 
 PROFILES: dict[str, dict[str, Any]] = {

@@ -1,7 +1,7 @@
 """Comprobaciones locales de endurecimiento y SBOM básico."""
 from __future__ import annotations
+
 import hashlib
-import json
 import pathlib
 import re
 from typing import Any

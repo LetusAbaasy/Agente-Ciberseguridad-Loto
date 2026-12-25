@@ -98,7 +98,7 @@ foreach ($file in $files) {
                     }
                     if ($expectedGenerated.Contains($file.Name)) {
                         $text = [string]$xml.DocumentElement.InnerText
-                        if ($text -match 'Ã|Â|’|“|â€|ï¿½') { $errors.Add("invalid_utf8_mojibake:$($file.Name)") }
+                        if ($text -match '\u00C3|\u00C2|\u00E2\u20AC|\u00EF\u00BF\u00BD') { $errors.Add("invalid_utf8_mojibake:$($file.Name)") }
                         if ($text.IndexOf([char]0xFFFD) -ge 0) { $errors.Add("replacement_character:$($file.Name)") }
                         $standaloneTemplates = @('Example_Complete_OWASP_ZAP_Security_Test_Authorization.es.docx')
                         $requiredFields = if ($file.Name -in $standaloneTemplates) { @($expectedGenerated[$file.Name]) } else { @($requiredCommon + $expectedGenerated[$file.Name]) }

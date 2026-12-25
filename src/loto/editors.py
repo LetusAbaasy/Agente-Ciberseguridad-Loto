@@ -1,5 +1,6 @@
 """Sincronización portable de reglas gestionadas para editores agénticos."""
 from __future__ import annotations
+
 import hashlib
 import pathlib
 from typing import Any
@@ -10,7 +11,7 @@ TARGETS = {"cursor": pathlib.Path(".cursor/rules/loto.md"), "claude": pathlib.Pa
 
 
 def _source(root: pathlib.Path) -> str:
-    files = []
+    files: list[pathlib.Path] = []
     for folder in (root / ".github" / "agents", root / ".github" / "skills"):
         if not folder.is_dir():
             raise ValueError(f"Falta la fuente canónica: {folder}")
