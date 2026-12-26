@@ -106,13 +106,16 @@ def _check_path(path: Path) -> os.stat_result:
 
 def _check_existing_ancestors(path: Path) -> None:
     absolute = _absolute(path)
-    for ancestor in reversed((absolute, *absolute.parents)):
+    for ancestor in (absolute, *absolute.parents):
         try:
             info = _check_path(ancestor)
         except FileNotFoundError:
             continue
         if not stat.S_ISDIR(info.st_mode):
             raise SyncError(f"parent_not_directory:{ancestor}")
+        # The workspace root is checked separately; ancestors above it may be
+        # platform-managed links such as macOS /var -> /private/var.
+        break
 
 
 def _require_directory(path: Path) -> None:

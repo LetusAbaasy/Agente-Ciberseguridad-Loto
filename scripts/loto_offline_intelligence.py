@@ -21,12 +21,22 @@ MAX_ROWS = 2_000_000
 CVE_PATTERN = re.compile(r"^CVE-[0-9]{4}-[0-9]{4,19}$")
 
 
+def _is_junction(path):
+    if hasattr(path, "is_junction") and path.is_junction():
+        return True
+    if sys.platform != "win32":
+        return False
+    try:
+        attributes = path.lstat().st_file_attributes
+    except (FileNotFoundError, AttributeError, OSError):
+        return False
+    return bool(attributes & 0x400)
+
+
 def safe_path(value, must_exist=True):
-    if sys.platform == "win32" and not hasattr(pathlib.Path, "is_junction"):
-        raise ValueError("En Windows se requiere Python 3.12 o posterior para comprobar puntos de unión.")
     path = pathlib.Path(os.path.abspath(value))
     for part in (path, *path.parents):
-        if part.is_symlink() or (hasattr(part, "is_junction") and part.is_junction()):
+        if part.is_symlink() or _is_junction(part):
             raise ValueError("No se permiten enlaces ni puntos de unión en las rutas.")
     if must_exist and not path.is_file():
         raise ValueError("El archivo local indicado no existe.")

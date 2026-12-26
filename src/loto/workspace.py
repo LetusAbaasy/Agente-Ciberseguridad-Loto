@@ -6,7 +6,6 @@ y ``scripts/Initialize-LotoWorkspace.ps1`` usando únicamente biblioteca estánd
 from __future__ import annotations
 
 import json
-import os
 import pathlib
 import stat
 from dataclasses import dataclass

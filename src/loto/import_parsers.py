@@ -1114,12 +1114,12 @@ def _parse_openscap(root, out):
     for rr in root.iter():
         if "rule-result" in _ln(rr).lower():
             idref = rr.attrib.get("idref") or rr.attrib.get("id") or "Regla OpenSCAP"
-            res_elem = _first_child(rr, "result")
+            res_elem = _child(rr, "result")
             res_text = res_elem.text.strip() if (res_elem is not None and res_elem.text) else "unknown"
             if res_text.lower() in ("pass", "notapplicable", "not_applicable"):
                 continue
             sev = rr.attrib.get("severity") or rr.attrib.get("weight") or "medium"
-            ident = _first_child(rr, "ident")
+            ident = _child(rr, "ident")
             cve_id = ident.text.strip() if (ident is not None and ident.text and "CVE" in ident.text.upper()) else None
             out.add(
                 title=f"OpenSCAP: {idref} ({res_text})",

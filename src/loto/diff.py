@@ -84,7 +84,10 @@ def compare_assessments(previous: dict[str, Any], current: dict[str, Any]) -> di
 def write_diff_html(result: dict[str, Any], output: pathlib.Path, lang: str = "es") -> None:
     """Genera un informe HTML offline y autocontenido de la comparación entre assessments."""
     is_en = lang == "en"
-    esc = lambda value: html.escape(str(value), quote=True)
+
+    def esc(value):
+        return html.escape(str(value), quote=True)
+
     title = "Historical Assessment Diff" if is_en else "Comparación histórica de assessments"
     sections = (
         ("Added findings" if is_en else "Hallazgos nuevos", "added"),

@@ -30,7 +30,8 @@ function New-PrivateDirectory {
         $rule = New-Object Security.AccessControl.FileSystemAccessRule($sid, 'FullControl', $inherit, 'None', 'Allow')
         $security.AddAccessRule($rule)
     }
-    [void][IO.Directory]::CreateDirectory($Path, $security)
+    [void][IO.Directory]::CreateDirectory($Path)
+    Set-Acl -LiteralPath $Path -AclObject $security
 }
 
 function Get-RelativeName {

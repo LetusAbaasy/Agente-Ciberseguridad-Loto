@@ -17,7 +17,6 @@ import contextlib
 import csv
 import gzip
 import hashlib
-import io
 import json
 import os
 import pathlib

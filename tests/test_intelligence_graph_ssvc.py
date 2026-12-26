@@ -13,10 +13,9 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from loto.assessment import schema_errors
 from loto.cli import main
-from loto.graph import build_graph, html_report, mermaid, write_graph
+from loto.graph import build_graph, write_graph
 from loto.intel import (
     IntelStore,
-    enrich_assessment,
     ingest_epss,
     ingest_kev,
     ingest_nvd,

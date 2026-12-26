@@ -72,7 +72,8 @@ def create_manifest(path: pathlib.Path) -> dict[str, Any]:
         temp.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         temp.replace(path / _MANIFEST)
     finally:
-        if temp.exists(): temp.unlink()
+        if temp.exists():
+            temp.unlink()
     return manifest
 
 
@@ -89,8 +90,10 @@ def verify_case(path: pathlib.Path) -> dict[str, Any]:
         if name not in actual:
             errors.append("missing:" + name)
         else:
-            if entry.get("size_bytes") != actual[name]["size_bytes"]: errors.append("size:" + name)
-            if entry.get("sha256") != actual[name]["sha256"]: errors.append("sha256:" + name)
+            if entry.get("size_bytes") != actual[name]["size_bytes"]:
+                errors.append("size:" + name)
+            if entry.get("sha256") != actual[name]["sha256"]:
+                errors.append("sha256:" + name)
     errors.extend("unexpected:" + name for name in actual if name not in expected)
     return {"status": "verified" if not errors else "failed", "checked_files": len(actual), "errors": errors, "execution_allowed": False}
 
