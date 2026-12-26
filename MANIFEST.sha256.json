@@ -1,41 +1,11 @@
 {
     "manifest_version":  "1.0",
-    "generated_at":  "2026-12-26T22:25:18.3984716+00:00",
+    "generated_at":  "2026-12-26T22:33:38.0476329+00:00",
     "classification":  "Pública",
     "root_name":  "Agente-Ciberseguridad-Loto",
     "hash_algorithm":  "SHA-256",
-    "file_count":  219,
+    "file_count":  213,
     "files":  [
-                  {
-                      "path":  ".gitignore",
-                      "size_bytes":  111,
-                      "sha256":  "02C10070EFA9963FC190DF5FF7AB7B418B1771CDB39C45DED4E28F0C090796CC"
-                  },
-                  {
-                      "path":  ".mcp.json",
-                      "size_bytes":  756,
-                      "sha256":  "6600211302C615DFF78E0FA6C729649342F4F632EE5A92A7DA0ABAD44D102DE9"
-                  },
-                  {
-                      "path":  ".pytest_cache/.gitignore",
-                      "size_bytes":  37,
-                      "sha256":  "3ED731B65D06150C138E2DADB0BE0697550888A6B47EB8C45ECC9ADBA8B8E9BD"
-                  },
-                  {
-                      "path":  ".pytest_cache/CACHEDIR.TAG",
-                      "size_bytes":  191,
-                      "sha256":  "37DC88EF9A0ABEDDBE81053A6DD8FDFB13AFB613045EA1EB4A5C815A74A3BDE4"
-                  },
-                  {
-                      "path":  ".pytest_cache/README.md",
-                      "size_bytes":  302,
-                      "sha256":  "73FD6FCCDD802C419A6B2D983D6C3173B7DA97558AC4B589EDEC2DFE443DB9AD"
-                  },
-                  {
-                      "path":  ".pytest_cache/v/cache/nodeids",
-                      "size_bytes":  18971,
-                      "sha256":  "48076B7FF3E1208787211F675AD00FF80B37F58E79BD10D5F22B67BDA4CF8D47"
-                  },
                   {
                       "path":  ".vscode/mcp.json",
                       "size_bytes":  297,
@@ -838,8 +808,8 @@
                   },
                   {
                       "path":  "scripts/Update-Manifest.ps1",
-                      "size_bytes":  6159,
-                      "sha256":  "F0F6ED079621674DFE28447B3AF8FE877B74A4E20A838FC4395CEDAB8D2F6743"
+                      "size_bytes":  6417,
+                      "sha256":  "F5939C0587CF8D523923F48D5EA6F2D41433AD096CCDE64ABFA5927E952004C3"
                   },
                   {
                       "path":  "SECURITY.md",

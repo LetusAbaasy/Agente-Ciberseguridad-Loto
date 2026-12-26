@@ -58,6 +58,9 @@ function Get-Entries {
             if ($relative -match '^\.git(?:/|$)' -or
                 ($isProjectPackage -and $relative -match '^(?:\.codebase-memory|\.github|\.githooks|\.clinerules)(?:/|$)') -or
                 ($isProjectPackage -and $relative -eq '.gitattributes') -or
+                ($isProjectPackage -and $relative -match '(^|/)\.gitignore$') -or
+                ($isProjectPackage -and $relative -match '(^|/)\.mcp\.json$') -or
+                ($isProjectPackage -and $relative -match '(^|/)\.pytest_cache(?:/|$)') -or
                 ($isProjectPackage -and $relative -match '^\.loto-local(?:/|$)') -or
                 $relative -match '^\.codebase-memory/graph\.db\.zst$' -or
                 $relative -match '(^|/)__pycache__(?:/|$)' -or
