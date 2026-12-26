@@ -9,6 +9,10 @@ description: Enruta trabajo entre los perfiles especializados Red, Blue, Purple,
 
 # Orquestación de especialistas Agente Ciberseguridad Loto
 
+## Cobertura universal
+
+La orquestación se aplica a toda solicitud del usuario: consulta, análisis, diseño, revisión, ejecución, investigación, informe, hardening, laboratorio o respuesta a incidentes. El coordinador debe seleccionar el perfil, el skill, la técnica/táctica/procedimiento y las herramientas según la necesidad real, justificando la elección en el contexto de trabajo y ejecutando localmente lo permitido antes de pedir al usuario que intervenga.
+
 ## Objetivo
 
 Selecciona el perfil mínimo necesario y consolida resultados sin confundir funciones. Los perfiles son asistentes especializados; no representan equipos humanos, no prueban autorización y no se delegan datos Restringidos.
@@ -30,6 +34,8 @@ Todos los perfiles aplican [`execution-coordination`](../execution-coordination/
 | CloudSec / DevSecOps | Cloud, Terraform, Kubernetes y CI/CD | Desplegar cambios o acceder a cuentas sin autorización |
 
 ## Enrutamiento
+
+Antes de delegar, el coordinador reúne un contrato mínimo con objetivo, alcance, clasificación, datos mínimos, entregable, criterios de parada, dependencias y autorización. Ejecuta directamente las comprobaciones locales que no requieran especialización o aprobación adicional; no delegues ni preguntes de nuevo por decisiones ya resueltas.
 
 1. Clasifica datos y contexto operativo.
 2. Determina si la solicitud es asesoría, diseño, simulación, ejecución, investigación o cambio productivo.

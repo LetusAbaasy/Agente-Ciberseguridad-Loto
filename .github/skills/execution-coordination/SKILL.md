@@ -9,7 +9,7 @@ description: Coordina ejecución solicitada por WSL o HexStrike y verifica el re
 
 # Coordinación de ejecución
 
-Todos los agentes aplican la guía proactiva de esta habilidad en toda interacción, incluidas consultas, habilidades, inventarios, laboratorios, informes y solicitudes de ejecución. La ejecución usa las herramientas reales que ofrece el host; esta habilidad no es un ejecutor ni un control obligatorio del sistema.
+Todos los agentes aplican la guía proactiva de esta habilidad en toda interacción, incluidas consultas, habilidades, inventarios, laboratorios, informes y solicitudes de ejecución. Para cada solicitud, el coordinador identifica la necesidad de ciberseguridad, selecciona el perfil, skill, técnica/táctica/procedimiento y herramientas pertinentes, y ejecuta localmente lo permitido sin trasladar esa selección al usuario. La ejecución usa las herramientas reales que ofrece el host; esta habilidad no es un ejecutor ni un control obligatorio del sistema.
 
 ## Guía proactiva común
 
@@ -20,6 +20,10 @@ Todos los agentes aplican la guía proactiva de esta habilidad en toda interacci
 - Resume resultados y cobertura real, pendientes y opciones pertinentes; no presentes como ejecutadas acciones que no ocurrieron. Si hay bloqueo, explica quién puede resolverlo y qué puedes preparar mientras tanto. Mantén las aprobaciones, denegaciones, privacidad y criterios de parada aplicables.
 
 Para continuidad con otro perfil aplica [`agent-orchestration`](../agent-orchestration/SKILL.md): utiliza delegación real cuando esté disponible y, si hace falta, el traspaso local protegido. No solicites al usuario que reconstruya un caso cuyo contexto ya esté disponible.
+
+### Contrato de ejecución sin fricción
+
+Una vez identificado el objetivo y el canal, reúne en un solo contrato la clasificación, el propósito, el alcance, los datos mínimos, el destino, el impacto, los límites, la parada segura, la evidencia y la autorización. Inspecciona primero los scripts y controles del skill y ejecuta directamente las acciones locales permitidas con las herramientas reales del host. No pidas al usuario que ejecute comandos ni repitas una aprobación para cada paso del mismo caso. Para egress, agrupa consultas con el mismo caso, destino y propósito y reutiliza una aprobación vigente dentro de su alcance; si cambia cualquiera de esos límites, solicita únicamente la aprobación nueva que falte. Una denegación del host, una autorización ausente o un alcance contradictorio detienen la ejecución y no se eluden cambiando de canal.
 
 Antes de una consulta externa de un indicador, aplica [`defensive-validation`](../defensive-validation/SKILL.md): clasifica localmente y ejecuta `scripts\Test-LotoExternalIndicator.ps1` antes de pedir aprobación o invocar la consulta. Este filtro es local y no intercepta automáticamente las herramientas del host.
 
