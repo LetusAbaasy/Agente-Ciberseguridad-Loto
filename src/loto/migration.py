@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any
 
-from .adapters import LegacyScriptAdapter
+from . import assessment_import
 from .assessment import schema_errors
 from .validation import issues_as_dict, structure_errors
 
@@ -44,7 +44,7 @@ def _profile_policy(profile: str) -> dict[str, str]:
     }
 
 
-def migrate_document(document: dict[str, Any], source_sha256: str, profile: str = "fast-triage", adapter: LegacyScriptAdapter | None = None) -> MigrationResult:
+def migrate_document(document: dict[str, Any], source_sha256: str, profile: str = "fast-triage", adapter: Any | None = None) -> MigrationResult:
     source_version = str(document.get("schema_version") or "")
     if source_version not in SUPPORTED_SOURCE_VERSIONS:
         raise MigrationError("unsupported_schema_version", "$.schema_version", f"Versión no soportada: {source_version or 'ausente'}. Se admiten 1.0 y 1.1.")
@@ -67,11 +67,9 @@ def migrate_document(document: dict[str, Any], source_sha256: str, profile: str 
     findings = document.get("findings")
     if not isinstance(findings, list):
         raise MigrationError("invalid_legacy_findings", "$.findings", "El assessment 1.0 debe contener findings[].")
-    bridge = adapter or LegacyScriptAdapter.discover()
-    if bridge is None:
-        raise MigrationError("legacy_adapter_unavailable", "$", "No está disponible el adaptador local necesario para migrar assessment 1.0.")
-    records = bridge.records_from_findings(findings)
-    migrated = bridge.build_assessment(records, "assessment-1.0", source_sha256, str(document.get("classification") or "Confidencial"), "advisory")
+    builder = adapter if adapter is not None else assessment_import
+    records = builder.records_from_findings(findings)
+    migrated = builder.build_assessment(records, "assessment-1.0", source_sha256, str(document.get("classification") or "Confidencial"), "advisory")
     migrated["profile"] = profile
     migrated["policy"] = _profile_policy(profile)
 

@@ -13,6 +13,7 @@ from . import __version__
 from .application import AssessmentService
 from .assessment import load_assessment, schema_errors
 from .cases import create_manifest, init_case, inspect_case, verify_case
+from .diff import write_diff_html
 from .editors import TARGETS
 from .editors import sync as sync_editor
 from .exports import (
@@ -20,10 +21,29 @@ from .exports import (
     export_docx,
     export_markdown,
     export_pdf,
+    serve_dashboard,
     validate_docx,
 )
+from .crypto_store import DEFAULT_ENV_VAR, EncryptionError, resolve_passphrase
 from .graph import write_graph
+from .handoff import inspect_handoff, purge_handoff, read_handoff, write_handoff
 from .integrations import CONNECTORS, connector, request
+from .intel import (
+    DEFAULT_DB_PATH,
+    IntelStore,
+    decrypt_database_file,
+    encrypt_database_file,
+    has_fts5,
+    ingest_epss,
+    ingest_inventory,
+    ingest_kev,
+    ingest_nvd,
+    ingest_osv,
+    ingest_stix,
+    lookup_indicator,
+    search_inventory,
+    store_status,
+)
 from .migration import MigrationError
 from .observability import append_event
 from .parser_plugins import registry as parser_registry
@@ -98,6 +118,10 @@ def build_parser() -> argparse.ArgumentParser:
     export.add_argument("--format", choices=("dashboard", "markdown", "pdf", "docx"), required=True)
     export.add_argument("--output", required=True)
     export.add_argument("--graph")
+    export.add_argument("--diff", help="Assessment JSON base para vista diff integrada")
+    export.add_argument("--serve", action="store_true", help="Servir el dashboard únicamente en 127.0.0.1")
+    export.add_argument("--port", type=int, default=8765, help="Puerto local para --serve")
+    export.add_argument("--triage-output", help="Archivo JSON local para guardar decisiones de triage")
     editors = sub.add_parser("editors", help="Sincronizar reglas gestionadas de editores")
     editors.add_argument("action", choices=("sync", "check"))
     editors.add_argument("--root", default=".")
@@ -108,6 +132,18 @@ def build_parser() -> argparse.ArgumentParser:
     release = sub.add_parser("release-check", help="Ejecutar comprobaciones locales antes de publicar")
     release.add_argument("--root", default=".")
     release.add_argument("--output")
+    diff = sub.add_parser("diff", help="Comparar dos assessments locales sin ejecutar consultas")
+    diff.add_argument("previous")
+    diff.add_argument("current")
+    diff.add_argument("--output", help="Archivo de salida opcional (JSON o HTML)")
+    diff.add_argument("--format", choices=("json", "html"), default="json")
+    correlate = sub.add_parser("correlate", help="Correlacionar hallazgos de un assessment local")
+    correlate.add_argument("input")
+    correlate.add_argument("--output", required=True)
+    val_refs = sub.add_parser("validate-refs", help="Validar identificadores CVE/CWE/ATT&CK en un assessment")
+    val_refs.add_argument("input")
+    val_refs.add_argument("--output", required=True)
+    val_refs.add_argument("--catalog", action="append", default=[])
     val = sub.add_parser("validate", help="Validar un assessment JSON")
     val.add_argument("input")
     report = sub.add_parser("report", help="Generar reporte Markdown")
@@ -129,6 +165,65 @@ def build_parser() -> argparse.ArgumentParser:
     parsers.add_argument("action", choices=("list",))
     library = sub.add_parser("library", help="Consultar el estado local de catálogos")
     library.add_argument("action", choices=("status", "update"))
+    intel = sub.add_parser("intel", help="Almacén local SQLite + FTS5 de inventario y catálogos offline")
+    intel_sub = intel.add_subparsers(dest="intel_action", required=True)
+    intel_status = intel_sub.add_parser("status", help="Estado de la base local SQLite + FTS5")
+    intel_status.add_argument("--db", default=str(DEFAULT_DB_PATH))
+    intel_status.add_argument("--passphrase-env", default=DEFAULT_ENV_VAR)
+    intel_idx = intel_sub.add_parser("index-inventory", help="Indexar carpeta de inventario en SQLite + FTS5")
+    intel_idx.add_argument("inventory_dir")
+    intel_idx.add_argument("--db", default=str(DEFAULT_DB_PATH))
+    intel_idx.add_argument("--encrypt", action="store_true", help="Cifrar la base en reposo (LOTOENC1)")
+    intel_idx.add_argument("--passphrase-env", default=DEFAULT_ENV_VAR)
+    intel_search = intel_sub.add_parser("search-inventory", help="Buscar en el inventario indexado con FTS5")
+    intel_search.add_argument("query")
+    intel_search.add_argument("--db", default=str(DEFAULT_DB_PATH))
+    intel_search.add_argument("--limit", type=int, default=50)
+    intel_search.add_argument("--no-verify", action="store_true")
+    intel_search.add_argument("--passphrase-env", default=DEFAULT_ENV_VAR)
+    intel_ing = intel_sub.add_parser("ingest", help="Ingerir un catálogo local (KEV, EPSS, NVD, OSV o STIX 2.1)")
+    intel_ing.add_argument("source_type", choices=("kev", "epss", "nvd", "osv", "stix"))
+    intel_ing.add_argument("input")
+    intel_ing.add_argument("--db", default=str(DEFAULT_DB_PATH))
+    intel_ing.add_argument("--encrypt", action="store_true")
+    intel_ing.add_argument("--passphrase-env", default=DEFAULT_ENV_VAR)
+    intel_lookup = intel_sub.add_parser("lookup", help="Consulta cruzada offline por CVE, CPE, técnica ATT&CK, OSV o texto")
+    intel_lookup.add_argument("query")
+    intel_lookup.add_argument("--db", default=str(DEFAULT_DB_PATH))
+    intel_lookup.add_argument("--limit", type=int, default=25)
+    intel_lookup.add_argument("--passphrase-env", default=DEFAULT_ENV_VAR)
+    intel_enc = intel_sub.add_parser("encrypt", help="Cifrar en reposo una base SQLite existente")
+    intel_enc.add_argument("input")
+    intel_enc.add_argument("--output", required=True)
+    intel_enc.add_argument("--passphrase-env", default=DEFAULT_ENV_VAR)
+    intel_dec = intel_sub.add_parser("decrypt", help="Descifrar una base SQLite cifrada en reposo")
+    intel_dec.add_argument("input")
+    intel_dec.add_argument("--output", required=True)
+    intel_dec.add_argument("--passphrase-env", default=DEFAULT_ENV_VAR)
+    handoff = sub.add_parser("handoff", help="Gestionar traspasos locales con cifrado en reposo opcional")
+    handoff_sub = handoff.add_subparsers(dest="handoff_action", required=True)
+    ho_write = handoff_sub.add_parser("write", help="Crear o actualizar un traspaso")
+    ho_write.add_argument("path")
+    ho_write.add_argument("--case-id", required=True)
+    ho_write.add_argument("--input", required=True)
+    ho_write.add_argument("--expected-revision", type=int, default=0)
+    ho_write.add_argument("--retention-days", type=int, default=30)
+    ho_write.add_argument("--encrypt", action="store_true")
+    ho_write.add_argument("--passphrase-env", default=DEFAULT_ENV_VAR)
+    ho_read = handoff_sub.add_parser("read", help="Leer un traspaso y actualizar su actividad")
+    ho_read.add_argument("path")
+    ho_read.add_argument("--case-id", required=True)
+    ho_read.add_argument("--passphrase-env", default=DEFAULT_ENV_VAR)
+    ho_inspect = handoff_sub.add_parser("inspect", help="Inspeccionar vigencia y cifrado sin modificar")
+    ho_inspect.add_argument("path")
+    ho_inspect.add_argument("--case-id", required=True)
+    ho_inspect.add_argument("--passphrase-env", default=DEFAULT_ENV_VAR)
+    ho_purge = handoff_sub.add_parser("purge", help="Purgar un traspaso caducado")
+    ho_purge.add_argument("path")
+    ho_purge.add_argument("--case-id", required=True)
+    ho_purge.add_argument("--expected-revision", type=int, required=True)
+    ho_purge.add_argument("--confirm", action="store_true")
+    ho_purge.add_argument("--passphrase-env", default=DEFAULT_ENV_VAR)
     privacy = sub.add_parser("privacy", help="Mostrar controles y límites de privacidad")
     privacy.add_argument("action", choices=("explain",))
     provenance = sub.add_parser("provenance", help="Registrar procedencia y hash de un archivo local")
@@ -239,13 +334,30 @@ def main(argv: list[str] | None = None) -> int:
         try:
             doc = load_assessment(pathlib.Path(args.input))
             output = pathlib.Path(args.output)
+            baseline_doc = load_assessment(pathlib.Path(args.diff)) if args.diff else None
+            graph_text = pathlib.Path(args.graph).read_text(encoding="utf-8") if args.graph else ""
+            if args.serve:
+                if args.format != "dashboard":
+                    print("Error: --serve solo está disponible con --format dashboard.", file=sys.stderr)
+                    return 2
+                triage_out = pathlib.Path(args.triage_output) if args.triage_output else None
+                serve_dashboard(
+                    doc,
+                    output,
+                    lang,
+                    host="127.0.0.1",
+                    port=args.port,
+                    triage_path=triage_out,
+                    baseline_doc=baseline_doc,
+                    graph_text=graph_text,
+                )
+                return 0
             if output.exists():
                 print("Error: el archivo de salida ya existe; no se sobrescribirá.", file=sys.stderr)
                 return 2
             output.parent.mkdir(parents=True, exist_ok=True)
-            graph_text = pathlib.Path(args.graph).read_text(encoding="utf-8") if args.graph else ""
             if args.format == "dashboard":
-                dashboard_dual(doc, output, lang)
+                dashboard_dual(doc, output, lang, baseline_doc=baseline_doc, graph_text=graph_text)
             elif args.format == "markdown":
                 export_markdown(doc, output, lang)
             elif args.format == "pdf":
@@ -253,7 +365,7 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 export_docx(doc, output, lang)
                 validate_docx(output)
-            print(json.dumps({"status": "exported", "format": args.format, "output": output.as_posix(), "offline": True, "graph_included": bool(graph_text), "docx_validated": args.format == "docx"}, ensure_ascii=False))
+            print(json.dumps({"status": "exported", "format": args.format, "output": output.as_posix(), "offline": True, "graph_included": bool(graph_text), "diff_included": bool(baseline_doc), "docx_validated": args.format == "docx"}, ensure_ascii=False))
             return 0
         except (OSError, ValueError, json.JSONDecodeError) as exc:
             print(f"Error: {exc}", file=sys.stderr)
@@ -346,8 +458,77 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         root = pathlib.Path(".loto-local") / "inventory" / "library"
         catalogs = sorted(str(path) for path in root.glob("**/*") if path.is_file()) if root.is_dir() else []
-        print(json.dumps({"status": "offline", "path": str(root), "catalogs": catalogs, "network_used": False}, ensure_ascii=False, indent=2))
+        intel_db = DEFAULT_DB_PATH
+        print(json.dumps({"status": "offline", "path": str(root), "catalogs": catalogs, "intel_db": str(intel_db), "intel_db_exists": intel_db.is_file(), "fts5_available": has_fts5(), "network_used": False}, ensure_ascii=False, indent=2))
         return 0
+    if args.command == "intel":
+        try:
+            passphrase = resolve_passphrase(env_var=args.passphrase_env)
+            action = args.intel_action
+            if action == "encrypt":
+                if not passphrase:
+                    print(f"Error: define la variable de entorno {args.passphrase_env} para cifrar.", file=sys.stderr)
+                    return 2
+                result = encrypt_database_file(pathlib.Path(args.input), pathlib.Path(args.output), passphrase)
+            elif action == "decrypt":
+                if not passphrase:
+                    print(f"Error: define la variable de entorno {args.passphrase_env} para descifrar.", file=sys.stderr)
+                    return 2
+                result = decrypt_database_file(pathlib.Path(args.input), pathlib.Path(args.output), passphrase)
+            elif action == "status":
+                with IntelStore(pathlib.Path(args.db), passphrase=passphrase, read_only=True) as store:
+                    result = store_status(store)
+            elif action == "index-inventory":
+                with IntelStore(pathlib.Path(args.db), passphrase=passphrase, encrypt_on_save=args.encrypt) as store:
+                    result = ingest_inventory(store, pathlib.Path(args.inventory_dir))
+            elif action == "search-inventory":
+                with IntelStore(pathlib.Path(args.db), passphrase=passphrase, read_only=True) as store:
+                    result = search_inventory(store, args.query, verify_sources=not args.no_verify, limit=args.limit)
+            elif action == "ingest":
+                ingestors = {
+                    "kev": ingest_kev,
+                    "epss": ingest_epss,
+                    "nvd": ingest_nvd,
+                    "osv": ingest_osv,
+                    "stix": ingest_stix,
+                }
+                with IntelStore(pathlib.Path(args.db), passphrase=passphrase, encrypt_on_save=args.encrypt) as store:
+                    result = ingestors[args.source_type](store, pathlib.Path(args.input))
+            else:
+                with IntelStore(pathlib.Path(args.db), passphrase=passphrase, read_only=True) as store:
+                    result = lookup_indicator(store, args.query, limit=args.limit)
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            return 0
+        except (OSError, ValueError, RuntimeError, EncryptionError, json.JSONDecodeError) as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            return 1
+    if args.command == "handoff":
+        try:
+            passphrase = resolve_passphrase(env_var=args.passphrase_env)
+            target = pathlib.Path(args.path)
+            action = args.handoff_action
+            if action == "write":
+                payload = json.loads(pathlib.Path(args.input).read_text(encoding="utf-8-sig"))
+                result = write_handoff(
+                    target,
+                    args.case_id,
+                    payload,
+                    expected_revision=args.expected_revision,
+                    retention_days=args.retention_days,
+                    passphrase=passphrase,
+                    encrypt=args.encrypt,
+                )
+            elif action == "read":
+                result = read_handoff(target, args.case_id, passphrase=passphrase)
+            elif action == "inspect":
+                result = inspect_handoff(target, args.case_id, passphrase=passphrase)
+            else:
+                result = purge_handoff(target, args.case_id, expected_revision=args.expected_revision, confirm_purge=args.confirm, passphrase=passphrase)
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            return 0
+        except (OSError, ValueError, EncryptionError, json.JSONDecodeError) as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            return 1
     if args.command in {"seal", "verify"}:
         case = pathlib.Path(args.case_directory)
         if not case.is_dir():
@@ -373,6 +554,36 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({"status": "verified" if not mismatches else "mismatch", "mismatches": mismatches, "execution_allowed": False}, ensure_ascii=False))
         return 0 if not mismatches else 1
     try:
+        if args.command == "diff":
+            result = service.diff(pathlib.Path(args.previous), pathlib.Path(args.current))
+            if args.output:
+                output = pathlib.Path(args.output)
+                if output.exists():
+                    print("Error: el archivo de salida ya existe; no se sobrescribirá.", file=sys.stderr)
+                    return 2
+                output.parent.mkdir(parents=True, exist_ok=True)
+                if args.format == "html":
+                    write_diff_html(result, output, lang)
+                    print(json.dumps({"status": "generated", "format": "html", "output": output.as_posix(), "counts": result["counts"], "human_review_required": True}, ensure_ascii=False, indent=2))
+                    return 0
+                output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            return 0
+        if args.command == "correlate":
+            output = pathlib.Path(args.output)
+            output.parent.mkdir(parents=True, exist_ok=True)
+            result = service.correlate(pathlib.Path(args.input))
+            output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            print(json.dumps({"status": "correlated", "output": output.as_posix(), "findings": len(result["findings"])}, ensure_ascii=False))
+            return 0
+        if args.command == "validate-refs":
+            output = pathlib.Path(args.output)
+            output.parent.mkdir(parents=True, exist_ok=True)
+            errors = service.validate_refs(pathlib.Path(args.input), [pathlib.Path(c) for c in args.catalog])
+            payload = {"status": "validated" if not errors else "invalid", "errors": errors}
+            output.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            print(json.dumps(payload, ensure_ascii=False))
+            return 0 if not errors else 1
         if args.command == "validate":
             validation_result = service.validate_path(pathlib.Path(args.input))
             print(json.dumps(validation_result.as_dict(), ensure_ascii=False))

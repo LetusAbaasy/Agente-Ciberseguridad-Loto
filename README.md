@@ -45,6 +45,12 @@ loto export .\loto-results\assessment.json --format pdf --graph .\loto-results\g
 loto export .\loto-results\assessment.json --format docx --output .\loto-results\report.docx
 loto editors check --root .
 loto editors sync --root . --editor cursor --editor claude --editor windsurf
+loto intel status
+loto intel index-inventory .loto-local\inventory --encrypt
+loto intel search-inventory "CVE-2026-1234"
+loto intel ingest kev .\kev.json --encrypt
+loto intel lookup "CVE-2026-1234"
+loto handoff write .\handoff.json --case-id CASE-001 --input .\payload.json --encrypt
 loto sbom --root . --output .\loto-local\sbom.json
 loto release-check --root . --output .\loto-local\release-check.json
 loto report .\loto-results\assessment.json --output .\loto-results\report.md
@@ -57,7 +63,7 @@ External requests prepared by the CLI can require approval bound to identity, ca
 
 The `assessment-1.1` contract and its compatibility policy are published in [.github/skills/defensive-validation/schemas](.github/skills/defensive-validation/schemas). Compatible older versions must be migrated explicitly. CI runs linting, type checks, coverage, and dependency auditing; releases generate an SBOM and verifiable attestations through GitHub Actions.
 
-`loto validate` formally applies the `assessment 1.1` schema and returns structured errors. `loto seal` creates a local integrity manifest and `loto verify` detects changes; the manifest does not encrypt or replace a backup. `loto provenance <file>` records origin, license, version, size, and SHA-256, but leaves redistribution pending human review. `loto import` and `loto quick` accept JSON/SARIF, CSV, Nmap XML, and JSON formats from tools such as Nuclei, Burp, ZAP, Wazuh, BloodHound, Gitleaks, Checkov, and Trivy; known secrets are redacted and no network connections are made. `loto library update` is never automatic and requires an explicit source, destination, and approval.
+`loto validate` formally applies the `assessment 1.1` schema and returns structured errors. `loto seal` creates a local integrity manifest and `loto verify` detects changes; the manifest does not encrypt or replace a backup. `loto provenance <file>` records origin, license, version, size, and SHA-256, but leaves redistribution pending human review. `loto import` and `loto quick` accept JSON/SARIF, CSV, Nmap XML, and JSON formats from tools such as Nuclei, Burp, ZAP, Wazuh, BloodHound, Gitleaks, Checkov, and Trivy; known secrets are redacted and no network connections are made. `loto intel` stores the local inventory index and offline catalogs (KEV, EPSS, NVD, OSV, and MITRE ATT&CK STIX 2.1) in SQLite + FTS5 (`.loto-local\intel\loto-intel.sqlite` by default); `loto handoff` manages case handoffs (scheme 1.0, revisions, retention, and confirmed purge). Both support optional authenticated encryption at rest (`LOTOENC1`) via `--encrypt` and the `LOTO_ENCRYPTION_KEY` environment variable (or `--passphrase-env`). `loto library update` is never automatic and requires an explicit source, destination, and approval. Note that `loto editors sync` manages Cursor, Claude, and Windsurf files; `.clinerules` is synced separately with `scripts\Sync-LotoClineRules.ps1`.
 
 ### Use agents with Copilot or Cline
 

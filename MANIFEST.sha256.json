@@ -1,10 +1,10 @@
 {
     "manifest_version":  "1.0",
-    "generated_at":  "2026-12-26T00:22:00.7298662+00:00",
+    "generated_at":  "2026-12-26T05:12:17.8168837+00:00",
     "classification":  "Pública",
     "root_name":  "Agente-Ciberseguridad-Loto",
     "hash_algorithm":  "SHA-256",
-    "file_count":  8434,
+    "file_count":  8446,
     "files":  [
                   {
                       "path":  ".clinerules/agents/adversary-emulation-lab.agent.md",
@@ -13,8 +13,8 @@
                   },
                   {
                       "path":  ".clinerules/agents/agente-ciberseguridad-loto.agent.md",
-                      "size_bytes":  30001,
-                      "sha256":  "1650BBEF580DE4209505015BA5F5A762F5F3B7B13FB80FD03F2A77C39D0D7901"
+                      "size_bytes":  31448,
+                      "sha256":  "4C1C85C78AC74330E28BF4ACEBB09714E4C641C4F2E4CFE673B16455BB0B7E46"
                   },
                   {
                       "path":  ".clinerules/agents/ai-security.agent.md",
@@ -183,8 +183,8 @@
                   },
                   {
                       "path":  ".clinerules/skills/agent-orchestration/SKILL.md",
-                      "size_bytes":  8081,
-                      "sha256":  "36BCC87F74B865D3BF2E279E5A1CDA3DE4B56F9B1AA2CBAA1F0B0FE3AA01B2F3"
+                      "size_bytes":  10018,
+                      "sha256":  "90078258F0B5587193AC4375A0203F831FAEE94B4897F87FEB24B5A723B0539B"
                   },
                   {
                       "path":  ".clinerules/skills/ai-agent-security/SKILL.md",
@@ -8748,8 +8748,8 @@
                   },
                   {
                       "path":  ".clinerules/skills/execution-coordination/SKILL.md",
-                      "size_bytes":  36663,
-                      "sha256":  "4F14676BBDBB911CFD785B8DFD9F90902F9FCFE81AB5181123D9C56B17FBC244"
+                      "size_bytes":  38516,
+                      "sha256":  "05AC762805B4B82300F4A0AB98439C9724A9DEB664E4B8AEFA40E2FB3B1788C5"
                   },
                   {
                       "path":  ".clinerules/skills/exploiting-active-directory-certificate-services-esc1/assets/template.md",
@@ -20598,8 +20598,8 @@
                   },
                   {
                       "path":  ".clinerules/skills/vulnerability-intelligence/SKILL.md",
-                      "size_bytes":  17072,
-                      "sha256":  "72A122D4430415AD54189770CC93012E45BF1D0ABD64E94D1AD463109FF019B5"
+                      "size_bytes":  17999,
+                      "sha256":  "BE2CCB24A142458653B4DE248991090EFE1D7443173AE4AE679346F02108AAC8"
                   },
                   {
                       "path":  ".clinerules/skills/wsl-operations/SKILL.md",
@@ -20633,8 +20633,8 @@
                   },
                   {
                       "path":  ".github/agents/agente-ciberseguridad-loto.agent.md",
-                      "size_bytes":  30001,
-                      "sha256":  "1650BBEF580DE4209505015BA5F5A762F5F3B7B13FB80FD03F2A77C39D0D7901"
+                      "size_bytes":  31448,
+                      "sha256":  "4C1C85C78AC74330E28BF4ACEBB09714E4C641C4F2E4CFE673B16455BB0B7E46"
                   },
                   {
                       "path":  ".github/agents/ai-security.agent.md",
@@ -20818,8 +20818,8 @@
                   },
                   {
                       "path":  ".github/skills/agent-orchestration/SKILL.md",
-                      "size_bytes":  8081,
-                      "sha256":  "36BCC87F74B865D3BF2E279E5A1CDA3DE4B56F9B1AA2CBAA1F0B0FE3AA01B2F3"
+                      "size_bytes":  10018,
+                      "sha256":  "90078258F0B5587193AC4375A0203F831FAEE94B4897F87FEB24B5A723B0539B"
                   },
                   {
                       "path":  ".github/skills/ai-agent-security/SKILL.md",
@@ -29383,8 +29383,8 @@
                   },
                   {
                       "path":  ".github/skills/execution-coordination/SKILL.md",
-                      "size_bytes":  36663,
-                      "sha256":  "4F14676BBDBB911CFD785B8DFD9F90902F9FCFE81AB5181123D9C56B17FBC244"
+                      "size_bytes":  38516,
+                      "sha256":  "05AC762805B4B82300F4A0AB98439C9724A9DEB664E4B8AEFA40E2FB3B1788C5"
                   },
                   {
                       "path":  ".github/skills/exploiting-active-directory-certificate-services-esc1/assets/template.md",
@@ -41233,8 +41233,8 @@
                   },
                   {
                       "path":  ".github/skills/vulnerability-intelligence/SKILL.md",
-                      "size_bytes":  17072,
-                      "sha256":  "72A122D4430415AD54189770CC93012E45BF1D0ABD64E94D1AD463109FF019B5"
+                      "size_bytes":  17999,
+                      "sha256":  "BE2CCB24A142458653B4DE248991090EFE1D7443173AE4AE679346F02108AAC8"
                   },
                   {
                       "path":  ".github/skills/wsl-operations/SKILL.md",
@@ -41348,13 +41348,13 @@
                   },
                   {
                       "path":  "docs/KNOWLEDGE-LIBRARY-OPERATIONS.es.md",
-                      "size_bytes":  8733,
-                      "sha256":  "403FE9D64970A67F515704971B728AD518E10E8889934384EDDFBD3949CB6A82"
+                      "size_bytes":  10258,
+                      "sha256":  "5A460B4C7586BABEE303AEF995CBECDA722921AD39943A624C93C9AF1F201C78"
                   },
                   {
                       "path":  "docs/KNOWLEDGE-LIBRARY-OPERATIONS.md",
-                      "size_bytes":  8094,
-                      "sha256":  "EE520ED9C6D9339A2CAABE44FAA5D06D862D7A75E19C34C886AFFF47D7C03123"
+                      "size_bytes":  9566,
+                      "sha256":  "0ADA4A542C7E1DCCAD6D14D40E1B68CDCF6AEC5EB0A03F65FFF9481C2588D1B4"
                   },
                   {
                       "path":  "docs/laboratory-validation/case-status.es.html",
@@ -41608,18 +41608,18 @@
                   },
                   {
                       "path":  "pyproject.toml",
-                      "size_bytes":  458,
-                      "sha256":  "2B9215E69E7893DC552419FCFF1BFC4159F02B3C8B3182920CDD2D4D92A11795"
+                      "size_bytes":  566,
+                      "sha256":  "28DDDE0DA88D8E3F5A274077AAB64CC45EE06AACAC1A73BB4974D60666858703"
                   },
                   {
                       "path":  "README.es.md",
-                      "size_bytes":  30136,
-                      "sha256":  "EDDCF1A976771C57A0A1D993C706294BDF2E6ECA74BCCD3C966FAFAC42AF7A9E"
+                      "size_bytes":  30966,
+                      "sha256":  "CF5CF82315855D1400AFF3C4AF60A350E7A22AE36830C23AA3DD564B9ACCF3B2"
                   },
                   {
                       "path":  "README.md",
-                      "size_bytes":  27840,
-                      "sha256":  "B9C0CC33E6FADED409C02AEC27ABECA6CDA2F6A1B0736D5B7F8CB48C73F5E195"
+                      "size_bytes":  28718,
+                      "sha256":  "034F61154AF22935B5FF11559AA9CA2D9D46C3794B0CDB8BBF421B829018A078"
                   },
                   {
                       "path":  "requirements-dev.txt",
@@ -41633,8 +41633,8 @@
                   },
                   {
                       "path":  "scripts/Compare-SecurityAssessments.ps1",
-                      "size_bytes":  11818,
-                      "sha256":  "2802BA3F2D1996B94E828E327577F5D6C9B8F9FA436A6280F5A7989659664BCC"
+                      "size_bytes":  3656,
+                      "sha256":  "6765EC779C81BE491087288F4E0FC562F6F12675E70888AFC51A3988A67BE305"
                   },
                   {
                       "path":  "scripts/Export-WslToolReferences.ps1",
@@ -41723,13 +41723,13 @@
                   },
                   {
                       "path":  "scripts/loto_assessment_import.py",
-                      "size_bytes":  20404,
-                      "sha256":  "FB36447131B66C08622FEB30CF99800AB054D5DF3CF73C03406FDF4AE9CD510B"
+                      "size_bytes":  494,
+                      "sha256":  "00E5256456789ADE22377EA27CEE2ABFEE7EF721BBC7553D30F5CA6E4E74F36C"
                   },
                   {
                       "path":  "scripts/loto_assessment_schema.py",
-                      "size_bytes":  4255,
-                      "sha256":  "F4E864A9DDA040C322A59E8EFD70F2873BE456D2F92FC1127D13CBCA60E5BB2B"
+                      "size_bytes":  353,
+                      "sha256":  "A9C943E0B4A3DD72C730A1EC1C8252646D1E35C5E0B46A4C16BE044782F555C2"
                   },
                   {
                       "path":  "scripts/loto_case_seal.py",
@@ -41748,8 +41748,8 @@
                   },
                   {
                       "path":  "scripts/loto_import_parsers.py",
-                      "size_bytes":  63241,
-                      "sha256":  "157257C8C7AE19662A7FD5B8ED7D93D13094EFB5286751DFEDB96BB2E0296EC3"
+                      "size_bytes":  484,
+                      "sha256":  "93E9038C266D4C566B08E44A4F95405225A5A009C62A40B508DEB84E5005BA51"
                   },
                   {
                       "path":  "scripts/loto_nmap_adapter.py",
@@ -41773,8 +41773,8 @@
                   },
                   {
                       "path":  "scripts/Merge-LotoAssessments.ps1",
-                      "size_bytes":  399,
-                      "sha256":  "8B5C3D4B96DE1E85759C9801468123D0145F8CB2DB331EF0A674B6DE11BEE4B7"
+                      "size_bytes":  494,
+                      "sha256":  "A7C54F6A542D49ABAE3D0A3969FC587D16270F45D6F8B7ACEF6F61276FB3917E"
                   },
                   {
                       "path":  "scripts/New-ControlTemplates.ps1",
@@ -41788,8 +41788,8 @@
                   },
                   {
                       "path":  "scripts/New-LotoAssessmentDashboard.ps1",
-                      "size_bytes":  432,
-                      "sha256":  "2EF4BA31A898194A85ADB65F88592F522502A95130571908C0108F1CE6FFD705"
+                      "size_bytes":  503,
+                      "sha256":  "C50A2864364F81AB4CB35C27F8B58FB00A55CBB7345E602C3323B4B4C6C7A63E"
                   },
                   {
                       "path":  "scripts/New-LotoVagrantLab.ps1",
@@ -41908,8 +41908,8 @@
                   },
                   {
                       "path":  "scripts/Test-LotoAssessmentReferences.ps1",
-                      "size_bytes":  501,
-                      "sha256":  "52C6C50CFBCDBE8179F99E2C8A1F73B461D5460DDAC2FEE0B341B9B4BC1A9BD5"
+                      "size_bytes":  598,
+                      "sha256":  "0682CD2DD70D073F6D225D69FD0CD4F989E36E1B69B4ECEEDC490394773D2F1D"
                   },
                   {
                       "path":  "scripts/Test-LotoClineSync.ps1",
@@ -42052,24 +42052,34 @@
                       "sha256":  "783E9FDE57AEE87F4B6CFC6A83DFFCBDBB814A06F507AF5100D518EDF3057E94"
                   },
                   {
+                      "path":  "src/loto/__main__.py",
+                      "size_bytes":  176,
+                      "sha256":  "78B89D1EA490DEAC0D313D5585297C427B77D43B0580BDDBB9B502280FEC335B"
+                  },
+                  {
                       "path":  "src/loto/adapters/__init__.py",
                       "size_bytes":  166,
                       "sha256":  "7D233A9387987C13BB334669DC41513B92DD27C8AF38A48A925FD7FBC6135E83"
                   },
                   {
                       "path":  "src/loto/adapters/legacy_scripts.py",
-                      "size_bytes":  3930,
-                      "sha256":  "97421EEB8D7ED742A41DF2926F17B988096D9461D57285B02C5E812379CC2C58"
+                      "size_bytes":  4063,
+                      "sha256":  "950B6B24E3FF2F7B80A2185E83F5381F87635B34D7979544094D85D258A62C98"
                   },
                   {
                       "path":  "src/loto/application.py",
-                      "size_bytes":  1723,
-                      "sha256":  "653C564F2720F0E087F243A8038162148E0783324F65D64CDE68A14B22EB6772"
+                      "size_bytes":  2296,
+                      "sha256":  "9C02C450742BAF083DD6FF87FA32170AA422602930123E5445AE20D4C7383FC7"
                   },
                   {
                       "path":  "src/loto/assessment.py",
-                      "size_bytes":  7932,
-                      "sha256":  "CAA5B62F8EA9DF6458182A03029ED69B543B308CA32255CB3DFE906108FC180E"
+                      "size_bytes":  7669,
+                      "sha256":  "D7B395DE72D7A1689E5672EF51A96409F64F71B5A9F6A1692E47BAF32DF18F01"
+                  },
+                  {
+                      "path":  "src/loto/assessment_import.py",
+                      "size_bytes":  22427,
+                      "sha256":  "A327BBBF85FDF601D526CA594EE339BD6BA1E54271943A883961D813592891E1"
                   },
                   {
                       "path":  "src/loto/cases.py",
@@ -42078,13 +42088,28 @@
                   },
                   {
                       "path":  "src/loto/cli.py",
-                      "size_bytes":  24786,
-                      "sha256":  "85343C69B4AD0C586D45E1D142F6400825C20A2A638CA1EC3087EF7495EC00AA"
+                      "size_bytes":  37654,
+                      "sha256":  "5927D3E3B6C215ACFD03F4B5358CECA21773323475A0AC60BA4071E368520C35"
                   },
                   {
                       "path":  "src/loto/compatibility.py",
                       "size_bytes":  1114,
                       "sha256":  "3E29FFAEBD3852C140A385E391828CCC9694D8D469E8F5EC511E67B1C1C1FC1E"
+                  },
+                  {
+                      "path":  "src/loto/crypto_store.py",
+                      "size_bytes":  8044,
+                      "sha256":  "ABB960C3279D14D92B6FA2DDE606C9C2F9FC21E45B9FCF355CBBD3EF56BEE2ED"
+                  },
+                  {
+                      "path":  "src/loto/data/assessment.schema.json",
+                      "size_bytes":  35945,
+                      "sha256":  "485817B5E7A3AFBB23B61DEA13DE2E203330992230A85230713A5457116F0495"
+                  },
+                  {
+                      "path":  "src/loto/diff.py",
+                      "size_bytes":  8424,
+                      "sha256":  "F46A2DB22808E3BFE5C85F2D16B8FBF2BF9FBE3609FFF56578E6F5979CF4C4B8"
                   },
                   {
                       "path":  "src/loto/editors.py",
@@ -42093,8 +42118,8 @@
                   },
                   {
                       "path":  "src/loto/exports.py",
-                      "size_bytes":  7824,
-                      "sha256":  "CBF6EC9AE4AD9EC6390158C963AC58F544F88DAE13D0D3179712199A2E431AA6"
+                      "size_bytes":  84048,
+                      "sha256":  "489ABBF0BA6AB4F5F7EE4786DA3356A6E0B57F8C15FB812A65C75AB9C14A3EEF"
                   },
                   {
                       "path":  "src/loto/graph.py",
@@ -42102,14 +42127,29 @@
                       "sha256":  "3C62CB966D37EE6F349AAC71772FA79763E7FDD74B228090419CD27C1C836D17"
                   },
                   {
+                      "path":  "src/loto/handoff.py",
+                      "size_bytes":  10124,
+                      "sha256":  "B41EE68E45F47AEEB5295079D6B8E1225D0FBB5E85C40419E9F8371AFF45013F"
+                  },
+                  {
+                      "path":  "src/loto/import_parsers.py",
+                      "size_bytes":  63241,
+                      "sha256":  "157257C8C7AE19662A7FD5B8ED7D93D13094EFB5286751DFEDB96BB2E0296EC3"
+                  },
+                  {
                       "path":  "src/loto/integrations.py",
                       "size_bytes":  2624,
                       "sha256":  "FBBAFFE6FD9247591B3D2BBA8BF2D4DF5B27DED574C3257A5AA2C8A791D294E5"
                   },
                   {
+                      "path":  "src/loto/intel.py",
+                      "size_bytes":  50719,
+                      "sha256":  "62A2E5AD1541E0034409F8B2234D9DD2053ECAD39B85F200D1707299C2D4D5C0"
+                  },
+                  {
                       "path":  "src/loto/migration.py",
-                      "size_bytes":  7279,
-                      "sha256":  "7C2A4E8D66C8BBE75C1B100F6668E60CCEB853B770A7C061AED72EBDD55E42C6"
+                      "size_bytes":  7099,
+                      "sha256":  "29E2FC57C001B0E12EE28E4B3CAA7294426D089CCC2A965939A0991CDA891A6B"
                   },
                   {
                       "path":  "src/loto/observability.py",
@@ -42152,6 +42192,11 @@
                       "sha256":  "C6AAA878BA39777269D0933D3AA938C609FE77F7FA9128E1A58D41C6B9F7AA3C"
                   },
                   {
+                      "path":  "src/loto/schema.py",
+                      "size_bytes":  4503,
+                      "sha256":  "D20485A5FD89B43024FABFFF1082CCEDEA88DD068793C5DFE0038D90368FEBF0"
+                  },
+                  {
                       "path":  "src/loto/security.py",
                       "size_bytes":  2080,
                       "sha256":  "A2664E03D7534161CB97C72BE3B3F9567750CA0765FDA673B92C5A8424694D91"
@@ -42162,14 +42207,29 @@
                       "sha256":  "180FCE2328639103F2CF82C2CDF0E0FA2E5ACB3DF5B27B69BA1DC80E39F6C893"
                   },
                   {
+                      "path":  "tests/test_cli_e2e.py",
+                      "size_bytes":  13099,
+                      "sha256":  "10096DD71E5667D72F8A3EB42731E83C181B84DADD6EB3E1AF3C50CF9CFDCA41"
+                  },
+                  {
                       "path":  "tests/test_cli_mvp.py",
                       "size_bytes":  9077,
                       "sha256":  "4B9FFA3E8CBD55847E006FA29A8277F09E0E3E3EB1A8E6974BD24BB583B0062E"
                   },
                   {
+                      "path":  "tests/test_exports.py",
+                      "size_bytes":  7812,
+                      "sha256":  "18D8643154AFFAE39B5921CABD30D6C8CFEEB1628D32DCCC7111B057A99DADB3"
+                  },
+                  {
                       "path":  "tests/test_hardening.py",
-                      "size_bytes":  1697,
-                      "sha256":  "56B946D857B173F62518FD04333C45AC9A65CEB0F07F0E25676594260CA68FE4"
+                      "size_bytes":  1538,
+                      "sha256":  "F61BA8674DDF423F5A615FC73D21C6A222EC9E074672B503F35137EEDE735B50"
+                  },
+                  {
+                      "path":  "tests/test_intel_and_crypto.py",
+                      "size_bytes":  21108,
+                      "sha256":  "3317DDE427EA73E17BFA8B6FE33788A3C590F0539E4CEA6B761E1E460FFAFAE8"
                   },
                   {
                       "path":  "tests/test_modernization_deliveries.py",

@@ -22,9 +22,8 @@ El proyecto prioriza el análisis local y la evidencia trazable. Sus instruccion
 ### Requisitos
 
 - Visual Studio Code con GitHub Copilot Chat o Cline configurado para usar el workspace.
-- Windows PowerShell 5.1 para el instalador y los validadores incluidos.
 - Python 3.10+ para la CLI multiplataforma `loto` (solo biblioteca estándar).
-- Windows PowerShell 5.1 para el instalador y los validadores heredados.
+- Windows PowerShell 5.1 para el instalador y los validadores heredados (opcional fuera de Windows).
 
 ### CLI multiplataforma
 
@@ -55,13 +54,19 @@ loto export .\loto-resultados\assessment.json --format pdf --graph .\loto-result
 loto export .\loto-resultados\assessment.json --format docx --output .\loto-resultados\informe.docx
 loto editors check --root .
 loto editors sync --root . --editor cursor --editor claude --editor windsurf
+loto intel status
+loto intel index-inventory .loto-local\inventario --encrypt
+loto intel search-inventory "CVE-2026-1234"
+loto intel ingest kev .\kev.json --encrypt
+loto intel lookup "CVE-2026-1234"
+loto handoff write .\handoff.json --case-id CASO-001 --input .\payload.json --encrypt
 loto sbom --root . --output .\loto-local\sbom.json
 loto release-check --root . --output .\loto-local\release-check.json
 loto report .\loto-resultados\assessment.json --output .\loto-resultados\report.md
 loto privacy explain
 ```
 
-`loto validate` aplica formalmente el esquema `assessment 1.1` y devuelve errores estructurados. `loto seal` genera un manifiesto de integridad local y `loto verify` detecta cambios; el manifiesto no cifra ni sustituye un respaldo. `loto provenance <archivo>` registra origen, licencia, versión, tamaño y SHA-256, pero deja la redistribución pendiente de revisión humana. `loto import` y `loto quick` aceptan JSON/SARIF, CSV, Nmap XML y formatos JSON de herramientas como Nuclei, Burp, ZAP, Wazuh, BloodHound, Gitleaks, Checkov y Trivy; redactan secretos conocidos y no realizan conexiones de red. `loto library update` no se ejecuta automáticamente: requiere fuente, destino y aprobación explícitos.
+`loto validate` aplica formalmente el esquema `assessment 1.1` y devuelve errores estructurados. `loto seal` genera un manifiesto de integridad local y `loto verify` detecta cambios; el manifiesto no cifra ni sustituye un respaldo. `loto provenance <archivo>` registra origen, licencia, versión, tamaño y SHA-256, pero deja la redistribución pendiente de revisión humana. `loto import` y `loto quick` aceptan JSON/SARIF, CSV, Nmap XML y formatos JSON de herramientas como Nuclei, Burp, ZAP, Wazuh, BloodHound, Gitleaks, Checkov y Trivy; redactan secretos conocidos y no realizan conexiones de red. `loto intel` indexa el inventario local y catálogos offline (KEV, EPSS, NVD, OSV y MITRE ATT&CK STIX 2.1) en SQLite + FTS5 (`.loto-local\intel\loto-intel.sqlite` por defecto); `loto handoff` gestiona traspasos de caso (esquema 1.0, revisiones, retención y purga confirmada). Ambos admiten cifrado autenticado opcional en reposo (`LOTOENC1`) mediante `--encrypt` y la variable de entorno `LOTO_ENCRYPTION_KEY` (o `--passphrase-env`). `loto library update` no se ejecuta automáticamente: requiere fuente, destino y aprobación explícitos. Tenga en cuenta que `loto editors sync` gestiona Cursor, Claude y Windsurf; `.clinerules` se sincroniza aparte con `scripts\Sync-LotoClineRules.ps1`.
 
 ### Flujo sin fricción para las Entregas 0–5
 

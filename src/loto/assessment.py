@@ -3,13 +3,12 @@ from __future__ import annotations
 
 import csv
 import hashlib
-import importlib.util
 import json
 import pathlib
 import xml.etree.ElementTree as ET
 from typing import Any
 
-from .adapters import LegacyScriptAdapter
+from . import assessment_import, import_parsers
 
 
 def read_input(path: pathlib.Path) -> tuple[str, Any, str]:
@@ -84,10 +83,9 @@ def _profile_policy(profile: str) -> dict[str, str]:
 
 
 def normalize_input(path: pathlib.Path, input_format: str = "auto", max_records: int = 50000, profile: str = "fast-triage") -> tuple[str, dict[str, Any], str]:
-    adapter = LegacyScriptAdapter.discover()
-    if adapter and (input_format == "auto" or input_format in adapter.supported_formats):
-        detected, records, digest = adapter.parse_input(path, input_format, max_records)
-        document = records if isinstance(records, dict) else adapter.build_assessment(records, detected, digest)
+    if input_format == "auto" or input_format in import_parsers.FORMATS:
+        detected, records, digest = import_parsers.parse_input(path, input_format, max_records)
+        document = records if isinstance(records, dict) else assessment_import.build_assessment(records, detected, digest)
         for finding in document.get("findings", []):
             technical = finding.get("reporting", {}).get("technical_analysis", {})
             if not technical.get("description"):
@@ -96,33 +94,29 @@ def normalize_input(path: pathlib.Path, input_format: str = "auto", max_records:
         document.setdefault("policy", _profile_policy(profile))
         return detected, document, digest
     kind, payload, digest = read_input(path)
-    if adapter:
-        rows = payload if isinstance(payload, list) else payload.get("findings", []) if isinstance(payload, dict) else []
-        if rows:
-            document = adapter.build_assessment(adapter.records_from_findings(rows), kind, digest)
-            document["profile"] = profile
-            document["policy"] = _profile_policy(profile)
-            return kind, document, digest
+    rows = payload if isinstance(payload, list) else payload.get("findings", []) if isinstance(payload, dict) else []
+    if rows:
+        document = assessment_import.build_assessment(assessment_import.records_from_findings(rows), kind, digest)
+        document["profile"] = profile
+        document["policy"] = _profile_policy(profile)
+        return kind, document, digest
     return kind, normalize(kind, payload, digest, profile), digest
 
 
 def schema_errors(document: dict[str, Any]) -> list[str]:
-    root = pathlib.Path(__file__).resolve().parents[2]
-    schema_path = root / ".github" / "skills" / "defensive-validation" / "schemas" / "assessment.schema.json"
-    validator_path = root / "scripts" / "loto_assessment_schema.py"
-    if not schema_path.is_file() or not validator_path.is_file():
+    bundled_schema = pathlib.Path(__file__).resolve().parent / "data" / "assessment.schema.json"
+    repo_schema = pathlib.Path(__file__).resolve().parents[2] / ".github" / "skills" / "defensive-validation" / "schemas" / "assessment.schema.json"
+    schema_path = bundled_schema if bundled_schema.is_file() else repo_schema
+    if not schema_path.is_file():
         required = ("schema_version", "assessment_id", "title", "classification", "created_at", "objective", "scope", "asset_context", "sources", "findings", "detections", "control_validations", "limitations", "residual_risk", "human_review")
         errors = [f"schema_required:$:{name}" for name in required if name not in document]
         if document.get("schema_version") != "1.1":
             errors.append("schema_const:$.schema_version")
         return errors or ["schema_validator_unavailable"]
-    spec = importlib.util.spec_from_file_location("loto_schema_validator", validator_path)
-    if not spec or not spec.loader:
-        return ["schema_validator_unavailable"]
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    from .schema import validate
+
     schema = json.loads(schema_path.read_text(encoding="utf-8-sig"))
-    return module.validate(document, schema)
+    return validate(document, schema)
 
 
 def load_assessment(path: pathlib.Path) -> dict[str, Any]:

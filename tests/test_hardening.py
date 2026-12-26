@@ -1,4 +1,3 @@
-import importlib.util
 import pathlib
 import sys
 import tempfile
@@ -6,9 +5,9 @@ import unittest
 
 ROOT = pathlib.Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-spec = importlib.util.spec_from_file_location("loto_import_parsers", ROOT / "scripts" / "loto_import_parsers.py")
-PARSERS = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(PARSERS)
+
+from loto import import_parsers as PARSERS  # noqa: E402
+
 ImportParserError = PARSERS.ImportParserError
 
 

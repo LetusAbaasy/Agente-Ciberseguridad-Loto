@@ -9,6 +9,10 @@ description: Enruta trabajo entre los perfiles especializados Red, Blue, Purple,
 
 # Orquestación de especialistas Agente Ciberseguridad Loto
 
+## Cobertura universal
+
+La orquestación se aplica a toda solicitud del usuario: consulta, análisis, diseño, revisión, ejecución, investigación, informe, hardening, laboratorio o respuesta a incidentes. El coordinador debe seleccionar el perfil, el skill, la técnica/táctica/procedimiento y las herramientas según la necesidad real, justificando la elección en el contexto de trabajo y ejecutando localmente lo permitido antes de pedir al usuario que intervenga.
+
 ## Objetivo
 
 Selecciona el perfil mínimo necesario y consolida resultados sin confundir funciones. Los perfiles son asistentes especializados; no representan equipos humanos, no prueban autorización y no se delegan datos Restringidos.
@@ -31,6 +35,8 @@ Todos los perfiles aplican [`execution-coordination`](../execution-coordination/
 
 ## Enrutamiento
 
+Antes de delegar, el coordinador reúne un contrato mínimo con objetivo, alcance, clasificación, datos mínimos, entregable, criterios de parada, dependencias y autorización. Ejecuta directamente las comprobaciones locales que no requieran especialización o aprobación adicional; no delegues ni preguntes de nuevo por decisiones ya resueltas.
+
 1. Clasifica datos y contexto operativo.
 2. Determina si la solicitud es asesoría, diseño, simulación, ejecución, investigación o cambio productivo.
 3. Selecciona un perfil principal; añade otro solo si existe una dependencia real.
@@ -43,11 +49,18 @@ Todos los perfiles aplican [`execution-coordination`](../execution-coordination/
 
 Cuando el host permita delegar, invoca el perfil apropiado con una tarea concreta y el contexto mínimo; no atribuyas un resultado a un perfil no invocado. Limita la cadena a coordinador → especialista → coordinador. Ante un fallo transitorio permite como máximo un reintento; una denegación o ausencia de permisos no se reintenta ni se elude.
 
-Si es necesario conservar contexto entre perfiles o sesiones, usa el espacio configurado y `scripts\Invoke-LotoHandoff.ps1`. El caso debe existir en `resultados\<case_id>` o `results\<case_id>`. La herramienta crea allí una carpeta privada `handoff` y `handoff-<case_id>.json`, con revisión, bloqueo y reemplazo atómico. No guardes secretos ni evidencia Restringida. Solo usa una ubicación aprobada para la clasificación; la herramienta comprueba la ACL de su carpeta, no acredita la política organizativa ni cifra el archivo.
+Si es necesario conservar contexto entre perfiles o sesiones, usa el espacio configurado y prefiere `loto handoff` cuando la CLI `loto` esté disponible (mismo contrato esquema 1.0, revisiones, retención y purga confirmada, más cifrado autenticado opcional `LOTOENC1` con `--encrypt` y la variable de entorno `LOTO_ENCRYPTION_KEY`):
 
-Prepara en una ubicación privada aprobada un JSON con `classification`, `objective`, `origin`, `destination` y listas `facts`, `inferences`, `evidence_refs`, `actions`, `pending`, `decisions`, `limits`. Usa referencias mínimas, sin copiar evidencia. El traspaso completo no puede superar 8.000 caracteres; si el contexto esencial no cabe, no lo omitas silenciosamente. Para crear ejecuta `Invoke-LotoHandoff.ps1 -Mode Write -Workspace <ESPACIO> -Language es -CaseId <CASO> -InputPath <JSON>`; para actualizar añade `-ExpectedRevision` con la revisión leída. En inglés usa `-Language en`. Conserva o elimina el archivo temporal de entrada solo según su procedencia y autorización.
+- **Crear o actualizar:** `loto handoff write <RUTA_HANDOFF> --case-id <CASO> --input <JSON> [--expected-revision <REV>] [--retention-days 30] [--encrypt]` (o `--passphrase-env <VAR>` si se usa otra variable distinta de `LOTO_ENCRYPTION_KEY`).
+- **Leer y actualizar actividad:** `loto handoff read <RUTA_HANDOFF> --case-id <CASO>`.
+- **Inspeccionar sin modificar:** `loto handoff inspect <RUTA_HANDOFF> --case-id <CASO>`.
+- **Purgar tras vencimiento y confirmación humana:** `loto handoff purge <RUTA_HANDOFF> --case-id <CASO> --expected-revision <REV> --confirm`.
 
-`-Mode Read` devuelve el resumen y una nueva revisión, actualizando su última actividad. `-Mode Inspect` informa `vigente` o `pendiente_de_purga` sin actualizar actividad. La retención predeterminada es 30 días desde la última lectura o escritura; usa `-RetentionDays` si existe una política aplicable distinta. Para un resumen vencido, informa al usuario y, solo tras su confirmación, ejecuta `-Mode Purge -ExpectedRevision <REVISION> -ConfirmPurge`. Un conflicto o bloqueo no autoriza sobrescritura ni purga. La revisión protege contra cambios concurrentes mediante esta herramienta; no controla procesos externos que alteren sus archivos.
+Cuando la CLI `loto` no esté instalada o se requiera la ruta heredada de PowerShell, usa `scripts\Invoke-LotoHandoff.ps1`. El caso debe existir en `resultados\<case_id>` o `results\<case_id>`. La herramienta PowerShell crea allí una carpeta privada `handoff` y `handoff-<case_id>.json`, con revisión, bloqueo y reemplazo atómico (comprueba ACL de su carpeta, pero no cifra el archivo). No guardes secretos ni evidencia Restringida en ningún traspaso. Solo usa una ubicación aprobada para la clasificación; el cifrado `LOTOENC1` protege en reposo, pero no sustituye la política organizativa ni almacena claves en disco o logs.
+
+Prepara en una ubicación privada aprobada un JSON con `classification`, `objective`, `origin`, `destination` y listas `facts`, `inferences`, `evidence_refs`, `actions`, `pending`, `decisions`, `limits`. Usa referencias mínimas, sin copiar evidencia. El traspaso completo no puede superar 8.000 caracteres; si el contexto esencial no cabe, no lo omitas silenciosamente. En la ruta PowerShell, ejecuta `Invoke-LotoHandoff.ps1 -Mode Write -Workspace <ESPACIO> -Language es -CaseId <CASO> -InputPath <JSON>` (añade `-ExpectedRevision` para actualizar y `-Language en` en inglés). Conserva o elimina el archivo temporal de entrada solo según su procedencia y autorización.
+
+`-Mode Read` (o `loto handoff read`) devuelve el resumen y una nueva revisión, actualizando su última actividad. `-Mode Inspect` (o `loto handoff inspect`) informa `vigente` o `pendiente_de_purga` sin actualizar actividad. La retención predeterminada es 30 días desde la última lectura o escritura; usa `-RetentionDays` o `--retention-days` si existe una política aplicable distinta. Para un resumen vencido, informa al usuario y, solo tras su confirmación, purga con `--expected-revision` y `--confirm` (o `-Mode Purge -ExpectedRevision <REVISION> -ConfirmPurge`). Un conflicto o bloqueo no autoriza sobrescritura ni purga. La revisión protege contra cambios concurrentes mediante la herramienta; no controla procesos externos que alteren sus archivos.
 
 Al comenzar o terminar, cuando el host lo permita, comprueba los traspasos pertinentes en casos conocidos y agrupa la solicitud de limpieza; no borres informes, evidencia ni autorizaciones. Si el host no ofrece delegación o escritura protegida, explica el bloqueo; no presentes como ejecutado un traspaso inexistente.
 

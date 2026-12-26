@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from .assessment import load_assessment, normalize_input, schema_errors
+from .diff import compare_assessments, correlate_findings, validate_references
 from .migration import migrate_path
 from .validation import ValidationIssue, issues_as_dict, structure_errors
 
@@ -39,3 +40,12 @@ class AssessmentService:
 
     def migrate(self, source: pathlib.Path, output: pathlib.Path, report: pathlib.Path, profile: str = "fast-triage") -> dict[str, Any]:
         return migrate_path(source, output, report, profile)
+
+    def diff(self, previous_path: pathlib.Path, current_path: pathlib.Path) -> dict[str, Any]:
+        return compare_assessments(self.load(previous_path), self.load(current_path))
+
+    def correlate(self, path: pathlib.Path) -> dict[str, Any]:
+        return correlate_findings(self.load(path))
+
+    def validate_refs(self, path: pathlib.Path, catalogs: list[pathlib.Path] | tuple[pathlib.Path, ...] = ()) -> list[str]:
+        return validate_references(self.load(path), catalogs)

@@ -133,7 +133,7 @@ class CliMvpTests(unittest.TestCase):
             source.write_text(json.dumps({"classification": "Confidencial", "profile": "fast-triage", "findings": [{"finding_id": "F-1", "title": "Example", "severity": "high", "recommendations": ["Review"]}]}), encoding="utf-8")
             for fmt, suffix in (("dashboard", ".html"), ("markdown", ".md"), ("pdf", ".pdf"), ("docx", ".docx")):
                 output = root_path / (fmt + suffix)
-                self.assertEqual(main(["export", str(source), "--format", fmt, "--output", str(output)]), 0)
+                self.assertEqual(main(["--lang", "en", "export", str(source), "--format", fmt, "--output", str(output)]), 0)
                 self.assertTrue(output.exists())
             self.assertIn("Technical view", (root_path / "dashboard.html").read_text(encoding="utf-8"))
 

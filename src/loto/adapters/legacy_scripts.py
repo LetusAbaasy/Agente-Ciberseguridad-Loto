@@ -27,8 +27,11 @@ class LegacyScriptAdapter:
         for parent in origin.parents:
             parser_path = parent / "scripts" / "loto_import_parsers.py"
             importer_path = parent / "scripts" / "loto_assessment_import.py"
-            if parser_path.is_file() and importer_path.is_file():
-                parser = cls._load("loto_legacy_parsers", parser_path)
+            if importer_path.is_file():
+                try:
+                    from .. import import_parsers as parser
+                except ImportError:
+                    parser = cls._load("loto_legacy_parsers", parser_path) if parser_path.is_file() else None
                 importer = cls._load("loto_legacy_import", importer_path)
                 if parser is not None and importer is not None:
                     return cls(parent, parser, importer)

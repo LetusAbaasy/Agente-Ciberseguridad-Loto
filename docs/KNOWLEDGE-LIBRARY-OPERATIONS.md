@@ -95,6 +95,32 @@ Do not infer capacity from a single run; NVD pagination and catalog growth can c
 - **Purge proposes unexpected entries:** inspect the dry-run JSON and manifests; deletion is not performed without `--approve-delete`.
 - **Scheduled task unavailable:** scheduling is Windows-only; check `status`, task permissions, exact Python path, and whether the task already exists.
 
+## Offline SQLite + FTS5 intelligence store and handoffs (`loto` CLI)
+
+When the `loto` CLI is installed, prefer it over the legacy PowerShell/Python helpers for local indexing, cross-catalog lookups, and case handoffs (default database: `.loto-local\intel\loto-intel.sqlite`):
+
+```powershell
+# Optional passphrase for authenticated encryption at rest (LOTOENC1)
+$env:LOTO_ENCRYPTION_KEY = "<strong-passphrase>"
+
+loto intel index-inventory .loto-local\inventory --encrypt
+loto intel search-inventory "CVE-2026-1234"
+loto intel ingest kev .\kev.json --encrypt
+loto intel ingest epss .\epss.csv.gz --encrypt
+loto intel ingest nvd .\nvd.sqlite --encrypt
+loto intel ingest osv .\osv-dir --encrypt
+loto intel ingest stix .\enterprise-attack.json --encrypt
+loto intel lookup "CVE-2026-1234"
+loto intel status
+
+loto handoff write .\handoff.json --case-id CASE-001 --input .\payload.json --encrypt
+loto handoff inspect .\handoff.json --case-id CASE-001
+loto handoff read .\handoff.json --case-id CASE-001
+loto handoff purge .\handoff.json --case-id CASE-001 --expected-revision 2 --confirm
+```
+
+Use `--passphrase-env <VAR>` if you store the passphrase under a different variable name. Without `--encrypt`, the SQLite store and handoffs remain plaintext locally. Legacy fallbacks (`scripts\Invoke-LotoInventoryIndex.ps1`, `scripts\loto_offline_intelligence.py`, and `scripts\Invoke-LotoHandoff.ps1`) remain available when the `loto` CLI is not installed.
+
 ## Validation
 
 From the repository root, these checks are local and use synthetic transport for updater tests:

@@ -95,6 +95,32 @@ No deduzca la capacidad necesaria de una sola ejecución: la paginación de NVD 
 - **La purga propone entradas inesperadas:** inspeccione el JSON de simulación y los manifiestos; no se borra nada sin `--approve-delete`.
 - **Tarea programada no disponible:** la programación es solo para Windows; consulte `status`, permisos, ruta exacta de Python y existencia previa de la tarea.
 
+## Almacén offline SQLite + FTS5 y traspasos (CLI `loto`)
+
+Cuando la CLI `loto` esté instalada, prefiérala sobre los scripts heredados de PowerShell/Python para indexar el inventario, realizar consultas cruzadas entre catálogos y gestionar traspasos de caso (base predeterminada: `.loto-local\intel\loto-intel.sqlite`):
+
+```powershell
+# Frase de paso opcional para cifrado autenticado en reposo (LOTOENC1)
+$env:LOTO_ENCRYPTION_KEY = "<frase-de-paso-robusta>"
+
+loto intel index-inventory .loto-local\inventario --encrypt
+loto intel search-inventory "CVE-2026-1234"
+loto intel ingest kev .\kev.json --encrypt
+loto intel ingest epss .\epss.csv.gz --encrypt
+loto intel ingest nvd .\nvd.sqlite --encrypt
+loto intel ingest osv .\osv-dir --encrypt
+loto intel ingest stix .\enterprise-attack.json --encrypt
+loto intel lookup "CVE-2026-1234"
+loto intel status
+
+loto handoff write .\handoff.json --case-id CASO-001 --input .\payload.json --encrypt
+loto handoff inspect .\handoff.json --case-id CASO-001
+loto handoff read .\handoff.json --case-id CASO-001
+loto handoff purge .\handoff.json --case-id CASO-001 --expected-revision 2 --confirm
+```
+
+Use `--passphrase-env <VAR>` si guarda la frase de paso en una variable distinta. Sin `--encrypt`, la base SQLite y los traspasos se guardan sin cifrar en disco. Las rutas heredadas (`scripts\Invoke-LotoInventoryIndex.ps1`, `scripts\loto_offline_intelligence.py` y `scripts\Invoke-LotoHandoff.ps1`) siguen disponibles cuando la CLI `loto` no está instalada.
+
 ## Validación
 
 Desde la raíz del repositorio, estas comprobaciones son locales y las pruebas del actualizador usan transporte sintético:
