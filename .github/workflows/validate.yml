@@ -78,8 +78,6 @@ jobs:
         run: |
           python -B -m unittest discover -s tests -p 'test_*.py'
           python -B -m unittest discover -s scripts -p 'test_loto_*.py'
-      - name: Check CLI doctor
-        run: python -m loto.cli doctor
       - name: Check CLI doctor and delivery registry
         run: |
           python -m loto.cli doctor

@@ -7,4 +7,5 @@ authors:
     given-names: Sergio
     affiliation: "GitHub: @LetusAbaasy"
 repository-code: "https://github.com/LetusAbaasy/Agente-Ciberseguridad-Loto"
+version: "1.0.0"
 license: Apache-2.0

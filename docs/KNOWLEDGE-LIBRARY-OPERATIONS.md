@@ -110,6 +110,7 @@ loto intel ingest epss .\epss.csv.gz --encrypt
 loto intel ingest nvd .\nvd.sqlite --encrypt
 loto intel ingest osv .\osv-dir --encrypt
 loto intel ingest stix .\enterprise-attack.json --encrypt
+loto intel refresh --catalog-dir .loto-local\catalogs --dry-run
 loto intel lookup "CVE-2026-1234"
 loto intel status
 

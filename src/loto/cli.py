@@ -28,11 +28,19 @@ from .crypto_store import DEFAULT_ENV_VAR, EncryptionError, resolve_passphrase
 from .graph import write_graph
 from .handoff import inspect_handoff, purge_handoff, read_handoff, write_handoff
 from .installer import install_workspace
-from .integrations import CONNECTORS, connector, request
+from .integrations import (
+    CONNECTORS,
+    DEFAULT_CACHE_PATH,
+    DEFAULT_CACHE_TTL_SECONDS,
+    IndicatorCache,
+    connector,
+    request,
+)
 from .intel import (
     DEFAULT_DB_PATH,
     IntelStore,
     decrypt_database_file,
+    discover_catalog_files,
     encrypt_database_file,
     has_fts5,
     ingest_epss,
@@ -42,6 +50,7 @@ from .intel import (
     ingest_osv,
     ingest_stix,
     lookup_indicator,
+    refresh_catalogs,
     search_inventory,
     store_status,
 )
@@ -110,7 +119,7 @@ def build_parser() -> argparse.ArgumentParser:
     rules.add_argument("--sid", type=int, default=1000001, help="SID inicial para reglas Suricata")
     rules.add_argument("--fixtures", help="Archivo JSON de fixtures positivos/benignos para validar")
     mcp = sub.add_parser("mcp", help="Mostrar plantillas MCP sin ejecutar conexiones")
-    mcp.add_argument("action", choices=("list", "show", "request"))
+    mcp.add_argument("action", choices=("list", "show", "request", "cache"))
     mcp.add_argument("name", nargs="?", choices=sorted(CONNECTORS))
     mcp.add_argument("--indicator")
     mcp.add_argument("--classification", choices=("Pública", "Interna", "Confidencial", "Restringida"), default="Pública")
@@ -119,6 +128,10 @@ def build_parser() -> argparse.ArgumentParser:
     mcp.add_argument("--secure-channel", action="store_true")
     mcp.add_argument("--retention", default="not-defined")
     mcp.add_argument("--audit-output")
+    mcp.add_argument("--cache", default=str(DEFAULT_CACHE_PATH), help="Ruta de caché local JSON con TTL para indicadores")
+    mcp.add_argument("--cache-ttl", type=int, default=DEFAULT_CACHE_TTL_SECONDS, help="TTL de la caché local en segundos")
+    mcp.add_argument("--no-cache", action="store_true", help="Omitir lectura/escritura de caché local en request")
+    mcp.add_argument("--cache-action", choices=("status", "purge"), default="status", help="Operación para mcp cache")
     export = sub.add_parser("export", help="Exportar assessment offline")
     export.add_argument("input")
     export.add_argument("--format", choices=("dashboard", "markdown", "pdf", "docx"), required=True)
@@ -198,6 +211,16 @@ def build_parser() -> argparse.ArgumentParser:
     intel_lookup.add_argument("--db", default=str(DEFAULT_DB_PATH))
     intel_lookup.add_argument("--limit", type=int, default=25)
     intel_lookup.add_argument("--passphrase-env", default=DEFAULT_ENV_VAR)
+    intel_refresh = intel_sub.add_parser("refresh", help="Previsualizar o aplicar actualización guiada de catálogos locales (KEV, EPSS, NVD, STIX 2.1)")
+    intel_refresh.add_argument("--db", default=str(DEFAULT_DB_PATH))
+    intel_refresh.add_argument("--catalog-dir", help="Directorio con copias locales de catálogos KEV, EPSS, NVD o STIX 2.1")
+    intel_refresh.add_argument("--kev", help="Ruta al catálogo local CISA KEV (JSON)")
+    intel_refresh.add_argument("--epss", help="Ruta al catálogo local EPSS (CSV o CSV.GZ)")
+    intel_refresh.add_argument("--nvd", help="Ruta al catálogo local NVD (JSON o SQLite)")
+    intel_refresh.add_argument("--stix", help="Ruta al bundle local MITRE ATT&CK STIX 2.1 (JSON)")
+    intel_refresh.add_argument("--dry-run", action="store_true", help="Mostrar cambios previstos, hashes SHA-256 y tamaño sin modificar la base")
+    intel_refresh.add_argument("--encrypt", action="store_true")
+    intel_refresh.add_argument("--passphrase-env", default=DEFAULT_ENV_VAR)
     intel_enc = intel_sub.add_parser("encrypt", help="Cifrar en reposo una base SQLite existente")
     intel_enc.add_argument("input")
     intel_enc.add_argument("--output", required=True)
@@ -393,6 +416,16 @@ def main(argv: list[str] | None = None) -> int:
             if args.action == "list":
                 print(json.dumps({"connectors": [connector(name) for name in sorted(CONNECTORS)], "network_used": False}, ensure_ascii=False, indent=2))
                 return 0
+            if args.action == "cache":
+                cache = IndicatorCache(pathlib.Path(args.cache), ttl_seconds=args.cache_ttl)
+                if args.cache_action == "purge":
+                    removed = cache.purge_expired()
+                    payload = cache.stats()
+                    payload["purged_entries"] = removed
+                    print(json.dumps(payload, ensure_ascii=False, indent=2))
+                else:
+                    print(json.dumps(cache.stats(), ensure_ascii=False, indent=2))
+                return 0
             if not args.name:
                 print("Error: se requiere el nombre del conector.", file=sys.stderr)
                 return 2
@@ -403,7 +436,19 @@ def main(argv: list[str] | None = None) -> int:
                 print("Error: --indicator es obligatorio para solicitar una consulta. No se ejecutó ninguna consulta.", file=sys.stderr)
                 return 2
             destination = args.destination or CONNECTORS[args.name]["destination"]
-            result = request(args.name, args.indicator, args.classification, destination, args.approved, args.retention, args.secure_channel, args.audit_output)
+            result = request(
+                args.name,
+                args.indicator,
+                args.classification,
+                destination,
+                args.approved,
+                args.retention,
+                args.secure_channel,
+                args.audit_output,
+                cache_path=None if args.no_cache else args.cache,
+                cache_ttl=args.cache_ttl,
+                use_cache=not args.no_cache,
+            )
             if args.audit_output:
                 audit = pathlib.Path(args.audit_output)
                 audit.parent.mkdir(parents=True, exist_ok=True)
@@ -562,6 +607,24 @@ def main(argv: list[str] | None = None) -> int:
                 }
                 with IntelStore(pathlib.Path(args.db), passphrase=passphrase, encrypt_on_save=args.encrypt) as store:
                     result = ingestors[args.source_type](store, pathlib.Path(args.input))
+            elif action == "refresh":
+                candidates: dict[str, pathlib.Path] = {}
+                if args.catalog_dir:
+                    candidates.update(discover_catalog_files(pathlib.Path(args.catalog_dir)))
+                for stype in ("kev", "epss", "nvd", "stix"):
+                    val = getattr(args, stype)
+                    if val:
+                        candidates[stype] = pathlib.Path(val)
+                if not candidates:
+                    print("Error: indica --catalog-dir o al menos uno de --kev, --epss, --nvd, --stix.", file=sys.stderr)
+                    return 2
+                result = refresh_catalogs(
+                    pathlib.Path(args.db),
+                    candidates,
+                    dry_run=args.dry_run,
+                    passphrase=passphrase,
+                    encrypt_on_save=args.encrypt,
+                )
             else:
                 with IntelStore(pathlib.Path(args.db), passphrase=passphrase, read_only=True) as store:
                     result = lookup_indicator(store, args.query, limit=args.limit)

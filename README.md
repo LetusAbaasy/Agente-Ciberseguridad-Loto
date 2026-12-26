@@ -39,6 +39,7 @@ loto rule validate sigma .\loto-results\rules\candidate.yml
 loto mcp list
 loto mcp show virustotal
 loto mcp request virustotal --indicator CVE-2026-1234 --retention 7d --audit-output .\loto-local\mcp-requests.jsonl
+loto mcp cache --cache-action status
 loto export .\loto-results\assessment.json --format dashboard --output .\loto-results\dashboard-dual.html
 loto export .\loto-results\assessment.json --format pdf --graph .\loto-results\graphs\graph.mmd --output .\loto-results\report.pdf
 loto export .\loto-results\assessment.json --format docx --output .\loto-results\report.docx
@@ -49,6 +50,7 @@ loto intel status
 loto intel index-inventory .loto-local\inventory --encrypt
 loto intel search-inventory "CVE-2026-1234"
 loto intel ingest kev .\kev.json --encrypt
+loto intel refresh --catalog-dir .loto-local\catalogs --dry-run
 loto intel lookup "CVE-2026-1234"
 loto handoff write .\handoff.json --case-id CASE-001 --input .\payload.json --encrypt
 loto sbom --root . --output .\loto-local\sbom.json
@@ -60,7 +62,7 @@ loto privacy hook --host cline --event preToolUse --input .\event.json
 
 An MCP request remains `approval-required` or `secure-channel-required` when the host does not provide a secure channel. Even with approval and a declared channel, this CLI does not connect: it records destination, classification, minimization, retention, and result for the authorized host to decide execution. The hook only covers URLs when the host executes it; it does not intercept shell, processes, other MCP servers, or tools without URLs.
 
-External requests prepared by the CLI can require approval bound to identity, case, scope, destination, and expiry. Connectors enforce a destination allowlist and remain disabled by default. JSONL audit records use chained hashes and support verification and retention purging; this provides tamper evidence but does not replace access controls or an external signature.
+External requests prepared by the CLI can require approval bound to identity, case, scope, destination, and expiry. Connectors (`virustotal`, `shodan`, `github-advisories`, `wazuh`, `abuseipdb`, `misp`, `otx`, `urlhaus`, and `malwarebazaar`) enforce a destination allowlist and remain disabled by default, with an optional local TTL indicator cache (`--cache`, `--cache-ttl`, `--no-cache`, and `loto mcp cache`). JSONL audit records use chained hashes and support verification and retention purging; this provides tamper evidence but does not replace access controls or an external signature.
 
 The `assessment-1.1` contract and its compatibility policy are published in [.github/skills/defensive-validation/schemas](.github/skills/defensive-validation/schemas). Compatible older versions must be migrated explicitly. CI runs linting, type checks, coverage, and dependency auditing; releases generate an SBOM and verifiable attestations through GitHub Actions.
 

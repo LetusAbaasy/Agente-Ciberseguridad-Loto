@@ -40,11 +40,12 @@ loto rule validate sigma .\loto-resultados\reglas\candidata.yml
 loto mcp list
 loto mcp show virustotal
 loto mcp request virustotal --indicator CVE-2026-1234 --retention 7d --audit-output .\loto-local\mcp-requests.jsonl
+loto mcp cache --cache-action status
 ```
 
 La solicitud MCP queda en `approval-required` o `secure-channel-required` si el host no proporciona un canal seguro. Incluso con aprobación y canal declarado, esta CLI no realiza la conexión: registra destino, clasificación, minimización, retención y resultado para que el host autorizado decida la ejecución. El hook solo cubre URLs cuando el host lo ejecuta; no intercepta shell, procesos, otros MCP ni herramientas sin URL.
 
-Las solicitudes externas preparadas por la CLI pueden exigir una aprobación vinculada a identidad, caso, alcance, destino y expiración. Para reducir fricción, una aprobación puede reutilizarse dentro de esos límites usando un alcance explícito como `{"indicator": "*", "purpose": "vulnerability lookup"}`; no habilita otros destinos, casos, propósitos ni acciones. El agente debe actuar automáticamente dentro de ese límite y volver a pedir aprobación solo cuando cambie el riesgo o falte un dato obligatorio. Los conectores aplican una allowlist de destinos y permanecen deshabilitados por defecto. La auditoría JSONL usa hashes encadenados y permite verificación y purga por retención; esto aporta evidencia de alteración, pero no sustituye controles de acceso ni una firma externa.
+Las solicitudes externas preparadas por la CLI pueden exigir una aprobación vinculada a identidad, caso, alcance, destino y expiración. Para reducir fricción, una aprobación puede reutilizarse dentro de esos límites usando un alcance explícito como `{"indicator": "*", "purpose": "vulnerability lookup"}`; no habilita otros destinos, casos, propósitos ni acciones. El agente debe actuar automáticamente dentro de ese límite y volver a pedir aprobación solo cuando cambie el riesgo o falte un dato obligatorio. Los conectores (`virustotal`, `shodan`, `github-advisories`, `wazuh`, `abuseipdb`, `misp`, `otx`, `urlhaus` y `malwarebazaar`) aplican una allowlist de destinos y permanecen deshabilitados por defecto, con una caché local opcional con TTL (`--cache`, `--cache-ttl`, `--no-cache` y `loto mcp cache`). La auditoría JSONL usa hashes encadenados y permite verificación y purga por retención; esto aporta evidencia de alteración, pero no sustituye controles de acceso ni una firma externa.
 
 El contrato `assessment-1.1` y su compatibilidad están publicados en [.github/skills/defensive-validation/schemas](.github/skills/defensive-validation/schemas). Las versiones antiguas compatibles deben migrarse explícitamente. CI ejecuta lint, comprobación de tipos, cobertura y auditoría de dependencias; los releases generan SBOM y attestations verificables mediante GitHub Actions.
 
@@ -59,6 +60,7 @@ loto intel status
 loto intel index-inventory .loto-local\inventario --encrypt
 loto intel search-inventory "CVE-2026-1234"
 loto intel ingest kev .\kev.json --encrypt
+loto intel refresh --catalog-dir .loto-local\catalogos --dry-run
 loto intel lookup "CVE-2026-1234"
 loto handoff write .\handoff.json --case-id CASO-001 --input .\payload.json --encrypt
 loto sbom --root . --output .\loto-local\sbom.json

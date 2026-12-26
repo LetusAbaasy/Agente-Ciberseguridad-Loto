@@ -4,12 +4,41 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agente-loto"
-version = "0.1.0"
+version = "1.0.0"
 description = "Assessment local, offline y trazable de Agente Ciberseguridad Loto"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }
 authors = [{ name = "Agente Ciberseguridad Loto" }]
+keywords = [
+    "cybersecurity",
+    "security-assessment",
+    "offline",
+    "dfir",
+    "soc",
+    "triage",
+    "sbom",
+    "cli",
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Intended Audience :: Information Technology",
+    "Intended Audience :: System Administrators",
+    "License :: OSI Approved :: Apache Software License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Security",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/LetusAbaasy/Agente-Ciberseguridad-Loto"
+Repository = "https://github.com/LetusAbaasy/Agente-Ciberseguridad-Loto"
 
 [project.scripts]
 loto = "loto.cli:main"

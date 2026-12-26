@@ -1303,3 +1303,190 @@ def lookup_indicator(store: IntelStore, query: str, *, limit: int = 25) -> dict[
         "engine": "sqlite-fts5",
         "network_used": False,
     }
+
+
+REFRESH_SOURCE_TYPES: tuple[str, ...] = ("kev", "epss", "nvd", "stix")
+
+_REFRESH_INGESTORS = {
+    "kev": ingest_kev,
+    "epss": ingest_epss,
+    "nvd": ingest_nvd,
+    "stix": ingest_stix,
+}
+
+
+def _count_catalog_records(source_type: str, path: pathlib.Path) -> tuple[int | None, str | None]:
+    """Inspección ligera de un catálogo candidato para contar registros y detectar as_of sin ingerir."""
+    if source_type == "kev":
+        data = json.loads(path.read_text(encoding="utf-8-sig"))
+        vulns = data.get("vulnerabilities")
+        if not isinstance(vulns, list):
+            raise ValueError("Catálogo KEV inválido: falta vulnerabilities[].")
+        return len(vulns), data.get("dateReleased")
+    if source_type == "epss":
+        score_date: str | None = None
+        count = 0
+        opener = gzip.open if path.suffix.lower() == ".gz" else open
+        with opener(path, "rt", encoding="utf-8-sig", newline="") as stream:
+            first = stream.readline()
+            if first.startswith("#"):
+                match = re.search(r"score_date\s*:\s*(\d{4}-\d{2}-\d{2})", first)
+                if match:
+                    score_date = match.group(1)
+                header = stream.readline().strip().split(",")
+            else:
+                header = first.strip().split(",")
+            if header != ["cve", "epss", "percentile"]:
+                raise ValueError("Columnas EPSS no reconocidas; se esperaba cve,epss,percentile.")
+            for line in stream:
+                if line.strip():
+                    count += 1
+        return count, score_date
+    if source_type == "nvd":
+        head = path.read_bytes()[:16]
+        if head.startswith(b"SQLite format 3\x00"):
+            with contextlib.closing(sqlite3.connect(str(path))) as src:
+                src.execute("PRAGMA query_only=ON")
+                meta = dict(src.execute("SELECT name, value FROM metadata"))
+                count = int(src.execute("SELECT COUNT(*) FROM cves").fetchone()[0])
+                return count, meta.get("as_of")
+        data = json.loads(path.read_text(encoding="utf-8-sig"))
+        vulns = data.get("vulnerabilities")
+        if not isinstance(vulns, list):
+            raise ValueError("Archivo NVD JSON inválido: falta vulnerabilities[].")
+        return len(vulns), data.get("timestamp")
+    if source_type == "stix":
+        bundle = json.loads(path.read_text(encoding="utf-8-sig"))
+        objects = bundle.get("objects")
+        if bundle.get("type") != "bundle" or not isinstance(objects, list):
+            raise ValueError("El archivo no es un bundle STIX 2.1 válido.")
+        return len(objects), None
+    raise ValueError(f"Tipo de catálogo no soportado para refresh: {source_type}")
+
+
+def discover_catalog_files(catalog_dir: pathlib.Path) -> dict[str, pathlib.Path]:
+    """Descubre copias locales de KEV, EPSS, NVD o STIX 2.1 dentro de un directorio."""
+    if not catalog_dir.is_dir():
+        raise ValueError(f"El directorio de catálogos no existe: {catalog_dir}")
+    patterns: dict[str, tuple[str, ...]] = {
+        "kev": ("*kev*.json", "*known_exploited*.json"),
+        "epss": ("*epss*.csv.gz", "*epss*.csv"),
+        "nvd": ("*nvd*.json", "*nvd*.sqlite"),
+        "stix": ("*stix*.json", "*enterprise-attack*.json", "*ics-attack*.json", "*mobile-attack*.json"),
+    }
+    found: dict[str, pathlib.Path] = {}
+    for source_type, globs in patterns.items():
+        for pattern in globs:
+            matches = sorted(p for p in catalog_dir.glob(pattern) if p.is_file() and not p.is_symlink())
+            if matches:
+                found[source_type] = matches[0]
+                break
+    return found
+
+
+def _current_sources_by_type(db_path: pathlib.Path, passphrase: str | None) -> dict[str, dict[str, Any]]:
+    if not db_path.is_file():
+        return {}
+    with IntelStore(db_path, passphrase=passphrase, read_only=True) as store:
+        conn = _require_conn(store)
+        rows = conn.execute("SELECT * FROM sources ORDER BY indexed_at DESC").fetchall()
+    by_type: dict[str, dict[str, Any]] = {}
+    for row in rows:
+        item = dict(row)
+        stype = str(item.get("source_type") or "")
+        if stype and stype not in by_type:
+            by_type[stype] = item
+    return by_type
+
+
+def refresh_catalogs(
+    db_path: pathlib.Path,
+    candidates: dict[str, pathlib.Path],
+    *,
+    dry_run: bool = True,
+    passphrase: str | None = None,
+    encrypt_on_save: bool = False,
+) -> dict[str, Any]:
+    """Previsualiza (--dry-run) o aplica actualizaciones locales de catálogos KEV, EPSS, NVD y STIX 2.1."""
+    invalid_types = [stype for stype in candidates if stype not in REFRESH_SOURCE_TYPES]
+    if invalid_types:
+        raise ValueError(f"Tipos de catálogo no soportados: {', '.join(sorted(invalid_types))}")
+
+    current_map = _current_sources_by_type(db_path, passphrase)
+    plan: list[dict[str, Any]] = []
+    summary = {"new": 0, "update": 0, "unchanged": 0, "missing": 0, "invalid": 0}
+
+    for source_type in REFRESH_SOURCE_TYPES:
+        if source_type not in candidates:
+            continue
+        candidate_path = candidates[source_type]
+        current = current_map.get(source_type)
+        entry: dict[str, Any] = {
+            "source_type": source_type,
+            "path": candidate_path.as_posix(),
+            "exists": candidate_path.is_file(),
+            "size_bytes": None,
+            "sha256": None,
+            "planned_records": None,
+            "planned_as_of": None,
+            "current_sha256": current.get("sha256") if current else None,
+            "current_size_bytes": current.get("size_bytes") if current else None,
+            "current_records": current.get("record_count") if current else None,
+            "current_as_of": current.get("as_of") if current else None,
+            "size_delta_bytes": None,
+            "action": "missing",
+            "error": None,
+        }
+        if not candidate_path.is_file():
+            summary["missing"] += 1
+            plan.append(entry)
+            continue
+
+        size_bytes = candidate_path.stat().st_size
+        digest = _sha256_file(candidate_path)
+        entry["size_bytes"] = size_bytes
+        entry["sha256"] = digest
+        if current and isinstance(current.get("size_bytes"), int):
+            entry["size_delta_bytes"] = size_bytes - int(current["size_bytes"])
+
+        try:
+            planned_records, planned_as_of = _count_catalog_records(source_type, candidate_path)
+            entry["planned_records"] = planned_records
+            entry["planned_as_of"] = planned_as_of
+        except (OSError, ValueError, sqlite3.Error, json.JSONDecodeError) as exc:
+            entry["action"] = "invalid"
+            entry["error"] = str(exc)
+            summary["invalid"] += 1
+            plan.append(entry)
+            continue
+
+        if current is None:
+            entry["action"] = "new"
+            summary["new"] += 1
+        elif current.get("sha256") == digest:
+            entry["action"] = "unchanged"
+            summary["unchanged"] += 1
+        else:
+            entry["action"] = "update"
+            summary["update"] += 1
+        plan.append(entry)
+
+    applied_results: list[dict[str, Any]] = []
+    if not dry_run:
+        to_apply = [item for item in plan if item["action"] in {"new", "update"}]
+        if to_apply:
+            with IntelStore(db_path, passphrase=passphrase, encrypt_on_save=encrypt_on_save) as store:
+                for item in to_apply:
+                    ingestor = _REFRESH_INGESTORS[item["source_type"]]
+                    applied_results.append(ingestor(store, pathlib.Path(item["path"])))
+
+    return {
+        "status": "dry-run" if dry_run else "refreshed",
+        "dry_run": dry_run,
+        "applied": bool(applied_results) if not dry_run else False,
+        "db_path": db_path.as_posix(),
+        "summary": summary,
+        "changes": plan,
+        "results": applied_results,
+        "network_used": False,
+    }

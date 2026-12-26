@@ -24,7 +24,9 @@ def generate_sbom(root: pathlib.Path) -> dict[str, Any]:
         if not path.is_file() or ".git" in path.parts or ".loto-local" in path.parts or "__pycache__" in path.parts:
             continue
         files.append({"path": path.relative_to(root).as_posix(), "sha256": _hash(path), "size": path.stat().st_size})
-    return {"bomFormat": "CycloneDX", "specVersion": "1.5", "type": "file", "metadata": {"component": {"name": "agente-loto", "version": "0.1.0"}}, "components": files}
+    from . import __version__
+
+    return {"bomFormat": "CycloneDX", "specVersion": "1.5", "type": "file", "metadata": {"component": {"name": "agente-loto", "version": __version__}}, "components": files}
 
 
 def release_check(root: pathlib.Path) -> dict[str, Any]:
