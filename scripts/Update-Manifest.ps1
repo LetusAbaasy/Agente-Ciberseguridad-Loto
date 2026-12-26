@@ -32,14 +32,29 @@ if (-not $manifestPath.StartsWith($rootPath + '\', [StringComparison]::OrdinalIg
 Assert-SafePath -Path $rootPath
 Assert-SafePath -Path $manifestPath
 
-function Get-FileSha256 {
+function Get-FileDigest {
     param([string]$Path)
+    $bytes = [IO.File]::ReadAllBytes($Path)
+    $textExtensions = @('.c', '.cff', '.cfg', '.csv', '.css', '.html', '.ini', '.js', '.json', '.md', '.ps1', '.psm1', '.py', '.rst', '.sh', '.toml', '.txt', '.xml', '.yml', '.yaml')
+    if ($textExtensions -contains [IO.Path]::GetExtension($Path).ToLowerInvariant()) {
+        $normalized = New-Object IO.MemoryStream
+        try {
+            for ($index = 0; $index -lt $bytes.Length; $index++) {
+                if ($bytes[$index] -eq 13 -and $index + 1 -lt $bytes.Length -and $bytes[$index + 1] -eq 10) { continue }
+                $normalized.WriteByte($bytes[$index])
+            }
+            $bytes = $normalized.ToArray()
+        } finally {
+            $normalized.Dispose()
+        }
+    }
     $algorithm = [Security.Cryptography.SHA256]::Create()
-    $stream = [IO.File]::OpenRead($Path)
     try {
-        return ([BitConverter]::ToString($algorithm.ComputeHash($stream))).Replace('-', '').ToUpperInvariant()
+        return [pscustomobject]@{
+            size_bytes = $bytes.Length
+            sha256 = ([BitConverter]::ToString($algorithm.ComputeHash($bytes))).Replace('-', '').ToUpperInvariant()
+        }
     } finally {
-        $stream.Dispose()
         $algorithm.Dispose()
     }
 }
@@ -70,10 +85,11 @@ function Get-Entries {
             Assert-SafeItem -Item $item
             if ($item.PSIsContainer) { $directories.Push($item.FullName); continue }
             if ([IO.Path]::GetFullPath($item.FullName) -eq $Excluded) { continue }
+            $digest = Get-FileDigest -Path $item.FullName
             $items += [ordered]@{
                 path = $relative
-                size_bytes = [int64]$item.Length
-                sha256 = Get-FileSha256 -Path $item.FullName
+                size_bytes = [int64]$digest.size_bytes
+                sha256 = $digest.sha256
             }
         }
     }
