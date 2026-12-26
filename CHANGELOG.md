@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- Native read-only local **MCP stdio server** (`src/loto/mcp_server.py`, `loto mcp serve --root <dir>`) with 6 read-only tools (`loto_validate`, `loto_import`, `loto_intel_lookup`, `loto_rule_validate`, `loto_graph`, `loto_case_inspect`), registered in `.vscode/mcp.json` and `.mcp.json` with zero external dependencies.
+- Controlled opt-in **transport adapter** in `src/loto/integrations.py` (`TransportPolicy`, `TransportResponse`, `DestinationRateLimiter`, `UrllibTransport`, `execute_request`, and per-connector request profiles) with rate-limiting, exponential backoff (`Retry-After`), strict destination allowlist/SSRF guards, integrated `IndicatorCache` TTL caching, and explicit CLI opt-in (`loto mcp request --execute`).
 - Interactive offline SVG **Attack Path Graph** (`src/loto/graph.py`) without CDNs: adds `CWE`, `CAPEC`, and `MITRE ATT&CK` nodes, severity/KEV/layer/choke-point filters, zoom/pan, node inspector, Brandes betweenness centrality, and Tarjan articulation point choke-point detection. Linked directly from `dashboard.html` in `loto quick`.
 - Declarative **SSVC & SLA policy engine** (`src/loto/ssvc.py`) supporting YAML/JSON policies with stdlib parsing, asset overrides, CISA KEV `due_date` clamping, sample template (`docs/ssvc-policy.example.yaml`), standalone `loto ssvc` command, and `loto quick` integration (`--ssvc-policy`, `--auto-ssvc`, `--ssvc-overwrite`).
 - Incremental/differential ingestion (`added`, `updated`, `unchanged`, `skipped_older`) and `--full` override across KEV, EPSS, NVD, OSV, and STIX 2.1 in `loto intel ingest` and `loto intel refresh` (now including `--osv`).

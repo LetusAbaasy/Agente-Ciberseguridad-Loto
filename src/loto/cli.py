@@ -33,9 +33,12 @@ from .integrations import (
     DEFAULT_CACHE_PATH,
     DEFAULT_CACHE_TTL_SECONDS,
     IndicatorCache,
+    TransportPolicy,
     connector,
+    execute_request,
     request,
 )
+from .mcp_server import serve_stdio
 from .intel import (
     DEFAULT_DB_PATH,
     IntelStore,
@@ -132,8 +135,8 @@ def build_parser() -> argparse.ArgumentParser:
     rules.add_argument("--finding", help="ID del hallazgo (finding_id) dentro de --assessment")
     rules.add_argument("--sid", type=int, default=1000001, help="SID inicial para reglas Suricata")
     rules.add_argument("--fixtures", help="Archivo JSON de fixtures positivos/benignos para validar")
-    mcp = sub.add_parser("mcp", help="Mostrar plantillas MCP sin ejecutar conexiones")
-    mcp.add_argument("action", choices=("list", "show", "request", "cache"))
+    mcp = sub.add_parser("mcp", help="Mostrar plantillas MCP o iniciar servidor stdio local de solo lectura")
+    mcp.add_argument("action", choices=("list", "show", "request", "cache", "serve"))
     mcp.add_argument("name", nargs="?", choices=sorted(CONNECTORS))
     mcp.add_argument("--indicator")
     mcp.add_argument("--classification", choices=("Pública", "Interna", "Confidencial", "Restringida"), default="Pública")
@@ -146,6 +149,14 @@ def build_parser() -> argparse.ArgumentParser:
     mcp.add_argument("--cache-ttl", type=int, default=DEFAULT_CACHE_TTL_SECONDS, help="TTL de la caché local en segundos")
     mcp.add_argument("--no-cache", action="store_true", help="Omitir lectura/escritura de caché local en request")
     mcp.add_argument("--cache-action", choices=("status", "purge"), default="status", help="Operación para mcp cache")
+    mcp.add_argument("--root", help="Directorio raíz opcional para confinar lecturas de loto mcp serve")
+    mcp.add_argument("--execute", action="store_true", help="Habilitar ejecución opt-in controlada en mcp request")
+    mcp.add_argument("--rate-limit", type=int, default=30, help="Límite de solicitudes por minuto por destino en --execute")
+    mcp.add_argument("--max-retries", type=int, default=3, help="Reintentos máximos ante errores transitorios en --execute")
+    mcp.add_argument("--timeout", type=float, default=10.0, help="Timeout HTTP en segundos para --execute")
+    mcp.add_argument("--allow-destination", action="append", default=[], help="Destino permitido explícito para allowlist estricta en --execute")
+    mcp.add_argument("--allow-private", action="store_true", help="Permitir destinos privados/loopback (p. ej. wazuh/misp) en --execute")
+    mcp.add_argument("--api-key-env", help="Variable de entorno opcional con API key para --execute")
     export = sub.add_parser("export", help="Exportar assessment offline")
     export.add_argument("input")
     export.add_argument("--format", choices=("dashboard", "markdown", "pdf", "docx"), required=True)
@@ -436,6 +447,8 @@ def main(argv: list[str] | None = None) -> int:
             return 1
     if args.command == "mcp":
         try:
+            if args.action == "serve":
+                return serve_stdio(root=pathlib.Path(args.root) if args.root else None)
             if args.action == "list":
                 print(json.dumps({"connectors": [connector(name) for name in sorted(CONNECTORS)], "network_used": False}, ensure_ascii=False, indent=2))
                 return 0
@@ -459,19 +472,45 @@ def main(argv: list[str] | None = None) -> int:
                 print("Error: --indicator es obligatorio para solicitar una consulta. No se ejecutó ninguna consulta.", file=sys.stderr)
                 return 2
             destination = args.destination or CONNECTORS[args.name]["destination"]
-            result = request(
-                args.name,
-                args.indicator,
-                args.classification,
-                destination,
-                args.approved,
-                args.retention,
-                args.secure_channel,
-                args.audit_output,
-                cache_path=None if args.no_cache else args.cache,
-                cache_ttl=args.cache_ttl,
-                use_cache=not args.no_cache,
-            )
+            if args.execute:
+                transport_policy = TransportPolicy(
+                    enabled=True,
+                    allowed_destinations=tuple(args.allow_destination or ()),
+                    rate_limit_per_minute=args.rate_limit,
+                    max_retries=args.max_retries,
+                    timeout_seconds=args.timeout,
+                    allow_private_destinations=args.allow_private,
+                )
+                api_key = os.environ.get(args.api_key_env) if args.api_key_env else None
+                result = execute_request(
+                    args.name,
+                    args.indicator,
+                    args.classification,
+                    destination,
+                    args.approved,
+                    args.retention,
+                    args.secure_channel,
+                    args.audit_output,
+                    policy=transport_policy,
+                    api_key=api_key,
+                    cache_path=None if args.no_cache else args.cache,
+                    cache_ttl=args.cache_ttl,
+                    use_cache=not args.no_cache,
+                )
+            else:
+                result = request(
+                    args.name,
+                    args.indicator,
+                    args.classification,
+                    destination,
+                    args.approved,
+                    args.retention,
+                    args.secure_channel,
+                    args.audit_output,
+                    cache_path=None if args.no_cache else args.cache,
+                    cache_ttl=args.cache_ttl,
+                    use_cache=not args.no_cache,
+                )
             if args.audit_output:
                 audit = pathlib.Path(args.audit_output)
                 audit.parent.mkdir(parents=True, exist_ok=True)

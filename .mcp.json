@@ -28,6 +28,21 @@
 			"tools": [
 				"*"
 			]
+		},
+		"loto": {
+			"type": "stdio",
+			"command": "python",
+			"args": [
+				"-m",
+				"loto",
+				"mcp",
+				"serve",
+				"--root",
+				"."
+			],
+			"env": {
+				"PYTHONPATH": "src"
+			}
 		}
 	}
 }

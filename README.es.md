@@ -87,8 +87,11 @@ loto validate .\caso-001\assessment.json
 loto case verify .\caso-001
 loto parsers list
 loto mcp list
+loto mcp serve --root .
 loto mcp request virustotal --indicator CVE-2026-1234 --audit-output .\caso-001\audit\external.jsonl
 ```
+
+`loto mcp serve --root <directorio>` levanta un servidor MCP local y de solo lectura por `stdio` (registrado en `.vscode/mcp.json` y `.mcp.json`) con 6 herramientas offline: `loto_validate`, `loto_import`, `loto_intel_lookup`, `loto_rule_validate`, `loto_graph` y `loto_case_inspect`. Los 9 conectores permanecen en `enabled: False` por defecto; para ejecución opt-in controlada desde CLI se requiere `--execute` (junto con `--approved`, `--secure-channel` y opcionalmente `--allow-destination`, `--allow-private`, `--rate-limit`, `--max-retries`, `--timeout` y `--api-key-env`), integrando allowlist estricta, rate-limiting, backoff exponencial (`Retry-After`) y caché TTL (`IndicatorCache`).
 
 `loto case init` crea automáticamente la estructura y el manifiesto inicial. `loto case verify` detecta cambios; `loto parsers list` muestra formatos, límites y garantías de no red/no ejecución; `loto mcp request` solo prepara o bloquea una solicitud. La aprobación, la clasificación, la minimización, el destino visible, el canal seguro y la revisión humana siguen siendo obligatorios. El hook del host no ofrece interceptación global.
 

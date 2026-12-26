@@ -1,4 +1,19 @@
 {
   "servers": {
+    "loto": {
+      "type": "stdio",
+      "command": "python",
+      "args": [
+        "-m",
+        "loto",
+        "mcp",
+        "serve",
+        "--root",
+        "${workspaceFolder}"
+      ],
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/src"
+      }
+    }
   }
 }
