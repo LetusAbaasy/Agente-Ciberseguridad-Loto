@@ -1,6 +1,6 @@
 {
     "manifest_version":  "1.0",
-    "generated_at":  "2026-12-26T23:34:02.1141450+00:00",
+    "generated_at":  "2026-12-26T23:44:01.1597260+00:00",
     "classification":  "Pública",
     "root_name":  "Agente-Ciberseguridad-Loto",
     "hash_algorithm":  "SHA-256",
@@ -33,13 +33,13 @@
                   },
                   {
                       "path":  "CHANGELOG.md",
-                      "size_bytes":  6521,
-                      "sha256":  "62F9F40C39D24C58A85CE6683D591831C8A646700C2184691967B6AA30466CA5"
+                      "size_bytes":  7025,
+                      "sha256":  "4839A594FD7DE9399A5A41191E5F2F4D4600A5ED70901853A267760BD62B2ACA"
                   },
                   {
                       "path":  "CITATION.cff",
                       "size_bytes":  363,
-                      "sha256":  "7142F080E150AA3FCC7A7828ABF859BF356B637B70A47B76DFF1C6BF478900B6"
+                      "sha256":  "FE910CE7DBCEA571A4152C17931B989E9D554F49C3842E3A29AB5E5E1C6F6D3E"
                   },
                   {
                       "path":  "CODE_OF_CONDUCT.md",
@@ -379,7 +379,7 @@
                   {
                       "path":  "pyproject.toml",
                       "size_bytes":  1637,
-                      "sha256":  "7B6795F0BBCF2C0A419477E824B7B23132E65FF64E4B6C38AD29F9ADEC6C5DCE"
+                      "sha256":  "063BDB8D12F4F9B7E83AC5BA4D1C428FF67E3739DF456FF3D5C3C1FDB6391923"
                   },
                   {
                       "path":  "README.es.md",
@@ -819,7 +819,7 @@
                   {
                       "path":  "src/loto/__init__.py",
                       "size_bytes":  84,
-                      "sha256":  "B30BA1E5C24C3F32AF936D7002BEB5292F45A90CE54386EC9BCB792F606A0720"
+                      "sha256":  "ADF8ECA8CA839DA2351BCC5287EC4AA7653B28593A6E51DFF34FCF9142F386BF"
                   },
                   {
                       "path":  "src/loto/__main__.py",

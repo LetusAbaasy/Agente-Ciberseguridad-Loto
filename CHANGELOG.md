@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-26
+
+### Fixed
+- Emitted valid **CycloneDX 1.5** JSON in `loto sbom` (`src/loto/security.py`): removed invalid root `type` and added `serialNumber`, `version`, `timestamp`, and file hash components to fix GitHub `attest-sbom` validation errors.
+- Updated `.github/workflows/release.yml` (`SHA256SUMS` generation and `subject-path` pattern for `dist/agente_loto-*`) and expanded unit coverage in `tests/test_cli_mvp.py`.
+- Minor formatting alignment in `docs/THIRD-PARTY-NOTICES.md`.
+
 ## [1.1.0] - 2026-12-26
 
 ### Added
