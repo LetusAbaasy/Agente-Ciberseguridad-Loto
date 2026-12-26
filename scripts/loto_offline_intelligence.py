@@ -36,6 +36,8 @@ def _is_junction(path):
 def safe_path(value, must_exist=True):
     path = pathlib.Path(os.path.abspath(value))
     for part in (path, *path.parents):
+        if sys.platform == "darwin" and part in (pathlib.Path("/var"), pathlib.Path("/tmp")):
+            continue
         if part.is_symlink() or _is_junction(part):
             raise ValueError("No se permiten enlaces ni puntos de unión en las rutas.")
     if must_exist and not path.is_file():
