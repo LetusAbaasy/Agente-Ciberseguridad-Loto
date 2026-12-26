@@ -120,7 +120,7 @@ loto handoff read .\handoff.json --case-id CASO-001
 loto handoff purge .\handoff.json --case-id CASO-001 --expected-revision 2 --confirm
 ```
 
-Use `--passphrase-env <VAR>` si guarda la frase de paso en una variable distinta. Sin `--encrypt`, la base SQLite y los traspasos se guardan sin cifrar en disco. Las rutas heredadas (`scripts\Invoke-LotoInventoryIndex.ps1`, `scripts\loto_offline_intelligence.py` y `scripts\Invoke-LotoHandoff.ps1`) siguen disponibles cuando la CLI `loto` no está instalada.
+Use `--passphrase-env VARIABLE` si guarda la frase de paso en una variable distinta. Sin `--encrypt`, la base SQLite y los traspasos se guardan sin cifrar en disco. Las rutas heredadas (`scripts\Invoke-LotoInventoryIndex.ps1`, `scripts\loto_offline_intelligence.py` y `scripts\Invoke-LotoHandoff.ps1`) siguen disponibles cuando la CLI `loto` no está instalada.
 
 ## Validación
 

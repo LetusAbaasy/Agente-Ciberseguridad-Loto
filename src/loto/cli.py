@@ -71,6 +71,7 @@ from .rules import FORMATS as RULE_FORMATS
 from .rules import validate as validate_rule
 from .rules import write_candidate, write_candidate_from_finding
 from .security import generate_sbom, release_check
+from .workspace import resolve_workspace, validate_workspace
 
 
 def language(value: str | None) -> str:
@@ -94,10 +95,10 @@ def build_parser() -> argparse.ArgumentParser:
     migrate.add_argument("--output", required=True)
     migrate.add_argument("--report", help="Informe JSON de campos preservados, transformados y omitidos")
     migrate.add_argument("--profile", choices=("lab", "fast-triage", "production"), default="fast-triage")
-    quick = sub.add_parser("quick", help="Importar una entrada local y generar HTML offline")
+    quick = sub.add_parser("quick", help="Importar una entrada local (incluidos formatos DFIR y MIME multiparte) y generar HTML offline")
     quick.add_argument("input")
-    quick.add_argument("--output", default="loto-resultados")
-    quick.add_argument("--format", choices=sorted(SUPPORTED_FORMATS), default="auto")
+    quick.add_argument("--output", default=None, help="Carpeta de salida (por defecto <workspace>/resultados si existe workspace.json, o loto-resultados)")
+    quick.add_argument("--format", choices=sorted(SUPPORTED_FORMATS), default="auto", help="Formato de entrada ('auto' por defecto; incluye DFIR: pcap, pdf, docx, forensic_image, memory_dump, proprietary y email MIME multiparte)")
     quick.add_argument("--max-records", type=int, default=50000)
     quick.add_argument("--profile", choices=sorted(PROFILES), default="fast-triage")
     quick.add_argument("--intel-db", help="Base local SQLite/FTS5 de loto intel para enriquecer hallazgos automáticamente")
@@ -105,10 +106,10 @@ def build_parser() -> argparse.ArgumentParser:
     quick.add_argument("--auto-ssvc", action="store_true", help="Aplicar política SSVC/SLA por defecto automáticamente")
     quick.add_argument("--ssvc-overwrite", action="store_true", help="Sobrescribir decisiones SSVC/SLA existentes")
     quick.add_argument("--passphrase-env", default=DEFAULT_ENV_VAR, help="Variable de entorno para descifrar --intel-db si está cifrada")
-    imp = sub.add_parser("import", help="Importar un archivo local a assessment JSON")
+    imp = sub.add_parser("import", help="Importar un archivo local (incluidos formatos DFIR y MIME multiparte) a assessment JSON")
     imp.add_argument("input")
     imp.add_argument("--output", required=True)
-    imp.add_argument("--format", choices=sorted(SUPPORTED_FORMATS), default="auto")
+    imp.add_argument("--format", choices=sorted(SUPPORTED_FORMATS), default="auto", help="Formato de entrada ('auto' por defecto; incluye DFIR: pcap, pdf, docx, forensic_image, memory_dump, proprietary y email MIME multiparte)")
     imp.add_argument("--max-records", type=int, default=50000)
     imp.add_argument("--profile", choices=sorted(PROFILES), default="fast-triage")
     imp.add_argument("--intel-db", help="Base local SQLite/FTS5 de loto intel para enriquecer hallazgos automáticamente")
@@ -145,7 +146,7 @@ def build_parser() -> argparse.ArgumentParser:
     mcp.add_argument("--secure-channel", action="store_true")
     mcp.add_argument("--retention", default="not-defined")
     mcp.add_argument("--audit-output")
-    mcp.add_argument("--cache", default=str(DEFAULT_CACHE_PATH), help="Ruta de caché local JSON con TTL para indicadores")
+    mcp.add_argument("--cache", default=None, help="Ruta de caché local JSON con TTL (por defecto <workspace>/cache/indicator-cache.json)")
     mcp.add_argument("--cache-ttl", type=int, default=DEFAULT_CACHE_TTL_SECONDS, help="TTL de la caché local en segundos")
     mcp.add_argument("--no-cache", action="store_true", help="Omitir lectura/escritura de caché local en request")
     mcp.add_argument("--cache-action", choices=("status", "purge"), default="status", help="Operación para mcp cache")
@@ -295,6 +296,10 @@ def build_parser() -> argparse.ArgumentParser:
     install.add_argument("--dry-run", action="store_true", help="Planificar sin escribir archivos")
     install.add_argument("--sync-editor", choices=sorted(TARGETS), action="append", help="Sincronizar editor tras instalar")
     install.add_argument("--all-editors", action="store_true", help="Sincronizar todos los editores soportados tras instalar")
+    ws_parser = sub.add_parser("workspace", help="Resolver y validar el espacio de trabajo local (.loto-local)")
+    ws_parser.add_argument("action", nargs="?", choices=("status", "validate"), default="validate")
+    ws_parser.add_argument("--root", help="Raíz del repositorio donde buscar .loto-local/workspace.json")
+    ws_parser.add_argument("--max-catalog-age-days", type=int, default=7, help="Antigüedad máxima permitida para el snapshot local de catálogos")
     privacy = sub.add_parser("privacy", help="Mostrar controles y ejecutar hooks locales de privacidad")
     privacy.add_argument("action", choices=("explain", "hook"))
     privacy.add_argument("--host", choices=("cline", "copilot"), default="cline")
@@ -452,8 +457,10 @@ def main(argv: list[str] | None = None) -> int:
             if args.action == "list":
                 print(json.dumps({"connectors": [connector(name) for name in sorted(CONNECTORS)], "network_used": False}, ensure_ascii=False, indent=2))
                 return 0
+            ws_cfg = resolve_workspace()
+            cache_target = args.cache if args.cache is not None else str(ws_cfg.cache_file if ws_cfg is not None else DEFAULT_CACHE_PATH)
             if args.action == "cache":
-                cache = IndicatorCache(pathlib.Path(args.cache), ttl_seconds=args.cache_ttl)
+                cache = IndicatorCache(pathlib.Path(cache_target), ttl_seconds=args.cache_ttl)
                 if args.cache_action == "purge":
                     removed = cache.purge_expired()
                     payload = cache.stats()
@@ -493,7 +500,7 @@ def main(argv: list[str] | None = None) -> int:
                     args.audit_output,
                     policy=transport_policy,
                     api_key=api_key,
-                    cache_path=None if args.no_cache else args.cache,
+                    cache_path=None if args.no_cache else cache_target,
                     cache_ttl=args.cache_ttl,
                     use_cache=not args.no_cache,
                 )
@@ -507,7 +514,7 @@ def main(argv: list[str] | None = None) -> int:
                     args.retention,
                     args.secure_channel,
                     args.audit_output,
-                    cache_path=None if args.no_cache else args.cache,
+                    cache_path=None if args.no_cache else cache_target,
                     cache_ttl=args.cache_ttl,
                     use_cache=not args.no_cache,
                 )
@@ -565,6 +572,19 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(result, ensure_ascii=False, indent=2))
             return 0
         except (OSError, ValueError, UnicodeError) as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            return 1
+    if args.command == "workspace":
+        try:
+            if args.action == "status":
+                ws_info = resolve_workspace(args.root, require_config=True)
+                assert ws_info is not None
+                print(json.dumps(ws_info.as_dict(), ensure_ascii=False, indent=2))
+                return 0
+            report = validate_workspace(args.root, max_catalog_age_days=args.max_catalog_age_days)
+            print(json.dumps(report, ensure_ascii=False, indent=2))
+            return 0 if report["status"] != "invalid" else 1
+        except (OSError, ValueError, json.JSONDecodeError) as exc:
             print(f"Error: {exc}", file=sys.stderr)
             return 1
     if args.command == "privacy":
@@ -688,6 +708,10 @@ def main(argv: list[str] | None = None) -> int:
                     val = getattr(args, stype)
                     if val:
                         candidates[stype] = pathlib.Path(val)
+                if not candidates:
+                    ws_cfg = resolve_workspace()
+                    if ws_cfg is not None and ws_cfg.library.is_dir():
+                        candidates.update(discover_catalog_files(ws_cfg.library))
                 if not candidates:
                     print("Error: indica --catalog-dir o al menos uno de --kev, --epss, --nvd, --osv, --stix.", file=sys.stderr)
                     return 2
@@ -828,12 +852,14 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(ssvc_summary, ensure_ascii=False, indent=2))
             return 0
         if args.command == "quick":
+            ws_cfg = resolve_workspace()
             source = pathlib.Path(args.input)
             kind, doc, digest = service.import_path(source, args.format, args.max_records, args.profile)
             intel_summary = None
-            if args.intel_db:
+            intel_db_target = pathlib.Path(args.intel_db) if args.intel_db else (ws_cfg.intel_db if ws_cfg is not None and ws_cfg.intel_db.is_file() else None)
+            if intel_db_target is not None:
                 passphrase = resolve_passphrase(env_var=args.passphrase_env)
-                with IntelStore(pathlib.Path(args.intel_db), passphrase=passphrase, read_only=True) as store:
+                with IntelStore(intel_db_target, passphrase=passphrase, read_only=True) as store:
                     intel_summary = enrich_assessment(store, doc)
             ssvc_summary = None
             if args.ssvc_policy or args.auto_ssvc:
@@ -842,7 +868,7 @@ def main(argv: list[str] | None = None) -> int:
             errors = schema_errors(doc)
             if errors:
                 raise ValueError("Assessment incompatible con schema 1.1: " + ", ".join(errors[:20]))
-            output = pathlib.Path(args.output)
+            output = pathlib.Path(args.output) if args.output else (ws_cfg.results if ws_cfg is not None else pathlib.Path("loto-resultados"))
             output.mkdir(parents=True, exist_ok=True)
             (output / "assessment.json").write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
             (output / "report.md").write_text(markdown(doc, lang), encoding="utf-8")

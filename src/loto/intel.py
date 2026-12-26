@@ -1667,7 +1667,12 @@ def _count_catalog_records(source_type: str, path: pathlib.Path) -> tuple[int | 
 
 
 def discover_catalog_files(catalog_dir: pathlib.Path) -> dict[str, pathlib.Path]:
-    """Descubre copias locales de KEV, EPSS, NVD, OSV o STIX 2.1 dentro de un directorio."""
+    """Descubre copias locales de KEV, EPSS, NVD, OSV o STIX 2.1 dentro de un directorio.
+
+    Busca primero en ``catalog_dir``. Si no encuentra archivos directamente y existen
+    subdirectorios ``snapshot-*`` (estructura de ``inventario/biblioteca``), selecciona el
+    snapshot más reciente. Como último respaldo, busca de forma recursiva ignorando symlinks.
+    """
     if not catalog_dir.is_dir():
         raise ValueError(f"El directorio de catálogos no existe: {catalog_dir}")
     patterns: dict[str, tuple[str, ...]] = {
@@ -1677,14 +1682,33 @@ def discover_catalog_files(catalog_dir: pathlib.Path) -> dict[str, pathlib.Path]
         "osv": ("*osv*.json", "*ghsa*.json"),
         "stix": ("*stix*.json", "*enterprise-attack*.json", "*ics-attack*.json", "*mobile-attack*.json"),
     }
-    found: dict[str, pathlib.Path] = {}
-    for source_type, globs in patterns.items():
-        for pattern in globs:
-            matches = sorted(p for p in catalog_dir.glob(pattern) if p.is_file() and not p.is_symlink())
-            if matches:
-                found[source_type] = matches[0]
-                break
-    return found
+
+    def _scan(target: pathlib.Path, *, recursive: bool = False) -> dict[str, pathlib.Path]:
+        found: dict[str, pathlib.Path] = {}
+        for source_type, globs in patterns.items():
+            for pattern in globs:
+                iterator = target.rglob(pattern) if recursive else target.glob(pattern)
+                matches = sorted(p for p in iterator if p.is_file() and not p.is_symlink())
+                if matches:
+                    found[source_type] = matches[0]
+                    break
+        return found
+
+    direct = _scan(catalog_dir, recursive=False)
+    if direct:
+        return direct
+
+    snapshots = sorted(
+        (p for p in catalog_dir.iterdir() if p.is_dir() and not p.is_symlink() and p.name.startswith("snapshot-")),
+        key=lambda p: p.name,
+        reverse=True,
+    )
+    for snapshot in snapshots:
+        in_snapshot = _scan(snapshot, recursive=False)
+        if in_snapshot:
+            return in_snapshot
+
+    return _scan(catalog_dir, recursive=True)
 
 
 def _current_sources_by_type(db_path: pathlib.Path, passphrase: str | None) -> dict[str, dict[str, Any]]:

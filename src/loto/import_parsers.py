@@ -5,25 +5,40 @@ Python port of the parsing layer of scripts/New-SecurityAssessment.ps1
 It performs no network access and no scanning; it only reads one local file.
 """
 
+from collections import Counter
 import csv
+from datetime import datetime, timezone
+import email
+from email import policy as email_policy
 import hashlib
+import html
 import io
+import ipaddress
 import json
 import math
 import os
 import re
+import struct
 import xml.etree.ElementTree as ET
 from xml.parsers import expat
+import zipfile
+import zlib
 
 from .cvss4 import cvss_v40_score as cvss_v40_base_score
 
 MAX_INPUT_BYTES = 64 * 1024 * 1024
 MAX_XML_DEPTH = 128
+MAX_ARCHIVE_ENTRIES = 512
+MAX_ARCHIVE_UNCOMPRESSED = 32 * 1024 * 1024
+MAX_STREAM_DECOMPRESSED = 8 * 1024 * 1024
+MAX_MIME_PARTS = 128
+MAX_PCAP_PACKETS = 50000
 DEFAULT_MAX_RECORDS = 50000
 FORMATS = (
     "auto", "assessment", "json", "csv", "sarif", "nmap", "openvas", "nessus", "burp",
     "wazuh", "bloodhound", "legion", "zap", "nuclei", "trivy", "ioc", "email",
     "openscap", "tenable", "qualys", "crowdstrike", "sentinelone", "stix",
+    "pcap", "pdf", "docx", "forensic_image", "memory_dump", "proprietary",
 )
 
 
@@ -739,30 +754,93 @@ def _parse_trivy(document, out):
         target = _gtv(result, ["Target"])
         if not target:
             raise ImportParserError("Cada resultado Trivy requiere Target.")
-        for unsupported in ("Misconfigurations", "Secrets", "Licenses"):
-            present, value = _prop(result, unsupported)
-            if present and value is not None and (len(value) > 0 if isinstance(value, list) else True):
-                raise ImportParserError(
-                    f"Trivy contiene {unsupported}, que este importador no admite; no se omitirá silenciosamente.")
         present, vulnerabilities = _prop(result, "Vulnerabilities")
-        if not present or vulnerabilities is None:
-            continue
-        if not isinstance(vulnerabilities, list):
-            raise ImportParserError("Vulnerabilities de Trivy debe ser un arreglo.")
-        for vulnerability in vulnerabilities:
-            identifier, package = _gtv(vulnerability, ["VulnerabilityID"]), _gtv(vulnerability, ["PkgName"])
-            if not identifier or not package:
-                raise ImportParserError("Cada vulnerabilidad Trivy requiere VulnerabilityID y PkgName.")
-            installed = _gtv(vulnerability, ["InstalledVersion"], "no determinada")
-            fixed = _gtv(vulnerability, ["FixedVersion"])
-            description = _gtv(vulnerability, ["Description"], "Trivy reportó una vulnerabilidad pendiente de validación.")
-            description += f" Paquete: {package}; versión instalada: {installed}."
-            recommendation = f"Revisar actualización a versión corregida indicada por la fuente: {fixed}." if fixed else ""
-            cve = identifier if re.match(r"^CVE-\d{4}-\d{4,}$", identifier, re.I) else None
-            out.add(title=_gtv(vulnerability, ["Title"], identifier), asset=target,
-                    severity=_gtv(vulnerability, ["Severity"]), description=description,
-                    recommendation=recommendation, cve=cve, cwe=_gpv(vulnerability, ["CweIDs"]),
-                    source_record=identifier)
+        if present and vulnerabilities is not None:
+            if not isinstance(vulnerabilities, list):
+                raise ImportParserError("Vulnerabilities de Trivy debe ser un arreglo.")
+            for vulnerability in vulnerabilities:
+                identifier, package = _gtv(vulnerability, ["VulnerabilityID"]), _gtv(vulnerability, ["PkgName"])
+                if not identifier or not package:
+                    raise ImportParserError("Cada vulnerabilidad Trivy requiere VulnerabilityID y PkgName.")
+                installed = _gtv(vulnerability, ["InstalledVersion"], "no determinada")
+                fixed = _gtv(vulnerability, ["FixedVersion"])
+                description = _gtv(vulnerability, ["Description"], "Trivy reportó una vulnerabilidad pendiente de validación.")
+                description += f" Paquete: {package}; versión instalada: {installed}."
+                recommendation = f"Revisar actualización a versión corregida indicada por la fuente: {fixed}." if fixed else ""
+                cve = identifier if re.match(r"^CVE-\d{4}-\d{4,}$", identifier, re.I) else None
+                out.add(title=_gtv(vulnerability, ["Title"], identifier), asset=target,
+                        severity=_gtv(vulnerability, ["Severity"]), description=description,
+                        recommendation=recommendation, cve=cve, cwe=_gpv(vulnerability, ["CweIDs"]),
+                        source_record=identifier)
+        present, misconfigs = _prop(result, "Misconfigurations")
+        if present and misconfigs is not None:
+            if not isinstance(misconfigs, list):
+                raise ImportParserError("Misconfigurations de Trivy debe ser un arreglo.")
+            for item in misconfigs:
+                if not isinstance(item, dict):
+                    raise ImportParserError("Entrada Misconfiguration de Trivy inválida.")
+                identifier = _gtv(item, ["ID", "AVDID"], "TRIVY-MISCONFIG")
+                title = _gtv(item, ["Title"], identifier)
+                message = _gtv(item, ["Message"], "")
+                description = _gtv(item, ["Description"], "Trivy reportó una mala configuración pendiente de validación.")
+                if message:
+                    description += f" Detalle: {message}"
+                cause = _gpv(item, ["CauseMetadata"])
+                if isinstance(cause, dict):
+                    start_line = _gtv(cause, ["StartLine"])
+                    end_line = _gtv(cause, ["EndLine"])
+                    if start_line:
+                        loc = f"{start_line}-{end_line}" if end_line and end_line != start_line else start_line
+                        description += f" Líneas: {loc}."
+                recommendation = _gtv(item, ["Resolution"], "Revisar y corregir la configuración insegura según la política de seguridad.")
+                out.add(title=f"Trivy Misconfig ({identifier}): {title}", asset=target,
+                        severity=_gtv(item, ["Severity"]), description=description,
+                        recommendation=recommendation, source_record=f"trivy-misconfig:{identifier}",
+                        record_type="iac-misconfiguration")
+        present, secrets = _prop(result, "Secrets")
+        if present and secrets is not None:
+            if not isinstance(secrets, list):
+                raise ImportParserError("Secrets de Trivy debe ser un arreglo.")
+            for item in secrets:
+                if not isinstance(item, dict):
+                    raise ImportParserError("Entrada Secret de Trivy inválida.")
+                rule_id = _gtv(item, ["RuleID"], "trivy-secret")
+                category = _gtv(item, ["Category"], "secret")
+                title = _gtv(item, ["Title"], rule_id)
+                start_line = _gtv(item, ["StartLine"])
+                end_line = _gtv(item, ["EndLine"])
+                loc = f" líneas {start_line}-{end_line}" if start_line and end_line and end_line != start_line else (f" línea {start_line}" if start_line else "")
+                description = (f"Trivy detectó un posible secreto expuesto (categoría: {category}, regla: {rule_id}){loc}. "
+                               "El valor coincidente se omite y redacta localmente ([REDACTED]).")
+                out.add(title=f"Trivy Secret ({rule_id}): {title}", asset=target,
+                        severity=_gtv(item, ["Severity"], "high"), description=description,
+                        recommendation="Rotar y revocar la credencial potencialmente expuesta, y retirarla del artefacto o historial.",
+                        source_record=f"trivy-secret:{rule_id}", record_type="secret-exposure")
+        present, licenses = _prop(result, "Licenses")
+        if present and licenses is not None:
+            if not isinstance(licenses, list):
+                raise ImportParserError("Licenses de Trivy debe ser un arreglo.")
+            for item in licenses:
+                if not isinstance(item, dict):
+                    raise ImportParserError("Entrada License de Trivy inválida.")
+                name = _gtv(item, ["Name"], "Licencia no especificada")
+                package = _gtv(item, ["PkgName"], "")
+                category = _gtv(item, ["Category"], "unknown")
+                file_path = _gtv(item, ["FilePath"], "")
+                confidence = _gtv(item, ["Confidence"], "")
+                details = [f"Licencia: {name}", f"categoría: {category}"]
+                if package:
+                    details.append(f"paquete: {package}")
+                if file_path:
+                    details.append(f"archivo: {file_path}")
+                if confidence:
+                    details.append(f"confianza: {confidence}")
+                description = "Trivy reportó un hallazgo de licencia (" + "; ".join(details) + ")."
+                recommendation = "Verificar compatibilidad legal y cumplimiento de obligaciones de la licencia antes de distribuir."
+                out.add(title=f"Trivy License ({name}): {package or target}", asset=target,
+                        severity=_gtv(item, ["Severity"], "informational"), description=description,
+                        recommendation=recommendation, source_record=f"trivy-license:{name}",
+                        record_type="license-finding")
 
 
 def _wazuh_shape(document):
@@ -912,22 +990,97 @@ def _parse_ioc(text, kind, out):
                 source_record="local-indicator-extraction", record_type="ioc")
 
 
-def _parse_email(text, out):
-    header = re.split(r"\r?\n\r?\n", text, maxsplit=1)[0]
-    auth = re.search(r"^Authentication-Results:\s*(.+(?:\r?\n[ \t].+)*)", header, re.I | re.M)
-    sender = re.search(r"^From:\s*.*?@([^>\s;]+)", header, re.I | re.M)
-    domain = sender.group(1).rstrip(">") if sender else ""
-    auth_text = re.sub(r"\r?\n[ \t]+", " ", auth.group(1)) if auth else ""
-    description = (f"Authentication-Results preservado localmente: {auth_text}" if auth_text else
-                   "No se encontró un encabezado Authentication-Results; el importador no consultó DNS ni "
-                   "servicios externos.")
-    out.add(title="Revisión local de autenticación de correo",
+def _strip_html(raw_html):
+    text = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", raw_html, flags=re.I | re.S)
+    text = re.sub(r"<[^>]+>", " ", text)
+    return re.sub(r"\s+", " ", html.unescape(text)).strip()
+
+
+def _parse_email(text, out, raw_bytes=None):
+    message_bytes = raw_bytes if raw_bytes is not None else text.encode("utf-8", errors="replace")
+    msg = email.message_from_bytes(message_bytes, policy=email_policy.default)
+    from_hdr = str(msg.get("From", "") or "")
+    sender_match = re.search(r"@([^>\s;,]+)", from_hdr)
+    domain = sender_match.group(1).rstrip(">") if sender_match else ""
+    subject = str(msg.get("Subject", "") or "")
+    date_hdr = str(msg.get("Date", "") or "")
+    reply_to = str(msg.get("Reply-To", "") or "")
+    return_path = str(msg.get("Return-Path", "") or "")
+    msg_id = str(msg.get("Message-ID", "") or "")
+    auth_values = msg.get_all("Authentication-Results") or []
+    auth_text = " | ".join(re.sub(r"\s+", " ", str(v)).strip() for v in auth_values)
+    received_hops = len(msg.get_all("Received") or [])
+
+    parts_count = 0
+    body_chunks = []
+    attachments = []
+    for part in msg.walk():
+        parts_count += 1
+        if parts_count > MAX_MIME_PARTS:
+            break
+        if part.is_multipart():
+            continue
+        content_type = (part.get_content_type() or "application/octet-stream").lower()
+        disposition = (part.get_content_disposition() or "").lower()
+        filename = part.get_filename()
+        payload = part.get_payload(decode=True)
+        if payload is None:
+            raw_payload = part.get_payload()
+            payload = raw_payload.encode("utf-8", errors="replace") if isinstance(raw_payload, str) else b""
+        if filename or disposition == "attachment":
+            sha256 = hashlib.sha256(payload).hexdigest().upper()
+            attachments.append({
+                "filename": str(filename or "adjunto-sin-nombre"),
+                "content_type": content_type,
+                "size_bytes": len(payload),
+                "sha256": sha256,
+            })
+        elif content_type == "text/plain":
+            charset = part.get_content_charset() or "utf-8"
+            body_chunks.append(payload.decode(charset, errors="replace"))
+        elif content_type == "text/html":
+            charset = part.get_content_charset() or "utf-8"
+            body_chunks.append(_strip_html(payload.decode(charset, errors="replace")))
+
+    details = []
+    if auth_text:
+        details.append(f"Authentication-Results preservado localmente: {auth_text}")
+    else:
+        details.append("No se encontró un encabezado Authentication-Results; el importador no consultó DNS ni servicios externos.")
+    if subject:
+        details.append(f"Asunto: {subject}")
+    if date_hdr:
+        details.append(f"Fecha declarada: {date_hdr}")
+    if reply_to:
+        details.append(f"Reply-To: {reply_to}")
+    if return_path:
+        details.append(f"Return-Path: {return_path}")
+    if msg_id:
+        details.append(f"Message-ID: {msg_id}")
+    details.append(f"Saltos Received: {received_hops}; partes MIME inspeccionadas: {min(parts_count, MAX_MIME_PARTS)}; adjuntos: {len(attachments)}.")
+    if parts_count > MAX_MIME_PARTS:
+        details.append(f"Análisis MIME acotado al límite preventivo de {MAX_MIME_PARTS} partes.")
+
+    out.add(title="Revisión local de autenticación y estructura MIME de correo",
             asset=domain if domain else "Dominio remitente no determinado", severity="informational",
-            description=description,
+            description=" ".join(details),
             recommendation="Verificar SPF/DKIM/DMARC con el administrador del dominio y corroborar el resultado "
                            "con el proveedor receptor.",
-            source_record="local-email-header-review", record_type="email")
-    _parse_ioc(text, "correo", out)
+            source_record="local-email-mime-review", record_type="email")
+
+    for att in attachments:
+        out.add(
+            title=f"Adjunto MIME: {att['filename']}",
+            asset=att["sha256"],
+            severity="informational",
+            description=(f"Adjunto extraído en memoria (sin escritura ni ejecución). Tipo: {att['content_type']}; "
+                         f"tamaño: {att['size_bytes']} bytes; SHA-256: {att['sha256']}."),
+            recommendation="Analizar el adjunto en entorno aislado autorizado antes de abrirlo.",
+            source_record="local-email-attachment", record_type="email-attachment",
+        )
+
+    combined_text = "\n".join([from_hdr, reply_to, return_path, subject, auth_text] + body_chunks) if body_chunks else text
+    _parse_ioc(combined_text, "correo", out)
 
 
 def _parse_csv(text, out):
@@ -1132,10 +1285,494 @@ def _parse_stix(document, out):
             )
 
 
+# ---------------------------------------------------------------- DFIR native offline parsers
+
+_PCAP_MAGICS = {
+    b"\xa1\xb2\xc3\xd4": (">", 1e6),
+    b"\xd4\xc3\xb2\xa1": ("<", 1e6),
+    b"\xa1\xb2\x3c\x4d": (">", 1e9),
+    b"\x4d\x3c\xb2\xa1": ("<", 1e9),
+}
+_PCAPNG_MAGIC = b"\x0a\x0d\x0d\x0a"
+_EWF_E01_MAGIC = b"EVF\x09\x0d\x0a\xff\x00"
+_EWF_L01_MAGIC = b"LVF\x09\x0d\x0a\xff\x00"
+_AD1_MAGIC = b"ADSEGMENTEDFILE"
+_LIME_MAGIC = b"EMiL"
+_NOTABLE_PORTS = {21, 22, 23, 25, 53, 80, 110, 135, 139, 143, 389, 443, 445, 1433, 3306, 3389, 4444, 5985, 5986, 8080, 8443}
+_FS_SIGS = (
+    (3, b"NTFS    ", "NTFS"),
+    (54, b"FAT16   ", "FAT16"),
+    (82, b"FAT32   ", "FAT32"),
+    (1080, b"\x53\xef", "ext2/3/4"),
+    (0, b"hsqs", "SquashFS (LE)"),
+    (0, b"sqsh", "SquashFS (BE)"),
+)
+
+
+def _decode_packet_frame(frame, linktype):
+    offset = 0
+    ethertype = None
+    if linktype == 1:  # Ethernet
+        if len(frame) < 14:
+            return None
+        ethertype = struct.unpack("!H", frame[12:14])[0]
+        offset = 14
+        if ethertype == 0x8100 and len(frame) >= 18:
+            ethertype = struct.unpack("!H", frame[16:18])[0]
+            offset = 18
+    elif linktype == 101:  # Raw IP
+        if not frame:
+            return None
+        version = frame[0] >> 4
+        ethertype = 0x0800 if version == 4 else (0x86DD if version == 6 else None)
+    elif linktype == 113 and len(frame) >= 16:  # Linux cooked SLL
+        ethertype = struct.unpack("!H", frame[14:16])[0]
+        offset = 16
+    elif linktype == 0 and len(frame) >= 4:  # BSD Loopback
+        family = struct.unpack("<I", frame[:4])[0]
+        ethertype = 0x0800 if family == 2 else (0x86DD if family in (24, 28, 30) else None)
+        offset = 4
+    else:
+        return None
+
+    if ethertype == 0x0800 and len(frame) >= offset + 20:  # IPv4
+        ihl = (frame[offset] & 0x0F) * 4
+        proto = frame[offset + 9]
+        src_ip = str(ipaddress.IPv4Address(frame[offset + 12:offset + 16]))
+        dst_ip = str(ipaddress.IPv4Address(frame[offset + 16:offset + 20]))
+        l4_offset = offset + ihl
+    elif ethertype == 0x86DD and len(frame) >= offset + 40:  # IPv6
+        proto = frame[offset + 6]
+        src_ip = str(ipaddress.IPv6Address(frame[offset + 8:offset + 24]))
+        dst_ip = str(ipaddress.IPv6Address(frame[offset + 24:offset + 40]))
+        l4_offset = offset + 40
+    else:
+        return None
+
+    proto_name = {6: "TCP", 17: "UDP", 1: "ICMP", 58: "ICMPv6"}.get(proto, f"IP-{proto}")
+    sport = dport = None
+    if proto in (6, 17) and len(frame) >= l4_offset + 4:
+        sport, dport = struct.unpack("!HH", frame[l4_offset:l4_offset + 4])
+    return src_ip, dst_ip, proto_name, sport, dport
+
+
+def _parse_pcap(data, out):
+    if len(data) < 24:
+        raise ImportParserError("PCAP/PCAPNG demasiado corto para contener una cabecera válida.")
+    magic = data[:4]
+    packets = []
+    timestamps = []
+    if magic in _PCAP_MAGICS:
+        endian, ts_div = _PCAP_MAGICS[magic]
+        v_maj, v_min, _, _, snaplen, network = struct.unpack(endian + "HHIIII", data[4:24])
+        linktype = network & 0x0FFFFFFF
+        pos = 24
+        fmt_label = f"PCAP v{v_maj}.{v_min}"
+        while pos + 16 <= len(data) and len(packets) < MAX_PCAP_PACKETS:
+            ts_sec, ts_sub, incl_len, _orig_len = struct.unpack(endian + "IIII", data[pos:pos + 16])
+            pos += 16
+            if incl_len > MAX_INPUT_BYTES or pos + incl_len > len(data):
+                break
+            timestamps.append(ts_sec + (ts_sub / ts_div))
+            packets.append((data[pos:pos + incl_len], linktype))
+            pos += incl_len
+    elif magic == _PCAPNG_MAGIC:
+        fmt_label = "PCAPNG"
+        pos = 0
+        endian = "<"
+        linktypes = []
+        while pos + 12 <= len(data) and len(packets) < MAX_PCAP_PACKETS:
+            if data[pos:pos + 4] == _PCAPNG_MAGIC:
+                if pos + 28 > len(data):
+                    break
+                bom = data[pos + 8:pos + 12]
+                endian = "<" if bom == b"\x4d\x3c\x2b\x1a" else (">" if bom == b"\x1a\x2b\x3c\x4d" else endian)
+                linktypes = []
+            block_type, block_len = struct.unpack(endian + "II", data[pos:pos + 8])
+            if block_len < 12 or pos + block_len > len(data):
+                break
+            body = data[pos + 8:pos + block_len - 4]
+            if block_type == 1 and len(body) >= 8:  # Interface Description Block
+                linktypes.append(struct.unpack(endian + "H", body[:2])[0])
+            elif block_type == 6 and len(body) >= 20:  # Enhanced Packet Block
+                iface_id, ts_hi, ts_lo, cap_len, _orig_len = struct.unpack(endian + "IIIII", body[:20])
+                lt = linktypes[iface_id] if iface_id < len(linktypes) else 1
+                if 20 + cap_len <= len(body):
+                    ts_val = ((ts_hi << 32) | ts_lo) / 1e6
+                    timestamps.append(ts_val)
+                    packets.append((body[20:20 + cap_len], lt))
+            elif block_type == 3 and len(body) >= 4:  # Simple Packet Block
+                lt = linktypes[0] if linktypes else 1
+                packets.append((body[4:], lt))
+            pos += block_len
+    else:
+        raise ImportParserError("Cabecera PCAP/PCAPNG no reconocida.")
+
+    protos = Counter()
+    ips = Counter()
+    ports = Counter()
+    flows = Counter()
+    decoded = 0
+    for frame, lt in packets:
+        info = _decode_packet_frame(frame, lt)
+        if not info:
+            continue
+        decoded += 1
+        src_ip, dst_ip, proto_name, sport, dport = info
+        protos[proto_name] += 1
+        ips[src_ip] += 1
+        ips[dst_ip] += 1
+        if dport is not None:
+            ports[dport] += 1
+        flows[(src_ip, dst_ip, proto_name, dport)] += 1
+
+    ts_summary = ""
+    if timestamps:
+        t0 = datetime.fromtimestamp(min(timestamps), tz=timezone.utc).isoformat()
+        t1 = datetime.fromtimestamp(max(timestamps), tz=timezone.utc).isoformat()
+        ts_summary = f" Ventana temporal UTC: {t0} a {t1}."
+    proto_text = ", ".join(f"{k}={v}" for k, v in protos.most_common(6)) or "sin protocolos IP decodificados"
+    top_ips = ", ".join(f"{ip}({cnt})" for ip, cnt in ips.most_common(5)) or "ninguna"
+    notable = sorted(p for p in ports if p in _NOTABLE_PORTS)
+    out.add(
+        title=f"Resumen de captura de red ({fmt_label})",
+        asset=f"captura:{fmt_label.lower().replace(' ', '-')}",
+        severity="informational",
+        description=(f"Paquetes leídos: {len(packets)} (decodificados IP: {decoded}). Protocolos: {proto_text}. "
+                     f"IPs principales: {top_ips}.{ts_summary}"),
+        recommendation="Correlacionar los flujos y marcas temporales con registros de firewall/EDR; la presencia "
+                       "de un puerto o flujo no demuestra actividad maliciosa.",
+        source_record="local-pcap-summary", record_type="network-capture",
+        observed_at=datetime.fromtimestamp(min(timestamps), tz=timezone.utc).isoformat() if timestamps else "",
+    )
+    for (src_ip, dst_ip, proto_name, dport), count in flows.most_common(15):
+        dst_label = f"{dst_ip}:{dport}/{proto_name.lower()}" if dport is not None else f"{dst_ip}/{proto_name.lower()}"
+        note = " (puerto comúnmente sensible para revisión)" if dport in _NOTABLE_PORTS else ""
+        out.add(
+            title=f"Flujo observado: {src_ip} -> {dst_label}",
+            asset=dst_ip,
+            severity="informational",
+            description=f"Se observaron {count} paquetes de {src_ip} hacia {dst_label}{note}.",
+            recommendation="Validar que la comunicación corresponda a tráfico autorizado del entorno.",
+            source_record="local-pcap-flow", record_type="network-flow",
+        )
+    if notable:
+        out.add(
+            title="Puertos notables observados en captura PCAP",
+            asset=", ".join(str(p) for p in notable),
+            severity="informational",
+            description=f"Puertos de interés DFIR observados en tráfico destino: {', '.join(str(p) for p in notable)}.",
+            recommendation="Confirmar si los servicios correspondientes están autorizados y debidamente protegidos.",
+            source_record="local-pcap-ports", record_type="network-capture",
+        )
+
+
+def _safe_zip_read(zf, info, budget):
+    if info.file_size > MAX_ARCHIVE_UNCOMPRESSED or budget[0] + info.file_size > MAX_ARCHIVE_UNCOMPRESSED:
+        raise ImportParserError("El archivo comprimido excede el límite preventivo de descompresión (32 MiB).")
+    data = zf.read(info.filename)
+    budget[0] += len(data)
+    return data
+
+
+def _parse_docx(data, out):
+    if not zipfile.is_zipfile(io.BytesIO(data)):
+        raise ImportParserError("El archivo DOCX no es un contenedor ZIP/OOXML válido.")
+    budget = [0]
+    metadata = {}
+    text_chunks = []
+    with zipfile.ZipFile(io.BytesIO(data), "r") as zf:
+        infos = zf.infolist()
+        if len(infos) > MAX_ARCHIVE_ENTRIES:
+            raise ImportParserError(f"DOCX excede el límite preventivo de {MAX_ARCHIVE_ENTRIES} entradas internas.")
+        names = {info.filename: info for info in infos}
+        if "word/document.xml" not in names:
+            raise ImportParserError("DOCX inválido: falta word/document.xml.")
+        if "docProps/core.xml" in names:
+            core_xml = _safe_zip_read(zf, names["docProps/core.xml"], budget).decode("utf-8-sig", errors="replace")
+            try:
+                core_root = _safe_xml(core_xml, True)
+                for elem in core_root.iter():
+                    ln = _ln(elem).lower()
+                    if ln in ("title", "creator", "lastmodifiedby", "created", "modified", "subject") and elem.text:
+                        metadata[ln] = elem.text.strip()
+            except ImportParserError:
+                pass
+        targets = [n for n in sorted(names) if n == "word/document.xml" or re.fullmatch(r"word/(header\d*|footer\d*|comments)\.xml", n)]
+        for name in targets:
+            xml_text = _safe_zip_read(zf, names[name], budget).decode("utf-8-sig", errors="replace")
+            root = _safe_xml(xml_text, True)
+            parts = [elem.text for elem in root.iter() if _ln(elem) == "t" and elem.text]
+            if parts:
+                text_chunks.append(" ".join(parts))
+
+    meta_text = "; ".join(f"{k}={v}" for k, v in metadata.items()) if metadata else "sin metadatos core.xml"
+    full_text = "\n".join(text_chunks)
+    out.add(
+        title=f"Inspección local DOCX: {metadata.get('title') or 'documento OOXML'}",
+        asset=metadata.get("creator") or "documento-docx",
+        severity="informational",
+        description=f"Estructura OOXML analizada de forma segura (sin macros ni ejecución). Metadatos: {meta_text}. "
+                    f"Caracteres de texto extraídos: {len(full_text)}.",
+        recommendation="Revisar manualmente autoría, historial de cambios e indicadores extraídos antes de concluir.",
+        source_record="local-docx-inspection", record_type="document-inspection",
+        observed_at=metadata.get("modified") or metadata.get("created") or "",
+    )
+    if full_text.strip():
+        _parse_ioc(full_text, "DOCX", out)
+
+
+def _extract_pdf_text_from_stream(stream_text):
+    chunks = []
+    for m in re.finditer(r"\(([^()\\]*(?:\\.[^()\\]*)*)\)\s*Tj", stream_text):
+        chunks.append(re.sub(r"\\([()\\])", r"\1", m.group(1)))
+    for m in re.finditer(r"\[(.*?)\]\s*TJ", stream_text, re.S):
+        for inner in re.finditer(r"\(([^()\\]*(?:\\.[^()\\]*)*)\)", m.group(1)):
+            chunks.append(re.sub(r"\\([()\\])", r"\1", inner.group(1)))
+    return " ".join(chunks)
+
+
+def _parse_pdf(data, out):
+    if not data.startswith(b"%PDF-"):
+        raise ImportParserError("El archivo no tiene una firma válida %PDF-.")
+    ver_match = re.match(rb"%PDF-(\d+\.\d+)", data[:16])
+    version = ver_match.group(1).decode("ascii") if ver_match else "desconocida"
+    page_count = len(re.findall(rb"/Type\s*/Page(?![sA-Za-z])", data))
+    raw_latin = data.decode("latin-1", errors="ignore")
+    metadata = {}
+    for key in ("Title", "Author", "Subject", "Creator", "Producer", "CreationDate", "ModDate"):
+        m = re.search(rf"/{key}\s*\(([^()\\]*(?:\\.[^()\\]*)*)\)", raw_latin)
+        if m:
+            metadata[key] = re.sub(r"\\([()\\])", r"\1", m.group(1)).strip()
+
+    risk_tokens = ("/JavaScript", "/JS", "/OpenAction", "/AA", "/Launch", "/EmbeddedFile", "/URI")
+    found_tokens = [tok for tok in risk_tokens if re.search(rf"{re.escape(tok)}(?![A-Za-z])", raw_latin)]
+
+    extracted = []
+    decompressed_total = 0
+    for m in re.finditer(rb"stream\r?\n(.*?)\r?\nendstream", data, re.S):
+        if decompressed_total >= MAX_STREAM_DECOMPRESSED:
+            break
+        blob = m.group(1)
+        try:
+            inflated = zlib.decompress(blob)
+            if decompressed_total + len(inflated) <= MAX_STREAM_DECOMPRESSED:
+                decompressed_total += len(inflated)
+                text_part = _extract_pdf_text_from_stream(inflated.decode("latin-1", errors="ignore"))
+                if text_part.strip():
+                    extracted.append(text_part)
+        except zlib.error:
+            text_part = _extract_pdf_text_from_stream(blob.decode("latin-1", errors="ignore"))
+            if text_part.strip():
+                extracted.append(text_part)
+
+    full_text = "\n".join(extracted)
+    meta_text = "; ".join(f"{k}={v}" for k, v in metadata.items()) if metadata else "sin metadatos Info"
+    risk_text = ", ".join(found_tokens) if found_tokens else "ninguno"
+    out.add(
+        title=f"Inspección local PDF (v{version}): {metadata.get('Title') or 'documento PDF'}",
+        asset=metadata.get("Author") or "documento-pdf",
+        severity="informational",
+        description=(f"PDF estático analizado sin ejecución. Páginas detectadas: {page_count}. Metadatos: {meta_text}. "
+                     f"Indicadores estructurales observados: {risk_text}. Caracteres de texto extraídos: {len(full_text)}."),
+        recommendation="Inspeccionar cualquier acción automática, JavaScript, URI o archivo embebido en entorno aislado autorizado.",
+        source_record="local-pdf-inspection", record_type="document-inspection",
+    )
+    if found_tokens:
+        out.add(
+            title="Indicadores estructurales activos en PDF",
+            asset=", ".join(found_tokens),
+            severity="informational",
+            description=f"Se detectaron palabras clave estructurales de interés DFIR ({risk_text}). Su presencia no confirma malicia.",
+            recommendation="Validar el propósito de cada objeto activo o embebido con herramientas especializadas en sandbox.",
+            source_record="local-pdf-indicators", record_type="document-inspection",
+        )
+    if full_text.strip():
+        _parse_ioc(full_text, "PDF", out)
+
+
+def _parse_forensic_image(data, path, out):
+    name = os.path.basename(path)
+    if data.startswith(_EWF_E01_MAGIC) or data.startswith(_EWF_L01_MAGIC):
+        kind = "E01/EWF" if data.startswith(_EWF_E01_MAGIC) else "L01/LEF"
+        sections = []
+        meta_notes = []
+        stored_hashes = []
+        pos = 13  # EWF file header is 13 bytes
+        while pos + 76 <= len(data) and len(sections) < 256:
+            sec_type = data[pos:pos + 16].split(b"\x00", 1)[0].decode("ascii", errors="ignore")
+            next_off, sec_size = struct.unpack("<QQ", data[pos + 16:pos + 32])
+            if not sec_type:
+                break
+            sections.append(sec_type)
+            payload = data[pos + 76:pos + sec_size] if sec_size > 76 and pos + sec_size <= len(data) else b""
+            if sec_type in ("header", "header2") and payload:
+                try:
+                    decoded = zlib.decompress(payload).decode("utf-16-le" if sec_type == "header2" else "latin-1", errors="ignore")
+                    clean = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]+", " ", decoded).strip()
+                    if clean:
+                        meta_notes.append(clean[:400])
+                except zlib.error:
+                    pass
+            elif sec_type in ("hash", "digest") and len(payload) >= 16:
+                stored_hashes.append(f"MD5={payload[:16].hex().upper()}")
+                if len(payload) >= 36:
+                    stored_hashes.append(f"SHA1={payload[16:36].hex().upper()}")
+            if sec_type == "done" or next_off <= pos:
+                break
+            pos = next_off
+        sec_summary = ", ".join(sections[:12]) or "ninguna"
+        hash_summary = ", ".join(stored_hashes) or "no incluidos en este segmento"
+        meta_summary = " | ".join(meta_notes[:2]) or "sin metadatos comprimidos accesibles"
+        out.add(
+            title=f"Imagen forense {kind}: {name}",
+            asset=name,
+            severity="informational",
+            description=(f"Firma {kind} verificada ({len(data)} bytes). Secciones: {sec_summary}. "
+                         f"Hashes declarados en contenedor: {hash_summary}. Metadatos: {meta_summary}."),
+            recommendation="Verificar el contenedor completo y todos sus segmentos con libewf/SleuthKit/AXIOM antes de concluir; "
+                           "este análisis local solo inspecciona estructura y metadatos dentro del límite de 64 MiB.",
+            source_record="local-ewf-image", record_type="forensic-image",
+        )
+        return
+
+    # RAW / DD / IMG inspection (MBR / GPT / filesystem signatures)
+    findings = []
+    if len(data) >= 512 and data[510:512] == b"\x55\xaa":
+        findings.append("Firma de sector de arranque MBR (0x55AA) detectada.")
+        for idx in range(4):
+            entry = data[446 + idx * 16:462 + idx * 16]
+            part_type = entry[4]
+            if part_type == 0:
+                continue
+            lba_start, sector_count = struct.unpack("<II", entry[8:16])
+            findings.append(f"Partición {idx + 1}: tipo 0x{part_type:02X}, LBA inicio {lba_start}, sectores {sector_count}.")
+            part_off = lba_start * 512
+            for sig_off, sig, fs_name in _FS_SIGS:
+                if part_off + sig_off + len(sig) <= len(data):
+                    if data[part_off + sig_off:part_off + sig_off + len(sig)] == sig:
+                        findings.append(f"Firma de sistema de archivos {fs_name} detectada en partición {idx + 1}.")
+    if len(data) >= 1024 and data[512:520] == b"EFI PART":
+        findings.append("Cabecera GPT ('EFI PART') detectada en LBA 1.")
+    for sig_off, sig, fs_name in _FS_SIGS:
+        if len(data) >= sig_off + len(sig) and data[sig_off:sig_off + len(sig)] == sig:
+            findings.append(f"Firma de sistema de archivos {fs_name} en offset {sig_off}.")
+    if not findings:
+        findings.append("No se detectaron tablas MBR/GPT ni firmas de sistema de archivos conocidas en los primeros bytes.")
+    out.add(
+        title=f"Imagen forense RAW/DD: {name}",
+        asset=name,
+        severity="informational",
+        description=f"Tamaño leído: {len(data)} bytes. " + " ".join(findings),
+        recommendation="Para carving completo, línea de tiempo y análisis de archivos borrados, usar herramientas forenses "
+                       "especializadas sobre una copia de solo lectura verificada.",
+        source_record="local-raw-image", record_type="forensic-image",
+    )
+
+
+def _parse_memory_dump(data, path, out):
+    name = os.path.basename(path)
+    details = []
+    if data[:8] in (b"PAGEDUMP", b"PAGEDU64"):
+        kind = "Windows Crash Dump (64-bit)" if data[:8] == b"PAGEDU64" else "Windows Crash Dump (32-bit)"
+        details.append(f"Cabecera {kind} detectada.")
+        if len(data) >= 16:
+            major, minor = struct.unpack("<II", data[8:16])
+            details.append(f"Versión reportada: {major}.{minor}.")
+    elif data[:4] == b"\x7fELF" and len(data) >= 20:
+        endian = "<" if data[5] == 1 else ">"
+        e_type = struct.unpack(endian + "H", data[16:18])[0]
+        kind = "ELF Core Dump" if e_type == 4 else f"ELF binario (e_type={e_type})"
+        details.append(f"Cabecera {kind} detectada.")
+    elif data[:4] == _LIME_MAGIC and len(data) >= 32:
+        version, start_addr, end_addr = struct.unpack("<IQQ", data[4:24])
+        details.append(f"Cabecera LiME Linux v{version} detectada (rango físico 0x{start_addr:x}-0x{end_addr:x}).")
+    else:
+        details.append("Volcado de memoria sin cabecera conocida (formato raw/vmem genérico).")
+
+    # Bounded printable ASCII scan for IoCs
+    sample = data[:min(len(data), 4 * 1024 * 1024)]
+    strings = re.findall(rb"[ -~]{8,128}", sample)
+    joined = "\n".join(s.decode("ascii", errors="ignore") for s in strings[:5000])
+    out.add(
+        title=f"Inspección de cabecera de memoria RAM: {name}",
+        asset=name,
+        severity="informational",
+        description=(f"Tamaño leído: {len(data)} bytes. " + " ".join(details) +
+                     f" Cadenas ASCII inspeccionadas (muestra acotada): {min(len(strings), 5000)}."),
+        recommendation="Para enumeración de procesos, conexiones, inyección de código y símbolos de kernel, ejecutar "
+                       "Volatility3 con el perfil/símbolos correspondientes en entorno aislado.",
+        source_record="local-memory-dump", record_type="memory-dump",
+    )
+    if joined:
+        _parse_ioc(joined, "memoria RAM", out)
+
+
+def _parse_proprietary(data, path, out):
+    name = os.path.basename(path)
+    ext = os.path.splitext(path)[1].lower()
+    if ext == ".ufdr" and zipfile.is_zipfile(io.BytesIO(data)):
+        budget = [0]
+        with zipfile.ZipFile(io.BytesIO(data), "r") as zf:
+            infos = zf.infolist()
+            if len(infos) > MAX_ARCHIVE_ENTRIES:
+                raise ImportParserError(f"UFDR excede el límite preventivo de {MAX_ARCHIVE_ENTRIES} entradas.")
+            xml_candidates = [i for i in infos if i.filename.lower().endswith("report.xml")]
+            if not xml_candidates:
+                out.add(
+                    title=f"Contenedor comercial UFDR (sin report.xml): {name}",
+                    asset=name,
+                    severity="informational",
+                    description=f"Archivo ZIP/UFDR con {len(infos)} entradas internas; no se encontró report.xml sin cifrar.",
+                    recommendation="Exportar el reporte en formato XML/JSON estándar desde la herramienta propietaria licenciada.",
+                    source_record="local-proprietary-ufdr", record_type="forensic-container",
+                )
+                return
+            xml_text = _safe_zip_read(zf, xml_candidates[0], budget).decode("utf-8-sig", errors="replace")
+            root = _safe_xml(xml_text, True)
+            elem_count = sum(1 for _ in root.iter())
+            out.add(
+                title=f"Contenedor comercial UFDR: {name}",
+                asset=name,
+                severity="informational",
+                description=f"Se inspeccionó {xml_candidates[0].filename} de forma segura (etiqueta raíz: {_ln(root)}, nodos: {elem_count}).",
+                recommendation="Revisar el reporte completo con la herramienta licenciada de origen.",
+                source_record="local-proprietary-ufdr", record_type="forensic-container",
+            )
+            return
+    if data.startswith(_AD1_MAGIC):
+        out.add(
+            title=f"Contenedor forense propietario FTK AD1: {name}",
+            asset=name,
+            severity="informational",
+            description=f"Firma ADSEGMENTEDFILE detectada ({len(data)} bytes). El contenido propietario/comprimido no se decodifica automáticamente.",
+            recommendation="Exportar artefactos a formatos abiertos (E01/RAW/XML/JSON) desde FTK Imager o herramienta licenciada.",
+            source_record="local-proprietary-ad1", record_type="forensic-container",
+        )
+        return
+    raise ImportParserError(
+        f"Formato comercial propietario o cifrado no soportado de forma nativa ({ext or name}). "
+        "Exporte los datos a XML/JSON/CSV/EML/PCAP/RAW sin cifrar desde la herramienta autorizada."
+    )
+
+
 # ---------------------------------------------------------------- detection and entry point
 
-def _detect_format(path, text):
+def _detect_format(path, text, raw_bytes=None):
     extension = os.path.splitext(path)[1].lower()
+    if raw_bytes:
+        if raw_bytes[:4] in _PCAP_MAGICS or raw_bytes[:4] == _PCAPNG_MAGIC or extension in (".pcap", ".pcapng", ".cap"):
+            return "pcap"
+        if raw_bytes.startswith(b"%PDF-") or extension == ".pdf":
+            return "pdf"
+        if extension == ".docx":
+            return "docx"
+        if raw_bytes.startswith(_EWF_E01_MAGIC) or raw_bytes.startswith(_EWF_L01_MAGIC) or extension in (".e01", ".l01", ".raw", ".dd", ".img"):
+            return "forensic_image"
+        if raw_bytes[:8] in (b"PAGEDUMP", b"PAGEDU64") or raw_bytes[:4] == _LIME_MAGIC or extension in (".mem", ".dmp", ".vmem"):
+            return "memory_dump"
+        if raw_bytes.startswith(_AD1_MAGIC) or extension in (".ad1", ".ufdr", ".aff", ".ex01"):
+            return "proprietary"
     if extension in (".xml", ".nessus", ".xccdf", ".arf"):
         root = _safe_xml(text, True)
         name = _ln(root)
@@ -1248,7 +1885,7 @@ def parse_input(path, input_format="auto", max_records=DEFAULT_MAX_RECORDS):
         raise ImportParserError("La entrada excede el límite de 64 MiB.")
     digest = hashlib.sha256(data).hexdigest().upper()
     text = data.decode("utf-8-sig", errors="replace")
-    detected = _detect_format(full_path, text) if input_format == "auto" else input_format
+    detected = _detect_format(full_path, text, raw_bytes=data) if input_format == "auto" else input_format
     if detected == "assessment":
         return detected, _assessment_document(text, max_records), digest
     out = _Collector(max_records)
@@ -1318,7 +1955,19 @@ def parse_input(path, input_format="auto", max_records=DEFAULT_MAX_RECORDS):
     elif detected == "ioc":
         _parse_ioc(text, "texto/IoC", out)
     elif detected == "email":
-        _parse_email(text, out)
+        _parse_email(text, out, raw_bytes=data)
+    elif detected == "pcap":
+        _parse_pcap(data, out)
+    elif detected == "pdf":
+        _parse_pdf(data, out)
+    elif detected == "docx":
+        _parse_docx(data, out)
+    elif detected == "forensic_image":
+        _parse_forensic_image(data, full_path, out)
+    elif detected == "memory_dump":
+        _parse_memory_dump(data, full_path, out)
+    elif detected == "proprietary":
+        _parse_proprietary(data, full_path, out)
     else:
         raise ImportParserError(f"Formato no soportado: {detected}")
     if not out.records:

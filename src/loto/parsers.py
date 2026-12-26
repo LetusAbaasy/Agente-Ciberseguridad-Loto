@@ -158,6 +158,18 @@ def detect(path: pathlib.Path, value: Any = None) -> str:
         return "csv"
     if suffix == ".eml":
         return "email"
+    if suffix in {".pcap", ".pcapng", ".cap"}:
+        return "pcap"
+    if suffix == ".pdf":
+        return "pdf"
+    if suffix == ".docx":
+        return "docx"
+    if suffix in {".e01", ".l01", ".raw", ".dd", ".img"}:
+        return "forensic_image"
+    if suffix in {".mem", ".dmp", ".vmem"}:
+        return "memory_dump"
+    if suffix in {".ad1", ".ufdr", ".aff", ".ex01"}:
+        return "proprietary"
     if isinstance(value, dict):
         if "schema_version" in value:
             return "assessment"

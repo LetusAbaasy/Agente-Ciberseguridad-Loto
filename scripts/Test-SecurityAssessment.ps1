@@ -239,19 +239,32 @@ Exposición de servicio,example.test,high,Hallazgo sintético de prueba,Aplicar 
     catch { if ($_.Exception.Message -match 'Nuclei JSONL') { $nucleiRejected = $true } else { throw } }
     if (-not $nucleiRejected) { throw 'nuclei_invalid_record_not_rejected' }
 
-    $trivy = '{"SchemaVersion":2,"ArtifactName":"synthetic-image","ArtifactType":"container_image","Results":[{"Target":"synthetic-image","Vulnerabilities":[{"VulnerabilityID":"CVE-2026-1234","PkgName":"synthetic-lib","InstalledVersion":"1.0","FixedVersion":"1.1","Severity":"HIGH","CweIDs":["CWE-79"],"Title":"Synthetic Trivy finding"},{"VulnerabilityID":"GHSA-1234-5678-90ab","PkgName":"other-lib"}]}]}'
+    $trivy = '{"SchemaVersion":2,"ArtifactName":"synthetic-image","ArtifactType":"container_image","Results":[{"Target":"synthetic-image","Vulnerabilities":[{"VulnerabilityID":"CVE-2026-1234","PkgName":"synthetic-lib","InstalledVersion":"1.0","FixedVersion":"1.1","Severity":"HIGH","CweIDs":["CWE-79"],"Title":"Synthetic Trivy finding"},{"VulnerabilityID":"GHSA-1234-5678-90ab","PkgName":"other-lib"}],"Misconfigurations":[{"ID":"DS002","Title":"Root user configured","Message":"Specify non-root USER","Description":"Container runs as root","Resolution":"Add USER directive","Severity":"MEDIUM"}],"Secrets":[{"RuleID":"aws-access-key-id","Category":"AWS","Title":"AWS Access Key ID","Severity":"CRITICAL","Match":"SYNTHETIC_SECRET_VALUE_MUST_BE_REDACTED"}],"Licenses":[{"Name":"GPL-3.0","PkgName":"copyleft-lib","Category":"restricted","Severity":"LOW"}]}]}'
     $trivyResult = Invoke-Case -Name 'trivy' -Format 'auto' -Content $trivy -Extension 'json'
-    if (@($trivyResult.assessment.findings).Count -ne 2 -or
+    $trivyJson = $trivyResult.assessment | ConvertTo-Json -Depth 30 -Compress
+    $trivyReport = [IO.File]::ReadAllText($trivyResult.result.markdown, [Text.Encoding]::UTF8)
+    if (@($trivyResult.assessment.findings).Count -ne 5 -or
         $trivyResult.assessment.findings[0].severity -ne 'high' -or
         $trivyResult.assessment.findings[0].vulnerability_metadata.cve.ids[0] -ne 'CVE-2026-1234' -or
         $trivyResult.assessment.findings[0].vulnerability_metadata.cwe.ids[0] -ne 'CWE-79' -or
         $trivyResult.assessment.findings[1].severity -ne 'not_determined') { throw 'trivy_vulnerabilities_import' }
-    $trivyInvalid = Join-Path $tempRoot 'unsupported-trivy.json'
-    Write-Fixture -Path $trivyInvalid -Content '{"ArtifactName":"synthetic","Results":[{"Target":"fixture","Secrets":[{"Match":"SYNTHETIC"}]}]}'
+    if ($trivyResult.assessment.findings[2].title -notmatch 'Trivy Misconfig \(DS002\)' -or
+        $trivyResult.assessment.findings[2].severity -ne 'medium' -or
+        ($trivyResult.assessment.findings[2].facts -join ' ') -notmatch 'Specify non-root USER') { throw 'trivy_misconfigurations_import' }
+    if ($trivyResult.assessment.findings[3].title -notmatch 'Trivy Secret \(aws-access-key-id\)' -or
+        $trivyResult.assessment.findings[3].severity -ne 'critical' -or
+        ($trivyResult.assessment.findings[3].facts -join ' ') -notmatch '\[REDACTED\]' -or
+        $trivyJson.Contains('SYNTHETIC_SECRET_VALUE_MUST_BE_REDACTED') -or
+        $trivyReport.Contains('SYNTHETIC_SECRET_VALUE_MUST_BE_REDACTED')) { throw 'trivy_secrets_redaction_failed' }
+    if ($trivyResult.assessment.findings[4].title -notmatch 'Trivy License \(GPL-3\.0\)' -or
+        $trivyResult.assessment.findings[4].severity -ne 'low' -or
+        ($trivyResult.assessment.findings[4].facts -join ' ') -notmatch 'copyleft-lib') { throw 'trivy_licenses_import' }
+    $trivyInvalid = Join-Path $tempRoot 'invalid-trivy.json'
+    Write-Fixture -Path $trivyInvalid -Content '{"ArtifactName":"synthetic","Results":[{"Target":"fixture","Secrets":"not-an-array"}]}'
     $trivyRejected = $false
-    try { $null = & $generator -InputPath $trivyInvalid -OutputDirectory (Join-Path $tempRoot 'unsupported-trivy-output') -InputFormat trivy 2>&1 }
-    catch { if ($_.Exception.Message -match 'Secrets') { $trivyRejected = $true } else { throw } }
-    if (-not $trivyRejected) { throw 'trivy_unsupported_section_not_rejected' }
+    try { $null = & $generator -InputPath $trivyInvalid -OutputDirectory (Join-Path $tempRoot 'invalid-trivy-output') -InputFormat trivy 2>&1 }
+    catch { if ($_.Exception.Message -match 'Secrets de Trivy debe ser un arreglo') { $trivyRejected = $true } else { throw } }
+    if (-not $trivyRejected) { throw 'trivy_invalid_secrets_not_rejected' }
 
     $openvas = '<get_reports_response><report><results><result><name>Synthetic OpenVAS finding</name><host>192.0.2.20</host><port>443/tcp</port><severity>9.8</severity><description>Test description</description><nvt><name>Synthetic OpenVAS finding</name><cve>CVE-2026-1234</cve><cwe>79</cwe><cvss_base>9.8</cvss_base><cvss_base_vector>CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H</cvss_base_vector><solution>Patch</solution></nvt></result></results></report></get_reports_response>'
     $openvasResult = Invoke-Case -Name 'openvas' -Format 'openvas' -Content $openvas -Extension 'xml'
@@ -310,7 +323,7 @@ Exposición de servicio,example.test,high,Hallazgo sintético de prueba,Aplicar 
 
     [ordered]@{
         status = 'validated'
-        formats = @('Assessment 1.1 JSON', 'CSV', 'Nmap XML', 'Nessus XML', 'Burp XML', 'Wazuh alert JSON/JSONL', 'BloodHound JSON v5/v6', 'Legion headless JSON', 'OWASP ZAP JSON', 'SARIF', 'OpenVAS/GVM XML', 'Nuclei JSONL', 'Trivy JSON', 'IoC text', 'EML')
+        formats = @('Assessment 1.1 JSON', 'CSV', 'Nmap XML', 'Nessus XML', 'Burp XML', 'Wazuh alert JSON/JSONL', 'BloodHound JSON v5/v6', 'Legion headless JSON', 'OWASP ZAP JSON', 'SARIF', 'OpenVAS/GVM XML', 'Nuclei JSONL', 'Trivy JSON (Vulnerabilities, Misconfigurations, Secrets redactado, Licenses)', 'IoC text', 'EML')
         checks = @('Assessment schema validation', 'Markdown/PDF generation', 'SHA-256 manifest create and verify', 'output path rejected inside package', 'CVSS v3.1 calculation from vector', 'EPSS/KEV field import', 'unconfirmed results are not promoted to confirmed vulnerabilities')
         errors = @()
     } | ConvertTo-Json -Depth 4

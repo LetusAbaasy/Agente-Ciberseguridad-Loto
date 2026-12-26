@@ -55,12 +55,12 @@ def _tool_validate(arguments: Mapping[str, Any], root: pathlib.Path | None) -> d
 
 def _tool_import(arguments: Mapping[str, Any], root: pathlib.Path | None) -> dict[str, Any]:
     path = _resolve_path(str(arguments.get("path", "")), root)
-    input_format = str(arguments.get("format", "auto"))
+    input_format = str(arguments.get("format", "auto")).strip().lower()
     if input_format not in SUPPORTED_FORMATS:
         raise ValueError(f"Formato no soportado: {input_format}")
     max_records = int(arguments.get("max_records", 50_000))
-    if max_records <= 0:
-        raise ValueError("max_records debe ser mayor que 0.")
+    if not 1 <= max_records <= 50_000:
+        raise ValueError("max_records debe estar entre 1 y 50000.")
     profile = str(arguments.get("profile", "fast-triage"))
     if profile not in PROFILES:
         raise ValueError(f"Perfil no soportado: {profile}")
@@ -181,7 +181,7 @@ TOOLS: tuple[dict[str, Any], ...] = (
     {
         "name": "loto_import",
         "title": "Importar entrada local (solo lectura)",
-        "description": "Normaliza en memoria un archivo local (SARIF, CycloneDX, Trivy, Semgrep, JSONL, etc.) a assessment 1.1 sin escribir en disco.",
+        "description": "Normaliza en memoria un archivo local (SARIF, Trivy con Misconfigurations/Secrets redactados/Licenses, Nuclei JSONL, EML/MIME multiparte y DFIR nativo: pcap, pdf, docx, forensic_image, memory_dump, proprietary, etc.) a assessment 1.1 sin escribir en disco.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -190,7 +190,7 @@ TOOLS: tuple[dict[str, Any], ...] = (
                     "type": "string",
                     "enum": sorted(SUPPORTED_FORMATS),
                     "default": "auto",
-                    "description": "Formato de entrada o 'auto' para detección automática.",
+                    "description": "Formato de entrada o 'auto' para detección automática (incluye DFIR nativo: pcap, pdf, docx, forensic_image, memory_dump, proprietary y email MIME multiparte).",
                 },
                 "max_records": {"type": "integer", "minimum": 1, "default": 50000},
                 "profile": {

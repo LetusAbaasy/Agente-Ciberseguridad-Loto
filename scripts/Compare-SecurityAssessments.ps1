@@ -42,8 +42,22 @@ $env:PYTHONPATH = if ($env:PYTHONPATH) { "$scriptsPath;$srcPath;$env:PYTHONPATH"
 $jsonPath = Join-Path $output 'comparison.json'
 $markdownPath = Join-Path $output 'comparison.md'
 
-python -c "import json, pathlib, sys; import loto_assessment_diff as d; r = d.compare(sys.argv[1], sys.argv[2]); pathlib.Path(sys.argv[3]).write_text(json.dumps(r, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')" $previousFile $currentFile $jsonPath
-if ($LASTEXITCODE -ne 0) { throw 'No se pudo comparar los assessments con loto_assessment_diff.' }
+$errorPath = [IO.Path]::GetTempFileName()
+$previousErrorActionPreference = $ErrorActionPreference
+try {
+    $ErrorActionPreference = 'Continue'
+    $comparisonOutput = & python -c "import json, pathlib, sys; import loto_assessment_diff as d; r = d.compare(sys.argv[1], sys.argv[2]); pathlib.Path(sys.argv[3]).write_text(json.dumps(r, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')" $previousFile $currentFile $jsonPath 2> $errorPath
+    $comparisonExitCode = $LASTEXITCODE
+    $comparisonError = if (Test-Path -LiteralPath $errorPath) { Get-Content -LiteralPath $errorPath -Raw -Encoding UTF8 } else { '' }
+} finally {
+    $ErrorActionPreference = $previousErrorActionPreference
+    Remove-Item -LiteralPath $errorPath -Force -ErrorAction SilentlyContinue
+}
+if ($comparisonExitCode -ne 0) {
+    $detail = (($comparisonOutput -join ' ') + ' ' + $comparisonError).Trim()
+    if ($detail) { throw "No se pudo comparar los assessments con loto_assessment_diff: $detail" }
+    throw 'No se pudo comparar los assessments con loto_assessment_diff.'
+}
 
 $result = Get-Content -LiteralPath $jsonPath -Raw -Encoding UTF8 | ConvertFrom-Json
 $lines = @(

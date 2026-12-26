@@ -667,30 +667,75 @@ function Parse-TrivyJson {
         if ($null -eq $result -or $result -is [string] -or $result -is [array]) { throw 'Resultado Trivy inválido.' }
         $target = Get-TextValue $result @('Target')
         if (-not $target) { throw 'Cada resultado Trivy requiere Target.' }
-        foreach ($unsupported in @('Misconfigurations', 'Secrets', 'Licenses')) {
-            $property = $result.PSObject.Properties[$unsupported]
-            if ($null -ne $property -and $null -ne $property.Value -and @($property.Value).Count -gt 0) {
-                throw "Trivy contiene $unsupported, que este importador no admite; no se omitirá silenciosamente."
+        $vulnerabilities = $result.PSObject.Properties['Vulnerabilities']
+        if ($null -ne $vulnerabilities -and $null -ne $vulnerabilities.Value) {
+            if ($vulnerabilities.Value -isnot [array]) { throw 'Vulnerabilities de Trivy debe ser un arreglo.' }
+            foreach ($vulnerability in $vulnerabilities.Value) {
+                $id = Get-TextValue $vulnerability @('VulnerabilityID')
+                $package = Get-TextValue $vulnerability @('PkgName')
+                if (-not $id -or -not $package) { throw 'Cada vulnerabilidad Trivy requiere VulnerabilityID y PkgName.' }
+                $installed = Get-TextValue $vulnerability @('InstalledVersion') 'no determinada'
+                $fixed = Get-TextValue $vulnerability @('FixedVersion')
+                $description = Get-TextValue $vulnerability @('Description') 'Trivy reportó una vulnerabilidad pendiente de validación.'
+                $description += " Paquete: $package; versión instalada: $installed."
+                $recommendation = if ($fixed) { "Revisar actualización a versión corregida indicada por la fuente: $fixed." } else { '' }
+                $cve = if ($id -match '^CVE-\d{4}-\d{4,}$') { $id } else { $null }
+                Add-ParsedRecord -Title (Get-TextValue $vulnerability @('Title') $id) -Asset $target `
+                    -Severity (Get-TextValue $vulnerability @('Severity')) -Description $description `
+                    -Recommendation $recommendation -Cve $cve -Cwe (Get-PropertyValue $vulnerability @('CweIDs')) `
+                    -CvssScore $null -CvssVersion '' -CvssVector '' -EpssScore $null -EpssPercentile $null `
+                    -EpssDate '' -KevStatus '' -SourceRecord $id -RecordType 'vulnerability'
             }
         }
-        $vulnerabilities = $result.PSObject.Properties['Vulnerabilities']
-        if ($null -eq $vulnerabilities -or $null -eq $vulnerabilities.Value) { continue }
-        if ($vulnerabilities.Value -isnot [array]) { throw 'Vulnerabilities de Trivy debe ser un arreglo.' }
-        foreach ($vulnerability in $vulnerabilities.Value) {
-            $id = Get-TextValue $vulnerability @('VulnerabilityID')
-            $package = Get-TextValue $vulnerability @('PkgName')
-            if (-not $id -or -not $package) { throw 'Cada vulnerabilidad Trivy requiere VulnerabilityID y PkgName.' }
-            $installed = Get-TextValue $vulnerability @('InstalledVersion') 'no determinada'
-            $fixed = Get-TextValue $vulnerability @('FixedVersion')
-            $description = Get-TextValue $vulnerability @('Description') 'Trivy reportó una vulnerabilidad pendiente de validación.'
-            $description += " Paquete: $package; versión instalada: $installed."
-            $recommendation = if ($fixed) { "Revisar actualización a versión corregida indicada por la fuente: $fixed." } else { '' }
-            $cve = if ($id -match '^CVE-\d{4}-\d{4,}$') { $id } else { $null }
-            Add-ParsedRecord -Title (Get-TextValue $vulnerability @('Title') $id) -Asset $target `
-                -Severity (Get-TextValue $vulnerability @('Severity')) -Description $description `
-                -Recommendation $recommendation -Cve $cve -Cwe (Get-PropertyValue $vulnerability @('CweIDs')) `
-                -CvssScore $null -CvssVersion '' -CvssVector '' -EpssScore $null -EpssPercentile $null `
-                -EpssDate '' -KevStatus '' -SourceRecord $id -RecordType 'vulnerability'
+        $misconfigs = $result.PSObject.Properties['Misconfigurations']
+        if ($null -ne $misconfigs -and $null -ne $misconfigs.Value) {
+            if ($misconfigs.Value -isnot [array]) { throw 'Misconfigurations de Trivy debe ser un arreglo.' }
+            foreach ($item in $misconfigs.Value) {
+                $id = Get-TextValue $item @('ID', 'AVDID') 'TRIVY-MISCONFIG'
+                $title = Get-TextValue $item @('Title') $id
+                $msg = Get-TextValue $item @('Message')
+                $description = Get-TextValue $item @('Description') 'Trivy reportó una mala configuración pendiente de validación.'
+                if ($msg) { $description += " Detalle: $msg" }
+                $resolution = Get-TextValue $item @('Resolution') 'Revisar y corregir la configuración insegura según la política de seguridad.'
+                Add-ParsedRecord -Title "Trivy Misconfig ($id): $title" -Asset $target `
+                    -Severity (Get-TextValue $item @('Severity')) -Description $description `
+                    -Recommendation $resolution -Cve $null -Cwe $null `
+                    -CvssScore $null -CvssVersion '' -CvssVector '' -EpssScore $null -EpssPercentile $null `
+                    -EpssDate '' -KevStatus '' -SourceRecord "trivy-misconfig:$id" -RecordType 'iac-misconfiguration'
+            }
+        }
+        $secrets = $result.PSObject.Properties['Secrets']
+        if ($null -ne $secrets -and $null -ne $secrets.Value) {
+            if ($secrets.Value -isnot [array]) { throw 'Secrets de Trivy debe ser un arreglo.' }
+            foreach ($item in $secrets.Value) {
+                $ruleId = Get-TextValue $item @('RuleID') 'trivy-secret'
+                $category = Get-TextValue $item @('Category') 'secret'
+                $title = Get-TextValue $item @('Title') $ruleId
+                $description = "Trivy detectó un posible secreto expuesto (categoría: $category, regla: $ruleId). El valor coincidente se omite y redacta localmente ([REDACTED])."
+                Add-ParsedRecord -Title "Trivy Secret ($ruleId): $title" -Asset $target `
+                    -Severity (Get-TextValue $item @('Severity') 'high') -Description $description `
+                    -Recommendation 'Rotar y revocar la credencial potencialmente expuesta, y retirarla del artefacto o historial.' -Cve $null -Cwe $null `
+                    -CvssScore $null -CvssVersion '' -CvssVector '' -EpssScore $null -EpssPercentile $null `
+                    -EpssDate '' -KevStatus '' -SourceRecord "trivy-secret:$ruleId" -RecordType 'secret-exposure'
+            }
+        }
+        $licenses = $result.PSObject.Properties['Licenses']
+        if ($null -ne $licenses -and $null -ne $licenses.Value) {
+            if ($licenses.Value -isnot [array]) { throw 'Licenses de Trivy debe ser un arreglo.' }
+            foreach ($item in $licenses.Value) {
+                $name = Get-TextValue $item @('Name') 'Licencia no especificada'
+                $pkg = Get-TextValue $item @('PkgName')
+                $category = Get-TextValue $item @('Category') 'unknown'
+                $description = "Trivy reportó un hallazgo de licencia (Licencia: $name; categoría: $category"
+                if ($pkg) { $description += "; paquete: $pkg" }
+                $description += ').'
+                $assetLabel = if ($pkg) { $pkg } else { $target }
+                Add-ParsedRecord -Title "Trivy License ($name): $assetLabel" -Asset $target `
+                    -Severity (Get-TextValue $item @('Severity') 'informational') -Description $description `
+                    -Recommendation 'Verificar compatibilidad legal y cumplimiento de obligaciones de la licencia antes de distribuir.' -Cve $null -Cwe $null `
+                    -CvssScore $null -CvssVersion '' -CvssVector '' -EpssScore $null -EpssPercentile $null `
+                    -EpssDate '' -KevStatus '' -SourceRecord "trivy-license:$name" -RecordType 'license-finding'
+            }
         }
     }
 }

@@ -136,13 +136,46 @@ class ParserTests(unittest.TestCase):
         _, records, _ = parsers.parse_input(self.write("b.xml", burp))
         self.assertEqual((records[0]["asset"], records[0]["record_type"]), ("https://a.example/p", "web-observation"))
 
-    def test_legion_invalid_port_and_trivy_unsupported(self):
+    def test_legion_invalid_port_and_trivy_extended(self):
         legion = '{"hosts":[{"ip":"192.0.2.10","ports":[{"portId":"70000","protocol":"tcp","state":"open"}],"cves":[]}],"screenshots":{}}'
         with self.assertRaisesRegex(parsers.ImportParserError, "puerto abierto o protocolo inválido"):
             parsers.parse_input(self.write("l.json", legion), "legion")
-        trivy = '{"ArtifactName":"x","Results":[{"Target":"t","Secrets":[{"a":1}]}]}'
-        with self.assertRaisesRegex(parsers.ImportParserError, "Secrets"):
-            parsers.parse_input(self.write("t.json", trivy))
+        trivy = json.dumps({
+            "ArtifactName": "app:latest",
+            "Results": [{
+                "Target": "Dockerfile",
+                "Misconfigurations": [{
+                    "ID": "DS002",
+                    "Title": "Image user should not be root",
+                    "Severity": "HIGH",
+                    "Description": "Running as root increases blast radius.",
+                    "Resolution": "Add USER nonroot.",
+                }],
+                "Secrets": [{
+                    "RuleID": "aws-access-key-id",
+                    "Category": "AWS",
+                    "Title": "AWS Access Key ID",
+                    "Severity": "CRITICAL",
+                    "StartLine": 4,
+                    "EndLine": 4,
+                    "Match": "AKIAIOSFODNN7EXAMPLE",
+                }],
+                "Licenses": [{
+                    "Name": "GPL-3.0",
+                    "PkgName": "example-pkg",
+                    "Category": "restricted",
+                    "Severity": "MEDIUM",
+                }],
+            }],
+        })
+        fmt, records, _ = parsers.parse_input(self.write("t.json", trivy))
+        self.assertEqual(fmt, "trivy")
+        self.assertEqual(len(records), 3)
+        types = {r["record_type"] for r in records}
+        self.assertEqual(types, {"iac-misconfiguration", "secret-exposure", "license-finding"})
+        secret_rec = next(r for r in records if r["record_type"] == "secret-exposure")
+        self.assertNotIn("AKIAIOSFODNN7EXAMPLE", secret_rec["description"])
+        self.assertIn("[REDACTED]", secret_rec["description"])
 
     def test_protect_text(self):
         text = "Authorization: Bearer abc; password=hunter2 mail a@b.example https://u:p@h.example:443/x?q=1#f"

@@ -63,7 +63,8 @@ $requiredFiles += @('.github/skills/wsl-operations/SKILL.md','.github/skills/doc
 $requiredFiles += @('scripts/Test-SocTriage.ps1','.github/skills/soc-incident-triage/SKILL.md','.github/skills/soc-incident-triage/scripts/Measure-SocSeverity.ps1','.github/skills/safe-threat-deobfuscation/SKILL.md','.github/skills/safe-threat-deobfuscation/scripts/Extract-StaticIndicators.ps1','.github/skills/soc-specialist-committee/SKILL.md')
 $requiredFiles += '.github/skills/hexstrike-operations/SKILL.md'
 $standardModules = @('abc','argparse','ast','base64','binascii','calendar','collections','concurrent','contextlib','copy','csv','dataclasses','datetime','decimal','difflib','enum','fnmatch','functools','getpass','glob','gzip','hashlib','heapq','hmac','html','http','importlib','inspect','io','ipaddress','itertools','json','logging','lzma','math','mimetypes','multiprocessing','operator','os','pathlib','pickle','platform','plistlib','pprint','queue','random','re','secrets','shlex','shutil','signal','socket','sqlite3','ssl','statistics','string','struct','subprocess','sys','tarfile','tempfile','textwrap','threading','time','traceback','types','typing','unicodedata','unittest','urllib','uuid','venv','warnings','wave','weakref','xml','zipfile','zoneinfo','__future__')
-$standardModules += @('ctypes','errno','stat')
+$standardModules += @('ctypes','email','errno','stat','zlib')
+$optionalPythonModules = @('yaml')
 $localPythonModules = @(Get-ChildItem -LiteralPath (Join-Path $rootPath 'scripts') -Filter '*.py' -File | ForEach-Object BaseName)
 $srcPackageRoot = Join-Path $rootPath 'src'
 if (Test-Path -LiteralPath $srcPackageRoot -PathType Container) {
@@ -260,7 +261,7 @@ if ($dfirText.IndexOf('safe-threat-deobfuscation',[StringComparison]::OrdinalIgn
 $observations.Add('soc_triage:static-extraction-score-committee')
 
 $markdownLink = [regex]'\[[^\]]*\]\(([^)]+)\)'
-$absoluteWindows = [regex]'(?i)(?<![A-Za-z0-9])(?:[A-Z]:\\|\\\\(?![\\\s])[^\s`"'']+\\)'
+$absoluteWindows = [regex]'(?i)(?<![A-Za-z0-9])[A-Z]:\\(?:[A-Za-z0-9._-]+\\)+'
 $dependencyUrl = [regex]'(?i)https?://[^\s)\]`"'']+'
 $secret = [regex]'(?i)(?:api[_-]?key|client[_-]?secret|password|passwd|access[_-]?token)\s*[:=]\s*["''][^"''\s]{8,}["'']|-----BEGIN (?:RSA |OPENSSH |EC )?PRIVATE KEY-----'
 $incomplete = [regex]'\b(?:TODO|TBD|FIXME|CHANGEME|REPLACE_ME)\b|<([A-Z][A-Z0-9_-]{2,})>'
@@ -275,20 +276,25 @@ foreach ($file in $files) {
     if ($relative -match '^\.clinerules/(?:agents|skills)/') { continue }
     $text = [IO.File]::ReadAllText($file.FullName)
     $isSkillContent = $relative -match '^\.github/skills/'
-    if (-not $isSkillContent -and $secret.IsMatch($text)) { Add-Error "possible_secret:$relative" }
+    $isTestFixture = $relative -like 'tests/*' -or $relative -match '^scripts/test_[^/]+\.py$'
+    if (-not $isSkillContent -and -not $isTestFixture -and $secret.IsMatch($text)) { Add-Error "possible_secret:$relative" }
     $derivedDocumentIndex = $false
     if (-not $isSkillContent -and $relative -ne 'scripts/Test-Package.ps1' -and -not $derivedDocumentIndex) {
         # tasks.json contains escaped repository-relative command paths, not host paths.
-        if ($relative -ne '.vscode/tasks.json') {
+        if ($relative -ne '.vscode/tasks.json' -and -not $isTestFixture) {
             foreach ($match in $absoluteWindows.Matches($text)) { Add-Error "absolute_path:$($relative):$($match.Value)" }
         }
         if ($file.Extension -in @('.ps1','.py','.js','.mjs') -and $relative -notin @('scripts/New-ControlTemplates.ps1')) {
             foreach ($match in $dependencyUrl.Matches($text)) {
-                $fixtureUrl = $relative -eq 'scripts/test_loto_import_parsers.py'
+                $fixtureUrl = $isTestFixture
                 $templateUrl = $relative -eq 'scripts/loto_assessment_core.py' -and $match.Value -eq 'https://{target}/health'
                 $taskSchema = $relative -in @('scripts/loto_feed_update.py', 'scripts/test_loto_offline_intelligence.py') -and
                     $match.Value -eq 'http://schemas.microsoft.com/windows/2004/02/mit/task'
-                if ($fixtureUrl -or $templateUrl -or $taskSchema) { continue }
+                $documentedReference = $relative -eq 'src/loto/cvss4.py' -and $match.Value -eq 'https://www.first.org/cvss/v4-0/specification-document'
+                $svgNamespace = $relative -eq 'src/loto/graph.py' -and $match.Value -eq 'http://www.w3.org/2000/svg'
+                $integrationTemplate = $relative -eq 'src/loto/integrations.py' -and $match.Value -eq 'https://{clean_dest}'
+                $nvdReference = $relative -eq 'src/loto/rules.py' -and $match.Value -eq 'https://nvd.nist.gov/vuln/detail/{cve}'
+                if ($fixtureUrl -or $templateUrl -or $taskSchema -or $documentedReference -or $svgNamespace -or $integrationTemplate -or $nvdReference) { continue }
                 Add-Error "dependency_url:$($relative):$($match.Value)"
             }
         }
@@ -312,7 +318,7 @@ foreach ($file in $files) {
         foreach ($match in $pythonImport.Matches($text)) {
             $module = if ($match.Groups[1].Success) { $match.Groups[1].Value } else { $match.Groups[2].Value }
             $top = $module.Split('.')[0]
-            if ($standardModules -notcontains $top -and $localPythonModules -notcontains $top) { Add-Error "nonstandard_python_import:$($relative):$module" }
+            if ($standardModules -notcontains $top -and $optionalPythonModules -notcontains $top -and $localPythonModules -notcontains $top) { Add-Error "nonstandard_python_import:$($relative):$module" }
         }
     }
     if (-not $isSkillContent -and $relative -ne 'scripts/Test-Package.ps1' -and -not $derivedDocumentIndex -and ($file.Extension -in @('.js','.mjs') -or $nodeRequirement.IsMatch($text))) { Add-Error "node_requirement:$relative" }

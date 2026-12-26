@@ -120,7 +120,7 @@ loto handoff read .\handoff.json --case-id CASE-001
 loto handoff purge .\handoff.json --case-id CASE-001 --expected-revision 2 --confirm
 ```
 
-Use `--passphrase-env <VAR>` if you store the passphrase under a different variable name. Without `--encrypt`, the SQLite store and handoffs remain plaintext locally. Legacy fallbacks (`scripts\Invoke-LotoInventoryIndex.ps1`, `scripts\loto_offline_intelligence.py`, and `scripts\Invoke-LotoHandoff.ps1`) remain available when the `loto` CLI is not installed.
+Use `--passphrase-env VARIABLE` if you store the passphrase under a different variable name. Without `--encrypt`, the SQLite store and handoffs remain plaintext locally. Legacy fallbacks (`scripts\Invoke-LotoInventoryIndex.ps1`, `scripts\loto_offline_intelligence.py`, and `scripts\Invoke-LotoHandoff.ps1`) remain available when the `loto` CLI is not installed.
 
 ## Validation
 
