@@ -11,8 +11,8 @@ works, trademarks, datasets, or material supplied by users.
 ## Source material
 
 The tree no longer includes the removed third-party document collection or its
- derived indexes. Any remaining JSON/OCR references require verified
- provenance, classification, and licensing before distribution.
+derived indexes. Any remaining JSON/OCR references require verified
+provenance, classification, and licensing before distribution.
 
 ## Other product and framework references
 

@@ -1,12 +1,15 @@
 """Comprobaciones locales de endurecimiento y SBOM básico."""
 from __future__ import annotations
 
+import datetime
 import hashlib
 import pathlib
 import re
+import uuid
 from typing import Any
 
 _SECRET = re.compile(r"(?i)(password|passwd|token|secret|api[_-]?key)\s*[:=]\s*[^\s,;&]+")
+_SKIP_PARTS = frozenset({".git", ".loto-local", "__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache", "dist", "build"})
 
 
 def _hash(path: pathlib.Path) -> str:
@@ -19,14 +22,41 @@ def _hash(path: pathlib.Path) -> str:
 
 def generate_sbom(root: pathlib.Path) -> dict[str, Any]:
     root = root.resolve()
-    files = []
+    components: list[dict[str, Any]] = []
     for path in sorted(root.rglob("*")):
-        if not path.is_file() or ".git" in path.parts or ".loto-local" in path.parts or "__pycache__" in path.parts:
+        if not path.is_file() or any(part in _SKIP_PARTS for part in path.parts):
             continue
-        files.append({"path": path.relative_to(root).as_posix(), "sha256": _hash(path), "size": path.stat().st_size})
+        rel_path = path.relative_to(root).as_posix()
+        digest = _hash(path)
+        size = path.stat().st_size
+        components.append(
+            {
+                "type": "file",
+                "bom-ref": rel_path,
+                "name": rel_path,
+                "hashes": [{"alg": "SHA-256", "content": digest}],
+                "properties": [{"name": "loto:size", "value": str(size)}],
+            }
+        )
     from . import __version__
 
-    return {"bomFormat": "CycloneDX", "specVersion": "1.5", "type": "file", "metadata": {"component": {"name": "agente-loto", "version": __version__}}, "components": files}
+    timestamp = datetime.datetime.now(datetime.timezone.utc).isoformat().replace("+00:00", "Z")
+    return {
+        "bomFormat": "CycloneDX",
+        "specVersion": "1.5",
+        "serialNumber": f"urn:uuid:{uuid.uuid4()}",
+        "version": 1,
+        "metadata": {
+            "timestamp": timestamp,
+            "component": {
+                "type": "application",
+                "bom-ref": f"agente-loto@{__version__}",
+                "name": "agente-loto",
+                "version": __version__,
+            },
+        },
+        "components": components,
+    }
 
 
 def release_check(root: pathlib.Path) -> dict[str, Any]:

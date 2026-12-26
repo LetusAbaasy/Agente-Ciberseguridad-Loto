@@ -107,7 +107,17 @@ class CliMvpTests(unittest.TestCase):
             self.assertEqual(main(["sbom", "--root", str(root_path), "--output", str(sbom)]), 0)
             data = json.loads(sbom.read_text(encoding="utf-8"))
             self.assertEqual(data["bomFormat"], "CycloneDX")
-            self.assertTrue(any(item["path"] == "src/safe.py" for item in data["components"]))
+            self.assertEqual(data["specVersion"], "1.5")
+            self.assertEqual(data["version"], 1)
+            self.assertTrue(data["serialNumber"].startswith("urn:uuid:"))
+            self.assertNotIn("type", data)
+            self.assertEqual(data["metadata"]["component"]["type"], "application")
+            self.assertTrue(data["metadata"]["timestamp"].endswith("Z"))
+            match = next(item for item in data["components"] if item["name"] == "src/safe.py")
+            self.assertEqual(match["type"], "file")
+            self.assertEqual(match["bom-ref"], "src/safe.py")
+            self.assertEqual(match["hashes"][0]["alg"], "SHA-256")
+            self.assertEqual(len(match["hashes"][0]["content"]), 64)
             self.assertEqual(main(["release-check", "--root", str(root_path)]), 0)
 
     def test_editor_sync_check_and_manual_preservation(self):

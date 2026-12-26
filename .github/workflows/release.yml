@@ -30,7 +30,8 @@ jobs:
       - name: Generate verifiable SBOM
         run: |
           python -m loto.cli sbom --root . --output dist/sbom.json
-          sha256sum dist/* > dist/SHA256SUMS
+          sha256sum dist/* > "$RUNNER_TEMP/SHA256SUMS"
+          mv "$RUNNER_TEMP/SHA256SUMS" dist/SHA256SUMS
       - name: Attest build provenance
         uses: actions/attest-build-provenance@v2
         with:
@@ -38,7 +39,7 @@ jobs:
       - name: Attest SBOM
         uses: actions/attest-sbom@v2
         with:
-          subject-path: 'dist/*'
+          subject-path: 'dist/agente_loto-*'
           sbom-path: dist/sbom.json
       - name: Upload signed release artifacts
         uses: actions/upload-artifact@v4

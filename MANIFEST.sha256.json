@@ -1,6 +1,6 @@
 {
     "manifest_version":  "1.0",
-    "generated_at":  "2026-12-26T23:18:27.5230844+00:00",
+    "generated_at":  "2026-12-26T23:34:02.1141450+00:00",
     "classification":  "Pública",
     "root_name":  "Agente-Ciberseguridad-Loto",
     "hash_algorithm":  "SHA-256",
@@ -218,8 +218,8 @@
                   },
                   {
                       "path":  "docs/THIRD-PARTY-NOTICES.md",
-                      "size_bytes":  1818,
-                      "sha256":  "F82A1CC697B8C30F415482009693E1C32506F4186B5AAEE3C44432E28BF12607"
+                      "size_bytes":  1816,
+                      "sha256":  "C12D77B494BDB154E70236F1BCB39103BF18EBC984322D9F5F2CA4BCDF6E7966"
                   },
                   {
                       "path":  "docs/VAGRANT-LABS.es.md",
@@ -983,8 +983,8 @@
                   },
                   {
                       "path":  "src/loto/security.py",
-                      "size_bytes":  2071,
-                      "sha256":  "36B182DAFE1A1EB29BBBC86AB0FC088650C1B929CE5ABFA7FBB001C6436ADB02"
+                      "size_bytes":  2928,
+                      "sha256":  "0E42F29A6DBBBE3DDFDDC5AF9EE0300A16EEFD576B6952030DF8F5A528077D54"
                   },
                   {
                       "path":  "src/loto/ssvc.py",
@@ -1008,8 +1008,8 @@
                   },
                   {
                       "path":  "tests/test_cli_mvp.py",
-                      "size_bytes":  8940,
-                      "sha256":  "79F6B509500E4C10706F2D03B89537EDA9B4A1DC88927994CC0CA783ACC71221"
+                      "size_bytes":  9569,
+                      "sha256":  "46CE2EE5EE561C14CC42DFD148A500BED3E6B5AD329AB1210AFE474AE0417E3D"
                   },
                   {
                       "path":  "tests/test_editors_hooks_install.py",
