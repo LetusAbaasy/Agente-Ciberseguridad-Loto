@@ -1,36 +1,11 @@
 {
     "manifest_version":  "1.0",
-    "generated_at":  "2026-12-26T21:39:54.0706534+00:00",
+    "generated_at":  "2026-12-26T22:04:07.2819731+00:00",
     "classification":  "Pública",
     "root_name":  "Agente-Ciberseguridad-Loto",
     "hash_algorithm":  "SHA-256",
-    "file_count":  4352,
+    "file_count":  4347,
     "files":  [
-                  {
-                      "path":  ".codebase-memory/.gitattributes",
-                      "size_bytes":  123,
-                      "sha256":  "9E251C178593429F8BF75AAD4FECD8C22C15810EA898411F7105EDF27144CCA9"
-                  },
-                  {
-                      "path":  ".codebase-memory/artifact.json",
-                      "size_bytes":  311,
-                      "sha256":  "059CA8B294583D5CFC9A45DC5A1587DEC01CD125AC864B1B0A012DFBE653AD57"
-                  },
-                  {
-                      "path":  ".gitattributes",
-                      "size_bytes":  72,
-                      "sha256":  "16BB912E0F8C6B99D0BB2C5558F0FBC99693C963BB539022355F85B7F9E5784A"
-                  },
-                  {
-                      "path":  ".githooks/pre-commit",
-                      "size_bytes":  1329,
-                      "sha256":  "461E96B4351B8E5263ED5B729E8CBB92CE0A8C4457A42C0D5D64987E16DE79B1"
-                  },
-                  {
-                      "path":  ".githooks/pre-commit.ps1",
-                      "size_bytes":  1117,
-                      "sha256":  "4AE790E0EC9FE2AB76E630868C8B8A4D7375B865202AEFC498EC5AD15ACC66E7"
-                  },
                   {
                       "path":  ".github/agents/adversary-emulation-lab.agent.md",
                       "size_bytes":  2718,
@@ -21503,8 +21478,8 @@
                   },
                   {
                       "path":  "scripts/Update-Manifest.ps1",
-                      "size_bytes":  6040,
-                      "sha256":  "05DD53DF44D18750370DD286CBBA25F2D8035BD2475B7DAE8F3221A4B28547A8"
+                      "size_bytes":  6150,
+                      "sha256":  "322A294230EC6479E0CA7F773166947C99733AF4C2846A190CD1D7DF061EF240"
                   },
                   {
                       "path":  "SECURITY.md",
