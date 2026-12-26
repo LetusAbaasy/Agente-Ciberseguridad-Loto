@@ -1,6 +1,6 @@
 {
     "manifest_version":  "1.0",
-    "generated_at":  "2026-12-26T22:52:12.8837010+00:00",
+    "generated_at":  "2026-12-26T23:18:27.5230844+00:00",
     "classification":  "Pública",
     "root_name":  "Agente-Ciberseguridad-Loto",
     "hash_algorithm":  "SHA-256",
@@ -33,13 +33,13 @@
                   },
                   {
                       "path":  "CHANGELOG.md",
-                      "size_bytes":  6496,
-                      "sha256":  "7962DBBAAB0069BC23B6F83EE4BEC364981C4A5650656560C58E13C7A63531E7"
+                      "size_bytes":  6521,
+                      "sha256":  "62F9F40C39D24C58A85CE6683D591831C8A646700C2184691967B6AA30466CA5"
                   },
                   {
                       "path":  "CITATION.cff",
                       "size_bytes":  363,
-                      "sha256":  "FF275338DAF8746305119319095477850E19CED226FD6032F7680F225D486C1F"
+                      "sha256":  "7142F080E150AA3FCC7A7828ABF859BF356B637B70A47B76DFF1C6BF478900B6"
                   },
                   {
                       "path":  "CODE_OF_CONDUCT.md",
@@ -163,13 +163,13 @@
                   },
                   {
                       "path":  "docs/LIMITATIONS.es.md",
-                      "size_bytes":  17014,
-                      "sha256":  "38B2CC651D0C754AF80E5EA792681D8CF980642C794995ED34D857F4C60893C6"
+                      "size_bytes":  17280,
+                      "sha256":  "01195FFAF336E288496CAC5FE5BA757970FB343A0795AFF6840BA98502CE1D61"
                   },
                   {
                       "path":  "docs/LIMITATIONS.md",
-                      "size_bytes":  15640,
-                      "sha256":  "D1B5A505A4EEA52F6FAEC2F272BA9D42ECDE42B1B1B3FB18E94F66A70A6DFF16"
+                      "size_bytes":  15946,
+                      "sha256":  "B32FF43A9AB30B5A6404B1C0C1505F9AE7514FF0DA7BE0290BDDA3BA657908DC"
                   },
                   {
                       "path":  "docs/PLANTILLAS.es.md",
@@ -379,17 +379,17 @@
                   {
                       "path":  "pyproject.toml",
                       "size_bytes":  1637,
-                      "sha256":  "62089248434B3B751857A5C714B03A3216D111BEC77318B241E9FF7F88C8F0C2"
+                      "sha256":  "7B6795F0BBCF2C0A419477E824B7B23132E65FF64E4B6C38AD29F9ADEC6C5DCE"
                   },
                   {
                       "path":  "README.es.md",
-                      "size_bytes":  39725,
-                      "sha256":  "2440B42D3D52C31DF46D530B7E31FA8B3BB0F3046C9B63385DD0160417CB0A4E"
+                      "size_bytes":  39823,
+                      "sha256":  "6422B6C53B7587C4D77A1714709FD84352787140444F6DEE3B1432D5061DE12E"
                   },
                   {
                       "path":  "README.md",
-                      "size_bytes":  37728,
-                      "sha256":  "7373167F9C705938B200A89D17930BCE3FD6CCD71231F5AF0CEFD6ADBFFFD13C"
+                      "size_bytes":  37823,
+                      "sha256":  "F0FB2D873200AB2F01DEDC40E0EBA8C5CCCCD2C6D8FA19ED432A290681020D3B"
                   },
                   {
                       "path":  "requirements-dev.txt",
@@ -819,7 +819,7 @@
                   {
                       "path":  "src/loto/__init__.py",
                       "size_bytes":  84,
-                      "sha256":  "AE613D448C54C6EE7C703836274096E260142D94119A2B325B8C74996DDB06F8"
+                      "sha256":  "B30BA1E5C24C3F32AF936D7002BEB5292F45A90CE54386EC9BCB792F606A0720"
                   },
                   {
                       "path":  "src/loto/__main__.py",
@@ -1029,7 +1029,7 @@
                   {
                       "path":  "tests/test_integrations_and_migration_flows.py",
                       "size_bytes":  14470,
-                      "sha256":  "726E2045512D943B2AC8F200A631859164B3D29E44D4EE34DE8C0FC6E353C781"
+                      "sha256":  "10D0CB59F53C3CEE8D5444CA193CF76E85F3005BA05F82EA291F800A715327CE"
                   },
                   {
                       "path":  "tests/test_integrations_and_refresh.py",

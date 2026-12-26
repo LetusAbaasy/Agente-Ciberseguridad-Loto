@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-26
+
 ### Added
 - Native read-only local **MCP stdio server** (`src/loto/mcp_server.py`, `loto mcp serve --root <dir>`) with 6 read-only tools (`loto_validate`, `loto_import`, `loto_intel_lookup`, `loto_rule_validate`, `loto_graph`, `loto_case_inspect`), registered in `.vscode/mcp.json` and `.mcp.json` with zero external dependencies.
 - Controlled opt-in **transport adapter** in `src/loto/integrations.py` (`TransportPolicy`, `TransportResponse`, `DestinationRateLimiter`, `UrllibTransport`, `execute_request`, and per-connector request profiles) with rate-limiting, exponential backoff (`Retry-After`), strict destination allowlist/SSRF guards, integrated `IndicatorCache` TTL caching, and explicit CLI opt-in (`loto mcp request --execute`).

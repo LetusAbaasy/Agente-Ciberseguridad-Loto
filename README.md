@@ -171,7 +171,7 @@ Before accessing the Internet, the agent reviews `chat-history` or `historial-ch
 ### Supported standards, frameworks, and risk metrics
 
 - **Vulnerability & risk identifiers:** `CVE`, `CWE`, `OWASP` (Top 10, ASVS, API Security), and `CAPEC` structured per finding in `assessment 1.1`.
-- **Scoring & prioritization:** `CVSS v3.1` (calculated from complete base vectors), `CVSS v4.0` (imported from source), `FIRST EPSS`, `CISA KEV` (including `due_date` clamping), and declarative `SSVC` (`Act`, `Attend`, `Track*`, `Track`) with custom YAML/JSON SLA policies (`loto ssvc`, `docs/ssvc-policy.example.yaml`).
+- **Scoring & prioritization:** `CVSS v3.1` (calculated from complete base vectors), `CVSS v4.0` (calculated locally from complete vectors using the MacroVector table in `src/loto/cvss4.py` or imported from source), `FIRST EPSS`, `CISA KEV` (including `due_date` clamping), and declarative `SSVC` (`Act`, `Attend`, `Track*`, `Track`) with custom YAML/JSON SLA policies (`loto ssvc`, `docs/ssvc-policy.example.yaml`).
 - **Exploit & PoC intelligence:** explicitly distinguishes *public PoC*, *functional exploit*, and *observed exploitation*; never downloads or executes PoCs automatically.
 - **Adversary & defense frameworks:** `MITRE ATT&CK` (STIX 2.1 validation and 10-step TTP schema), `MITRE D3FEND` (preventive/defensive mappings), and `MITRE ATLAS` + `NIST AI RMF` (for LLM/agent/MCP assessments).
 - **Governance, audit & compliance:** `NIST CSF 2.0`, `NIST SP 800-30`, `NIST RMF`, `ISO/IEC 27001:2022`, `ISO/IEC 27002`, `CIS Controls v8`, `PCI DSS 4.0.1`, `Ley 1581 de 2012` (Colombia), plus specialized skills for `SOC 2 Type 2`, `GDPR`, `HIPAA`, `CMMC Level 2`, `IEC 62443`, and `NERC CIP`.
