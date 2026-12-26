@@ -1,10 +1,10 @@
 {
     "manifest_version":  "1.0",
-    "generated_at":  "2026-12-25T23:41:45.8667630+00:00",
+    "generated_at":  "2026-12-26T00:02:32.0104061+00:00",
     "classification":  "Pública",
     "root_name":  "Agente-Ciberseguridad-Loto",
     "hash_algorithm":  "SHA-256",
-    "file_count":  8432,
+    "file_count":  8434,
     "files":  [
                   {
                       "path":  ".clinerules/agents/adversary-emulation-lab.agent.md",
@@ -41248,8 +41248,8 @@
                   },
                   {
                       "path":  ".github/workflows/validate.yml",
-                      "size_bytes":  7328,
-                      "sha256":  "DEA3D45C9E15C3571FB6A1884D05A1FEEBFFCE917408A96691C8F9E3BFB79482"
+                      "size_bytes":  7331,
+                      "sha256":  "9F15C9F5D86205F4DC501BDEC9BF3821C53898EF1FCAA01A0F7D14BCC10AA82F"
                   },
                   {
                       "path":  ".gitignore",
@@ -41278,8 +41278,8 @@
                   },
                   {
                       "path":  "assessment.json",
-                      "size_bytes":  80116,
-                      "sha256":  "D6E4057E0A76C7FED3CC6D2279A974E550271D8A6478090CE3E4626E622A7C7E"
+                      "size_bytes":  80194,
+                      "sha256":  "83D09B68922D294BCA0E9510CEA1FB779085902223798E009866FCF71B6617B1"
                   },
                   {
                       "path":  "CITATION.cff",
@@ -41293,13 +41293,13 @@
                   },
                   {
                       "path":  "CONTRIBUTING.es.md",
-                      "size_bytes":  1789,
-                      "sha256":  "98B572BE8903CD75F192C4B9B446B67D234260B9E3770A391F58631773F80DF2"
+                      "size_bytes":  1952,
+                      "sha256":  "F13164D624EDFC2B17669D33BC1AFAAC45C5237D8D59C6F84C4BF155B1131374"
                   },
                   {
                       "path":  "CONTRIBUTING.md",
-                      "size_bytes":  1690,
-                      "sha256":  "7B316E743525A671EBB0349649768973230B47E8FB256BAA5AC18425EFD1E840"
+                      "size_bytes":  1830,
+                      "sha256":  "3CEB4C8E848CE181E1F66E3F772458BEEA18ACD43E9275F88EE6978CCAEB2AEE"
                   },
                   {
                       "path":  "docs/ATTACK-INTELLIGENCE.es.md",
@@ -41330,6 +41330,11 @@
                       "path":  "docs/COLLABORATION.md",
                       "size_bytes":  4389,
                       "sha256":  "5FC6C1ABC6BCE7EE8E51455238984FC7945C2A15D7A7597022116B29B646514E"
+                  },
+                  {
+                      "path":  "docs/host-compatibility-record.template.json",
+                      "size_bytes":  2802,
+                      "sha256":  "FD170829A15B5CBCB4981CD34FF6373E5BF3CB9F533C19A20F4DE7C53CBE51B6"
                   },
                   {
                       "path":  "docs/INSTALL.es.md",
@@ -41458,13 +41463,13 @@
                   },
                   {
                       "path":  "docs/VALIDATION.es.md",
-                      "size_bytes":  59584,
-                      "sha256":  "A69FB491446ADB719A28A2F2B862540711235531732FB6D2CA7552A74CD96CFC"
+                      "size_bytes":  59820,
+                      "sha256":  "3A569F2DD781E7BEEE263A38B8E089D34A1E965C3E062D9FCCF8308960F875D2"
                   },
                   {
                       "path":  "docs/VALIDATION.md",
-                      "size_bytes":  52192,
-                      "sha256":  "5811CD721300F4A3473C7F3018DD40381C5BE280F5078C7FF2315BAC3A4AAAB8"
+                      "size_bytes":  52424,
+                      "sha256":  "B0439EDEAB47B050DBFDEA8FDC300CC296EB4A6FFA0285AC3FACE11B7CC5078E"
                   },
                   {
                       "path":  "docs/visualizations/loto-agent-operation.es.mmd",
@@ -41615,6 +41620,11 @@
                       "path":  "README.md",
                       "size_bytes":  27840,
                       "sha256":  "B9C0CC33E6FADED409C02AEC27ABECA6CDA2F6A1B0736D5B7F8CB48C73F5E195"
+                  },
+                  {
+                      "path":  "requirements-dev.txt",
+                      "size_bytes":  185,
+                      "sha256":  "5553534F997425CCDB479B27BC250DFA9827FA3A1AF9CC3A580807238EA614A7"
                   },
                   {
                       "path":  "scripts/Add-LotoChatHistory.ps1",

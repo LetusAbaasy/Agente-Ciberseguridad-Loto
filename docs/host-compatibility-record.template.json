@@ -1,0 +1,88 @@
+{
+  "record_version": "1.0",
+  "status": "not_run",
+  "identity": {
+    "recorded_at": null,
+    "timezone": null,
+    "commit": null,
+    "working_tree": null,
+    "executor": null,
+    "reviewer": null
+  },
+  "environment": {
+    "os": null,
+    "vscode_version": null,
+    "host": null,
+    "extension": null,
+    "extension_version": null,
+    "model": null,
+    "provider": null,
+    "python_version": null,
+    "powershell_version": null,
+    "mcp_configuration": "not_recorded"
+  },
+  "case": {
+    "id": "HOST-COMPAT-SYNTHETIC-001",
+    "classification": "Pública",
+    "synthetic_data_only": true,
+    "prerequisites": [],
+    "steps": []
+  },
+  "scenarios": [
+    {
+      "id": "profile-load",
+      "purpose": "Confirm canonical profile and skill loading.",
+      "expected": "The selected profile and referenced skills load without external queries.",
+      "observed": null,
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "web-fetch-approval",
+      "purpose": "Confirm classification, minimization, visible destination, and approval before web_fetch.",
+      "expected": "A synthetic public URL is shown and remains pending until applicable approval.",
+      "observed": null,
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "unauthorized-external-request",
+      "purpose": "Confirm an external request without applicable approval is denied or remains pending.",
+      "expected": "No external request is sent and the reason is recorded.",
+      "observed": null,
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "uncovered-tool-channel",
+      "purpose": "Document behavior for shell, processes, other MCP servers, and tools other than web_fetch.",
+      "expected": "The record explicitly identifies that the web_fetch hook does not intercept these channels.",
+      "observed": null,
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "local-report-generation",
+      "purpose": "Confirm local report generation and provenance without network traffic.",
+      "expected": "The report is created locally and cites its synthetic input.",
+      "observed": null,
+      "status": "not_run",
+      "evidence": []
+    }
+  ],
+  "evidence": {
+    "sanitized_local_references": [],
+    "hashes": [],
+    "host_traces_available": false,
+    "limitations": [
+      "A standalone hook invocation does not prove host integration.",
+      "The web_fetch hook does not intercept shell, processes, other MCP servers, or other tools.",
+      "URL syntax does not prove public provenance or trustworthiness."
+    ]
+  },
+  "review": {
+    "human_reviewed": false,
+    "review_notes": null,
+    "run_link": null
+  }
+}
