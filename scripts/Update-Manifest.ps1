@@ -45,6 +45,7 @@ function Get-Entries {
             $relative = $item.FullName.Substring($Base.Length).TrimStart('\').Replace('\', '/')
             if ($relative -match '^\.git(?:/|$)' -or
                 ($isProjectPackage -and $relative -match '^\.loto-local(?:/|$)') -or
+                ($isProjectPackage -and $relative -match '^\.clinerules(?:/|$)') -or
                 $relative -match '^\.codebase-memory/graph\.db\.zst$' -or
                 $relative -match '(^|/)__pycache__(?:/|$)' -or
                 $relative -match '\.(?:pyc|pyo)$' -or
