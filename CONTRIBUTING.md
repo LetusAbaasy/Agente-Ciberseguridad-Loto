@@ -26,12 +26,6 @@ and update `NOTICE` or `CITATION.cff` when appropriate.
 
 ## Validation
 
-Install the pinned development tools before running quality checks:
-
-```powershell
-python -m pip install -r requirements-dev.txt
-```
-
 Before proposing a change, run:
 
 ```powershell

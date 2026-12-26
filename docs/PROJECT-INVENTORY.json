@@ -1,6 +1,6 @@
 ﻿{
     "inventory_version":  "1.0",
-    "generated_at":  "2026-12-25T23:37:44.7065444+00:00",
+    "generated_at":  "2026-12-26T00:19:31.7196770+00:00",
     "canonical_root":  ".github",
     "agents":  [
                    "adversary-emulation-lab.agent",

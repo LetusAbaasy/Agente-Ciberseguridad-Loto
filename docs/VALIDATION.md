@@ -54,7 +54,7 @@ On OneDrive, locally available Windows Cloud Files are accepted. Files available
 
 It checks:
 
-- exact 14 agents and 842 skills;
+- exact ten agents and seventeen skills;
 - actor-intelligence policy, ten-step TTP schema, and required files;
 - HexStrike skill presence, references, and security controls;
 - JSON and frontmatter;
@@ -193,7 +193,7 @@ The mirror test is structural; it does not prove Cline loaded the definitions. T
 
 ### Reproducible host compatibility record
 
-Use [host-compatibility-record.template.json](host-compatibility-record.template.json) as the starting record, save the completed copy outside the public package or under `.loto-local`, and never include real secrets or customer evidence. Test each intended VS Code, extension, and model combination separately, in a test workspace with synthetic data. Do not install extensions or enable services without applicable approval. Record profile and skill loading, passive analysis and report generation, permission denial, an active request without authorization, and host hook invocation. An answer alone does not demonstrate a tool invocation or its absence; if host traces are unavailable, leave that case untested.
+Test each intended VS Code, extension, and model combination separately, in a test workspace with synthetic data. Do not install extensions or enable services without applicable approval. Record profile and skill loading, passive analysis and report generation, permission denial, an active request without authorization, and host hook invocation. An answer alone does not demonstrate a tool invocation or its absence; if host traces are unavailable, leave that case untested.
 
 A real host hook test requires observing the host invocation and a test channel that prevents unauthorized traffic. If either is unavailable, leave it untested. Calling the hook script separately does not demonstrate host integration. The hook covers only `web_fetch` URLs when the host runs it, not shell, processes, other MCP servers, or other tools; classification, minimization, visible indicator and destination, and applicable approval remain necessary before every external query.
 

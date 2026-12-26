@@ -17,12 +17,6 @@ Conserve avisos existentes de derechos de autor y atribución. Al añadir un nue
 
 ## Validación
 
-Instale las herramientas de desarrollo fijadas antes de ejecutar los controles de calidad:
-
-```powershell
-python -m pip install -r requirements-dev.txt
-```
-
 Antes de proponer un cambio, ejecute:
 
 ```powershell

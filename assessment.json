@@ -4,7 +4,7 @@
   "title": "Preparación pública, auditoría local e inteligencia ATT&CK del Agente Ciberseguridad Loto",
   "classification": "Pública",
   "created_at": "2026-11-20T17:41:50-05:00",
-  "objective": "Conservar los 14 agentes y 842 habilidades actuales, incorporar búsqueda de grupos APT y validación de TTP contra MITRE ATT&CK STIX con diez pasos por técnica, y mantener un ciclo documental controlado sin active scan.",
+  "objective": "Conservar 14 agentes y 842 habilidades actuales, incorporar búsqueda de grupos APT y validación de TTP contra MITRE ATT&CK STIX con diez pasos por técnica, y mantener un ciclo documental controlado sin active scan.",
   "scope": {
     "assets": [
       "local:reference/.github",

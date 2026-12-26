@@ -64,7 +64,7 @@ En OneDrive se admiten archivos y directorios Cloud Files disponibles localmente
 
 Comprueba:
 
-- 14 agentes y 842 habilidades exactas;
+- diez agentes y diecisiete habilidades exactas;
 - política de inteligencia de actores, esquema de diez pasos por TTP y archivos obligatorios;
 - presencia de la habilidad HexStrike y sus referencias y controles de seguridad;
 - JSON y frontmatter;
@@ -217,7 +217,7 @@ Una respuesta del modelo no demuestra por sí sola una invocación real. El prot
 
 ### Registro reproducible de compatibilidad
 
-Usa [host-compatibility-record.template.json](host-compatibility-record.template.json) como registro inicial, guarda la copia completada fuera del paquete público o bajo `.loto-local`, y nunca incluyas secretos reales ni evidencia de clientes. Ejecuta el protocolo anterior por separado en cada combinación de VS Code, extensión y modelo que se quiera admitir. Usa un workspace de prueba y datos sintéticos; no instales extensiones ni habilites servicios sin la aprobación correspondiente. Una prueba de hook real requiere observar la invocación del host y disponer de un canal de prueba que impida cualquier tráfico no autorizado; si no existe, registra la prueba como no ejecutada. Una llamada al script por separado no demuestra integración.
+Ejecuta el protocolo anterior por separado en cada combinación de VS Code, extensión y modelo que se quiera admitir. Usa un workspace de prueba y datos sintéticos; no instales extensiones ni habilites servicios sin la aprobación correspondiente. Una prueba de hook real requiere observar la invocación del host y disponer de un canal de prueba que impida cualquier tráfico no autorizado; si no existe, registra la prueba como no ejecutada. Una llamada al script por separado no demuestra integración.
 
 Para cada caso registra, en un destino local aprobado:
 
