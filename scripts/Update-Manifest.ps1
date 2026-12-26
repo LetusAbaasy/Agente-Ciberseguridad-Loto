@@ -56,7 +56,7 @@ function Get-Entries {
         foreach ($item in @(Get-ChildItem -LiteralPath $directory -Force)) {
             $relative = $item.FullName.Substring($Base.Length).TrimStart('\').Replace('\', '/')
             if ($relative -match '^\.git(?:/|$)' -or
-                ($isProjectPackage -and $relative -match '^(?:\.codebase-memory|\.githooks|\.clinerules)(?:/|$)') -or
+                ($isProjectPackage -and $relative -match '^(?:\.codebase-memory|\.github|\.githooks|\.clinerules)(?:/|$)') -or
                 ($isProjectPackage -and $relative -eq '.gitattributes') -or
                 ($isProjectPackage -and $relative -match '^\.loto-local(?:/|$)') -or
                 $relative -match '^\.codebase-memory/graph\.db\.zst$' -or
