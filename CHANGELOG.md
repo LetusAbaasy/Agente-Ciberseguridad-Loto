@@ -4,6 +4,14 @@ All notable changes to **Agente Ciberseguridad Loto** (`agente-loto`) are docume
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- Interactive offline SVG **Attack Path Graph** (`src/loto/graph.py`) without CDNs: adds `CWE`, `CAPEC`, and `MITRE ATT&CK` nodes, severity/KEV/layer/choke-point filters, zoom/pan, node inspector, Brandes betweenness centrality, and Tarjan articulation point choke-point detection. Linked directly from `dashboard.html` in `loto quick`.
+- Declarative **SSVC & SLA policy engine** (`src/loto/ssvc.py`) supporting YAML/JSON policies with stdlib parsing, asset overrides, CISA KEV `due_date` clamping, sample template (`docs/ssvc-policy.example.yaml`), standalone `loto ssvc` command, and `loto quick` integration (`--ssvc-policy`, `--auto-ssvc`, `--ssvc-overwrite`).
+- Incremental/differential ingestion (`added`, `updated`, `unchanged`, `skipped_older`) and `--full` override across KEV, EPSS, NVD, OSV, and STIX 2.1 in `loto intel ingest` and `loto intel refresh` (now including `--osv`).
+- Automatic local finding correlation (`enrich_assessment()`, `loto intel enrich`, and `--intel-db` in `loto import` / `loto quick`) against local SQLite + FTS5 indices while preserving `assessment 1.1` schema validity.
+
 ## [1.0.0] - 2026-12-26
 
 ### Added

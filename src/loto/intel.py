@@ -651,17 +651,61 @@ def search_inventory(
     return {"status": "searched", "query": query, "count": len(matches), "matches": matches, "engine": "sqlite-fts5"}
 
 
-def ingest_kev(store: IntelStore, path: pathlib.Path) -> dict[str, Any]:
-    """Ingiere un catálogo CISA KEV JSON."""
+def _source_already_ingested(conn: sqlite3.Connection, source_type: str, sha256: str) -> dict[str, Any] | None:
+    row = conn.execute(
+        "SELECT * FROM sources WHERE source_type = ? AND sha256 = ? LIMIT 1",
+        (source_type, sha256),
+    ).fetchone()
+    return dict(row) if row else None
+
+
+def ingest_kev(store: IntelStore, path: pathlib.Path, *, incremental: bool = True) -> dict[str, Any]:
+    """Ingiere un catálogo CISA KEV JSON de forma completa o incremental."""
     conn = _require_conn(store)
     raw = path.read_bytes()
     digest = _sha256_bytes(raw)
+    source_id = f"kev:{digest[:12]}"
+    if incremental:
+        existing_src = _source_already_ingested(conn, "kev", digest)
+        if existing_src:
+            return {
+                "status": "unchanged",
+                "source_type": "kev",
+                "source_id": existing_src["source_id"],
+                "records": existing_src["record_count"],
+                "added": 0,
+                "updated": 0,
+                "unchanged": existing_src["record_count"],
+                "incremental": True,
+                "sha256": digest,
+            }
     data = json.loads(raw.decode("utf-8-sig"))
     vulns = data.get("vulnerabilities")
     if not isinstance(vulns, list):
         raise ValueError("Catálogo KEV inválido: falta vulnerabilities[].")
-    source_id = f"kev:{digest[:12]}"
+    existing_rows = (
+        {
+            r["cve_id"]: (
+                r["vendor_project"],
+                r["product"],
+                r["vulnerability_name"],
+                r["date_added"],
+                r["short_description"],
+                r["required_action"],
+                r["due_date"],
+                r["known_ransomware"],
+            )
+            for r in conn.execute(
+                "SELECT cve_id, vendor_project, product, vulnerability_name, date_added, short_description, required_action, due_date, known_ransomware FROM kev_entries"
+            ).fetchall()
+        }
+        if incremental
+        else {}
+    )
     count = 0
+    added = 0
+    updated = 0
+    unchanged = 0
     with conn:
         for row in vulns:
             if not isinstance(row, dict) or not row.get("cveID"):
@@ -672,6 +716,18 @@ def ingest_kev(store: IntelStore, path: pathlib.Path) -> dict[str, Any]:
             name = str(row.get("vulnerabilityName") or "")
             desc = str(row.get("shortDescription") or "")
             action = str(row.get("requiredAction") or "")
+            date_added = row.get("dateAdded")
+            due_date = row.get("dueDate")
+            ransomware = row.get("knownRansomwareCampaignUse")
+            tuple_val = (vendor, product, name, date_added, desc, action, due_date, ransomware)
+            count += 1
+            if incremental and cve_id in existing_rows:
+                if existing_rows[cve_id] == tuple_val:
+                    unchanged += 1
+                    continue
+                updated += 1
+            elif incremental:
+                added += 1
             conn.execute(
                 """
                 INSERT OR REPLACE INTO kev_entries(
@@ -680,18 +736,7 @@ def ingest_kev(store: IntelStore, path: pathlib.Path) -> dict[str, Any]:
                     due_date, known_ransomware, source_id
                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
-                (
-                    cve_id,
-                    vendor,
-                    product,
-                    name,
-                    row.get("dateAdded"),
-                    desc,
-                    action,
-                    row.get("dueDate"),
-                    row.get("knownRansomwareCampaignUse"),
-                    source_id,
-                ),
+                (cve_id, vendor, product, name, date_added, desc, action, due_date, ransomware, source_id),
             )
             _upsert_intel_fts(
                 conn,
@@ -701,7 +746,6 @@ def ingest_kev(store: IntelStore, path: pathlib.Path) -> dict[str, Any]:
                 f"{vendor} {product} {desc} {action}".strip(),
                 f"kev cisa {vendor} {product}".strip(),
             )
-            count += 1
         _record_source(
             conn,
             source_id=source_id,
@@ -713,19 +757,93 @@ def ingest_kev(store: IntelStore, path: pathlib.Path) -> dict[str, Any]:
             as_of=data.get("dateReleased"),
             version=str(data.get("catalogVersion") or ""),
         )
-    return {"status": "ingested", "source_type": "kev", "source_id": source_id, "records": count, "sha256": digest}
+    return {
+        "status": "ingested",
+        "source_type": "kev",
+        "source_id": source_id,
+        "records": count,
+        "added": added if incremental else count,
+        "updated": updated,
+        "unchanged": unchanged,
+        "incremental": incremental,
+        "sha256": digest,
+    }
 
 
-def ingest_epss(store: IntelStore, path: pathlib.Path, *, batch_size: int = 2000) -> dict[str, Any]:
-    """Ingiere un catálogo EPSS CSV o CSV.GZ en streaming."""
+def ingest_epss(
+    store: IntelStore,
+    path: pathlib.Path,
+    *,
+    batch_size: int = 2000,
+    incremental: bool = True,
+) -> dict[str, Any]:
+    """Ingiere un catálogo EPSS CSV o CSV.GZ en streaming (completo o incremental)."""
     conn = _require_conn(store)
     digest = _sha256_file(path)
     size_bytes = path.stat().st_size
     source_id = f"epss:{digest[:12]}"
+    if incremental:
+        existing_src = _source_already_ingested(conn, "epss", digest)
+        if existing_src:
+            return {
+                "status": "unchanged",
+                "source_type": "epss",
+                "source_id": existing_src["source_id"],
+                "records": existing_src["record_count"],
+                "added": 0,
+                "updated": 0,
+                "unchanged": existing_src["record_count"],
+                "incremental": True,
+                "score_date": existing_src.get("as_of"),
+                "sha256": digest,
+            }
     score_date: str | None = None
     version: str | None = None
     count = 0
+    added = 0
+    updated = 0
+    unchanged = 0
     batch: list[tuple[str, float, float, str | None, str]] = []
+
+    def flush_epss_batch() -> None:
+        nonlocal added, updated, unchanged
+        if not batch:
+            return
+        if incremental:
+            cves = [item[0] for item in batch]
+            placeholders = ",".join("?" for _ in cves)
+            existing = {
+                r["cve_id"]: (float(r["epss_score"]), float(r["epss_percentile"]), r["score_date"])
+                for r in conn.execute(
+                    f"SELECT cve_id, epss_score, epss_percentile, score_date FROM epss_entries WHERE cve_id IN ({placeholders})",
+                    cves,
+                ).fetchall()
+            }
+            to_write: list[tuple[str, float, float, str | None, str]] = []
+            for item in batch:
+                cve_id, score, pct, sdate, _sid = item
+                cur = existing.get(cve_id)
+                if cur is None:
+                    added += 1
+                    to_write.append(item)
+                elif cur == (score, pct, sdate):
+                    unchanged += 1
+                else:
+                    updated += 1
+                    to_write.append(item)
+        else:
+            to_write = list(batch)
+            added += len(batch)
+        if to_write:
+            conn.executemany(
+                """
+                INSERT OR REPLACE INTO epss_entries(
+                    cve_id, epss_score, epss_percentile, score_date, source_id
+                ) VALUES (?, ?, ?, ?, ?)
+                """,
+                to_write,
+            )
+        batch.clear()
 
     opener = gzip.open if path.suffix.lower() == ".gz" else open
     with opener(path, "rt", encoding="utf-8-sig", newline="") as stream:
@@ -754,24 +872,8 @@ def ingest_epss(store: IntelStore, path: pathlib.Path, *, batch_size: int = 2000
                 batch.append((cve_id, score, percentile, score_date, source_id))
                 count += 1
                 if len(batch) >= batch_size:
-                    conn.executemany(
-                        """
-                        INSERT OR REPLACE INTO epss_entries(
-                            cve_id, epss_score, epss_percentile, score_date, source_id
-                        ) VALUES (?, ?, ?, ?, ?)
-                        """,
-                        batch,
-                    )
-                    batch.clear()
-            if batch:
-                conn.executemany(
-                    """
-                    INSERT OR REPLACE INTO epss_entries(
-                        cve_id, epss_score, epss_percentile, score_date, source_id
-                    ) VALUES (?, ?, ?, ?, ?)
-                    """,
-                    batch,
-                )
+                    flush_epss_batch()
+            flush_epss_batch()
             _record_source(
                 conn,
                 source_id=source_id,
@@ -783,7 +885,18 @@ def ingest_epss(store: IntelStore, path: pathlib.Path, *, batch_size: int = 2000
                 as_of=score_date,
                 version=version,
             )
-    return {"status": "ingested", "source_type": "epss", "source_id": source_id, "records": count, "score_date": score_date, "sha256": digest}
+    return {
+        "status": "ingested",
+        "source_type": "epss",
+        "source_id": source_id,
+        "records": count,
+        "added": added,
+        "updated": updated,
+        "unchanged": unchanged,
+        "incremental": incremental,
+        "score_date": score_date,
+        "sha256": digest,
+    }
 
 
 def _extract_nvd_cpes(cve_obj: dict[str, Any]) -> list[str]:
@@ -819,14 +932,33 @@ def _extract_nvd_cvss(cve_obj: dict[str, Any]) -> tuple[float | None, str | None
     return None, None
 
 
-def ingest_nvd(store: IntelStore, path: pathlib.Path) -> dict[str, Any]:
-    """Ingiere NVD desde un JSON CVE API 2.0 o desde un ``nvd.sqlite`` local."""
+def ingest_nvd(store: IntelStore, path: pathlib.Path, *, incremental: bool = True) -> dict[str, Any]:
+    """Ingiere NVD desde un JSON CVE API 2.0 o desde un ``nvd.sqlite`` local (completo o incremental)."""
     conn = _require_conn(store)
     raw_head = path.read_bytes()[:16]
     digest = _sha256_file(path)
     size_bytes = path.stat().st_size
     source_id = f"nvd:{digest[:12]}"
+    if incremental:
+        existing_src = _source_already_ingested(conn, "nvd", digest)
+        if existing_src:
+            return {
+                "status": "unchanged",
+                "source_type": "nvd",
+                "source_id": existing_src["source_id"],
+                "records": existing_src["record_count"],
+                "added": 0,
+                "updated": 0,
+                "unchanged": existing_src["record_count"],
+                "skipped_older": 0,
+                "incremental": True,
+                "sha256": digest,
+            }
     count = 0
+    added = 0
+    updated = 0
+    unchanged = 0
+    skipped_older = 0
     as_of: str | None = None
 
     if raw_head.startswith(b"SQLite format 3\x00"):
@@ -834,11 +966,32 @@ def ingest_nvd(store: IntelStore, path: pathlib.Path) -> dict[str, Any]:
             src.execute("PRAGMA query_only=ON")
             meta = dict(src.execute("SELECT name, value FROM metadata"))
             as_of = meta.get("as_of")
+            existing_mod = (
+                {
+                    r["cve_id"]: r["last_modified"]
+                    for r in conn.execute("SELECT cve_id, last_modified FROM nvd_entries").fetchall()
+                }
+                if incremental
+                else {}
+            )
             with conn:
                 for cve_id, published, modified, status in src.execute(
                     "SELECT id, published, modified, status FROM cves"
                 ):
                     cve_upper = str(cve_id).upper()
+                    count += 1
+                    if incremental and cve_upper in existing_mod:
+                        prev_mod = str(existing_mod[cve_upper] or "")
+                        cur_mod = str(modified or "")
+                        if cur_mod == prev_mod:
+                            unchanged += 1
+                            continue
+                        if prev_mod and cur_mod and cur_mod < prev_mod:
+                            skipped_older += 1
+                            continue
+                        updated += 1
+                    elif incremental:
+                        added += 1
                     conn.execute(
                         """
                         INSERT OR REPLACE INTO nvd_entries(
@@ -850,21 +1003,54 @@ def ingest_nvd(store: IntelStore, path: pathlib.Path) -> dict[str, Any]:
                         (cve_upper, published, modified, status, source_id),
                     )
                     _upsert_intel_fts(conn, "nvd", cve_upper, cve_upper, str(status or ""), "nvd cve")
-                    count += 1
                 _record_source(conn, source_id, "nvd", str(path), digest, size_bytes, count, as_of=as_of, version="2.0-sqlite")
-        return {"status": "ingested", "source_type": "nvd", "source_id": source_id, "records": count, "sha256": digest}
+        return {
+            "status": "ingested",
+            "source_type": "nvd",
+            "source_id": source_id,
+            "records": count,
+            "added": added if incremental else count,
+            "updated": updated,
+            "unchanged": unchanged,
+            "skipped_older": skipped_older,
+            "incremental": incremental,
+            "sha256": digest,
+        }
 
     data = json.loads(path.read_text(encoding="utf-8-sig"))
     as_of = data.get("timestamp")
     vulns = data.get("vulnerabilities")
     if not isinstance(vulns, list):
         raise ValueError("Archivo NVD JSON inválido: falta vulnerabilities[].")
+    existing_mod_json = (
+        {
+            r["cve_id"]: (r["last_modified"], r["vuln_status"], r["cvss_score"])
+            for r in conn.execute("SELECT cve_id, last_modified, vuln_status, cvss_score FROM nvd_entries").fetchall()
+        }
+        if incremental
+        else {}
+    )
     with conn:
         for row in vulns:
             cve_obj = (row or {}).get("cve") if isinstance(row, dict) else None
             if not isinstance(cve_obj, dict) or not cve_obj.get("id"):
                 continue
             cve_id = str(cve_obj["id"]).upper()
+            last_mod = cve_obj.get("lastModified")
+            vuln_status = cve_obj.get("vulnStatus")
+            score, vector = _extract_nvd_cvss(cve_obj)
+            count += 1
+            if incremental and cve_id in existing_mod_json:
+                prev_mod, prev_status, prev_score = existing_mod_json[cve_id]
+                if str(last_mod or "") == str(prev_mod or "") and vuln_status == prev_status and score == prev_score:
+                    unchanged += 1
+                    continue
+                if prev_mod and last_mod and str(last_mod) < str(prev_mod):
+                    skipped_older += 1
+                    continue
+                updated += 1
+            elif incremental:
+                added += 1
             descs = cve_obj.get("descriptions") or []
             desc_text = ""
             for d in descs:
@@ -875,7 +1061,6 @@ def ingest_nvd(store: IntelStore, path: pathlib.Path) -> dict[str, Any]:
                 desc_text = str(descs[0].get("value") or "")
             cpes = _extract_nvd_cpes(cve_obj)
             cwes = _extract_nvd_cwes(cve_obj)
-            score, vector = _extract_nvd_cvss(cve_obj)
             conn.execute(
                 """
                 INSERT OR REPLACE INTO nvd_entries(
@@ -887,8 +1072,8 @@ def ingest_nvd(store: IntelStore, path: pathlib.Path) -> dict[str, Any]:
                 (
                     cve_id,
                     cve_obj.get("published"),
-                    cve_obj.get("lastModified"),
-                    cve_obj.get("vulnStatus"),
+                    last_mod,
+                    vuln_status,
                     desc_text,
                     json.dumps(cpes, ensure_ascii=False),
                     json.dumps(cwes, ensure_ascii=False),
@@ -905,9 +1090,19 @@ def ingest_nvd(store: IntelStore, path: pathlib.Path) -> dict[str, Any]:
                 f"{desc_text} {' '.join(cpes)}".strip(),
                 f"nvd cve {' '.join(cwes)}".strip(),
             )
-            count += 1
         _record_source(conn, source_id, "nvd", str(path), digest, size_bytes, count, as_of=as_of, version=str(data.get("version") or "2.0"))
-    return {"status": "ingested", "source_type": "nvd", "source_id": source_id, "records": count, "sha256": digest}
+    return {
+        "status": "ingested",
+        "source_type": "nvd",
+        "source_id": source_id,
+        "records": count,
+        "added": added if incremental else count,
+        "updated": updated,
+        "unchanged": unchanged,
+        "skipped_older": skipped_older,
+        "incremental": incremental,
+        "sha256": digest,
+    }
 
 
 def _iter_osv_advisories(path: pathlib.Path) -> tuple[list[dict[str, Any]], str, int]:
@@ -940,17 +1135,57 @@ def _iter_osv_advisories(path: pathlib.Path) -> tuple[list[dict[str, Any]], str,
     return advisories, digest, len(raw)
 
 
-def ingest_osv(store: IntelStore, path: pathlib.Path) -> dict[str, Any]:
-    """Ingiere advisories OSV (archivo JSON único, lista o directorio de JSON)."""
+def ingest_osv(store: IntelStore, path: pathlib.Path, *, incremental: bool = True) -> dict[str, Any]:
+    """Ingiere advisories OSV (archivo JSON único, lista o directorio de JSON; completo o incremental)."""
     conn = _require_conn(store)
     advisories, digest, size_bytes = _iter_osv_advisories(path)
     source_id = f"osv:{digest[:12]}"
+    if incremental:
+        existing_src = _source_already_ingested(conn, "osv", digest)
+        if existing_src:
+            return {
+                "status": "unchanged",
+                "source_type": "osv",
+                "source_id": existing_src["source_id"],
+                "records": existing_src["record_count"],
+                "added": 0,
+                "updated": 0,
+                "unchanged": existing_src["record_count"],
+                "skipped_older": 0,
+                "incremental": True,
+                "sha256": digest,
+            }
+    existing_osv = (
+        {
+            r["osv_id"]: (r["modified"], r["summary"])
+            for r in conn.execute("SELECT osv_id, modified, summary FROM osv_entries").fetchall()
+        }
+        if incremental
+        else {}
+    )
     count = 0
+    added = 0
+    updated = 0
+    unchanged = 0
+    skipped_older = 0
     with conn:
         for adv in advisories:
             osv_id = str(adv["id"])
-            aliases = [str(a) for a in (adv.get("aliases") or []) if a]
+            modified = adv.get("modified")
             summary = str(adv.get("summary") or "")
+            count += 1
+            if incremental and osv_id in existing_osv:
+                prev_mod, prev_sum = existing_osv[osv_id]
+                if str(modified or "") == str(prev_mod or "") and summary == (prev_sum or ""):
+                    unchanged += 1
+                    continue
+                if prev_mod and modified and str(modified) < str(prev_mod):
+                    skipped_older += 1
+                    continue
+                updated += 1
+            elif incremental:
+                added += 1
+            aliases = [str(a) for a in (adv.get("aliases") or []) if a]
             details = str(adv.get("details") or "")
             ecosystems: list[str] = []
             packages: list[str] = []
@@ -977,7 +1212,7 @@ def ingest_osv(store: IntelStore, path: pathlib.Path) -> dict[str, Any]:
                     json.dumps(ecosystems, ensure_ascii=False),
                     json.dumps(packages, ensure_ascii=False),
                     json.dumps(adv.get("severity") or [], ensure_ascii=False),
-                    adv.get("modified"),
+                    modified,
                     source_id,
                 ),
             )
@@ -995,9 +1230,19 @@ def ingest_osv(store: IntelStore, path: pathlib.Path) -> dict[str, Any]:
                 f"{details} {' '.join(packages)} {' '.join(aliases)}".strip(),
                 f"osv {' '.join(ecosystems)}".strip(),
             )
-            count += 1
         _record_source(conn, source_id, "osv", str(path), digest, size_bytes, count)
-    return {"status": "ingested", "source_type": "osv", "source_id": source_id, "records": count, "sha256": digest}
+    return {
+        "status": "ingested",
+        "source_type": "osv",
+        "source_id": source_id,
+        "records": count,
+        "added": added if incremental else count,
+        "updated": updated,
+        "unchanged": unchanged,
+        "skipped_older": skipped_older,
+        "incremental": incremental,
+        "sha256": digest,
+    }
 
 
 def _attack_external_id(obj: dict[str, Any]) -> str | None:
@@ -1015,18 +1260,52 @@ def _attack_tactics(obj: dict[str, Any]) -> list[str]:
     return tactics
 
 
-def ingest_stix(store: IntelStore, path: pathlib.Path) -> dict[str, Any]:
-    """Ingiere un bundle STIX 2.1 de MITRE ATT&CK (Enterprise, Mobile o ICS)."""
+def ingest_stix(store: IntelStore, path: pathlib.Path, *, incremental: bool = True) -> dict[str, Any]:
+    """Ingiere un bundle STIX 2.1 de MITRE ATT&CK (Enterprise, Mobile o ICS; completo o incremental)."""
     conn = _require_conn(store)
     raw = path.read_bytes()
     digest = _sha256_bytes(raw)
+    source_id = f"stix:{digest[:12]}"
+    if incremental:
+        existing_src = _source_already_ingested(conn, "stix", digest)
+        if existing_src:
+            return {
+                "status": "unchanged",
+                "source_type": "stix",
+                "source_id": existing_src["source_id"],
+                "objects": 0,
+                "relationships": 0,
+                "added": 0,
+                "updated": 0,
+                "unchanged": existing_src["record_count"],
+                "incremental": True,
+                "sha256": digest,
+            }
     bundle = json.loads(raw.decode("utf-8-sig"))
     objects = bundle.get("objects")
     if bundle.get("type") != "bundle" or not isinstance(objects, list):
         raise ValueError("El archivo no es un bundle STIX 2.1 válido.")
-    source_id = f"stix:{digest[:12]}"
+    existing_objs = (
+        {
+            r["stix_id"]: (r["name"], r["revoked"], r["deprecated"])
+            for r in conn.execute("SELECT stix_id, name, revoked, deprecated FROM attack_objects").fetchall()
+        }
+        if incremental
+        else {}
+    )
+    existing_rels = (
+        {
+            (r["source_ref"], r["target_ref"], r["relationship_type"]): r["revoked"]
+            for r in conn.execute("SELECT source_ref, target_ref, relationship_type, revoked FROM attack_relations").fetchall()
+        }
+        if incremental
+        else {}
+    )
     object_count = 0
     rel_count = 0
+    added = 0
+    updated = 0
+    unchanged = 0
     tracked_types = {"attack-pattern", "intrusion-set", "malware", "tool", "x-mitre-tactic"}
 
     with conn:
@@ -1044,6 +1323,15 @@ def ingest_stix(store: IntelStore, path: pathlib.Path) -> dict[str, Any]:
                 src_ref = str(obj.get("source_ref") or "")
                 dst_ref = str(obj.get("target_ref") or "")
                 if rel_type and src_ref and dst_ref:
+                    rel_key = (src_ref, dst_ref, rel_type)
+                    rel_count += 1
+                    if incremental and rel_key in existing_rels:
+                        if existing_rels[rel_key] == revoked:
+                            unchanged += 1
+                            continue
+                        updated += 1
+                    elif incremental:
+                        added += 1
                     conn.execute(
                         """
                         INSERT OR REPLACE INTO attack_relations(
@@ -1052,12 +1340,19 @@ def ingest_stix(store: IntelStore, path: pathlib.Path) -> dict[str, Any]:
                         """,
                         (src_ref, dst_ref, rel_type, revoked),
                     )
-                    rel_count += 1
                 continue
             if obj_type not in tracked_types:
                 continue
             ext_id = _attack_external_id(obj)
             name = str(obj.get("name") or "")
+            object_count += 1
+            if incremental and stix_id in existing_objs:
+                if existing_objs[stix_id] == (name, revoked, deprecated):
+                    unchanged += 1
+                    continue
+                updated += 1
+            elif incremental:
+                added += 1
             desc = str(obj.get("description") or "")
             aliases = [str(a) for a in (obj.get("aliases") or []) if a]
             tactics = _attack_tactics(obj)
@@ -1091,7 +1386,6 @@ def ingest_stix(store: IntelStore, path: pathlib.Path) -> dict[str, Any]:
                 f"{desc} {' '.join(aliases)}".strip(),
                 f"mitre-attack {obj_type} {' '.join(tactics)}".strip(),
             )
-            object_count += 1
         _record_source(conn, source_id, "stix", str(path), digest, len(raw), object_count + rel_count, version="STIX 2.1")
     return {
         "status": "ingested",
@@ -1099,6 +1393,10 @@ def ingest_stix(store: IntelStore, path: pathlib.Path) -> dict[str, Any]:
         "source_id": source_id,
         "objects": object_count,
         "relationships": rel_count,
+        "added": added if incremental else object_count + rel_count,
+        "updated": updated,
+        "unchanged": unchanged,
+        "incremental": incremental,
         "sha256": digest,
     }
 
@@ -1305,12 +1603,13 @@ def lookup_indicator(store: IntelStore, query: str, *, limit: int = 25) -> dict[
     }
 
 
-REFRESH_SOURCE_TYPES: tuple[str, ...] = ("kev", "epss", "nvd", "stix")
+REFRESH_SOURCE_TYPES: tuple[str, ...] = ("kev", "epss", "nvd", "osv", "stix")
 
 _REFRESH_INGESTORS = {
     "kev": ingest_kev,
     "epss": ingest_epss,
     "nvd": ingest_nvd,
+    "osv": ingest_osv,
     "stix": ingest_stix,
 }
 
@@ -1355,6 +1654,9 @@ def _count_catalog_records(source_type: str, path: pathlib.Path) -> tuple[int | 
         if not isinstance(vulns, list):
             raise ValueError("Archivo NVD JSON inválido: falta vulnerabilities[].")
         return len(vulns), data.get("timestamp")
+    if source_type == "osv":
+        advisories, _digest, _size = _iter_osv_advisories(path)
+        return len(advisories), None
     if source_type == "stix":
         bundle = json.loads(path.read_text(encoding="utf-8-sig"))
         objects = bundle.get("objects")
@@ -1365,13 +1667,14 @@ def _count_catalog_records(source_type: str, path: pathlib.Path) -> tuple[int | 
 
 
 def discover_catalog_files(catalog_dir: pathlib.Path) -> dict[str, pathlib.Path]:
-    """Descubre copias locales de KEV, EPSS, NVD o STIX 2.1 dentro de un directorio."""
+    """Descubre copias locales de KEV, EPSS, NVD, OSV o STIX 2.1 dentro de un directorio."""
     if not catalog_dir.is_dir():
         raise ValueError(f"El directorio de catálogos no existe: {catalog_dir}")
     patterns: dict[str, tuple[str, ...]] = {
         "kev": ("*kev*.json", "*known_exploited*.json"),
         "epss": ("*epss*.csv.gz", "*epss*.csv"),
         "nvd": ("*nvd*.json", "*nvd*.sqlite"),
+        "osv": ("*osv*.json", "*ghsa*.json"),
         "stix": ("*stix*.json", "*enterprise-attack*.json", "*ics-attack*.json", "*mobile-attack*.json"),
     }
     found: dict[str, pathlib.Path] = {}
@@ -1404,10 +1707,11 @@ def refresh_catalogs(
     candidates: dict[str, pathlib.Path],
     *,
     dry_run: bool = True,
+    incremental: bool = True,
     passphrase: str | None = None,
     encrypt_on_save: bool = False,
 ) -> dict[str, Any]:
-    """Previsualiza (--dry-run) o aplica actualizaciones locales de catálogos KEV, EPSS, NVD y STIX 2.1."""
+    """Previsualiza (--dry-run) o aplica actualizaciones locales (incrementales o completas) de KEV, EPSS, NVD, OSV y STIX 2.1."""
     invalid_types = [stype for stype in candidates if stype not in REFRESH_SOURCE_TYPES]
     if invalid_types:
         raise ValueError(f"Tipos de catálogo no soportados: {', '.join(sorted(invalid_types))}")
@@ -1463,7 +1767,7 @@ def refresh_catalogs(
         if current is None:
             entry["action"] = "new"
             summary["new"] += 1
-        elif current.get("sha256") == digest:
+        elif incremental and current.get("sha256") == digest:
             entry["action"] = "unchanged"
             summary["unchanged"] += 1
         else:
@@ -1478,15 +1782,305 @@ def refresh_catalogs(
             with IntelStore(db_path, passphrase=passphrase, encrypt_on_save=encrypt_on_save) as store:
                 for item in to_apply:
                     ingestor = _REFRESH_INGESTORS[item["source_type"]]
-                    applied_results.append(ingestor(store, pathlib.Path(item["path"])))
+                    applied_results.append(ingestor(store, pathlib.Path(item["path"]), incremental=incremental))
 
     return {
         "status": "dry-run" if dry_run else "refreshed",
         "dry_run": dry_run,
+        "incremental": incremental,
         "applied": bool(applied_results) if not dry_run else False,
         "db_path": db_path.as_posix(),
         "summary": summary,
         "changes": plan,
         "results": applied_results,
+        "network_used": False,
+    }
+
+
+def _cvss_severity(score: float) -> str:
+    if score <= 0:
+        return "none"
+    if score < 4.0:
+        return "low"
+    if score < 7.0:
+        return "medium"
+    if score < 9.0:
+        return "high"
+    return "critical"
+
+
+def _cvss_version_from_vector(vector: str) -> str | None:
+    if vector.upper().startswith("CVSS:4.0/"):
+        return "4.0"
+    if vector.upper().startswith("CVSS:3.1/"):
+        return "3.1"
+    return None
+
+
+def _extract_finding_text(finding: dict[str, Any]) -> str:
+    parts = [str(finding.get("title") or "")]
+    for field in ("facts", "aliases", "inferences"):
+        vals = finding.get(field)
+        if isinstance(vals, list):
+            parts.extend(str(v) for v in vals if v)
+    return " ".join(parts)
+
+
+def enrich_assessment(
+    store: IntelStore,
+    doc: dict[str, Any],
+    *,
+    overwrite: bool = False,
+    source_id: str = "SRC-LOTO-INTEL",
+) -> dict[str, Any]:
+    """Correlaciona automáticamente los hallazgos de un assessment 1.1 contra SQLite/FTS5 local."""
+    conn = _require_conn(store)
+    now_iso = _utc_now()
+    kev_total = int(conn.execute("SELECT COUNT(*) FROM kev_entries").fetchone()[0])
+
+    findings = doc.get("findings") or []
+    findings_enriched = 0
+    kev_hits = 0
+    epss_hits = 0
+    nvd_hits = 0
+    osv_hits = 0
+    attack_hits = 0
+
+    for finding in findings:
+        if not isinstance(finding, dict):
+            continue
+        meta = finding.setdefault("vulnerability_metadata", {})
+        reporting = finding.setdefault("reporting", {})
+        cve_obj = meta.setdefault("cve", {"status": "not_determined", "ids": [], "source_refs": [], "rationale": "Sin CVE."})
+        cwe_obj = meta.setdefault("cwe", {"status": "not_determined", "ids": [], "source_refs": [], "rationale": "Sin CWE."})
+        cvss_obj = meta.setdefault("cvss", {"status": "not_determined", "version": None, "base_score": None, "vector": None, "severity": None, "source_ref": None, "assessed_at": None, "rationale": "Sin CVSS."})
+        epss_obj = meta.setdefault("epss", {"status": "not_determined", "score": None, "percentile": None, "as_of": None, "source_ref": None, "rationale": "Sin EPSS."})
+        kev_obj = meta.setdefault("kev", {"status": "not_checked", "date_added": None, "due_date": None, "due_date_status": "not_determined", "due_date_rationale": "Sin consulta KEV.", "known_ransomware_campaign_use": None, "checked_at": None, "source_ref": None, "rationale": "Sin consulta KEV."})
+
+        finding_text = _extract_finding_text(finding)
+        cves: list[str] = [str(c).upper() for c in (cve_obj.get("ids") or []) if c]
+        if not cves:
+            for match in CVE_RE.findall(finding_text):
+                cid = match.upper()
+                if cid not in cves:
+                    cves.append(cid)
+            if cves:
+                cve_obj["status"] = "identified"
+                cve_obj["ids"] = cves
+                refs = list(cve_obj.get("source_refs") or [])
+                if source_id not in refs:
+                    refs.append(source_id)
+                cve_obj["source_refs"] = refs
+                cve_obj["rationale"] = "CVE identificado en el hallazgo y correlacionado localmente con loto intel."
+
+        touched = False
+        best_kev: dict[str, Any] | None = None
+        best_epss: dict[str, Any] | None = None
+        best_nvd: dict[str, Any] | None = None
+        matched_osv: list[str] = []
+        matched_cwes: list[str] = list(cwe_obj.get("ids") or [])
+
+        for cve in cves:
+            info = _lookup_cve(conn, cve)
+            if info["kev"] and best_kev is None:
+                best_kev = info["kev"]
+            if info["epss"]:
+                if best_epss is None or float(info["epss"]["epss_score"]) > float(best_epss["epss_score"]):
+                    best_epss = info["epss"]
+            if info["nvd"]:
+                if best_nvd is None or (info["nvd"].get("cvss_score") or 0) > (best_nvd.get("cvss_score") or 0):
+                    best_nvd = info["nvd"]
+                for cwe_val in info["nvd"].get("cwes") or []:
+                    cwe_norm = str(cwe_val).upper()
+                    if cwe_norm.startswith("CWE-") and cwe_norm not in matched_cwes:
+                        matched_cwes.append(cwe_norm)
+            for osv_item in info["osv"] or []:
+                oid = str(osv_item.get("osv_id") or "")
+                if oid and oid not in matched_osv:
+                    matched_osv.append(oid)
+
+        # Fallback: buscar IDs OSV explícitos en el texto
+        for osv_match in OSV_ID_RE.findall(finding_text):
+            o_row = _lookup_osv(conn, osv_match)
+            if o_row.get("found") and o_row.get("advisory"):
+                oid = str(o_row["advisory"]["osv_id"])
+                if oid not in matched_osv:
+                    matched_osv.append(oid)
+
+        # KEV enrichment
+        if best_kev and (overwrite or kev_obj.get("status") != "listed"):
+            due = best_kev.get("due_date")
+            ransom_raw = str(best_kev.get("known_ransomware") or "").strip().lower()
+            ransom_bool = True if ransom_raw == "known" else False if ransom_raw in {"no", "false"} else None
+            kev_obj.update({
+                "status": "listed",
+                "date_added": best_kev.get("date_added"),
+                "due_date": due if due else None,
+                "due_date_status": "available" if due else "not_provided",
+                "due_date_rationale": "Fecha límite obtenida del catálogo local CISA KEV." if due else "El registro local KEV no incluye due_date.",
+                "known_ransomware_campaign_use": ransom_bool,
+                "checked_at": now_iso,
+                "source_ref": source_id,
+                "rationale": f"Confirmado en catálogo local CISA KEV ({best_kev.get('cve_id')}).",
+            })
+            exp_intel = reporting.get("exploit_intelligence")
+            if isinstance(exp_intel, dict):
+                exp_intel["status"] = "assessed"
+                exp_intel["active_campaign"] = "confirmed"
+                refs = list(exp_intel.get("source_refs") or [])
+                if source_id not in refs:
+                    refs.append(source_id)
+                exp_intel["source_refs"] = refs
+                exp_intel["rationale"] = f"Explotación activa confirmada en catálogo local CISA KEV ({best_kev.get('cve_id')})."
+            kev_hits += 1
+            touched = True
+        elif cves and kev_total > 0 and kev_obj.get("status") == "not_checked":
+            kev_obj.update({
+                "status": "not_listed",
+                "date_added": None,
+                "due_date": None,
+                "due_date_status": "not_determined",
+                "due_date_rationale": "No listado en la copia local de CISA KEV.",
+                "known_ransomware_campaign_use": None,
+                "checked_at": now_iso,
+                "source_ref": source_id,
+                "rationale": "Consultado contra catálogo local CISA KEV sin coincidencias.",
+            })
+            touched = True
+
+        # EPSS enrichment
+        if best_epss and (overwrite or epss_obj.get("status") != "scored"):
+            score_date = best_epss.get("score_date") or datetime.now(timezone.utc).date().isoformat()
+            epss_obj.update({
+                "status": "scored",
+                "score": float(best_epss["epss_score"]),
+                "percentile": float(best_epss["epss_percentile"]),
+                "as_of": score_date,
+                "source_ref": source_id,
+                "rationale": f"EPSS correlacionado localmente para {best_epss.get('cve_id')} desde SQLite.",
+            })
+            epss_hits += 1
+            touched = True
+
+        # NVD enrichment (CVSS + CWE)
+        if best_nvd:
+            nvd_hits += 1
+            score = best_nvd.get("cvss_score")
+            vector = best_nvd.get("cvss_vector")
+            ver = _cvss_version_from_vector(str(vector or ""))
+            if score is not None and vector and ver and (overwrite or cvss_obj.get("status") != "scored"):
+                cvss_obj.update({
+                    "status": "scored",
+                    "version": ver,
+                    "base_score": float(score),
+                    "vector": str(vector),
+                    "severity": _cvss_severity(float(score)),
+                    "source_ref": source_id,
+                    "assessed_at": now_iso,
+                    "rationale": f"CVSS v{ver} correlacionado localmente desde índice NVD ({best_nvd.get('cve_id')}).",
+                })
+                touched = True
+            if matched_cwes and (overwrite or cwe_obj.get("status") != "identified"):
+                cwe_obj["status"] = "identified"
+                cwe_obj["ids"] = matched_cwes
+                refs = list(cwe_obj.get("source_refs") or [])
+                if source_id not in refs:
+                    refs.append(source_id)
+                cwe_obj["source_refs"] = refs
+                cwe_obj["rationale"] = "CWE correlacionado localmente desde índice NVD."
+                touched = True
+
+        # OSV advisory references (kept in evidence limitations to remain 100% schema 1.1 compliant)
+        if matched_osv:
+            osv_hits += 1
+            ev = reporting.get("evidence")
+            if isinstance(ev, dict):
+                lims = list(ev.get("limitations") or [])
+                note = f"Advisories OSV correlacionados localmente: {', '.join(matched_osv[:10])}."
+                if note not in lims:
+                    lims.append(note)
+                ev["limitations"] = lims
+            touched = True
+
+        # ATT&CK STIX 2.1 correlation (only explicit technique IDs present in text or existing mappings)
+        attack_obj = reporting.get("attack_mapping")
+        if isinstance(attack_obj, dict):
+            existing_mappings = list(attack_obj.get("mappings") or [])
+            mapped_ids = {
+                str(m.get("subtechnique_id") or m.get("technique_id") or "").upper()
+                for m in existing_mappings
+                if isinstance(m, dict)
+            }
+            for tech_match in ATTACK_ID_RE.findall(finding_text):
+                ext_id = tech_match.upper()
+                if not ext_id.startswith("T") or ext_id in mapped_ids:
+                    continue
+                att_info = _lookup_attack(conn, ext_id)
+                if att_info.get("found") and att_info.get("object"):
+                    obj = att_info["object"]
+                    base_tid = ext_id.split(".")[0]
+                    sub_tid = ext_id if "." in ext_id else None
+                    tactics = obj.get("tactics") or []
+                    existing_mappings.append({
+                        "tactic_id": None,
+                        "tactic": str(tactics[0]) if tactics else None,
+                        "technique_id": base_tid,
+                        "subtechnique_id": sub_tid,
+                        "technique": str(obj.get("name") or ext_id),
+                        "source_ref": source_id,
+                        "confidence": "medium",
+                    })
+                    mapped_ids.add(ext_id)
+                    attack_hits += 1
+                    touched = True
+            if existing_mappings:
+                attack_obj["status"] = "mapped"
+                attack_obj["mappings"] = existing_mappings
+                attack_obj["rationale"] = "Técnicas ATT&CK correlacionadas localmente contra bundle STIX 2.1."
+
+        # Sync risk_adjustment signals
+        risk_adj = reporting.get("risk_adjustment")
+        if isinstance(risk_adj, dict) and touched:
+            if cvss_obj.get("status") == "scored":
+                risk_adj["cvss_base_score"] = cvss_obj.get("base_score")
+            if epss_obj.get("status") == "scored":
+                risk_adj["epss_score"] = epss_obj.get("score")
+            if kev_obj.get("status") in {"listed", "not_listed"}:
+                risk_adj["kev_status"] = kev_obj.get("status")
+
+        if touched:
+            refs = list(finding.get("source_refs") or [])
+            if source_id not in refs:
+                refs.append(source_id)
+            finding["source_refs"] = refs
+            findings_enriched += 1
+
+    # Registrar fuente de inteligencia local en doc["sources"]
+    if findings_enriched > 0:
+        sources = doc.setdefault("sources", [])
+        if isinstance(sources, list) and not any(isinstance(s, dict) and s.get("source_id") == source_id for s in sources):
+            sources.append({
+                "source_id": source_id,
+                "title": "Almacén local Loto Intel (SQLite + FTS5)",
+                "publisher": "Índice local offline",
+                "source_type": "local",
+                "url": f"local:intel/{store.path.name}",
+                "published_at": None,
+                "updated_at": None,
+                "consulted_at": now_iso,
+                "sha256": None,
+                "confidence": "medium",
+                "notes": "Correlación offline automática contra índices locales KEV, EPSS, NVD, OSV y STIX 2.1; requiere revisión humana.",
+            })
+
+    return {
+        "status": "enriched",
+        "findings_total": len(findings),
+        "findings_enriched": findings_enriched,
+        "kev_hits": kev_hits,
+        "epss_hits": epss_hits,
+        "nvd_hits": nvd_hits,
+        "osv_hits": osv_hits,
+        "attack_hits": attack_hits,
         "network_used": False,
     }

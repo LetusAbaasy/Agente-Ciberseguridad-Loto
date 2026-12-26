@@ -62,6 +62,9 @@ loto intel search-inventory "CVE-2026-1234"
 loto intel ingest kev .\kev.json --encrypt
 loto intel refresh --catalog-dir .loto-local\catalogos --dry-run
 loto intel lookup "CVE-2026-1234"
+loto intel enrich .\assessment.json --db .loto-local\intel\loto-intel.sqlite --output .\assessment-enriquecido.json
+loto ssvc .\assessment-enriquecido.json --policy .\docs\ssvc-policy.example.yaml --output .\assessment-priorizado.json
+loto quick .\resultado.json --intel-db .loto-local\intel\loto-intel.sqlite --ssvc-policy .\docs\ssvc-policy.example.yaml --output .\loto-resultados
 loto handoff write .\handoff.json --case-id CASO-001 --input .\payload.json --encrypt
 loto sbom --root . --output .\loto-local\sbom.json
 loto release-check --root . --output .\loto-local\release-check.json

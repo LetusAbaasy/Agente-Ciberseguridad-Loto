@@ -42,6 +42,7 @@ from .intel import (
     decrypt_database_file,
     discover_catalog_files,
     encrypt_database_file,
+    enrich_assessment,
     has_fts5,
     ingest_epss,
     ingest_inventory,
@@ -54,6 +55,7 @@ from .intel import (
     search_inventory,
     store_status,
 )
+from .ssvc import apply_ssvc_policy, load_policy
 from .migration import MigrationError
 from .observability import append_event
 from .parser_plugins import registry as parser_registry
@@ -95,17 +97,29 @@ def build_parser() -> argparse.ArgumentParser:
     quick.add_argument("--format", choices=sorted(SUPPORTED_FORMATS), default="auto")
     quick.add_argument("--max-records", type=int, default=50000)
     quick.add_argument("--profile", choices=sorted(PROFILES), default="fast-triage")
+    quick.add_argument("--intel-db", help="Base local SQLite/FTS5 de loto intel para enriquecer hallazgos automáticamente")
+    quick.add_argument("--ssvc-policy", help="Ruta a política declarativa SSVC/SLA (YAML o JSON)")
+    quick.add_argument("--auto-ssvc", action="store_true", help="Aplicar política SSVC/SLA por defecto automáticamente")
+    quick.add_argument("--ssvc-overwrite", action="store_true", help="Sobrescribir decisiones SSVC/SLA existentes")
+    quick.add_argument("--passphrase-env", default=DEFAULT_ENV_VAR, help="Variable de entorno para descifrar --intel-db si está cifrada")
     imp = sub.add_parser("import", help="Importar un archivo local a assessment JSON")
     imp.add_argument("input")
     imp.add_argument("--output", required=True)
     imp.add_argument("--format", choices=sorted(SUPPORTED_FORMATS), default="auto")
     imp.add_argument("--max-records", type=int, default=50000)
     imp.add_argument("--profile", choices=sorted(PROFILES), default="fast-triage")
+    imp.add_argument("--intel-db", help="Base local SQLite/FTS5 de loto intel para enriquecer hallazgos automáticamente")
+    imp.add_argument("--passphrase-env", default=DEFAULT_ENV_VAR)
     profile = sub.add_parser("profile", help="Mostrar la política visible de un perfil")
     profile.add_argument("name", nargs="?", choices=sorted(PROFILES), default="fast-triage")
     graph = sub.add_parser("graph", help="Generar Attack Path Graph offline")
     graph.add_argument("input")
     graph.add_argument("--output", required=True)
+    ssvc_cmd = sub.add_parser("ssvc", help="Aplicar política declarativa SSVC/SLA a un assessment existente")
+    ssvc_cmd.add_argument("input")
+    ssvc_cmd.add_argument("--output", required=True)
+    ssvc_cmd.add_argument("--policy", help="Ruta a política declarativa SSVC/SLA (YAML o JSON)")
+    ssvc_cmd.add_argument("--overwrite", action="store_true", help="Sobrescribir decisiones SSVC/SLA existentes")
     rules = sub.add_parser("rule", help="Generar o validar una regla defensiva offline")
     rules.add_argument("action", choices=("generate", "validate"))
     rules.add_argument("format", choices=sorted(RULE_FORMATS))
@@ -204,6 +218,7 @@ def build_parser() -> argparse.ArgumentParser:
     intel_ing.add_argument("source_type", choices=("kev", "epss", "nvd", "osv", "stix"))
     intel_ing.add_argument("input")
     intel_ing.add_argument("--db", default=str(DEFAULT_DB_PATH))
+    intel_ing.add_argument("--full", action="store_true", help="Forzar re-ingesta completa en lugar de incremental")
     intel_ing.add_argument("--encrypt", action="store_true")
     intel_ing.add_argument("--passphrase-env", default=DEFAULT_ENV_VAR)
     intel_lookup = intel_sub.add_parser("lookup", help="Consulta cruzada offline por CVE, CPE, técnica ATT&CK, OSV o texto")
@@ -211,14 +226,22 @@ def build_parser() -> argparse.ArgumentParser:
     intel_lookup.add_argument("--db", default=str(DEFAULT_DB_PATH))
     intel_lookup.add_argument("--limit", type=int, default=25)
     intel_lookup.add_argument("--passphrase-env", default=DEFAULT_ENV_VAR)
-    intel_refresh = intel_sub.add_parser("refresh", help="Previsualizar o aplicar actualización guiada de catálogos locales (KEV, EPSS, NVD, STIX 2.1)")
+    intel_enrich = intel_sub.add_parser("enrich", help="Correlacionar hallazgos de un assessment contra índices locales SQLite/FTS5")
+    intel_enrich.add_argument("input")
+    intel_enrich.add_argument("--output", required=True)
+    intel_enrich.add_argument("--db", default=str(DEFAULT_DB_PATH))
+    intel_enrich.add_argument("--overwrite", action="store_true", help="Sobrescribir metadatos KEV/EPSS/CVSS existentes")
+    intel_enrich.add_argument("--passphrase-env", default=DEFAULT_ENV_VAR)
+    intel_refresh = intel_sub.add_parser("refresh", help="Previsualizar o aplicar actualización incremental de catálogos locales (KEV, EPSS, NVD, OSV, STIX 2.1)")
     intel_refresh.add_argument("--db", default=str(DEFAULT_DB_PATH))
-    intel_refresh.add_argument("--catalog-dir", help="Directorio con copias locales de catálogos KEV, EPSS, NVD o STIX 2.1")
+    intel_refresh.add_argument("--catalog-dir", help="Directorio con copias locales de catálogos KEV, EPSS, NVD, OSV o STIX 2.1")
     intel_refresh.add_argument("--kev", help="Ruta al catálogo local CISA KEV (JSON)")
     intel_refresh.add_argument("--epss", help="Ruta al catálogo local EPSS (CSV o CSV.GZ)")
     intel_refresh.add_argument("--nvd", help="Ruta al catálogo local NVD (JSON o SQLite)")
+    intel_refresh.add_argument("--osv", help="Ruta al catálogo local OSV (JSON o directorio)")
     intel_refresh.add_argument("--stix", help="Ruta al bundle local MITRE ATT&CK STIX 2.1 (JSON)")
     intel_refresh.add_argument("--dry-run", action="store_true", help="Mostrar cambios previstos, hashes SHA-256 y tamaño sin modificar la base")
+    intel_refresh.add_argument("--full", action="store_true", help="Forzar re-ingesta completa en lugar de incremental")
     intel_refresh.add_argument("--encrypt", action="store_true")
     intel_refresh.add_argument("--passphrase-env", default=DEFAULT_ENV_VAR)
     intel_enc = intel_sub.add_parser("encrypt", help="Cifrar en reposo una base SQLite existente")
@@ -606,22 +629,34 @@ def main(argv: list[str] | None = None) -> int:
                     "stix": ingest_stix,
                 }
                 with IntelStore(pathlib.Path(args.db), passphrase=passphrase, encrypt_on_save=args.encrypt) as store:
-                    result = ingestors[args.source_type](store, pathlib.Path(args.input))
+                    result = ingestors[args.source_type](store, pathlib.Path(args.input), incremental=not args.full)
+            elif action == "enrich":
+                doc = load_assessment(pathlib.Path(args.input))
+                with IntelStore(pathlib.Path(args.db), passphrase=passphrase, read_only=True) as store:
+                    result = enrich_assessment(store, doc, overwrite=args.overwrite)
+                errors = schema_errors(doc)
+                if errors:
+                    raise ValueError("Assessment enriquecido incompatible con schema 1.1: " + ", ".join(errors[:20]))
+                out_path = pathlib.Path(args.output)
+                out_path.parent.mkdir(parents=True, exist_ok=True)
+                out_path.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+                result["output"] = str(out_path)
             elif action == "refresh":
                 candidates: dict[str, pathlib.Path] = {}
                 if args.catalog_dir:
                     candidates.update(discover_catalog_files(pathlib.Path(args.catalog_dir)))
-                for stype in ("kev", "epss", "nvd", "stix"):
+                for stype in ("kev", "epss", "nvd", "osv", "stix"):
                     val = getattr(args, stype)
                     if val:
                         candidates[stype] = pathlib.Path(val)
                 if not candidates:
-                    print("Error: indica --catalog-dir o al menos uno de --kev, --epss, --nvd, --stix.", file=sys.stderr)
+                    print("Error: indica --catalog-dir o al menos uno de --kev, --epss, --nvd, --osv, --stix.", file=sys.stderr)
                     return 2
                 result = refresh_catalogs(
                     pathlib.Path(args.db),
                     candidates,
                     dry_run=args.dry_run,
+                    incremental=not args.full,
                     passphrase=passphrase,
                     encrypt_on_save=args.encrypt,
                 )
@@ -726,15 +761,45 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "import":
             source = pathlib.Path(args.input)
             kind, doc, digest = service.import_path(source, args.format, args.max_records, args.profile)
+            intel_summary = None
+            if args.intel_db:
+                passphrase = resolve_passphrase(env_var=args.passphrase_env)
+                with IntelStore(pathlib.Path(args.intel_db), passphrase=passphrase, read_only=True) as store:
+                    intel_summary = enrich_assessment(store, doc)
             errors = schema_errors(doc)
             if errors:
                 raise ValueError("Assessment incompatible con schema 1.1: " + ", ".join(errors[:20]))
             pathlib.Path(args.output).write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-            print(json.dumps({"status": "imported", "format": kind, "findings": len(doc["findings"]), "sha256": digest}, ensure_ascii=False))
+            payload = {"status": "imported", "format": kind, "findings": len(doc["findings"]), "sha256": digest}
+            if intel_summary is not None:
+                payload["intel_enrichment"] = intel_summary
+            print(json.dumps(payload, ensure_ascii=False))
+            return 0
+        if args.command == "ssvc":
+            doc = load_assessment(pathlib.Path(args.input))
+            pol = load_policy(args.policy if args.policy else None)
+            ssvc_summary = apply_ssvc_policy(doc, pol, overwrite=args.overwrite)
+            errors = schema_errors(doc)
+            if errors:
+                raise ValueError("Assessment con SSVC/SLA incompatible con schema 1.1: " + ", ".join(errors[:20]))
+            out_path = pathlib.Path(args.output)
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            out_path.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            ssvc_summary["output"] = str(out_path)
+            print(json.dumps(ssvc_summary, ensure_ascii=False, indent=2))
             return 0
         if args.command == "quick":
             source = pathlib.Path(args.input)
             kind, doc, digest = service.import_path(source, args.format, args.max_records, args.profile)
+            intel_summary = None
+            if args.intel_db:
+                passphrase = resolve_passphrase(env_var=args.passphrase_env)
+                with IntelStore(pathlib.Path(args.intel_db), passphrase=passphrase, read_only=True) as store:
+                    intel_summary = enrich_assessment(store, doc)
+            ssvc_summary = None
+            if args.ssvc_policy or args.auto_ssvc:
+                pol = load_policy(args.ssvc_policy if args.ssvc_policy else None)
+                ssvc_summary = apply_ssvc_policy(doc, pol, overwrite=args.ssvc_overwrite)
             errors = schema_errors(doc)
             if errors:
                 raise ValueError("Assessment incompatible con schema 1.1: " + ", ".join(errors[:20]))
@@ -742,8 +807,21 @@ def main(argv: list[str] | None = None) -> int:
             output.mkdir(parents=True, exist_ok=True)
             (output / "assessment.json").write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
             (output / "report.md").write_text(markdown(doc, lang), encoding="utf-8")
-            html_report(doc, output / "dashboard.html", lang)
-            print(json.dumps({"status": "generated", "output": str(output), "format": kind, "findings": len(doc["findings"]), "network_used": False}, ensure_ascii=False))
+            html_report(doc, output / "dashboard.html", lang, graph_href="graph/graph.html")
+            graph_summary = write_graph(doc, output / "graph")
+            payload = {
+                "status": "generated",
+                "output": str(output),
+                "format": kind,
+                "findings": len(doc["findings"]),
+                "graph": graph_summary,
+                "network_used": False,
+            }
+            if intel_summary is not None:
+                payload["intel_enrichment"] = intel_summary
+            if ssvc_summary is not None:
+                payload["ssvc_summary"] = ssvc_summary
+            print(json.dumps(payload, ensure_ascii=False))
             return 0
     except (OSError, ValueError, json.JSONDecodeError) as exc:
         print(f"Error: {exc}", file=sys.stderr)

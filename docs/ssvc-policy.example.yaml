@@ -1,0 +1,90 @@
+# Política declarativa SSVC y SLA por organización (Loto offline)
+# Uso:
+#   loto quick scan.json --output out --intel-db .loto-local/intel/loto-intel.sqlite --ssvc-policy docs/ssvc-policy.example.yaml
+#   loto ssvc assessment.json --policy docs/ssvc-policy.example.yaml --output assessment-ssvc.json
+
+policy_id: POLICY-SSVC-ORG-EXAMPLE
+name: "Política SSVC/SLA Organizacional (Ejemplo)"
+version: "1.0"
+stakeholder: deployer
+respect_kev_due_date: true
+
+thresholds:
+  epss_high: 0.30
+  epss_medium: 0.10
+  cvss_critical: 9.0
+  cvss_high: 7.0
+  cvss_medium: 4.0
+
+sla_days:
+  Act: 7
+  Attend: 30
+  Track*: 90
+  Track: 180
+
+# Opcional: declarar criticidad y exposición cuando el reporte del escáner no las incluye.
+asset_overrides:
+  edge.example.local:
+    criticality: critical
+    exposure: internet
+  db.example.local:
+    criticality: high
+    exposure: internal
+
+# Las reglas se evalúan en orden; gana la primera coincidencia.
+rules:
+  - id: kev-exposed
+    when:
+      kev: [listed]
+      exposure_in: [open, external]
+    decision: Act
+    rationale: "Explotación activa confirmada (CISA KEV) en activo expuesto."
+
+  - id: kev-critical-asset
+    when:
+      kev: [listed]
+      criticality_in: [mission_essential, critical, high]
+    decision: Act
+    rationale: "Explotación activa confirmada (CISA KEV) en activo de criticidad alta o esencial."
+
+  - id: kev-other
+    when:
+      kev: [listed]
+    decision: Attend
+    rationale: "Explotación activa confirmada (CISA KEV); atención prioritaria."
+
+  - id: epss-high-exposed-cvss-high
+    when:
+      epss_min: 0.30
+      cvss_min: 7.0
+      exposure_in: [open, external]
+    decision: Act
+    rationale: "EPSS alto y CVSS alto/crítico en activo expuesto."
+
+  - id: cvss-critical-exposed
+    when:
+      cvss_min: 9.0
+      exposure_in: [open, external]
+    decision: Act
+    rationale: "CVSS crítico en activo expuesto."
+
+  - id: cvss-high-exposed
+    when:
+      cvss_min: 7.0
+      exposure_in: [open, external]
+    decision: Attend
+    rationale: "CVSS alto en activo expuesto."
+
+  - id: epss-medium
+    when:
+      epss_min: 0.10
+    decision: Track*
+    rationale: "EPSS moderado; seguimiento reforzado."
+
+  - id: cvss-high-default
+    when:
+      cvss_min: 7.0
+    decision: Track*
+    rationale: "CVSS alto sin explotación confirmada ni exposición externa declarada."
+
+default_decision: Track

@@ -56,6 +56,9 @@ loto handoff write .\handoff.json --case-id CASE-001 --input .\payload.json --en
 loto sbom --root . --output .\loto-local\sbom.json
 loto release-check --root . --output .\loto-local\release-check.json
 loto report .\loto-results\assessment.json --output .\loto-results\report.md
+loto intel enrich .\assessment.json --db .loto-local\intel\loto-intel.sqlite --output .\assessment-enriched.json
+loto ssvc .\assessment-enriched.json --policy .\docs\ssvc-policy.example.yaml --output .\assessment-prioritized.json
+loto quick .\result.json --intel-db .loto-local\intel\loto-intel.sqlite --ssvc-policy .\docs\ssvc-policy.example.yaml --output .\loto-results
 loto privacy explain
 loto privacy hook --host cline --event preToolUse --input .\event.json
 ```
