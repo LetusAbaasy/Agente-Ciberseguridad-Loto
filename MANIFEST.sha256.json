@@ -1,6 +1,6 @@
 {
     "manifest_version":  "1.0",
-    "generated_at":  "2026-12-26T21:11:37.5098257+00:00",
+    "generated_at":  "2026-12-26T21:39:54.0706534+00:00",
     "classification":  "Pública",
     "root_name":  "Agente-Ciberseguridad-Loto",
     "hash_algorithm":  "SHA-256",
@@ -18,8 +18,8 @@
                   },
                   {
                       "path":  ".gitattributes",
-                      "size_bytes":  52,
-                      "sha256":  "99E5E4A41111159FBB209506F4D67510B0FDF1D9B198D7C9CF98962173A7C61D"
+                      "size_bytes":  72,
+                      "sha256":  "16BB912E0F8C6B99D0BB2C5558F0FBC99693C963BB539022355F85B7F9E5784A"
                   },
                   {
                       "path":  ".githooks/pre-commit",
@@ -21223,8 +21223,8 @@
                   },
                   {
                       "path":  "scripts/loto_offline_intelligence.py",
-                      "size_bytes":  15231,
-                      "sha256":  "1D897987EE7A451FF62A4F0E2F9A69F170CA9F96C727B9BF3B42579E3DB41AAF"
+                      "size_bytes":  15583,
+                      "sha256":  "BC992F2A89EC4D3EB380465DC0E4A8DB7400D4E62ACB7DBF8D26877CA70BE328"
                   },
                   {
                       "path":  "scripts/loto_wsl_bridge.py",
@@ -21503,8 +21503,8 @@
                   },
                   {
                       "path":  "scripts/Update-Manifest.ps1",
-                      "size_bytes":  5726,
-                      "sha256":  "042C1DB761106E714DF21118B3FBE1FA24C89FA9A9D1F111EE378773DCDB0080"
+                      "size_bytes":  6040,
+                      "sha256":  "05DD53DF44D18750370DD286CBBA25F2D8035BD2475B7DAE8F3221A4B28547A8"
                   },
                   {
                       "path":  "SECURITY.md",

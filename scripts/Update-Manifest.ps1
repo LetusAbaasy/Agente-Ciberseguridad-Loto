@@ -32,6 +32,18 @@ if (-not $manifestPath.StartsWith($rootPath + '\', [StringComparison]::OrdinalIg
 Assert-SafePath -Path $rootPath
 Assert-SafePath -Path $manifestPath
 
+function Get-FileSha256 {
+    param([string]$Path)
+    $algorithm = [Security.Cryptography.SHA256]::Create()
+    $stream = [IO.File]::OpenRead($Path)
+    try {
+        return ([BitConverter]::ToString($algorithm.ComputeHash($stream))).Replace('-', '').ToUpperInvariant()
+    } finally {
+        $stream.Dispose()
+        $algorithm.Dispose()
+    }
+}
+
 function Get-Entries {
     param([string]$Base, [string]$Excluded)
     $items = @()
@@ -57,7 +69,7 @@ function Get-Entries {
             $items += [ordered]@{
                 path = $relative
                 size_bytes = [int64]$item.Length
-                sha256 = (Get-FileHash -LiteralPath $item.FullName -Algorithm SHA256).Hash.ToUpperInvariant()
+                sha256 = Get-FileSha256 -Path $item.FullName
             }
         }
     }

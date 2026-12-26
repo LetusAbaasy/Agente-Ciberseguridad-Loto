@@ -14,6 +14,7 @@ import pathlib
 import re
 import sqlite3
 import sys
+import tempfile
 
 
 MAX_FILE_BYTES = 128 * 1024 * 1024
@@ -189,28 +190,34 @@ def load_nvd(content, wanted):
 
 
 def load_nvd_database(content, wanted):
-    with contextlib.closing(sqlite3.connect(":memory:")) as database:
-        database.deserialize(content)
-        database.execute("PRAGMA trusted_schema=OFF")
-        database.execute("PRAGMA query_only=ON")
-        if database.execute("PRAGMA quick_check").fetchone()[0] != "ok":
-            raise ValueError("La base NVD no superó la comprobación de integridad.")
-        types = dict(database.execute("SELECT name, type FROM sqlite_schema WHERE name IN ('metadata','cves')"))
-        if types != {"metadata": "table", "cves": "table"}:
-            raise ValueError("La base NVD no contiene las tablas esperadas.")
-        metadata = dict(database.execute("SELECT name, value FROM metadata"))
-        total = int(metadata["total"])
-        if total < 0 or total > MAX_ROWS or database.execute("SELECT COUNT(*) FROM cves").fetchone()[0] != total:
-            raise ValueError("El conteo de la base NVD no coincide.")
-        matches = {}
-        identifiers = sorted(wanted)
-        for offset in range(0, len(identifiers), 400):
-            batch = identifiers[offset:offset + 400]
-            placeholders = ",".join("?" for _ in batch)
-            for identifier, published, modified, status in database.execute(
-                    "SELECT id, published, modified, status FROM cves WHERE id IN (" + placeholders + ")", batch):
-                matches[identifier] = {"published": published, "last_modified": modified, "vulnerability_status": status}
-        return parse_date(metadata["as_of"]), True, matches
+    temporary = tempfile.NamedTemporaryFile(prefix="loto-nvd-", suffix=".sqlite", delete=False)
+    temporary_path = pathlib.Path(temporary.name)
+    try:
+        temporary.write(content)
+        temporary.close()
+        with contextlib.closing(sqlite3.connect(str(temporary_path))) as database:
+            database.execute("PRAGMA trusted_schema=OFF")
+            database.execute("PRAGMA query_only=ON")
+            if database.execute("PRAGMA quick_check").fetchone()[0] != "ok":
+                raise ValueError("La base NVD no superó la comprobación de integridad.")
+            types = dict(database.execute("SELECT name, type FROM sqlite_schema WHERE name IN ('metadata','cves')"))
+            if types != {"metadata": "table", "cves": "table"}:
+                raise ValueError("La base NVD no contiene las tablas esperadas.")
+            metadata = dict(database.execute("SELECT name, value FROM metadata"))
+            total = int(metadata["total"])
+            if total < 0 or total > MAX_ROWS or database.execute("SELECT COUNT(*) FROM cves").fetchone()[0] != total:
+                raise ValueError("El conteo de la base NVD no coincide.")
+            matches = {}
+            identifiers = sorted(wanted)
+            for offset in range(0, len(identifiers), 400):
+                batch = identifiers[offset:offset + 400]
+                placeholders = ",".join("?" for _ in batch)
+                for identifier, published, modified, status in database.execute(
+                        "SELECT id, published, modified, status FROM cves WHERE id IN (" + placeholders + ")", batch):
+                    matches[identifier] = {"published": published, "last_modified": modified, "vulnerability_status": status}
+            return parse_date(metadata["as_of"]), True, matches
+    finally:
+        temporary_path.unlink(missing_ok=True)
 
 
 def build_result(assessment, kev_content=None, epss_content=None, max_age_days=7, nvd_content=None):
