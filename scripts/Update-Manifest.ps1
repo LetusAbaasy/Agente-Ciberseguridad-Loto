@@ -35,7 +35,7 @@ Assert-SafePath -Path $manifestPath
 function Get-FileDigest {
     param([string]$Path)
     $bytes = [IO.File]::ReadAllBytes($Path)
-    $textExtensions = @('.c', '.cff', '.cfg', '.csv', '.css', '.html', '.ini', '.js', '.json', '.md', '.ps1', '.psm1', '.py', '.rst', '.sh', '.toml', '.txt', '.xml', '.yml', '.yaml')
+    $textExtensions = @('.c', '.cff', '.cfg', '.csv', '.css', '.html', '.ini', '.js', '.json', '.md', '.mmd', '.ps1', '.psm1', '.py', '.rst', '.sh', '.sha256', '.svg', '.toml', '.txt', '.xml', '.yml', '.yaml')
     if ($textExtensions -contains [IO.Path]::GetExtension($Path).ToLowerInvariant()) {
         $normalized = New-Object IO.MemoryStream
         try {

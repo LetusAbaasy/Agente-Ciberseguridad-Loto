@@ -1,6 +1,6 @@
 {
     "manifest_version":  "1.0",
-    "generated_at":  "2026-12-26T22:43:00.7938186+00:00",
+    "generated_at":  "2026-12-26T22:52:12.8837010+00:00",
     "classification":  "Pública",
     "root_name":  "Agente-Ciberseguridad-Loto",
     "hash_algorithm":  "SHA-256",
@@ -128,8 +128,8 @@
                   },
                   {
                       "path":  "docs/laboratory-validation/case-status.es.svg",
-                      "size_bytes":  4720,
-                      "sha256":  "2575929C1BB938466F45450138A816EE49903C0504005DFC8FD497DC3445228D"
+                      "size_bytes":  4679,
+                      "sha256":  "93D295E66E57BBAB40AA4A7F6E063165EB2C6840FD47B2E406F477F629AC22B0"
                   },
                   {
                       "path":  "docs/laboratory-validation/case-status.html",
@@ -138,8 +138,8 @@
                   },
                   {
                       "path":  "docs/laboratory-validation/case-status.svg",
-                      "size_bytes":  4696,
-                      "sha256":  "3D6FF025CAC4EE8FE7454F2E93F3C26056388FAD463FDBB2C296558E6EC31666"
+                      "size_bytes":  4655,
+                      "sha256":  "DEB175DB676B88098ABB949E55B76707B95CA23B46AF1DD9C0C60771AD88AD6B"
                   },
                   {
                       "path":  "docs/laboratory-validation/case-status-spec.es.json",
@@ -243,8 +243,8 @@
                   },
                   {
                       "path":  "docs/visualizations/loto-agent-operation.es.mmd",
-                      "size_bytes":  2486,
-                      "sha256":  "ECCCFC41863CF941F2F5AC431388BD7E641470DA6DA9CECD8CB7D7B94E5002F4"
+                      "size_bytes":  2423,
+                      "sha256":  "3F81EDBAFECF7FF312620C5DBA2C763A04E2E8548DE1958AC4D1A6ED57655FED"
                   },
                   {
                       "path":  "docs/visualizations/loto-agent-operation-detailed.es.gif",
@@ -253,8 +253,8 @@
                   },
                   {
                       "path":  "docs/visualizations/loto-agent-operation-detailed.es.gif.sha256",
-                      "size_bytes":  104,
-                      "sha256":  "F3ECEFA2CC9FE3B5409E6F40CB8FD996A678D57317E60C10E5B6DBE00ECAF392"
+                      "size_bytes":  103,
+                      "sha256":  "03A3BEE22992D508B89F6C1858C54973581B01526BD73E1B5AE9243BCF1A0B10"
                   },
                   {
                       "path":  "docs/visualizations/README.es.md",
@@ -808,8 +808,8 @@
                   },
                   {
                       "path":  "scripts/Update-Manifest.ps1",
-                      "size_bytes":  7104,
-                      "sha256":  "7E1984B9788794D8B6664E977FE381489B030FA3ED49A003C6157840AE481A95"
+                      "size_bytes":  7131,
+                      "sha256":  "B45E250E47A4A3E8FB6166DEAE04D22D648504A37653033ED9323030CA589591"
                   },
                   {
                       "path":  "SECURITY.md",
