@@ -329,7 +329,7 @@ class PackageVersionConsistencyTests(unittest.TestCase):
             sample.write_text("loto", encoding="utf-8")
             sbom = generate_sbom(pathlib.Path(tmp))
             self.assertEqual(sbom["metadata"]["component"]["version"], __version__)
-            self.assertEqual(__version__, "1.1.0")
+            self.assertEqual(__version__, "1.1.1")
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 {
     "manifest_version":  "1.0",
-    "generated_at":  "2026-12-26T23:44:01.1597260+00:00",
+    "generated_at":  "2026-12-26T23:45:49.8150038+00:00",
     "classification":  "Pública",
     "root_name":  "Agente-Ciberseguridad-Loto",
     "hash_algorithm":  "SHA-256",
@@ -1029,7 +1029,7 @@
                   {
                       "path":  "tests/test_integrations_and_migration_flows.py",
                       "size_bytes":  14470,
-                      "sha256":  "10D0CB59F53C3CEE8D5444CA193CF76E85F3005BA05F82EA291F800A715327CE"
+                      "sha256":  "79BB4AD2C0E7D0B6E5CF832950CD13262A5820A038EA9A499F6A3E23688636C3"
                   },
                   {
                       "path":  "tests/test_integrations_and_refresh.py",
