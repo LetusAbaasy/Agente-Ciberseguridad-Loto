@@ -27,6 +27,7 @@ from .exports import (
 from .crypto_store import DEFAULT_ENV_VAR, EncryptionError, resolve_passphrase
 from .graph import write_graph
 from .handoff import inspect_handoff, purge_handoff, read_handoff, write_handoff
+from .installer import install_workspace
 from .integrations import CONNECTORS, connector, request
 from .intel import (
     DEFAULT_DB_PATH,
@@ -48,12 +49,13 @@ from .migration import MigrationError
 from .observability import append_event
 from .parser_plugins import registry as parser_registry
 from .parsers import SUPPORTED_FORMATS
+from .privacy import evaluate_pre_tool_use, session_start_warning
 from .profiles import PROFILES, policy
 from .provenance import record
 from .reports import html_report, markdown
 from .rules import FORMATS as RULE_FORMATS
 from .rules import validate as validate_rule
-from .rules import write_candidate
+from .rules import write_candidate, write_candidate_from_finding
 from .security import generate_sbom, release_check
 
 
@@ -103,6 +105,10 @@ def build_parser() -> argparse.ArgumentParser:
     rules.add_argument("--title", default="Loto defensive candidate")
     rules.add_argument("--technique", default="unmapped-technique")
     rules.add_argument("--severity", choices=("low", "medium", "high", "critical"), default="medium")
+    rules.add_argument("--assessment", help="Ruta a assessment.json para generar desde un hallazgo real")
+    rules.add_argument("--finding", help="ID del hallazgo (finding_id) dentro de --assessment")
+    rules.add_argument("--sid", type=int, default=1000001, help="SID inicial para reglas Suricata")
+    rules.add_argument("--fixtures", help="Archivo JSON de fixtures positivos/benignos para validar")
     mcp = sub.add_parser("mcp", help="Mostrar plantillas MCP sin ejecutar conexiones")
     mcp.add_argument("action", choices=("list", "show", "request"))
     mcp.add_argument("name", nargs="?", choices=sorted(CONNECTORS))
@@ -224,8 +230,20 @@ def build_parser() -> argparse.ArgumentParser:
     ho_purge.add_argument("--expected-revision", type=int, required=True)
     ho_purge.add_argument("--confirm", action="store_true")
     ho_purge.add_argument("--passphrase-env", default=DEFAULT_ENV_VAR)
-    privacy = sub.add_parser("privacy", help="Mostrar controles y límites de privacidad")
-    privacy.add_argument("action", choices=("explain",))
+    install = sub.add_parser("install", help="Instalar un workspace autocontenido de Loto en Linux, macOS o Windows")
+    install.add_argument("--workspace", required=True, help="Carpeta destino del workspace")
+    install.add_argument("--source", default=".", help="Carpeta raíz del paquete Loto")
+    install.add_argument("--profile", choices=("Lab", "Production"), default="Production")
+    install.add_argument("--force", action="store_true", help="Sobrescribir archivos destino en conflicto")
+    install.add_argument("--dry-run", action="store_true", help="Planificar sin escribir archivos")
+    install.add_argument("--sync-editor", choices=sorted(TARGETS), action="append", help="Sincronizar editor tras instalar")
+    install.add_argument("--all-editors", action="store_true", help="Sincronizar todos los editores soportados tras instalar")
+    privacy = sub.add_parser("privacy", help="Mostrar controles y ejecutar hooks locales de privacidad")
+    privacy.add_argument("action", choices=("explain", "hook"))
+    privacy.add_argument("--host", choices=("cline", "copilot"), default="cline")
+    privacy.add_argument("--event", choices=("preToolUse", "sessionStart"), default="preToolUse")
+    privacy.add_argument("--input", help="Archivo JSON de entrada del hook (por defecto stdin)")
+    privacy.add_argument("--internal-domain", action="append", default=[], help="Dominio interno adicional a bloquear")
     provenance = sub.add_parser("provenance", help="Registrar procedencia y hash de un archivo local")
     provenance.add_argument("input")
     provenance.add_argument("--origin")
@@ -403,22 +421,72 @@ def main(argv: list[str] | None = None) -> int:
                 if not args.output:
                     print("Error: --output es obligatorio para generar una regla.", file=sys.stderr)
                     return 2
-                result = write_candidate(args.format, args.title, pathlib.Path(args.output), args.technique, args.severity)
+                if args.assessment:
+                    result = write_candidate_from_finding(
+                        args.format,
+                        pathlib.Path(args.assessment),
+                        pathlib.Path(args.output),
+                        finding_id=args.finding,
+                        sid=args.sid,
+                    )
+                else:
+                    result = write_candidate(args.format, args.title, pathlib.Path(args.output), args.technique, args.severity)
             else:
                 if not args.input:
                     print("Error: se requiere el archivo de regla.", file=sys.stderr)
                     return 2
                 text = pathlib.Path(args.input).read_text(encoding="utf-8")
-                result = validate_rule(args.format, text)
+                fixtures_path = pathlib.Path(args.fixtures) if args.fixtures else None
+                result = validate_rule(args.format, text, fixtures=fixtures_path)
                 result["path"] = pathlib.Path(args.input).as_posix()
             print(json.dumps(result, ensure_ascii=False, indent=2))
             return 0 if result["status"] != "failed" else 1
         except (OSError, ValueError) as exc:
             print(f"Error: {exc}", file=sys.stderr)
             return 1
+    if args.command == "install":
+        try:
+            editors_list = list(TARGETS) if args.all_editors else list(args.sync_editor or ())
+            result = install_workspace(
+                pathlib.Path(args.source),
+                pathlib.Path(args.workspace),
+                profile=args.profile,
+                force=args.force,
+                dry_run=args.dry_run,
+                sync_editors=editors_list,
+            )
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            return 0
+        except (OSError, ValueError, UnicodeError) as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            return 1
     if args.command == "privacy":
-        print(json.dumps({"classification_required": True, "minimize_before_external_query": True, "destination_must_be_visible": True, "approval_required_for_external_query": True, "host_hook_scope": ["web_fetch when the host executes it"], "not_intercepted": ["shell", "processes", "other MCP", "other tools"], "public_provenance_from_url_syntax": False}, ensure_ascii=False, indent=2))
-        return 0
+        if args.action == "explain":
+            print(json.dumps({"classification_required": True, "minimize_before_external_query": True, "destination_must_be_visible": True, "approval_required_for_external_query": True, "host_hook_scope": ["web_fetch when the host executes it", "Cline PreToolUse URL-bearing tools when executed by host"], "not_intercepted": ["shell", "processes", "other MCP", "other tools without URL"], "public_provenance_from_url_syntax": False}, ensure_ascii=False, indent=2))
+            return 0
+        try:
+            raw_text = pathlib.Path(args.input).read_text(encoding="utf-8-sig") if args.input else sys.stdin.read()
+            if args.event == "sessionStart":
+                result = session_start_warning()
+                print(json.dumps(result, ensure_ascii=False, indent=2))
+                return 0
+            event_data = json.loads(raw_text) if raw_text.strip() else {}
+            if not isinstance(event_data, dict):
+                raise ValueError("La entrada del hook debe ser un objeto JSON.")
+            env_domains = [item.strip() for item in os.environ.get("LOTO_INTERNAL_DOMAINS", "").split(";") if item.strip()]
+            internal_domains = env_domains + list(args.internal_domain or ())
+            result = evaluate_pre_tool_use(event_data, internal_domains=internal_domains, host=args.host)
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            if (args.host == "cline" and result.get("cancel")) or (args.host == "copilot" and result.get("permissionDecision") == "deny"):
+                return 2
+            return 0
+        except (OSError, ValueError, json.JSONDecodeError) as exc:
+            error_msg = f"Privacidad Loto: entrada inválida para hook ({exc})."
+            if args.host == "cline":
+                print(json.dumps({"cancel": True, "contextModification": "", "errorMessage": error_msg}, ensure_ascii=False, indent=2))
+            else:
+                print(json.dumps({"permissionDecision": "deny", "permissionDecisionReason": error_msg}, ensure_ascii=False, indent=2))
+            return 2
     if args.command == "provenance":
         try:
             result = record(pathlib.Path(args.input), args.license_name, args.version, args.origin)

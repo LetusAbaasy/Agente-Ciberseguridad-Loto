@@ -8,10 +8,10 @@
 </p>
 
 <p align="center">
-  <strong>14 agents</strong> · <strong>842 skills</strong> · <strong>PowerShell 7+ / Python standard library</strong> · <strong>Apache-2.0 for original material</strong>
+  <strong>14 agents</strong> · <strong>842 skills</strong> · <strong>Python 3.10+ (cross-platform, stdlib)</strong> · <strong>Apache-2.0 for original material</strong>
 </p>
 
-Agente Ciberseguridad Loto is a self-contained package for AppSec, SOC, DFIR, network security, and Red/Purple Team exercises. `.github/agents` and `.github/skills` are canonical; `.clinerules/agents` and `.clinerules/skills` are generated mirrors for Cline.
+Agente Ciberseguridad Loto is a self-contained package for AppSec, SOC, DFIR, network security, and Red/Purple Team exercises. `.github/agents`, `.github/skills`, and `.github/hooks` are canonical; `.clinerules` is the generated Cline mirror managed by `loto editors sync --editor cline`.
 
 The project prioritizes local analysis and traceable evidence. Its instructions do not establish authorization, replace responsible human decision-makers, or launch scans by themselves. The canonical agent and skill inventory is [PROJECT-INVENTORY.json](docs/PROJECT-INVENTORY.json); regenerate it with `scripts\New-ProjectInventory.ps1`.
 
@@ -21,9 +21,8 @@ The project prioritizes local analysis and traceable evidence. Its instructions 
 ### Requirements
 
 - Visual Studio Code with GitHub Copilot Chat or Cline configured to use the workspace.
-- PowerShell 7+ or Python 3.10+ (standard library only) for the portable assessment tools.
-- Windows PowerShell 5.1 remains a compatibility path for legacy installer and validator scripts.
-- Python 3.10+ for the cross-platform `loto` CLI (standard library only).
+- Python 3.10+ for the cross-platform `loto` CLI (standard library only; Linux, macOS, and Windows).
+- Windows PowerShell 5.1 only for legacy Windows compatibility scripts (optional).
 
 ### Cross-platform CLI
 
@@ -44,7 +43,8 @@ loto export .\loto-results\assessment.json --format dashboard --output .\loto-re
 loto export .\loto-results\assessment.json --format pdf --graph .\loto-results\graphs\graph.mmd --output .\loto-results\report.pdf
 loto export .\loto-results\assessment.json --format docx --output .\loto-results\report.docx
 loto editors check --root .
-loto editors sync --root . --editor cursor --editor claude --editor windsurf
+loto editors sync --root . --editor cursor --editor claude --editor windsurf --editor cline
+loto install --source . --workspace .\target-workspace --profile Production --dry-run --all-editors
 loto intel status
 loto intel index-inventory .loto-local\inventory --encrypt
 loto intel search-inventory "CVE-2026-1234"
@@ -55,35 +55,38 @@ loto sbom --root . --output .\loto-local\sbom.json
 loto release-check --root . --output .\loto-local\release-check.json
 loto report .\loto-results\assessment.json --output .\loto-results\report.md
 loto privacy explain
+loto privacy hook --host cline --event preToolUse --input .\event.json
 ```
 
-An MCP request remains `approval-required` or `secure-channel-required` when the host does not provide a secure channel. Even with approval and a declared channel, this CLI does not connect: it records destination, classification, minimization, retention, and result for the authorized host to decide execution. The hook only covers `web_fetch` when the host executes it; it does not intercept shell, processes, other MCP servers, or different tools.
+An MCP request remains `approval-required` or `secure-channel-required` when the host does not provide a secure channel. Even with approval and a declared channel, this CLI does not connect: it records destination, classification, minimization, retention, and result for the authorized host to decide execution. The hook only covers URLs when the host executes it; it does not intercept shell, processes, other MCP servers, or tools without URLs.
 
 External requests prepared by the CLI can require approval bound to identity, case, scope, destination, and expiry. Connectors enforce a destination allowlist and remain disabled by default. JSONL audit records use chained hashes and support verification and retention purging; this provides tamper evidence but does not replace access controls or an external signature.
 
 The `assessment-1.1` contract and its compatibility policy are published in [.github/skills/defensive-validation/schemas](.github/skills/defensive-validation/schemas). Compatible older versions must be migrated explicitly. CI runs linting, type checks, coverage, and dependency auditing; releases generate an SBOM and verifiable attestations through GitHub Actions.
 
-`loto validate` formally applies the `assessment 1.1` schema and returns structured errors. `loto seal` creates a local integrity manifest and `loto verify` detects changes; the manifest does not encrypt or replace a backup. `loto provenance <file>` records origin, license, version, size, and SHA-256, but leaves redistribution pending human review. `loto import` and `loto quick` accept JSON/SARIF, CSV, Nmap XML, and JSON formats from tools such as Nuclei, Burp, ZAP, Wazuh, BloodHound, Gitleaks, Checkov, and Trivy; known secrets are redacted and no network connections are made. `loto intel` stores the local inventory index and offline catalogs (KEV, EPSS, NVD, OSV, and MITRE ATT&CK STIX 2.1) in SQLite + FTS5 (`.loto-local\intel\loto-intel.sqlite` by default); `loto handoff` manages case handoffs (scheme 1.0, revisions, retention, and confirmed purge). Both support optional authenticated encryption at rest (`LOTOENC1`) via `--encrypt` and the `LOTO_ENCRYPTION_KEY` environment variable (or `--passphrase-env`). `loto library update` is never automatic and requires an explicit source, destination, and approval. Note that `loto editors sync` manages Cursor, Claude, and Windsurf files; `.clinerules` is synced separately with `scripts\Sync-LotoClineRules.ps1`.
+`loto validate` formally applies the `assessment 1.1` schema and returns structured errors. `loto seal` creates a local integrity manifest and `loto verify` detects changes; the manifest does not encrypt or replace a backup. `loto provenance <file>` records origin, license, version, size, and SHA-256, but leaves redistribution pending human review. `loto import` and `loto quick` accept JSON/SARIF, CSV, Nmap XML, and JSON formats from tools such as Nuclei, Burp, ZAP, Wazuh, BloodHound, Gitleaks, Checkov, and Trivy; known secrets are redacted and no network connections are made. `loto intel` stores the local inventory index and offline catalogs (KEV, EPSS, NVD, OSV, and MITRE ATT&CK STIX 2.1) in SQLite + FTS5 (`.loto-local\intel\loto-intel.sqlite` by default); `loto handoff` manages case handoffs (scheme 1.0, revisions, retention, and confirmed purge). Both support optional authenticated encryption at rest (`LOTOENC1`) via `--encrypt` and the `LOTO_ENCRYPTION_KEY` environment variable (or `--passphrase-env`). `loto library update` is never automatic and requires an explicit source, destination, and approval. `loto editors sync` manages Cursor, Claude, Windsurf, and `.clinerules` (Cline) in a single unified flow.
 
 ### Use agents with Copilot or Cline
 
-Open this project directly as a workspace in VS Code. Copilot uses `.github`; Cline uses the `.clinerules` mirror. Do not edit both copies: update `.github` and regenerate the mirror when agents or skills change:
+Open this project directly as a workspace in VS Code. Copilot uses `.github`; Cline uses the `.clinerules` mirror. Do not edit both copies: update `.github` and regenerate the mirror when agents, skills, or hooks change:
 
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Sync-LotoClineRules.ps1 -WhatIf
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Sync-LotoClineRules.ps1
+```bash
+python -m loto editors check --root . --editor cline
+python -m loto editors sync --root . --editor cline
 ```
 
 `.github` is the canonical source for agents, skills, and hooks; `.clinerules` is the generated Cline mirror. `hooks/TaskResume.ps1` only recovers a local handoff when Cline explicitly supplies the workspace and case; it does not search files or make external queries. Configure providers and models locally in Cline/LM Studio; do not store tokens or local preferences in the repository. The project owner reports a successful manual test with Cline, LM Studio, Hugging Face, and Nemotron 3 Nano 4B; versions, quantization, and parameters were not provided.
 
-### Optional installation in another workspace (Copilot)
+### Optional installation in another workspace (cross-platform)
 
-From the package root, preview the operation, then install into the target workspace:
+From the package root, preview the operation (`--dry-run`), then install into an existing target workspace (Linux, macOS, or Windows, without requiring PowerShell 5.1):
 
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Install-AgenteCiberseguridadLoto.ps1 -Workspace "$env:USERPROFILE\source\workspace-security" -WhatIf
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Install-AgenteCiberseguridadLoto.ps1 -Workspace "$env:USERPROFILE\source\workspace-security"
+```bash
+python -m loto install --source . --workspace ./workspace-security --profile Lab --dry-run --all-editors
+python -m loto install --source . --workspace ./workspace-security --profile Lab --all-editors
 ```
+
+For legacy Windows PowerShell 5.1 compatibility, `scripts\Install-AgenteCiberseguridadLoto.ps1` remains available.
 
 The installer places profiles in `.github` and a self-contained package copy in `.github/loto`; it does not copy files to the workspace root. Open that workspace in VS Code and select **Agente Ciberseguridad Loto** or a specialized profile. The copy contains private material and requires additional disk space; review rights before publishing it. For rollback and the local reference catalog, see [installation](docs/INSTALL.md).
 
@@ -95,7 +98,7 @@ Describe the goal and available context in Copilot Chat or Cline. For example:
 - “Help prioritize this SOC alert using the evidence I provide.”
 - “How do I use Nmap?” — an educational query; it should not create artificial findings.
 
-When a security task produces observations, profiles follow the shared validation and report-generation workflow. The host must allow file creation and PowerShell execution to produce the package; otherwise the agent must say so and must not claim it generated reports.
+When a security task produces observations, profiles follow the shared validation and report-generation workflow. The host must allow file creation and Python `loto` CLI execution (or PowerShell on Windows) to produce the package; otherwise the agent must say so and must not claim it generated reports.
 
 The test suite checks that profiles link to the shared procedure and that the Cline mirror matches the canonical source. These structural checks do not prove that every host loads the profiles or replace host permissions and controls.
 
@@ -267,7 +270,7 @@ python -m loto.cli doctor
 
 The diagnostic remembers authorized DFIR folders, including approved removable-drive paths; the index queries local files and the gateway prepares public lookups. The path is stored under `%LOCALAPPDATA%\AgenteCiberseguridadLoto\diagnostics` with a private ACL; it does not prove the drive is connected or protect its contents. The encrypted portable backup using `age` can be verified and restored to a new folder; it requires an interactive console and a strong password kept securely. A real copy and restore were verified on Windows with an interactively entered password. Commands, limitations, and the host protocol still pending are documented in [validation](docs/VALIDATION.md).
 
-The Copilot privacy hook attempts to inspect only `web_fetch` URLs when the host runs it; it does not intercept processes, shell, other MCP servers, or other tools. Cline's `PreToolUse.ps1` template returns `cancel: false` and is not an outbound control. Before every external query, classify and minimize the data, show the indicator and destination, and obtain applicable approval; syntax does not prove public provenance.
+The Copilot privacy hook attempts to inspect only `web_fetch` URLs when the host runs it; it does not intercept processes, shell, other MCP servers, or other tools. For Cline, `.github/hooks/PreToolUse.ps1` (mirrored to `.clinerules/hooks/PreToolUse.ps1` via `loto editors sync --editor cline`) and `loto privacy hook --host cline` filter outbound URLs locally and return `cancel: true` for private IPs, internal domains, credentials, query strings, and fragments; they likewise do not intercept shell or tools without URLs. Before every external query, classify and minimize the data, show the indicator and destination, and obtain applicable approval; syntax does not prove public provenance.
 
 ## Documentation and project structure
 

@@ -147,3 +147,183 @@ def request_external(indicator: str, destination: str, purpose: str, classificat
         from .observability import append_event
         append_event(audit_path, "external.request", **data)
     return data
+
+
+_INTERNAL_SUFFIXES = ("local", "localhost", "internal", "test", "invalid", "example")
+_NETWORK_TOOL_NAMES = {
+    "web_fetch",
+    "functions.web_fetch",
+    "fetch",
+    "http_request",
+    "browser_action",
+    "use_mcp_tool",
+}
+_URL_PARAM_KEYS = ("url", "uri", "endpoint", "target_url")
+
+
+def _is_global_ip(address: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
+    if isinstance(address, ipaddress.IPv6Address) and address.ipv4_mapped is not None:
+        address = address.ipv4_mapped
+    return address.is_global and not (
+        address.is_private
+        or address.is_loopback
+        or address.is_link_local
+        or address.is_multicast
+        or address.is_reserved
+        or address.is_unspecified
+    )
+
+
+def _is_external_host(hostname: str, internal_domains: Sequence[str] | None = None) -> bool:
+    host = hostname.strip().rstrip(".").strip("[]").lower()
+    if not host:
+        return False
+    try:
+        ip_obj = ipaddress.ip_address(host)
+        return _is_global_ip(ip_obj)
+    except ValueError:
+        pass
+    if len(host) > 253 or "." not in host:
+        return False
+    labels = host.split(".")
+    for label in labels:
+        if not label or len(label) > 63 or label.startswith("-") or label.endswith("-"):
+            return False
+        if not all(ch.isalnum() or ch == "-" for ch in label):
+            return False
+    blocked_suffixes = list(_INTERNAL_SUFFIXES) + [
+        item.strip().strip(".").lower()
+        for item in (internal_domains or ())
+        if item and item.strip()
+    ]
+    return not any(host == suffix or host.endswith("." + suffix) for suffix in blocked_suffixes)
+
+
+def evaluate_url_indicator(
+    url: str,
+    *,
+    internal_domains: Sequence[str] | None = None,
+) -> dict[str, Any]:
+    """Evalúa localmente si una URL es segura sintácticamente para revisión humana; nunca usa red."""
+    value = url.strip()
+    if not value or len(value) > 2048 or "\r" in value or "\n" in value:
+        return {"allowed_for_prompt": False, "reason": "invalid_indicator", "indicator": None, "host": None}
+    parsed = urlsplit(value)
+    if parsed.scheme.lower() not in {"http", "https"}:
+        return {"allowed_for_prompt": False, "reason": "unsupported_scheme", "indicator": None, "host": None}
+    if parsed.username or parsed.password or parsed.query or parsed.fragment:
+        return {"allowed_for_prompt": False, "reason": "url_contains_credentials_query_or_fragment", "indicator": None, "host": None}
+    host = (parsed.hostname or "").lower()
+    if not _is_external_host(host, internal_domains=internal_domains):
+        return {"allowed_for_prompt": False, "reason": "internal_or_invalid_host", "indicator": None, "host": host or None}
+    minimized = urlunsplit((parsed.scheme.lower(), parsed.netloc, parsed.path, "", ""))
+    return {
+        "allowed_for_prompt": True,
+        "reason": "public_provenance_not_verified",
+        "indicator": minimized,
+        "host": host,
+    }
+
+
+def _extract_tool_name_and_args(event: Mapping[str, Any]) -> tuple[str, Mapping[str, Any]]:
+    nested = event.get("preToolUse")
+    if isinstance(nested, Mapping):
+        tool_name = str(nested.get("toolName") or nested.get("tool") or "").strip()
+        raw_args = nested.get("parameters", nested.get("toolArgs", nested.get("args", {})))
+    else:
+        tool_name = str(event.get("toolName") or event.get("tool") or "").strip()
+        raw_args = event.get("toolArgs", event.get("parameters", event.get("args", {})))
+    if isinstance(raw_args, str):
+        try:
+            parsed_args = json.loads(raw_args)
+            raw_args = parsed_args if isinstance(parsed_args, Mapping) else {}
+        except json.JSONDecodeError:
+            raw_args = {}
+    if not isinstance(raw_args, Mapping):
+        raw_args = {}
+    return tool_name, raw_args
+
+
+def _extract_urls(args: Mapping[str, Any]) -> list[str]:
+    urls: list[str] = []
+    for key in _URL_PARAM_KEYS:
+        val = args.get(key)
+        if isinstance(val, str) and val.strip():
+            urls.append(val)
+    nested_args = args.get("arguments")
+    if isinstance(nested_args, Mapping):
+        urls.extend(_extract_urls(nested_args))
+    elif isinstance(nested_args, str):
+        try:
+            parsed = json.loads(nested_args)
+            if isinstance(parsed, Mapping):
+                urls.extend(_extract_urls(parsed))
+        except json.JSONDecodeError:
+            pass
+    return urls
+
+
+def evaluate_pre_tool_use(
+    event: Mapping[str, Any],
+    *,
+    internal_domains: Sequence[str] | None = None,
+    host: str = "cline",
+) -> dict[str, Any]:
+    """Evalúa un evento PreToolUse para Cline o Copilot y bloquea URLs internas o sensibles."""
+    if host not in {"cline", "copilot"}:
+        raise ValueError(f"Host no soportado: {host}")
+    tool_name, args = _extract_tool_name_and_args(event)
+    urls = _extract_urls(args)
+    is_network_tool = tool_name in _NETWORK_TOOL_NAMES
+
+    if not urls and not is_network_tool:
+        if host == "cline":
+            return {"cancel": False, "contextModification": "", "errorMessage": ""}
+        return {}
+
+    if is_network_tool and not urls:
+        reason = "Privacidad Loto: la herramienta de red no proporcionó una URL verificable."
+        if host == "cline":
+            return {"cancel": True, "contextModification": "", "errorMessage": reason}
+        return {"permissionDecision": "deny", "permissionDecisionReason": reason}
+
+    contexts: list[str] = []
+    for candidate in urls:
+        verdict = evaluate_url_indicator(candidate, internal_domains=internal_domains)
+        if not verdict["allowed_for_prompt"]:
+            reason = (
+                "Privacidad Loto: URL interna, inválida o con datos sensibles; "
+                f"no se envió ({verdict['reason']}). Revisa localmente el destino "
+                "y usa una consulta pública minimizada."
+            )
+            if host == "cline":
+                return {"cancel": True, "contextModification": "", "errorMessage": reason}
+            return {"permissionDecision": "deny", "permissionDecisionReason": reason}
+        contexts.append(
+            "Privacidad Loto: consulta externa pendiente de aprobación. "
+            f"Indicador minimizado: {verdict['indicator']}. "
+            f"Destino: {verdict['host']}. "
+            "Clasificación declarada: Pública no verificada. "
+            "Datos enviados: solo el indicador; sin procedencia pública demostrada por la sintaxis. "
+            "El hook solo examina URLs cuando el host lo ejecuta; no intercepta shell, procesos ni herramientas sin URL."
+        )
+
+    combined = " | ".join(contexts)
+    if host == "cline":
+        return {"cancel": False, "contextModification": combined, "errorMessage": ""}
+    return {
+        "permissionDecision": "ask",
+        "permissionDecisionReason": combined,
+        "additionalContext": combined,
+    }
+
+
+def session_start_warning() -> dict[str, Any]:
+    """Devuelve la advertencia de cobertura para el evento sessionStart."""
+    message = (
+        "Privacidad Loto: el hook solo examina URLs de herramientas compatibles cuando el host lo ejecuta. "
+        "No intercepta procesos, shell, otros MCP ni herramientas diferentes. "
+        "Antes de cada consulta externa clasifica y minimiza datos, muestra indicador y destino, "
+        "y solicita aprobación aplicable. La sintaxis no demuestra procedencia pública."
+    )
+    return {"additionalContext": message, "contextModification": message}

@@ -7,52 +7,50 @@
 ## Prerrequisito funcional
 
 - Visual Studio Code y GitHub Copilot Chat o Cline configurado para usar el workspace.
-
-Para el instalador y los validadores en Windows se utiliza Windows PowerShell 5.1 sin módulos adicionales.
+- Python 3.10+ (biblioteca estándar) para la instalación y sincronización multiplataforma con `loto`.
+- Windows PowerShell 5.1 solo como compatibilidad heredada para los scripts `.ps1` en Windows.
 
 ## Uso directo con Copilot
 
-Abra la raíz de este proyecto como workspace en VS Code. Los agentes, habilidades, governance, documentación y scripts ya están incluidos y conservan sus rutas relativas; no es necesario copiarlos a otro directorio. Confirme que los diez perfiles aparecen en Copilot Chat.
+Abra la raíz de este proyecto como workspace en VS Code. Los agentes, habilidades, governance, documentación y scripts ya están incluidos y conservan sus rutas relativas; no es necesario copiarlos a otro directorio. Confirme que los perfiles aparecen en Copilot Chat.
 
 ## Uso directo con Cline
 
-Abra la raíz del proyecto como workspace y use las definiciones de `.clinerules/agents` y `.clinerules/skills`. El contenido compartido se mantiene en `.github/agents` y `.github/skills`; después de modificarlas, actualice el espejo con:
+Abra la raíz del proyecto como workspace y use las definiciones de `.clinerules/agents`, `.clinerules/skills` y `.clinerules/hooks`. El contenido compartido se mantiene en `.github`; después de modificarlo, actualice y valide el espejo con la CLI multiplataforma:
 
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Sync-LotoClineRules.ps1 -WhatIf
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Sync-LotoClineRules.ps1
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Test-LotoClineSync.ps1
+```bash
+python -m loto editors check --root . --editor cline
+python -m loto editors sync --root . --editor cline
 ```
+
+En Windows siguen disponibles los scripts heredados `scripts/Sync-LotoClineRules.ps1` y `scripts/Test-LotoClineSync.ps1`.
 
 El propietario del proyecto reporta una prueba manual satisfactoria con Cline, LM Studio, un modelo de Hugging Face y Nemotron 3 Nano 4B. Configure proveedor, endpoint/modelo y credenciales en las preferencias locales del host; no añada tokens, endpoints privados ni archivos de configuración personales al repositorio. No se registraron versiones ni parámetros del ensayo, y esta prueba de inferencia no valida el hook de privacidad.
 
-## Instalación opcional para Copilot con PowerShell
+## Instalación multiplataforma en otro workspace (`loto install`)
 
-Desde la raíz del paquete:
+Desde la raíz del paquete, en Linux, macOS o Windows (sin requerir PowerShell 5.1):
 
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Install-AgenteCiberseguridadLoto.ps1 -Workspace "./workspace-destino"
+```bash
+python -m loto install --source . --workspace "./workspace-destino" --profile Production --dry-run --all-editors
+python -m loto install --source . --workspace "./workspace-destino" --profile Production --all-editors
 ```
 
 Comportamiento predeterminado:
 
-- comprueba todos los conflictos antes de copiar;
-- si cualquier archivo destino ya existe, cancela sin modificar el workspace;
+- exige que el workspace destino exista y comprueba todos los conflictos antes de copiar;
+- si cualquier archivo destino ya existe, cancela sin modificar el workspace (salvo con `--force`);
 - crea únicamente carpetas internas necesarias;
-- instala agentes, habilidades y workflows en `.github`, y una copia completa del paquete en `.github/loto`;
-- no escribe fuera de `.github` en el workspace. El paquete duplicado ocupa espacio adicional y contiene material privado: revise permisos y exclúyalo de publicaciones no autorizadas.
+- instala agentes, habilidades, hooks y workflows en `.github`, y una copia completa del paquete en `.github/loto`;
+- no escribe fuera de `.github` salvo los archivos de editores si se indica `--sync-editor` o `--all-editors`.
 
-Vista previa sin cambios:
+En Windows PowerShell 5.1 sigue disponible el script heredado `scripts/Install-AgenteCiberseguridadLoto.ps1` (y su vista previa `-WhatIf`).
 
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Install-AgenteCiberseguridadLoto.ps1 -Workspace "./workspace-destino" -WhatIf
-```
-
-`-Force` permite sobrescribir conflictos, pero requiere revisión humana, respaldo o control de versiones y plan de reversa. No es el valor predeterminado.
+`--force` / `-Force` permite sobrescribir conflictos, pero requiere revisión humana, respaldo o control de versiones y plan de reversa. No es el valor predeterminado.
 
 ## Instalación manual para Copilot
 
-En Windows use el instalador para mantener juntas las referencias y la copia del paquete. Copiar solo `.github/agents` o `.github/skills` no es una instalación completa. Después, abra o recargue el workspace y confirme que aparecen los diez perfiles. Para otros entornos no se ha validado un procedimiento automático de instalación.
+Use `loto install` (o `Install-AgenteCiberseguridadLoto.ps1` en Windows) para mantener juntas las referencias y la copia del paquete. Copiar solo `.github/agents` o `.github/skills` no es una instalación completa. Después, abra o recargue el workspace y confirme que aparecen los perfiles. La ejecución operativa de `loto install` en hosts Linux/macOS sigue pendiente de validación real.
 
 ## Consulta local del compendio document knowledge
 

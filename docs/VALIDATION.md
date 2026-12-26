@@ -179,13 +179,15 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Invoke-LotoWorks
 
 The destination may be inside or outside the workspace and must be new; it is excluded from the backup. `Backup` decrypts and verifies hashes at completion and therefore requests the password again. `Restore` verifies first and decrypts again into a private temporary folder before publishing it; requires space and a new destination folder. Enter a strong **non-empty** password directly in the console and retain it securely outside the machine; do not write it in chat, arguments, or logs. If left empty, `age` may generate it and display it. Without the password, the copy cannot be recovered. Internal content uses `LOTO-ARCHIVE-001` format, so restoration must use this script, not as a ZIP. It does not preserve original ACLs, ADS, or every NTFS metadata field; verify a restore at an approved location and consult [LIMITATIONS.md](LIMITATIONS.md).
 
-The `sessionStart` hook warns about uncovered channels. For `web_fetch`, `preToolUse` locally validates the URL, displays the minimized indicator, destination, unverified-public classification, and the fact that URL syntax does not prove provenance; it returns `permissionDecision: ask` before the host continues. Internal, invalid, or sensitive URLs return `deny`. `LOTO_INTERNAL_DOMAINS` contains semicolon-separated internal domains. The hook only covers `web_fetch` when the host executes it; it does not intercept shell, processes, other MCP servers, or other tools. The Cline `PreToolUse.ps1` template returns `cancel: false` and is not an egress control; Cline must display and request approval through its agent flow before external tools are used. A synthetic test or standalone hook output does not prove host integration.
+The `sessionStart` hook warns about uncovered channels. For `web_fetch`, `preToolUse` locally validates the URL, displays the minimized indicator, destination, unverified-public classification, and the fact that URL syntax does not prove provenance; it returns `permissionDecision: ask` before the host continues. Internal, invalid, or sensitive URLs return `deny`. `LOTO_INTERNAL_DOMAINS` contains semicolon-separated internal domains. The hook only covers `web_fetch` when the host executes it; it does not intercept shell, processes, other MCP servers, or other tools. For Cline, `.github/hooks/PreToolUse.ps1` (mirrored to `.clinerules/hooks/PreToolUse.ps1`) and `loto privacy hook --host cline` filter outbound URLs locally and return `cancel: true` for private IPs, internal domains, credentials, query strings, fragments, or network tools missing a URL; they do not intercept shell or tools without URLs. A synthetic test or standalone hook output does not prove host integration.
 
 ### Cline mirror
 
-`.github/agents` and `.github/skills` are canonical sources. After editing, run `scripts\Sync-LotoClineRules.ps1`; verify exact parity with `.clinerules` using:
+`.github/agents`, `.github/skills`, and `.github/hooks` are canonical sources. After editing, synchronize and verify parity with `.clinerules` using the cross-platform CLI (or `scripts\Sync-LotoClineRules.ps1` and `scripts\Test-LotoClineSync.ps1` on Windows):
 
 ```powershell
+python -m loto editors sync --root . --editor cline
+python -m loto editors check --root . --editor cline
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Test-LotoClineSync.ps1
 ```
 

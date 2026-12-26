@@ -84,7 +84,7 @@ def _metadata(record: dict[str, Any], now: str) -> dict[str, Any]:
             raise ValueError("El vector CVSS está incompleto o no coincide con la versión.")
         severity = "none" if score == 0 else "low" if score < 4 else "medium" if score < 7 else "high" if score < 9 else "critical"
         rationale = (
-            "Score base CVSS v3.1 calculado localmente desde el vector según la fórmula oficial; el valor de origen, si estaba presente, coincide."
+            f"Score base CVSS v{version} calculado localmente desde el vector según la especificación oficial; el valor de origen, si estaba presente, coincide."
             if record["cvss_calculated"]
             else "Puntuación y vector importados; la fecha de evaluación y la versión no se recalcularon localmente."
         )
@@ -188,7 +188,7 @@ def build_assessment(
         assets.append(_asset(value, identifier, environment, digest))
     limitations = [
         "El importador no ejecutó escaneos ni peticiones; las actividades previas del caso requieren evidencia propia.",
-        "CVSS v3.1 puede calcularse desde un vector completo; CVSS v4.0 y EPSS requieren valores importados o consulta confirmada a fuentes autorizadas.",
+        "CVSS v3.1 y v4.0 pueden calcularse localmente desde un vector completo; EPSS y KEV requieren valores importados o consulta confirmada a fuentes autorizadas.",
         "El importador no consultó fuentes externas; las consultas previas del caso requieren autorización y documentación propias.",
         "ATT&CK, SSVC, riesgo residual, SLA y asignación de owner requieren evidencia o política humana.",
     ]

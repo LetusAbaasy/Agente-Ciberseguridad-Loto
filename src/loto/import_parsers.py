@@ -15,6 +15,8 @@ import re
 import xml.etree.ElementTree as ET
 from xml.parsers import expat
 
+from .cvss4 import cvss_v40_score as cvss_v40_base_score
+
 MAX_INPUT_BYTES = 64 * 1024 * 1024
 MAX_XML_DEPTH = 128
 DEFAULT_MAX_RECORDS = 50000
@@ -335,6 +337,20 @@ class _Collector:
                 else:
                     cvss_score = computed
                     calculated = True
+        elif re.match(r"^CVSS:4\.0/", cvss_vector, re.I):
+            computed = cvss_v40_base_score(cvss_vector)
+            if computed is None:
+                cvss_error = "El vector CVSS 4.0 está incompleto o malformado."
+                cvss_score = None
+            else:
+                provided = _try_float(_ps_str(cvss_score)) if cvss_score is not None else None
+                if provided is not None and abs(provided - computed) > 0.05:
+                    cvss_error = (f"El score CVSS de la fuente ({_num_text(provided)}) no coincide "
+                                  f"con el score calculado del vector ({_num_text(computed)}).")
+                    cvss_score = None
+                else:
+                    cvss_score = computed
+                    calculated = True
         safe_title, safe_asset = protect_text(title), protect_text(asset)
         record = {
             "title": "Hallazgo importado sin título" if _blank(safe_title) else safe_title.strip(),
@@ -445,7 +461,15 @@ def _attr(element, name):
 
 
 def _parse_nmap(root, out):
+    host_count = 0
+    up_host_count = 0
+    scanned_ports_count = 0
+    open_ports_count = 0
     for host in _children(root, "host"):
+        host_count += 1
+        status = _child(host, "status")
+        if _attr(status, "state").lower() == "up":
+            up_host_count += 1
         if any("addrtype" not in node.attrib for node in _children(host, "address")):
             raise ImportParserError("Nmap: la dirección requiere addrtype.")
         address = ""
@@ -457,6 +481,7 @@ def _parse_nmap(root, out):
         hostname = _attr(names[0], "name") if names else ""
         target = hostname if hostname else address
         for port in _children(_child(host, "ports"), "port"):
+            scanned_ports_count += 1
             if not _attr(_child(port, "state"), "state"):
                 raise ImportParserError("Nmap: falta el estado de un puerto.")
             if _attr(_child(port, "state"), "state").lower() != "open":
@@ -466,6 +491,7 @@ def _parse_nmap(root, out):
             service = _child(port, "service")
             if any(not _attr(port, key) for key in ("portid", "protocol")):
                 raise ImportParserError("Nmap: puerto abierto sin puerto o protocolo.")
+            open_ports_count += 1
             name, product, version = _attr(service, "name"), _attr(service, "product"), _attr(service, "version")
             portid, protocol = _attr(port, "portid"), _attr(port, "protocol")
             label = name or "no determinado"
@@ -478,6 +504,26 @@ def _parse_nmap(root, out):
             out.add(title=f"Servicio detectado: {target}:{portid}/{protocol}", asset=target,
                     severity="informational", description=description,
                     source_record=f"port:{portid}/{protocol}", record_type="service-observation")
+    if open_ports_count == 0:
+        asset_label = f"{host_count} host(s) evaluados" if host_count else "Alcance no especificado en XML"
+        description = (
+            f"Nmap finalizó un XML válido ({host_count} host(s), {up_host_count} activo(s), "
+            f"{scanned_ports_count} puerto(s) evaluado(s)) sin puertos en estado 'open'. "
+            "La ausencia de puertos abiertos no demuestra seguridad, cierre de hallazgos, "
+            "cobertura completa ni ausencia de vulnerabilidades; requiere revisión humana."
+        )
+        out.add(
+            title="Cobertura Nmap sin puertos abiertos reportados",
+            asset=asset_label,
+            severity="not_determined",
+            description=description,
+            recommendation=(
+                "Conservar el XML original como evidencia y verificar alcance, privilegios, "
+                "tiempos y filtros de red antes de emitir conclusiones."
+            ),
+            source_record="nmaprun:empty-coverage",
+            record_type="empty-coverage",
+        )
 
 
 def _parse_openvas(root, out):

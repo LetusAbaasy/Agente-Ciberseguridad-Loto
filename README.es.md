@@ -8,10 +8,10 @@
 </p>
 
 <p align="center">
-  <strong>14 agentes</strong> · <strong>842 habilidades</strong> · <strong>Windows PowerShell 5.1</strong> · <strong>Apache-2.0 para material original</strong>
+  <strong>14 agentes</strong> · <strong>842 habilidades</strong> · <strong>Python 3.10+ (multiplataforma, stdlib)</strong> · <strong>Apache-2.0 para material original</strong>
 </p>
 
-Agente Ciberseguridad Loto es un paquete autocontenido para apoyar tareas de AppSec, SOC, DFIR, seguridad de red y ejercicios Red/Purple Team. `.github/agents` y `.github/skills` son la fuente canónica; `.clinerules/agents` y `.clinerules/skills` son espejos generados para Cline.
+Agente Ciberseguridad Loto es un paquete autocontenido para apoyar tareas de AppSec, SOC, DFIR, seguridad de red y ejercicios Red/Purple Team. `.github/agents`, `.github/skills` y `.github/hooks` son la fuente canónica; `.clinerules` es el espejo generado para Cline mediante `loto editors sync --editor cline`.
 
 El proyecto prioriza el análisis local y la evidencia trazable. Sus instrucciones no acreditan autorización, no sustituyen a los responsables humanos y no ejecutan escaneos por sí solas. El inventario canónico de agentes y habilidades está en [PROJECT-INVENTORY.json](docs/PROJECT-INVENTORY.json); se regenera con `scripts\New-ProjectInventory.ps1`.
 
@@ -22,8 +22,8 @@ El proyecto prioriza el análisis local y la evidencia trazable. Sus instruccion
 ### Requisitos
 
 - Visual Studio Code con GitHub Copilot Chat o Cline configurado para usar el workspace.
-- Python 3.10+ para la CLI multiplataforma `loto` (solo biblioteca estándar).
-- Windows PowerShell 5.1 para el instalador y los validadores heredados (opcional fuera de Windows).
+- Python 3.10+ para la CLI multiplataforma `loto` (solo biblioteca estándar; Linux, macOS y Windows).
+- Windows PowerShell 5.1 solo para los scripts heredados de compatibilidad en Windows (opcional).
 
 ### CLI multiplataforma
 
@@ -42,7 +42,7 @@ loto mcp show virustotal
 loto mcp request virustotal --indicator CVE-2026-1234 --retention 7d --audit-output .\loto-local\mcp-requests.jsonl
 ```
 
-La solicitud MCP queda en `approval-required` o `secure-channel-required` si el host no proporciona un canal seguro. Incluso con aprobación y canal declarado, esta CLI no realiza la conexión: registra destino, clasificación, minimización, retención y resultado para que el host autorizado decida la ejecución. El hook solo cubre `web_fetch` cuando el host lo ejecuta; no intercepta shell, procesos, otros MCP ni herramientas diferentes.
+La solicitud MCP queda en `approval-required` o `secure-channel-required` si el host no proporciona un canal seguro. Incluso con aprobación y canal declarado, esta CLI no realiza la conexión: registra destino, clasificación, minimización, retención y resultado para que el host autorizado decida la ejecución. El hook solo cubre URLs cuando el host lo ejecuta; no intercepta shell, procesos, otros MCP ni herramientas sin URL.
 
 Las solicitudes externas preparadas por la CLI pueden exigir una aprobación vinculada a identidad, caso, alcance, destino y expiración. Para reducir fricción, una aprobación puede reutilizarse dentro de esos límites usando un alcance explícito como `{"indicator": "*", "purpose": "vulnerability lookup"}`; no habilita otros destinos, casos, propósitos ni acciones. El agente debe actuar automáticamente dentro de ese límite y volver a pedir aprobación solo cuando cambie el riesgo o falte un dato obligatorio. Los conectores aplican una allowlist de destinos y permanecen deshabilitados por defecto. La auditoría JSONL usa hashes encadenados y permite verificación y purga por retención; esto aporta evidencia de alteración, pero no sustituye controles de acceso ni una firma externa.
 
@@ -53,7 +53,8 @@ loto export .\loto-resultados\assessment.json --format dashboard --output .\loto
 loto export .\loto-resultados\assessment.json --format pdf --graph .\loto-resultados\graficos\graph.mmd --output .\loto-resultados\informe.pdf
 loto export .\loto-resultados\assessment.json --format docx --output .\loto-resultados\informe.docx
 loto editors check --root .
-loto editors sync --root . --editor cursor --editor claude --editor windsurf
+loto editors sync --root . --editor cursor --editor claude --editor windsurf --editor cline
+loto install --source . --workspace .\workspace-destino --profile Production --dry-run --all-editors
 loto intel status
 loto intel index-inventory .loto-local\inventario --encrypt
 loto intel search-inventory "CVE-2026-1234"
@@ -64,9 +65,10 @@ loto sbom --root . --output .\loto-local\sbom.json
 loto release-check --root . --output .\loto-local\release-check.json
 loto report .\loto-resultados\assessment.json --output .\loto-resultados\report.md
 loto privacy explain
+loto privacy hook --host cline --event preToolUse --input .\evento.json
 ```
 
-`loto validate` aplica formalmente el esquema `assessment 1.1` y devuelve errores estructurados. `loto seal` genera un manifiesto de integridad local y `loto verify` detecta cambios; el manifiesto no cifra ni sustituye un respaldo. `loto provenance <archivo>` registra origen, licencia, versión, tamaño y SHA-256, pero deja la redistribución pendiente de revisión humana. `loto import` y `loto quick` aceptan JSON/SARIF, CSV, Nmap XML y formatos JSON de herramientas como Nuclei, Burp, ZAP, Wazuh, BloodHound, Gitleaks, Checkov y Trivy; redactan secretos conocidos y no realizan conexiones de red. `loto intel` indexa el inventario local y catálogos offline (KEV, EPSS, NVD, OSV y MITRE ATT&CK STIX 2.1) en SQLite + FTS5 (`.loto-local\intel\loto-intel.sqlite` por defecto); `loto handoff` gestiona traspasos de caso (esquema 1.0, revisiones, retención y purga confirmada). Ambos admiten cifrado autenticado opcional en reposo (`LOTOENC1`) mediante `--encrypt` y la variable de entorno `LOTO_ENCRYPTION_KEY` (o `--passphrase-env`). `loto library update` no se ejecuta automáticamente: requiere fuente, destino y aprobación explícitos. Tenga en cuenta que `loto editors sync` gestiona Cursor, Claude y Windsurf; `.clinerules` se sincroniza aparte con `scripts\Sync-LotoClineRules.ps1`.
+`loto validate` aplica formalmente el esquema `assessment 1.1` y devuelve errores estructurados. `loto seal` genera un manifiesto de integridad local y `loto verify` detecta cambios; el manifiesto no cifra ni sustituye un respaldo. `loto provenance <archivo>` registra origen, licencia, versión, tamaño y SHA-256, pero deja la redistribución pendiente de revisión humana. `loto import` y `loto quick` aceptan JSON/SARIF, CSV, Nmap XML y formatos JSON de herramientas como Nuclei, Burp, ZAP, Wazuh, BloodHound, Gitleaks, Checkov y Trivy; redactan secretos conocidos y no realizan conexiones de red. `loto intel` indexa el inventario local y catálogos offline (KEV, EPSS, NVD, OSV y MITRE ATT&CK STIX 2.1) en SQLite + FTS5 (`.loto-local\intel\loto-intel.sqlite` por defecto); `loto handoff` gestiona traspasos de caso (esquema 1.0, revisiones, retención y purga confirmada). Ambos admiten cifrado autenticado opcional en reposo (`LOTOENC1`) mediante `--encrypt` y la variable de entorno `LOTO_ENCRYPTION_KEY` (o `--passphrase-env`). `loto library update` no se ejecuta automáticamente: requiere fuente, destino y aprobación explícitos. `loto editors sync` gestiona de forma unificada Cursor, Claude, Windsurf y `.clinerules` (Cline).
 
 ### Flujo sin fricción para las Entregas 0–5
 
@@ -87,25 +89,25 @@ loto mcp request virustotal --indicator CVE-2026-1234 --audit-output .\caso-001\
 
 ### Usar agentes con Copilot o Cline
 
-Abra directamente este proyecto como workspace en VS Code. Copilot usa las definiciones de `.github`; Cline usa el espejo de `.clinerules`. No edite ambas copias: actualice `.github` y regenere el espejo cuando cambien los agentes o habilidades:
+Abra directamente este proyecto como workspace en VS Code. Copilot usa las definiciones de `.github`; Cline usa el espejo de `.clinerules`. No edite ambas copias: actualice `.github` y regenere el espejo cuando cambien agentes, habilidades o hooks:
 
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Sync-LotoClineRules.ps1 -WhatIf
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Sync-LotoClineRules.ps1
+```bash
+python -m loto editors check --root . --editor cline
+python -m loto editors sync --root . --editor cline
 ```
 
 `.github` es la fuente canónica de agentes, habilidades y hooks; `.clinerules` es el espejo generado para Cline. `hooks/TaskResume.ps1` recupera únicamente un handoff local cuando Cline proporciona explícitamente el workspace y el caso; no busca archivos ni realiza consultas externas. La configuración de proveedores y modelos se realiza localmente en Cline/LM Studio; no guarde tokens ni preferencias locales en el repositorio. El propietario del proyecto reporta una prueba manual satisfactoria con Cline, LM Studio, Hugging Face y Nemotron 3 Nano 4B; no se proporcionaron versiones, cuantización ni parámetros.
 
-### Instalación opcional en otro workspace (Copilot)
+### Instalación opcional en otro workspace (multiplataforma)
 
-Desde la raíz del paquete, ejecute primero una vista previa y luego la instalación en el workspace de destino:
+Desde la raíz del paquete, ejecute primero una vista previa (`--dry-run`) y luego la instalación en un workspace existente (Linux, macOS o Windows, sin requerir PowerShell 5.1):
 
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Install-AgenteCiberseguridadLoto.ps1 -Workspace "$env:USERPROFILE\source\workspace-seguridad" -Profile Lab -WhatIf
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Install-AgenteCiberseguridadLoto.ps1 -Workspace "$env:USERPROFILE\source\workspace-seguridad" -Profile Lab
-# El resultado JSON muestra el perfil y las acciones permitidas en ese espacio.
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Initialize-LotoWorkspace.ps1 -Workspace "$env:USERPROFILE\source\workspace-seguridad" -Profile Lab
+```bash
+python -m loto install --source . --workspace ./workspace-seguridad --profile Lab --dry-run --all-editors
+python -m loto install --source . --workspace ./workspace-seguridad --profile Lab --all-editors
 ```
+
+Como compatibilidad heredada en Windows PowerShell 5.1, siguen disponibles `scripts\Install-AgenteCiberseguridadLoto.ps1` y `scripts\Initialize-LotoWorkspace.ps1`.
 
 El instalador coloca los perfiles en `.github` y una copia autocontenida del paquete en `.github/loto`, sin copiar archivos a la raíz del workspace. Abra ese workspace en VS Code y seleccione **Agente Ciberseguridad Loto** o uno de los perfiles especializados. La copia incluye contenido privado y requiere espacio adicional; no la publique sin revisar derechos. Para reversa y uso del compendio local, consulte [docs/INSTALL.md](docs/INSTALL.es.md).
 
@@ -117,7 +119,7 @@ Describa el objetivo y el contexto disponible en Copilot Chat o Cline. Por ejemp
 - “Ayúdame a priorizar esta alerta SOC con la evidencia que adjunto.”
 - “¿Cómo se usa Nmap?” — consulta educativa; no debe crear hallazgos artificiales.
 
-Cuando una tarea de seguridad produzca observaciones, los perfiles aplican el flujo común de validación y generación. El host debe permitir crear archivos y ejecutar PowerShell para producir el paquete; si no, el agente debe indicarlo y no afirmar que generó los informes.
+Cuando una tarea de seguridad produzca observaciones, los perfiles aplican el flujo común de validación y generación. El host debe permitir crear archivos y ejecutar la CLI Python `loto` (o PowerShell en Windows) para producir el paquete; si no, el agente debe indicarlo y no afirmar que generó los informes.
 
 La suite comprueba que los perfiles enlacen al procedimiento común y que el espejo de Cline coincida con la fuente canónica. Esas comprobaciones estructurales no prueban la carga en cada host ni sustituyen sus permisos y controles.
 
@@ -272,7 +274,7 @@ python -m loto.cli doctor
 
 El diagnóstico recuerda las carpetas DFIR autorizadas, incluidas rutas a unidades extraíbles aprobadas, el índice consulta archivos locales y la pasarela prepara consultas públicas. La ruta se conserva en `%LOCALAPPDATA%\AgenteCiberseguridadLoto\diagnostics` con ACL privada; no demuestra que la unidad esté conectada ni protege su contenido. El respaldo portable cifrado con `age` permite verificar y restaurar en una carpeta nueva; requiere una consola interactiva y una contraseña robusta conservada de forma segura. Se verificó una copia real y su restauración con contraseña introducida interactivamente en Windows. Los comandos, limitaciones y el protocolo pendiente del host están en [docs/VALIDATION.md](docs/VALIDATION.es.md).
 
-El hook de privacidad de Copilot intenta filtrar solo `web_fetch` cuando el host lo ejecuta; no intercepta procesos, shell, otros MCP ni herramientas diferentes. La plantilla `PreToolUse.ps1` de Cline devuelve `cancel: false` y no es un control de salida. Antes de cada consulta externa clasifique y minimice datos, muestre el indicador y destino y solicite la aprobación aplicable; la sintaxis no demuestra procedencia pública.
+El hook de privacidad de Copilot intenta filtrar solo `web_fetch` cuando el host lo ejecuta; no intercepta procesos, shell, otros MCP ni herramientas diferentes. Para Cline, `.github/hooks/PreToolUse.ps1` (espejado en `.clinerules/hooks/PreToolUse.ps1` con `loto editors sync --editor cline`) y `loto privacy hook --host cline` filtran URLs salientes localmente y bloquean (`cancel: true`) IPs privadas, dominios internos, credenciales, query strings y fragmentos; tampoco interceptan shell ni herramientas sin URL. Antes de cada consulta externa clasifique y minimice datos, muestre el indicador y destino y solicite la aprobación aplicable; la sintaxis no demuestra procedencia pública.
 
 ## Documentación y estructura
 
