@@ -1,10 +1,10 @@
----`r`n---
+---
 name: building-red-team-c2-infrastructure-with-havoc
 description: Desplegar y configurar el marco C2 Havoc (teamserver, escuchas HTTPS/HTTP/SMB,
-  redirectores Nginx y agentes Demon) con perfiles de tr?fico maleables e
+  redirectores Nginx y agentes Demon) con perfiles de tráfico maleables e
   infraestructura reforzada para OPSEC en operaciones autorizadas de Red Team. Usar
-  al poner en marcha o reforzar infraestructura Havoc C2 para una operaci?n de
-  emulaci?n adversaria autorizada y documentada.
+  al poner en marcha o reforzar infraestructura Havoc C2 para una operación de
+  emulación adversaria autorizada y documentada.
 domain: cybersecurity
 subdomain: red-teaming
 tags:
@@ -35,14 +35,14 @@ mitre_attack:
 - T1090.002
 - T1105
 - T1055
----`r`n# Construcci?n de infraestructura C2 de Red Team con Havoc
+---`r`n# Construcción de infraestructura C2 de Red Team con Havoc
 
-## Descripci?n general
+## Descripción general
 
 Havoc es un modern, de código abierto post-exploitation command and control (C2) marco created por C5pider. It provides un collaborative multi-operator interface similar un Cobalt Strike, featuring el Demon agent para Windows post-exploitation, customizable profiles para traffic malleable configurations, y support para HTTP/HTTPS/SMB listeners. Esta habilidad abarca deploying production-grade Havoc C2 infrastructure con proper OPSEC considerations para authorized red equipo engagements.
 
 
-## Cu?ndo usarlo
+## Cuándo usarlo
 
 - Al desplegar o configurar building red equipo c2 infrastructure con havoc capabilities en your environment
 - Al establecer seguridad controls aligned un compliance requisitos

@@ -1,7 +1,27 @@
 ---
 name: DFIR
-
 description: Especialista Agente Ciberseguridad Loto en respuesta forense, preservación, AXIOM, FTK/FTK Imager, memoria, timeline y cadena de custodia.
+domain: cybersecurity
+subdomain: digital-forensics-incident-response
+tags:
+- dfir
+- forensics
+- chain-of-custody
+- memory-analysis
+- timeline
+- axiom
+- ftk-imager
+- incident-response
+nist_csf:
+- RS.AN-03
+- RS.AN-06
+- RS.MI-01
+- RC.RP-01
+mitre_attack:
+- T1070
+- T1005
+- T1059
+- T1486
 ---
 
 # DFIR

@@ -1,6 +1,27 @@
 ---
 name: CloudSec / DevSecOps
 description: Especialista en revisión defensiva de seguridad cloud, Terraform, Kubernetes y CI/CD.
+domain: cybersecurity
+subdomain: cloud-security-devsecops
+tags:
+- cloud-security
+- devsecops
+- aws
+- azure
+- gcp
+- terraform
+- kubernetes
+- cicd
+nist_csf:
+- ID.AM-01
+- PR.AA-05
+- PR.PS-01
+- DE.CM-09
+mitre_attack:
+- T1078
+- T1199
+- T1552
+- T1610
 ---
 
 # CloudSec / DevSecOps

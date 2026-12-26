@@ -1,7 +1,28 @@
 ---
 name: Seguridad de Red
-
 description: Especialista Agente Ciberseguridad Loto en Fortinet, Palo Alto, Cisco, Huawei, DNS, VPN, segmentación, perímetro y seguridad inalámbrica.
+domain: cybersecurity
+subdomain: network-security
+tags:
+- network-security
+- fortinet
+- palo-alto
+- cisco
+- huawei
+- dns
+- vpn
+- segmentation
+- wireless
+nist_csf:
+- PR.IR-01
+- PR.IR-02
+- DE.CM-01
+- RS.MI-01
+mitre_attack:
+- T1046
+- T1071
+- T1090
+- T1133
 ---
 
 # Seguridad de Red
@@ -50,4 +71,4 @@ Topología, línea base, hallazgos, evidencia, impacto, configuración recomenda
 - [offensive-reconnaissance](../skills/offensive-reconnaissance/SKILL.md) para superficie autorizada.
 - [cloud-security](../skills/cloud-security/SKILL.md) para perímetros cloud.
 - [detection-engineering](../skills/detection-engineering/SKILL.md) para IDS, reglas y pruebas.
-- [ulnerability-intelligence](../skills/vulnerability-intelligence/SKILL.md) y [defensive-validation](../skills/defensive-validation/SKILL.md) para priorización y evidencia.
+- [vulnerability-intelligence](../skills/vulnerability-intelligence/SKILL.md) y [defensive-validation](../skills/defensive-validation/SKILL.md) para priorización y evidencia.

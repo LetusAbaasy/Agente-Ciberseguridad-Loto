@@ -2,7 +2,7 @@
 
 # Third-party notices and source provenance
 
-**Repository distribution classification:** Confidencial; private use only
+**Repository distribution classification:** Public package; private case data remains excluded
 
 The Apache-2.0 license applies only to original project material that the
 project owner has the right to license. It does not relicense third-party

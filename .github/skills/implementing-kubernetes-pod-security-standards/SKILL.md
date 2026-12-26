@@ -34,12 +34,12 @@ mitre_attack:
 
 # Implementing Kubernetes Pod Seguridad Standards
 
-## Descripci?n general
+## Descripción general
 
 Pod Seguridad Standards (PSS) define three levels of security policies -- Privileged, Baseline, y Restricted -- enforced by el Pod Seguridad Admission (PSA) controller built into Kubernetes 1.25+. PSA replaces el deprecated PodSecurityPolicy y provides namespace-level enforcement con three modes: enforce, audit, y warn.
 
 
-## Cu?ndo utilizarlo
+## Cuándo utilizarlo
 
 - Deciding whether a namespace o workload belongs at Privileged, Baseline, o Restricted
 - Auditor?aing which existing workloads would be rejected if Restricted were enforced today
@@ -61,7 +61,7 @@ labels, `AdmissionConfiguration`, exemptions, o debugging a pod PSA rejected. Us
 
 ### Three Seguridad Profiles
 
-| Profile | Prop?sito | Restrictions |
+| Profile | Propósito | Restrictions |
 |---------|---------|-------------|
 | **Privileged** | Unrestricted, system workloads | None |
 | **Baseline** | Prevents known escalations | No hostNetwork, hostPID, hostIPC, privileged containers, dangerous capabilities |

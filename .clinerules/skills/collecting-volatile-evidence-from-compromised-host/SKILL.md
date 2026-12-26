@@ -1,4 +1,4 @@
----`r`n---
+---
 name: recopilacion-de-evidencia-volatil-desde-un-host-comprometido
 description: Recopilar evidencia forense volátil desde un host comprometido siguiendo el orden de volatilidad, preservando la memoria, las conexiones de red, los procesos en ejecución y el estado del sistema con cadena de custodia documentada antes de que se pierdan. Utilizar antes de aislar, apagar o remediar un host comprometido, especialmente cuando se sospecha malware sin archivos o residente en memoria, se requiere análisis de raíz de incidente o la evidencia debe sostenerse en procedimientos legales.
 domain: ciberseguridad

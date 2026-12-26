@@ -29,10 +29,10 @@ mitre_attack:
 ---
 
 
-# Implementing Honeytokens para Breach Detecci?n
+# Implementing Honeytokens para Breach Detección
 
 
-## Cu?ndo utilizarlo
+## Cuándo utilizarlo
 
 - When deploying o configuring implementing honeytokens para breach detection capabilities in your environment
 - When establishing security controls aligned to compliance requirements

@@ -10,7 +10,7 @@
 
 ## Estado actual del proyecto
 
-El estado actual, distinto de las verificaciones históricas enumeradas abajo, contiene 14 agentes y 842 habilidades canónicas. El inventario generado está en [`PROJECT-INVENTORY.json`](PROJECT-INVENTORY.json). Incluye importadores adicionales, perfiles GRC/CTI/CloudSec, habilidades Cloud/Active Directory/Cumplimiento, diagnóstico e inventario, traspasos, respaldo portátil, comparación histórica, inteligencia local y puente WSL preparado. Las cifras históricas siguientes se conservan únicamente como registros históricos.
+El estado actual, distinto de las verificaciones históricas enumeradas abajo, contiene 14 agentes y 843 habilidades canónicas. El inventario generado está en [`PROJECT-INVENTORY.json`](PROJECT-INVENTORY.json). Incluye importadores adicionales, perfiles GRC/CTI/CloudSec, habilidades Cloud/Active Directory/Cumplimiento, diagnóstico e inventario, traspasos, respaldo portátil, comparación histórica, inteligencia local y puente WSL preparado. Las cifras históricas siguientes se conservan únicamente como registros históricos.
 
 La carga real en VS Code/Copilot, la integración completa del hook, la ejecución automática de adaptadores de escaneo, las descargas recurrentes reales y la portabilidad Linux/macOS no están aprobadas ni verificadas por las afirmaciones de este informe. Consulte [README.es.md](../README.es.md), [VALIDATION.md](VALIDATION.es.md) y [LIMITATIONS.md](LIMITATIONS.es.md) para el estado operativo vigente.
 

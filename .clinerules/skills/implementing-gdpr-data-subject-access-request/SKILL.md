@@ -31,7 +31,7 @@ mitre_attack:
 
 # Implementing GDPR Datos Subject Acceso Request (DSAR) Workflow
 
-## Cu?ndo utilizarlo
+## Cuándo utilizarlo
 
 - When building automated DSAR processing pipelines para GDPR/UK GDPR compliance
 - When implementing PII discovery across structured y unstructured data sources
@@ -104,7 +104,7 @@ request = engine.register_dsar(
 print(f"DSAR ID: {request['dsar_id']}, Deadline: {request['deadline']}")
 ```
 
-### Step 2: PII Discovery Across Datos Or?genes
+### Step 2: PII Discovery Across Datos Orígenes
 
 Escanear databases, files, y logs mediante regex patterns y NER to find all
 personal data associated con el data subject.
@@ -211,7 +211,7 @@ for doc in response["documents"]:
     print(f"Generated: {doc['filename']} ({doc['type']})")
 ```
 
-### Step 6: Auditor?a Trail y Compliance Logging
+### Step 6: Auditoría Trail y Compliance Logging
 
 Maintain complete audit trail of el DSAR lifecycle para accountability.
 

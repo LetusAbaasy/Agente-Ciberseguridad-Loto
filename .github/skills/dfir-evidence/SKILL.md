@@ -1,13 +1,13 @@
-## Resoluci?n obligatoria del workspace
-
-Antes de conservar informes, inventarios o evidencia saneada, ejecuta `scripts\Resolve-LotoWorkspace.ps1 -RequireResultsDirectory` y utiliza la ra?z `workspace` devuelta. No guardes expedientes en una carpeta `resultados` de la ra?z del repositorio cuando el workspace configurado sea `.loto-local`.
-
 ---
 name: dfir-evidence
 description: Preserva, procesa, analiza y reporta evidencia digital con flujos reproducibles para AXIOM, FTK, FTK Imager y herramientas DFIR complementarias.
 ---
 
 # DFIR y tratamiento de evidencia Agente Ciberseguridad Loto
+
+## Resolución obligatoria del workspace
+
+Antes de conservar informes, inventarios o evidencia saneada, ejecuta `scripts\Resolve-LotoWorkspace.ps1 -RequireResultsDirectory` y utiliza la raíz `workspace` devuelta. No guardes expedientes en una carpeta `resultados` de la raíz del repositorio cuando el workspace configurado sea `.loto-local`.
 
 Consulta [`references/windows-event-logs.md`](./references/windows-event-logs.md) para extracción acotada de EVTX y correlación de eventos.
 

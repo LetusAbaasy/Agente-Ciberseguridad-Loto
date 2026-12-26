@@ -1,4 +1,4 @@
----`r`n---
+---
 name: conducting-cyber-risk-assessment-with-nist-800-30
 description: >-
   Realice una evaluación defensible de riesgos cibernéticos utilizando la metodología NIST SP 800-30 Rev 1:

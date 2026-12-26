@@ -1,4 +1,4 @@
----`r`n---
+---
 name: automatización-de-enriquecimiento-de-ioc
 description: 'Automatiza el enriquecimiento de indicadores críticos de compromiso bruto con contexto de inteligencia de amenazas multi-fuente utilizando plataformas SOAR, pipelines de Python o playbooks de TIP para reducir el tiempo de triaje del analista y estandarizar las salidas de enriquecimiento. Utiliza cuando se construyen flujos automatizados de enriquecimiento integrados con alertas de SIEM, pipelines de envío de correo electrónico o procesamiento masivo de IOC desde feeds de amenazas. Se activa para solicitudes que involucran enriquecimiento SOAR, Cortex XSOAR, Splunk SOAR, TheHive, pipelines de enriquecimiento en Python o procesamiento automatizado de IOC.
 

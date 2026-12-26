@@ -32,7 +32,7 @@ mitre_attack:
 # Implementing Log Integrity con Blockchain
 
 
-## Cu?ndo utilizarlo
+## Cuándo utilizarlo
 
 - When deploying o configuring implementing log integrity con blockchain capabilities in your environment
 - When establishing security controls aligned to compliance requirements
@@ -67,5 +67,5 @@ python scripts/agent.py --log-file /var/log/syslog --chain-file log_chain.json -
  "prev_hash": "d4e5f6...", "chain_hash": "SHA256(prev_hash + timestamp + content_hash)"}
 ```
 
-### Tamper Detecci?n
+### Tamper Detección
 If entry 42 is modified, chain_hash[42] permitir? not match SHA256(chain_hash[41] + ...), y all entries desde 42 onward permitir? be flagged as invalid.

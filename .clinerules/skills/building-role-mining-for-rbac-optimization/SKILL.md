@@ -1,4 +1,4 @@
----`r`n---
+---
 name: building-role-mining-for-rbac-optimization
 description: Aplicar técnicas de minería de roles ascendentes y descendentes, incluidos
   algoritmos de clustering y análisis formal de conceptos, para descubrir roles RBAC

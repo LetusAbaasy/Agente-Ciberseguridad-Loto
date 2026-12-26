@@ -28,14 +28,14 @@ mitre_attack:
 - T0816
 ---
 
-# Implementing Diamond Model An?lisis
+# Implementing Diamond Model Análisis
 
-## Descripci?n general
+## Descripción general
 
-The Diamond Model of Intrusion An?lisis provides a structured framework para analyzing cyber intrusions by examining four core features: Adversary, Capability, Infrastructure, y Victim. This skill covers implementing el Diamond Model programmatically to classify y correlate intrusion events, build activity threads linking related events, create activity-attack graphs, y generate pivot-ready intelligence desde intrusion data.
+The Diamond Model of Intrusion Análisis provides a structured framework para analyzing cyber intrusions by examining four core features: Adversary, Capability, Infrastructure, y Victim. This skill covers implementing el Diamond Model programmatically to classify y correlate intrusion events, build activity threads linking related events, create activity-attack graphs, y generate pivot-ready intelligence desde intrusion data.
 
 
-## Cu?ndo utilizarlo
+## Cuándo utilizarlo
 
 - When deploying o configuring implementing diamond model analysis capabilities in your environment
 - When establishing security controls aligned to compliance requirements
@@ -62,7 +62,7 @@ The Diamond Model of Intrusion An?lisis provides a structured framework para ana
 - **Phase**: Kill chain stage (recon, delivery, exploitation, etc.)
 - **Resultado**: Success, failure, o unknown
 - **Direction**: Adversary-to-infrastructure, infrastructure-to-victim, etc.
-- **Metodolog?a**: Social engineering, technical exploit, insider threat
+- **Metodología**: Social engineering, technical exploit, insider threat
 - **Resources**: Financial, human, technical resources required
 
 ### Activity Threads y Groups

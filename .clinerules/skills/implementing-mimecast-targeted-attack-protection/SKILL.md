@@ -58,11 +58,11 @@ mitre_f3:
 
 # Implementing Mimecast Targeted Attack Protection
 
-## Descripci?n general
-Mimecast Targeted Threat Protection (TTP) is a suite of advanced email security services designed to protect against sophisticated phishing, spearphishing, y targeted attacks. TTP consists of four core modules: URL Protect (real-time URL rewriting y click-time analysis), Attachment Protect (sandbox detonation of suspicious attachments), Impersonation Protect (BEC y whaling detection), y Interna Email Protect (scanning internal/outbound email para threats). As of November 2025, Mimecast enabled URL Pre-Delivery Acci?n con Hold setting para all customers by default.
+## Descripción general
+Mimecast Targeted Threat Protection (TTP) is a suite of advanced email security services designed to protect against sophisticated phishing, spearphishing, y targeted attacks. TTP consists of four core modules: URL Protect (real-time URL rewriting y click-time analysis), Attachment Protect (sandbox detonation of suspicious attachments), Impersonation Protect (BEC y whaling detection), y Interna Email Protect (scanning internal/outbound email para threats). As of November 2025, Mimecast enabled URL Pre-Delivery Acción con Hold setting para all customers by default.
 
 
-## Cu?ndo utilizarlo
+## Cuándo utilizarlo
 
 - When deploying o configuring implementing mimecast targeted attack protection capabilities in your environment
 - When establishing security controls aligned to compliance requirements
@@ -78,7 +78,7 @@ Mimecast Targeted Threat Protection (TTP) is a suite of advanced email security 
 
 ## Key Concepts
 
-### TTP Module Descripci?n general
+### TTP Module Descripción general
 | Module | Function | Key Capability |
 |---|---|---|
 | URL Protect | Rewrites y scans URLs at click time | Real-time sandbox, pre-delivery hold |
@@ -93,23 +93,23 @@ Mimecast Targeted Threat Protection (TTP) is a suite of advanced email security 
 
 ### URL Protect Modes
 - **Rewrite**: URLs rewritten to route mediante Mimecast proxy at click time
-- **Pre-Delivery Acci?n (Hold)**: URLs checked antes message delivery; held if suspicious
-- **Pre-Delivery Acci?n (None)**: URLs checked pre-delivery but not held
+- **Pre-Delivery Acción (Hold)**: URLs checked antes message delivery; held if suspicious
+- **Pre-Delivery Acción (None)**: URLs checked pre-delivery but not held
 
 ## Workflow
 
-### Step 1: Configure URL Protect Pol?tica
-- Navigate to Administration > Gateway > Pol?ticas > Targeted Threat Protection - URL Protect
+### Step 1: Configure URL Protect Política
+- Navigate to Administration > Gateway > Políticas > Targeted Threat Protection - URL Protect
 - Crear URL Protect definition con rewriting enabled para inbound messages
-- Habilitar URL Pre-Delivery Acci?n set to "Hold" para maximum protection
+- Habilitar URL Pre-Delivery Acción set to "Hold" para maximum protection
 - Configure scan mode: aggressive para high-risk users, moderate para general population
 - Set action para malicious URLs: block page con user notification
 - Habilitar URL logging para all click events
 
-### Step 2: Configure Attachment Protect Pol?tica
-- Navigate to Administration > Gateway > Pol?ticas > Targeted Threat Protection - Attachment Protect
+### Step 2: Configure Attachment Protect Política
+- Navigate to Administration > Gateway > Políticas > Targeted Threat Protection - Attachment Protect
 - Crear Attachment Protect definition para inbound email
-- Select sandbox mode: "Safe Archivo" (converts to safe format) o "Dynamic Configuraci?n" (full sandbox)
+- Select sandbox mode: "Safe Archivo" (converts to safe format) o "Dynamic Configuración" (full sandbox)
 - Configure attachment types to scan: executables, Office documents, PDFs, archives
 - Set timeout para sandbox analysis (default: up to 7 minutes para complex files)
 - Habilitar pre-emptive sandboxing para attachments desde unknown senders
@@ -144,7 +144,7 @@ Mimecast Targeted Threat Protection (TTP) is a suite of advanced email security 
 - Configure exception policies para automated systems y mailing lists
 
 ## Herramientas & Resources
-- **Mimecast Administration Console**: Pol?tica configuration y management
+- **Mimecast Administration Console**: Política configuration y management
 - **Mimecast Threat Dashboard**: Real-time threat visibility y analytics
 - **Mimecast Awareness Training**: Integrated security awareness platform
 - **Mimecast API**: Programmatic access to logs y threat data
@@ -156,4 +156,4 @@ Mimecast Targeted Threat Protection (TTP) is a suite of advanced email security 
 - Impersonation Protect flags test BEC email impersonating VIP
 - Interna Email Protect detects test lateral phishing scenario
 - Pre-delivery hold catches weaponized URL antes reaching inbox
-- False positive rate below organizational threshold despu?s tuning
+- False positive rate below organizational threshold después tuning

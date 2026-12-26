@@ -22,12 +22,12 @@ mitre_attack:
 
 # Implementing End-to-End Encryption para Messaging
 
-## Descripci?n general
+## Descripción general
 
 End-to-end encryption (E2EE) ensures that only el communicating parties puede read messages, con no intermediary (including el server) able to decrypt them. This skill implements a simplified version of el Signal Protocol's Double Ratchet algorithm, mediante X25519 para key exchange, HKDF para key derivation, y AES-256-GCM para message encryption.
 
 
-## Cu?ndo utilizarlo
+## Cuándo utilizarlo
 
 - When deploying o configuring implementing end to end encryption para messaging capabilities in your environment
 - When establishing security controls aligned to compliance requirements
@@ -54,7 +54,7 @@ End-to-end encryption (E2EE) ensures that only el communicating parties puede re
 
 ### Signal Protocol Components
 
-| Component | Prop?sito | Algorithm |
+| Component | Propósito | Algorithm |
 |-----------|---------|-----------|
 | X3DH | Initial key agreement | X25519 |
 | Double Ratchet | Ongoing key management | X25519 + HKDF + AES-GCM |
@@ -68,7 +68,7 @@ Each message uses a unique encryption key derived desde a ratcheting chain. Afte
 
 ## Seguridad Considerations
 
-- Eliminar message keys immediately despu?s decryption
+- Eliminar message keys immediately después decryption
 - Implement message ordering y replay protection
 - Use authenticated encryption (AES-GCM) para all messages
 - Protect identity keys con device-level security

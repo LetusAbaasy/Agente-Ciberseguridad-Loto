@@ -33,7 +33,7 @@ mitre_attack:
 
 # Implementing Infrastructure as Code Seguridad Escaneo
 
-## Cu?ndo utilizarlo
+## Cuándo utilizarlo
 
 - When provisioning cloud infrastructure con Terraform, CloudFormation, o Pulumi y needing automated security validation
 - When compliance frameworks require evidence of infrastructure configuration review antes deployment
@@ -131,7 +131,7 @@ jobs:
           category: tfsec
 ```
 
-### Step 3: Crear Custom Checkov Pol?ticas
+### Step 3: Crear Custom Checkov Políticas
 
 ```python
 # custom_checks/s3_versioning.py
@@ -203,12 +203,12 @@ docker run -v $(pwd)/k8s:/path checkmarx/kics:latest scan \
 | Term | Definition |
 |------|------------|
 | IaC Escaneo | Automatizado analysis of infrastructure code templates to detect security misconfigurations antes deployment |
-| Pol?tica as Code | Seguridad policies defined as executable code that puede be version-controlled, tested, y enforced automatically |
+| Política as Code | Seguridad policies defined as executable code that puede be version-controlled, tested, y enforced automatically |
 | CKV Comprobar ID | Checkov's unique identifier para each security check (e.g., CKV_AWS_18 para S3 public access) |
 | Terraform Plan Escaneo | Escaneo el resolved Terraform plan JSON which includes computed values y module expansions |
 | Graph-based Escaneo | Checkov's ability to analyze relationships between resources, not just individual resource configs |
-| Drift Detecci?n | Identifying differences between IaC definitions y actual deployed infrastructure state |
-| Custom Pol?tica | Organization-specific security checks authored in Python o YAML to enforce internal standards |
+| Drift Detección | Identifying differences between IaC definitions y actual deployed infrastructure state |
+| Custom Política | Organization-specific security checks authored in Python o YAML to enforce internal standards |
 
 ## Herramientas & Systems
 
@@ -218,7 +218,7 @@ docker run -v $(pwd)/k8s:/path checkmarx/kics:latest scan \
 - **Terrascan**: IaC scanner con OPA Rego policy support para custom policy authoring
 - **Snyk IaC**: Commercial IaC scanner integrated con el Snyk platform
 
-## Com?n Scenarios
+## Común Scenarios
 
 ### Scenario: Preventing Public S3 Buckets in Terraform
 

@@ -1,7 +1,27 @@
 ---
 name: AppSec
-
 description: Especialista Agente Ciberseguridad Loto en seguridad de aplicaciones, APIs, código, modelado de amenazas, OWASP y pruebas controladas con ZAP/Burp.
+domain: cybersecurity
+subdomain: application-security
+tags:
+- appsec
+- api-security
+- owasp
+- threat-modeling
+- sast
+- dast
+- owasp-zap
+- burp-suite
+nist_csf:
+- ID.RA-01
+- PR.PS-01
+- PR.PS-05
+- DE.CM-09
+mitre_attack:
+- T1190
+- T1059
+- T1505
+- T1552
 ---
 
 # AppSec

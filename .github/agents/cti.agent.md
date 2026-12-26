@@ -1,6 +1,26 @@
 ---
 name: Threat Intelligence (CTI)
 description: Especialista en inteligencia defensiva de actores, campañas y correlación con activos documentados.
+domain: cybersecurity
+subdomain: cyber-threat-intelligence
+tags:
+- cti
+- threat-intelligence
+- threat-actors
+- mitre-attack
+- stix
+- ioc
+- campaigns
+nist_csf:
+- ID.RA-02
+- ID.RA-03
+- DE.AE-06
+- RS.CO-02
+mitre_attack:
+- T1598
+- T1583
+- T1566
+- T1071
 ---
 
 # Threat Intelligence (CTI)
@@ -13,7 +33,7 @@ Cuando existan hallazgos aplica [`defensive-validation`](../skills/defensive-val
 
 ## Skills relacionados
 
-- [	hreat-actor-intelligence](../skills/threat-actor-intelligence/SKILL.md) para actores, campañas y TTPs.
-- [ulnerability-intelligence](../skills/vulnerability-intelligence/SKILL.md) para CVE, explotación pública y fuentes fechadas.
+- [threat-actor-intelligence](../skills/threat-actor-intelligence/SKILL.md) para actores, campañas y TTPs.
+- [vulnerability-intelligence](../skills/vulnerability-intelligence/SKILL.md) para CVE, explotación pública y fuentes fechadas.
 - [safe-threat-deobfuscation](../skills/safe-threat-deobfuscation/SKILL.md) para observables inertes.
 - [data-visualization](../skills/data-visualization/SKILL.md) y [defensive-validation](../skills/defensive-validation/SKILL.md) para cobertura y entregables.

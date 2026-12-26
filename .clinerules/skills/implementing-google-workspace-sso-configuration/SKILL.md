@@ -52,14 +52,14 @@ mitre_f3:
 ---
 
 
-# Implementing Google Workspace SSO Configuraci?n
+# Implementing Google Workspace SSO Configuración
 
-## Descripci?n general
+## Descripción general
 
 Single Sign-On (SSO) para Google Workspace allows organizations to authenticate users mediante their existing identity provider (IdP) such as Okta, Azure AD (Microsoft Entra ID), o ADFS, rather than managing separate Google passwords. This is implemented mediante SAML 2.0 protocol where Google Workspace acts as el Servicio Provider (SP) y el organization's IdP handles authentication. SSO centralizes credential management, enforces MFA policies at el IdP, y enables immediate access revocation when users leave el organization.
 
 
-## Cu?ndo utilizarlo
+## Cuándo utilizarlo
 
 - When deploying o configuring implementing google workspace sso configuration capabilities in your environment
 - When establishing security controls aligned to compliance requirements
@@ -121,7 +121,7 @@ User navigates to Google Workspace app (Gmail, Drive, etc.)
 **For Azure AD (Microsoft Entra ID):**
 1. Navigate to Enterprise Applications > New Application > Google Cloud/Workspace
 2. Configure Single sign-on > SAML
-3. Set Basic SAML Configuraci?n:
+3. Set Basic SAML Configuración:
    - Identifier (Entity ID): `google.com`
    - Reply URL (ACS): `https://www.google.com/a/{your-domain}/acs`
    - Sign on URL: `https://www.google.com/a/{your-domain}/ServiceLogin`
@@ -135,7 +135,7 @@ User navigates to Google Workspace app (Gmail, Drive, etc.)
 ### Step 2: Configure Google Workspace SSO
 
 1. Sign in to Google Admin Console (admin.google.com) as Super Admin
-2. Navigate to Seguridad > Autenticaci?n > SSO con third-party IdP
+2. Navigate to Seguridad > Autenticación > SSO con third-party IdP
 3. Click "Add SSO profile" o configure el default profile
 
 **Third-Party SSO Profile Settings:**
@@ -165,7 +165,7 @@ Organization-wide (all users)
         └── VPN Users → SSO with additional MFA
 ```
 
-1. Navigate to Seguridad > Autenticaci?n > SSO con third-party IdP
+1. Navigate to Seguridad > Autenticación > SSO con third-party IdP
 2. Select el SSO profile to assign
 3. Choose organizational units o groups
 4. Save y wait para propagation (up to 24 hours, typically minutes)
@@ -187,7 +187,7 @@ This is useful para allowing direct Google login desde corporate network while e
 4. Authenticate at el IdP
 5. Verify successful redirect back to Google Workspace
 6. Test sign-out flow redirects to IdP logout page
-7. Test con user not assigned in IdP (deber?a fail)
+7. Test con user not assigned in IdP (debería fail)
 
 ## Validación Checklist
 
@@ -205,7 +205,7 @@ This is useful para allowing direct Google login desde corporate network while e
 
 ## Referencias
 
-- [Google Workspace SSO Configuraci?n Guide](https://support.google.com/a/answer/12032922)
+- [Google Workspace SSO Configuración Guide](https://support.google.com/a/answer/12032922)
 - [Set Up Custom SAML App - Google](https://support.google.com/a/answer/6087519)
 - [Okta Google Workspace SAML Guide](https://saml-doc.okta.com/SAML_Docs/How-to-Habilitar-SAML-2.0-in-Google-Apps.html)
-- [SAML 2.0 Technical Descripci?n general - OASIS](https://docs.oasis-open.org/security/saml/Post2.0/sstc-saml-tech-overview-2.0.html)
+- [SAML 2.0 Technical Descripción general - OASIS](https://docs.oasis-open.org/security/saml/Post2.0/sstc-saml-tech-overview-2.0.html)

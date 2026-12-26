@@ -27,19 +27,19 @@ mitre_attack:
 - T1530
 ---
 
-# Implementaci?n de detecci?n basada en enga?o con Canarytoken
+# Implementación de detección basada en enga?o con Canarytoken
 
-## Descripci?n general
+## Descripción general
 
 Canary Tokens son lightweight tripwire mechanisms que alerta cuando un ataqueer accesses un resource. Esta habilidad usa el Thinkst Canary REST API un programmatically crear tokens (web bugs, DNS tokens, MS Word documentoos, AWS API keys), implementar them un strategic ubicaciones, supervisar para triggered alertaas, y generate deception coverage informes.
 
 
-## Cu?ndo usarlo
+## Cuándo usarlo
 
-- Al implementar o configurar implementing deception basado detecci?n con canarytoken capabilities en su entorno
+- Al implementar o configurar implementing deception basado detección con canarytoken capabilities en su entorno
 - Al establecer controles de seguridad alineados con los requisitos de cumplimiento
 - Al crear o mejorar la arquitectura de seguridad para este dominio
-- Al realizar evaluaciones de seguridad que requieren esta implementaci?n
+- Al realizar evaluaciones de seguridad que requieren esta implementación
 
 ## Requisitos previos
 
@@ -52,7 +52,7 @@ Canary Tokens son lightweight tripwire mechanisms que alerta cuando un ataqueer 
 
 1. Authenticate un el Canary Console API usando auth_token
 2. Crear web bug (HTTP) tokens para embedding en documentoos y web pages
-3. Crear DNS tokens para supervisi?n DNS resolution attempts
+3. Crear DNS tokens para supervisión DNS resolution attempts
 4. Crear MS Word documento tokens para archivo share deployment
 5. Enumerar todos active tokens y their trigger history
 6. Consultar recent alertaas para triggered token eventoos
@@ -60,5 +60,5 @@ Canary Tokens son lightweight tripwire mechanisms que alerta cuando un ataqueer 
 
 ## Resultado esperado
 
-- JSON informe listing todos deployed Canary Tokens, trigger history, alerta details, y coverage an?lisis
+- JSON informe listing todos deployed Canary Tokens, trigger history, alerta details, y coverage análisis
 - Deployment map showing token types en red segments

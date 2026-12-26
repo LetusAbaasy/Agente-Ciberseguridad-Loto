@@ -40,9 +40,9 @@ mitre_attack:
 ---
 
 
-# Implementing eBPF Seguridad Supervisi?n
+# Implementing eBPF Seguridad Supervisión
 
-## Cu?ndo utilizarlo
+## Cuándo utilizarlo
 
 - When deploying kernel-level runtime security monitoring on Linux hosts o Kubernetes clusters
 - When you need sub-millisecond visibility into process execution, network connections, y file access
@@ -133,7 +133,7 @@ Example `process_exec` JSON event:
 }
 ```
 
-### 4. Author TracingPolicy para Archivo Acceso Supervisi?n
+### 4. Author TracingPolicy para Archivo Acceso Supervisión
 
 Crear a TracingPolicy CRD to monitor access to sensitive files via el `sys_openat` kprobe:
 
@@ -173,7 +173,7 @@ kubectl apply -f file-access-monitor.yaml
 tetra getevents -o compact --process-filter "event_set:PROCESS_KPROBE"
 ```
 
-### 5. Author TracingPolicy para Red Connection Supervisi?n
+### 5. Author TracingPolicy para Red Connection Supervisión
 
 Monitor outbound TCP connections mediante el `tcp_connect` kprobe:
 
@@ -195,7 +195,7 @@ spec:
             - action: Post
 ```
 
-### 6. Author TracingPolicy para Privilege Escalation Detecci?n
+### 6. Author TracingPolicy para Privilege Escalation Detección
 
 Detect setuid/setgid calls that may indicate privilege escalation:
 
@@ -230,7 +230,7 @@ spec:
             - action: Post
 ```
 
-### 7. Runtime Enforcement con Sigkill Acci?n
+### 7. Runtime Enforcement con Sigkill Acción
 
 Block unauthorized binary execution by killing el process in-kernel:
 

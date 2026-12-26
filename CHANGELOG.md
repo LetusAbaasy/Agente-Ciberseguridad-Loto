@@ -13,6 +13,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Declarative **SSVC & SLA policy engine** (`src/loto/ssvc.py`) supporting YAML/JSON policies with stdlib parsing, asset overrides, CISA KEV `due_date` clamping, sample template (`docs/ssvc-policy.example.yaml`), standalone `loto ssvc` command, and `loto quick` integration (`--ssvc-policy`, `--auto-ssvc`, `--ssvc-overwrite`).
 - Incremental/differential ingestion (`added`, `updated`, `unchanged`, `skipped_older`) and `--full` override across KEV, EPSS, NVD, OSV, and STIX 2.1 in `loto intel ingest` and `loto intel refresh` (now including `--osv`).
 - Automatic local finding correlation (`enrich_assessment()`, `loto intel enrich`, and `--intel-db` in `loto import` / `loto quick`) against local SQLite + FTS5 indices while preserving `assessment 1.1` schema validity.
+- New canonical skill **`security-awareness-audit`** (`.github/skills/security-awareness-audit/SKILL.md`) bringing the catalog to **843 skills**, covering ISO/IEC 27032:2023 cybersecurity awareness, ISO 19011:2018 internal auditing, aggregated campaign metrics and SVG/Mermaid infographics, modern threat topics grounded in external sources, and controlled phishing simulations in Azure (Microsoft Defender Attack Simulation Training) and GCP/Google Workspace.
+- Native **ICONTEC / NTC** reference guide (`.github/skills/compliance-assessment/references/icontec-ntc.md`) linked from `compliance-assessment` for Colombian standards scoping, evidence checklists, and cross-framework alignment without reproducing licensed NTC texts.
+
+### Changed
+- Standardized YAML frontmatter (`name`, `description`, `domain`, `subdomain`, `tags`, `nist_csf`, `mitre_attack`) across all **14 canonical agents** in `.github/agents/` and synchronized mirrors in `.clinerules/agents/`.
+- Updated `CONTRIBUTING.md` and `CONTRIBUTING.es.md` with the canonical `.github/` editing workflow, `.clinerules/` synchronization and parity checks, inventory regeneration (`scripts/New-ProjectInventory.ps1`), encoding/consistency validations, and manifest classification guidance.
+- Aligned `docs/PUBLICATION.es.md` (release tree exclusion wording), `governance/GOVERNANCE.es.md` (link label to `SCAN-REQUEST-PROCEDURE.es.md`), and `docs/THIRD-PARTY-NOTICES(.es).md` (repository classification aligned to `Pública`).
+- Updated live skill counts from `842` to **843** across `README.md`, `README.es.md`, `docs/AGENTS-AND-WORKFLOWS(.es).md`, `docs/AUDIT-REPORT(.es).md`, `docs/VALIDATION(.es).md`, and regenerated `docs/PROJECT-INVENTORY.json` and `MANIFEST.sha256.json`.
 
 ## [1.0.0] - 2026-12-26
 

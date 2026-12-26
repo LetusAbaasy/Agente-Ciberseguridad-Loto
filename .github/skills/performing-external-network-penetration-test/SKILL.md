@@ -1,8 +1,8 @@
 ﻿---
 name: performing-external-network-penetration-test
-description: Realizar una prueba de penetraci?n integral de la red externa para identificar
-  vulnerabilidades en la infraestructura expuesta a Internet mediante la metodolog?a PTES, el reconocimiento,
-  el escaneo, la explotación y la elaboraci?n de informes.
+description: Realizar una prueba de penetración integral de la red externa para identificar
+  vulnerabilidades en la infraestructura expuesta a Internet mediante la metodología PTES, el reconocimiento,
+  el escaneo, la explotación y la elaboración de informes.
 domain: cybersecurity
 subdomain: penetration-testing
 tags:
@@ -28,29 +28,29 @@ mitre_attack:
 - T1592
 ---
 
-# Realizar una prueba de penetraci?n de red externa
+# Realizar una prueba de penetración de red externa
 
-## Descripci?n general
+## Descripción general
 
-Una prueba de penetraci?n de red externa simula a un atacante del mundo real que tiene como objetivo los activos de una organizaci?n expuestos a Internet, como firewalls, servidores web, servidores de correo, servidores DNS, gateways VPN y puntos de conexi?n en la nube. El objetivo es identificar vulnerabilidades explotables antes de que lo hagan actores maliciosos, siguiendo marcos como PTES (Penetration Testing Execution Standard), OSSTMM y NIST SP 800-115.
+Una prueba de penetración de red externa simula a un atacante del mundo real que tiene como objetivo los activos de una organización expuestos a Internet, como firewalls, servidores web, servidores de correo, servidores DNS, gateways VPN y puntos de conexión en la nube. El objetivo es identificar vulnerabilidades explotables antes de que lo hagan actores maliciosos, siguiendo marcos como PTES (Penetration Testing Execution Standard), OSSTMM y NIST SP 800-115.
 
 
-## Cu?ndo utilizarla
+## Cuándo utilizarla
 
-- Al realizar evaluaciones de seguridad que incluyan una prueba de penetraci?n de red externa
+- Al realizar evaluaciones de seguridad que incluyan una prueba de penetración de red externa
 - Al seguir procedimientos de respuesta a incidentes para eventos de seguridad relacionados
-- Al realizar pruebas de seguridad o actividades de auditor?a programadas
-- Al validar controles de seguridad mediante pruebas pr?cticas
+- Al realizar pruebas de seguridad o actividades de auditoría programadas
+- Al validar controles de seguridad mediante pruebas prácticas
 
 ## Requisitos previos
 
-- Autorizaci?n escrita (documento de reglas de compromiso firmado por el propietario del activo)
+- Autorización escrita (documento de reglas de compromiso firmado por el propietario del activo)
 - Alcance definido: rangos de IP, dominios, subdominios y exclusiones
 - Entorno de pruebas: Kali Linux o Parrot OS con herramientas actualizadas
 - VPN o infraestructura de pruebas dedicada para evitar bloqueos de IP
 - Coordinaci?n con el SOC/NOC para las ventanas de tiempo
 
-## Fase 1 ? Preparaci?n y definici?n del alcance
+## Fase 1 ? Preparación y definición del alcance
 
 ### Definir las reglas de compromiso
 
@@ -64,7 +64,7 @@ Scope:
   - Authorization ID: PENTEST-2025-EXT-042
 ```
 
-### Lista de comprobaci?n de la documentaci?n legal
+### Lista de comprobación de la documentación legal
 
 | Documento | Estado | Responsable |
 |----------|--------|-------------|
@@ -75,7 +75,7 @@ Scope:
 | NDA | Firmado | Legal |
 | Certificado de seguro | Verificado | Riesgos |
 
-## Fase 2 ? Reconocimiento (recopilaci?n de informaci?n)
+## Fase 2 ? Reconocimiento (recopilación de información)
 
 ### Reconocimiento pasivo
 
@@ -142,7 +142,7 @@ whatweb -v https://target.com
 wappalyzer https://target.com
 ```
 
-## Fase 3 ? An?lisis de vulnerabilidades
+## Fase 3 ? Análisis de vulnerabilidades
 
 ### Escaneo automatizado
 
@@ -237,7 +237,7 @@ commix --url="https://target.com/ping?host=127.0.0.1" --batch
 # Test content-type bypass: application/octet-stream -> image/jpeg
 ```
 
-### Ataques contra contrase?as
+### Ataques contra contraseñas
 
 ```bash
 # Brute force RDP
@@ -280,17 +280,17 @@ meterpreter> screenshot
 meterpreter> keyscan_start
 ```
 
-## Fase 6 ? Elaboraci?n de informes
+## Fase 6 ? Elaboración de informes
 
-### Clasificaci?n de hallazgos (CVSS v3.1)
+### Clasificación de hallazgos (CVSS v3.1)
 
 | Gravedad | Rango CVSS | Cantidad | Ejemplo |
 |----------|------------|----------|---------|
-| Cr?tica | 9.0-10.0 | 2 | RCE mediante Exchange sin aplicar parches (ProxyShell) |
-| Alta | 7.0-8.9 | 5 | Inyecci?n SQL en el portal de clientes |
+| Crítica | 9.0-10.0 | 2 | RCE mediante Exchange sin aplicar parches (ProxyShell) |
+| Alta | 7.0-8.9 | 5 | Inyección SQL en el portal de clientes |
 | Media | 4.0-6.9 | 8 | Falta de encabezados de seguridad, TLS 1.0 |
-| Baja | 0.1-3.9 | 12 | Divulgaci?n de informaci?n mediante banners del servidor |
-| Informativa | 0.0 | 6 | Documentaci?n de puertos abiertos |
+| Baja | 0.1-3.9 | 12 | Divulgaci?n de información mediante banners del servidor |
+| Informativa | 0.0 | 6 | Documentación de puertos abiertos |
 
 ### Estructura del informe
 
@@ -322,34 +322,34 @@ meterpreter> keyscan_start
    - Raw tool output
 ```
 
-## Matriz de prioridad de remediaci?n
+## Matriz de prioridad de remediación
 
-| Prioridad | Plazo | Acci?n |
+| Prioridad | Plazo | Acción |
 |----------|-------|--------|
-| P1 ? Cr?tica | 24-48 horas | Aplicar parches a las vulnerabilidades de RCE y deshabilitar los paneles de administraci?n expuestos |
-| P2 ? Alta | 1-2 semanas | Corregir los fallos de inyecci?n e implementar MFA |
-| P3 ? Media | 30 d?as | Reforzar las configuraciones de TLS y a?adir encabezados de seguridad |
-| P4 ? Baja | 60-90 d?as | Eliminar los banners de versión y actualizar la documentaci?n |
+| P1 ? Crítica | 24-48 horas | Aplicar parches a las vulnerabilidades de RCE y deshabilitar los paneles de administración expuestos |
+| P2 ? Alta | 1-2 semanas | Corregir los fallos de inyección e implementar MFA |
+| P3 ? Media | 30 días | Reforzar las configuraciones de TLS y a?adir encabezados de seguridad |
+| P4 ? Baja | 60-90 días | Eliminar los banners de versión y actualizar la documentación |
 
 ## Referencia de herramientas
 
-| Herramienta | Prop?sito | Licencia |
+| Herramienta | Propósito | Licencia |
 |------|---------|---------|
-| Nmap | Escaneo de puertos y enumeraci?n de servicios | GPLv2 |
+| Nmap | Escaneo de puertos y enumeración de servicios | GPLv2 |
 | Metasploit | Marco de explotación | BSD |
 | Burp Suite Pro | Pruebas de aplicaciones web | Comercial |
 | Nuclei | Escaneo de vulnerabilidades | MIT |
-| Subfinder | Enumeraci?n de subdominios | MIT |
-| SQLMap | Pruebas de inyecci?n SQL | GPLv2 |
+| Subfinder | Enumeración de subdominios | MIT |
+| SQLMap | Pruebas de inyección SQL | GPLv2 |
 | Nessus | Esc?ner de vulnerabilidades | Comercial |
 | Gobuster | Fuerza bruta de directorios | Apache 2.0 |
-| Hashcat | Descifrado de contrase?as | MIT |
-| theHarvester | Recopilaci?n OSINT de correos y dominios | GPLv2 |
+| Hashcat | Descifrado de contraseñas | MIT |
+| theHarvester | Recopilación OSINT de correos y dominios | GPLv2 |
 
 ## Referencias
 
 - PTES (Penetration Testing Execution Standard): http://www.pentest-standard.org/
 - OWASP Testing Guide v4.2: https://owasp.org/www-project-web-security-testing-guide/
-- NIST SP 800-115: Gu?a t?cnica para las pruebas de seguridad de la informaci?n: https://csrc.nist.gov/publications/detail/sp/800-115/final
+- NIST SP 800-115: Guía técnica para las pruebas de seguridad de la información: https://csrc.nist.gov/publications/detail/sp/800-115/final
 - OSSTMM v3: https://www.isecom.org/OSSTMM.3.pdf
 - MITRE ATT&CK: https://attack.mitre.org/

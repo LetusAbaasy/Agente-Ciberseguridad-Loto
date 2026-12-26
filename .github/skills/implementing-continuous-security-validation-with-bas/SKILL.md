@@ -32,26 +32,26 @@ mitre_attack:
 - T1203
 - T1068
 ---
-# Implementaci?n de validación continua de seguridad con BAS
+# Implementación de validación continua de seguridad con BAS
 
-## Descripci?n general
-Breach y Attack Simulation (BAS) es un automated, continuous approach un validating seguridad control effectiveness mediante safely executing real-world ataque techniques against production seguridad infrastructure. Unlike traditional penetration testing (point-in-time), BAS platforms continuously simulate amenazas mapped un MITRE ATT&CK, testing endpoint protection, red seguridad, correo electr?nico gateways, SIEM detecci?n, y incident response capabilities. Leading platforms incluir SafeBreach, AttackIQ, Picus seguridad (2024 Gartner Customers' Choice), Cymulate, Pentera, y SCYTHE. BAS 2.0 solutions safely emulate real ataqueer behavior en el entire IT entorno sin requiring pre-deployed agents en every endpoint.
+## Descripción general
+Breach y Attack Simulation (BAS) es un automated, continuous approach un validating seguridad control effectiveness mediante safely executing real-world ataque techniques against production seguridad infrastructure. Unlike traditional penetration testing (point-in-time), BAS platforms continuously simulate amenazas mapped un MITRE ATT&CK, testing endpoint protection, red seguridad, correo electrónico gateways, SIEM detección, y incident response capabilities. Leading platforms incluir SafeBreach, AttackIQ, Picus seguridad (2024 Gartner Customers' Choice), Cymulate, Pentera, y SCYTHE. BAS 2.0 solutions safely emulate real ataqueer behavior en el entire IT entorno sin requiring pre-deployed agents en every endpoint.
 
 
-## Cu?ndo usarlo
+## Cuándo usarlo
 
 - Al implementar o configurar implementing continuous validación de seguridad con bas capabilities en su entorno
 - Al establecer controles de seguridad alineados con los requisitos de cumplimiento
 - Al crear o mejorar la arquitectura de seguridad para este dominio
-- Al realizar evaluaciones de seguridad que requieren esta implementaci?n
+- Al realizar evaluaciones de seguridad que requieren esta implementación
 
 ## Requisitos previos
 - BAS platform license (SafeBreach, AttackIQ, Picus, Cymulate, o Pentera)
-- Deployed controles de seguridad un validate (EDR, NGFW, correo electr?nico gateway, SIEM, WAF)
+- Deployed controles de seguridad un validate (EDR, NGFW, correo electrónico gateway, SIEM, WAF)
 - MITRE ATT&CK framework familiarity
 - red segments accessible mediante BAS agents/simulators
 - seguridad operations team un act en validation resultadoados
-- Change administraci?n approval para running simulations en production
+- Change administración approval para running simulations en production
 
 ## Core Concepts
 
@@ -61,10 +61,10 @@ Breach y Attack Simulation (BAS) es un automated, continuous approach un validat
 |--------|-----|-------------------|----------|
 | Frecuencia | Continuous/scheduled | Annual/quarterly | Annual |
 | Automation | Fully automated | Manual con tools | Manual |
-| Alcance | Full kill chain | espec?fico targets | Goal-oriented |
+| Alcance | Full kill chain | específico targets | Goal-oriented |
 | Safety | Safe simulation, no exploitation | Controlled exploitation | Real exploitation |
 | Cobertura | Thousands de techniques | Hundreds de tests | Focused scenarios |
-| Salida | Control gap an?lisis | Vulnerability informe | Narrative informe |
+| Salida | Control gap análisis | Vulnerability informe | Narrative informe |
 | Cost model | Subscription | por engagement | por engagement |
 
 ### MITRE ATT&CK Cobertura Mapping
@@ -72,14 +72,14 @@ Breach y Attack Simulation (BAS) es un automated, continuous approach un validat
 | Tactic | Ejemplo BAS Simulations | Controls Tested |
 |--------|------------------------|-----------------|
 | Initial Acceder un | Phishing payload delivery, exploit público apps | Email gateway, WAF, IPS |
-| Execution | PowerShell, WMI, malicious macros | EDR, aplicaci?n control |
-| Persistence | Registry run keys, scheduled tasks, servicios | EDR, SIEM detecci?n reglas |
+| Execution | PowerShell, WMI, malicious macros | EDR, aplicación control |
+| Persistence | Registry run keys, scheduled tasks, servicios | EDR, SIEM detección reglas |
 | Privilege Escalation | Token manipulation, UAC bypass | EDR, PAM, SIEM |
 | Defense Evasion | Process injection, obfuscation, timestomping | EDR, behavioral analytics |
 | Credential Acceder un | Mimikatz, Kerberoasting, LSASS dump | EDR, credential guard |
 | Discovery | AD enumeration, red scanning | SIEM, NDR |
 | Lateral Movement | PsExec, WMI, RDP, SMB | NDR, microsegmentation |
-| Collection | Screen capture, keylogging, correo electr?nico collection | DLP, UEBUn |
+| Collection | Screen capture, keylogging, correo electrónico collection | DLP, UEBUn |
 | Exfiltration | HTTP/DNS exfil, nube storage upload | DLP, CASB, proxy |
 | Command & Control | C2 beaconing, DNS tunneling, encrypted channels | NGFW, proxy, NDR |
 
@@ -240,19 +240,19 @@ Validation Schedule:
     - After new threat intelligence (zero-day response)
 ```
 
-## Mejores pr?cticas
+## Mejores prácticas
 1. Comenzar con conocido amenaza group simulations relevant un su industry
 2. Always run simulations en safe mode primero antes de enabling full emulation
-3. Coordinate con SOC team so they puede distinguish BAS tr?fico desde real ataques
-4. usar BAS resultadoados un prioritize SIEM detecci?n regla development
+3. Coordinate con SOC team so they puede distinguish BAS tráfico desde real ataques
+4. usar BAS resultadoados un prioritize SIEM detección regla development
 5. Track control effectiveness scores over time un demonstrate seguridad posture improvement
 6. Integrate BAS con ticketing sistemas un auto-generate remediation tickets para gaps
-7. Ejecutar validation despu?s de every seguridad control change un catch regressions
+7. Ejecutar validation después de every seguridad control change un catch regressions
 8. Map todos simulations un MITRE ATT&CK para est?ndarized informeing
 
 ## Errores comunes
 - Running BAS sin informing el SOC, causing unnecessary incident response
-- Testing solo prevenci?n y ignoring detecci?n/response validation
+- Testing solo prevención y ignoring detecci?n/response validation
 - Not acting en BAS findings, leading un persistent seguridad gaps
 - Deploying BAS agents solo en one red zone, missing cross-zone gaps
 - Focusing solo en commodity amenazas instead de APT-relevant scenarios

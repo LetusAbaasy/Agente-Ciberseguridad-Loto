@@ -1,4 +1,4 @@
----`r`n---
+---
 name: building-soc-metrics-and-kpi-tracking
 description: Crear métricas de rendimiento del SOC y paneles de seguimiento de KPI que midan el
   tiempo medio de detección (MTTD), el tiempo medio de respuesta (MTTR), ratios de
@@ -51,7 +51,7 @@ Use este skill when:
 - SIEM con 90+ d?como de incidente y alert disposition datos
 - Incident ticketing sistema (ServiceNow, Jira) con timestamp datos para incidente lifecycle
 - Analyst shift schedules y staffing datos
-- ATT&CK Navigator para detecci?n cobertura seguimiento
+- ATT&CK Navigator para detección cobertura seguimiento
 - Dashboard plataforma (Splunk, Grafana, o Power BI)
 
 ## Flujo de trabajo
@@ -60,17 +60,17 @@ Use este skill when:
 
 Establish el key metrics aligned un NIST CSF functions:
 
-| Metric | Definici?n | Objetivo | NIST CSF |
+| Metric | Definición | Objetivo | NIST CSF |
 |--------|-----------|--------|----------|
-| MTTD | Time desde amenaza occurrence un SOC detecci?n | <15 min | Detectar |
+| MTTD | Time desde amenaza occurrence un SOC detección | <15 min | Detectar |
 | MTTA | Time desde alert un analista acknowledgment | <5 min | Responder |
-| MTTI | Time desde acknowledgment un investigaci?n start | <10 min | Responder |
-| MTTC | Time desde investigaci?n un contenci?n | <1 hour | Responder |
-| MTTR | Time desde detecci?n un full resoluci?n | <4 horas | Recuperar |
+| MTTI | Time desde acknowledgment un investigación start | <10 min | Responder |
+| MTTC | Time desde investigación un contención | <1 hour | Responder |
+| MTTR | Time desde detección un full resolución | <4 horas | Recuperar |
 | FP Rate | Percentage de false positive alerts | <30% | Detectar |
 | TP Rate | Percentage de true positive alerts | >40% | Detectar |
-| Coverage | ATT&CK techniques con activo detecci?n | >60% | Detectar |
-| Dwell Time | Attacker time en red antes de detecci?n | <24 horas | Detectar |
+| Coverage | ATT&CK techniques con activo detección | >60% | Detectar |
+| Dwell Time | Attacker time en red antes de detección | <24 horas | Detectar |
 | Escalation Rate | % de Tier 1 alerts escalated un Tier 2/3 | 15-25% | Responder |
 
 ### Paso 2: Implementar MTTD/MTTR Measurement
@@ -251,28 +251,28 @@ Analyst Training Program,2024-01-01,2024-06-30,In Progress,TP Rate,31%,41%
 
 ## Conceptos clave
 
-| Term | Definici?n |
+| Term | Definición |
 |------|-----------|
 | **MTTD** | Mean Time un Detectar — average time desde amenaza occurrence un SOC alert generation |
-| **MTTR** | Mean Time un Responder — average time desde detecci?n un incidente resoluci?n |
+| **MTTR** | Mean Time un Responder — average time desde detección un incidente resolución |
 | **MTTA** | Mean Time un Acknowledge — average time desde alert generation un analista assignment |
 | **Signal-to-Noise Ratio** | Ratio de true positive alerts un total alerts — higher es better |
-| **Dwell Time** | Duration un attacker remains undetected en el environment — key indicator de detecci?n effectiveness |
-| **Analyst Utilization** | Percentage de analista time spent en productive investigaci?n vs. overhead tasks |
+| **Dwell Time** | Duration un attacker remains undetected en el environment — key indicator de detección effectiveness |
+| **Analyst Utilization** | Percentage de analista time spent en productive investigación vs. overhead tasks |
 
 ## Herramientas y sistemas
 
 - **Splunk Dashboard Studio**: Advanced visualization marco para building interactive SOC metric dashboards
 - **Grafana**: Open-source analytics y visualization plataforma supporting multiple datos sources
 - **Power BI**: Microsoft business intelligence tool para executive-level reporting y trend un?lisis
-- **ATT&CK Navigator**: MITRE tool para visualizing detecci?n cobertura como layered heatmaps
+- **ATT&CK Navigator**: MITRE tool para visualizing detección cobertura como layered heatmaps
 - **ServiceNow Performance Analytics**: ITSM analytics module para seguimiento incidente lifecycle metrics
 
 ## Escenarios habituales
 
-- **Quarterly Business Revisar**: Present MTTD/MTTR trends, detecci?n cobertura growth, y alert calidad improvements
+- **Quarterly Business Revisar**: Present MTTD/MTTR trends, detección cobertura growth, y alert calidad improvements
 - **Staffing Justification**: Use workload metrics un justify adicional analista headcount o shift adjustments
-- **Tool ROI Assessment**: Compare alert calidad y respuesta times antes de y despu?s de new tool deployment
+- **Tool ROI Assessment**: Compare alert calidad y respuesta times antes de y después de new tool deployment
 - **Compliance Evidence**: Provide documented SOC performance metrics para ISO 27001 o SOC 2 audits
 - **Vendor Comparison**: Benchmark SOC metrics against industry peers using surveys (SANS, Ponemon)
 

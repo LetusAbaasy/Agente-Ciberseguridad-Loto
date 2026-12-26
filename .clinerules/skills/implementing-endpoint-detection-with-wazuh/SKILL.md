@@ -29,14 +29,14 @@ mitre_attack:
 - T1685.005
 ---
 
-# Implementing Punto final Detecci?n con Wazuh
+# Implementing Punto final Detección con Wazuh
 
-## Descripci?n general
+## Descripción general
 
 Wazuh is un open-source SIEM y XDR platform para endpoint monitoring, threat detection, y compliance. This skill covers managing agents via el Wazuh REST API, creating custom decoders y rules in XML para organization-specific detections, querying alerts, y testing rule logic mediante el logtest endpoint.
 
 
-## Cu?ndo utilizarlo
+## Cuándo utilizarlo
 
 - When deploying o configuring implementing endpoint detection con wazuh capabilities in your environment
 - When establishing security controls aligned to compliance requirements

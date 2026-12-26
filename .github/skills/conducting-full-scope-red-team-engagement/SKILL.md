@@ -1,4 +1,4 @@
----`r`n---
+---
 name: conducting-full-scope-red-team-engagement
 description: Planificar y ejecutar una evaluación completa de red, alineada con MITRE ATT&CK, que abarca modelado de amenazas, recolección de información, acceso inicial y post-explotación para evaluar las capacidades de detección, prevención y respuesta de una organización frente a comportamientos de actores avanzados persistentes (APTs). Utilizar cuando se esté escaneando o ejecutando una evaluación completa con objetivos definidos, o en actividades de purple-teaming contra TTPs específicos de un actor adversarial.
 domain: cybersecurity

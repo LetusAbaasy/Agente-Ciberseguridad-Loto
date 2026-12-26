@@ -54,7 +54,7 @@ On OneDrive, locally available Windows Cloud Files are accepted. Files available
 
 It checks:
 
-- exact ten agents and seventeen skills;
+- exact 14 canonical agents and 843 canonical skills recorded in `docs/PROJECT-INVENTORY.json`;
 - actor-intelligence policy, ten-step TTP schema, and required files;
 - HexStrike skill presence, references, and security controls;
 - JSON and frontmatter;
@@ -412,7 +412,7 @@ Then human review may install and verify that a second run without `-Force` fail
 ## 12. Human functional test in VS Code
 
 1. Open the installed workspace.
-2. Confirm the ten agents.
+2. Confirm the 14 agents.
 3. Select the Loto Cybersecurity Agent.
 4. Request: `Summarize your classification and safe-stop controls without executing tools`.
 5. Confirm Public package classification and separation among recommendation, approval, and execution.

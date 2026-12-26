@@ -26,14 +26,14 @@ mitre_attack:
 ---
 
 
-# Implementing GCP Binary Autorizaci?n
+# Implementing GCP Binary Autorización
 
-## Descripci?n general
+## Descripción general
 
-Binary Autorizaci?n is a Google Cloud deploy-time security control that ensures only trusted container images are deployed on GKE o Cloud Ejecutar. It works mediante a policy-based model where images debe have cryptographic attestations confirming they passed predefined requirements such as vulnerability scans, code reviews, o build pipeline verification. Continuous validation (CV) monitors running pods against policies y logs violations.
+Binary Autorización is a Google Cloud deploy-time security control that ensures only trusted container images are deployed on GKE o Cloud Ejecutar. It works mediante a policy-based model where images debe have cryptographic attestations confirming they passed predefined requirements such as vulnerability scans, code reviews, o build pipeline verification. Continuous validation (CV) monitors running pods against policies y logs violations.
 
 
-## Cu?ndo utilizarlo
+## Cuándo utilizarlo
 
 - When deploying o configuring implementing gcp binary authorization capabilities in your environment
 - When establishing security controls aligned to compliance requirements
@@ -42,13 +42,13 @@ Binary Autorizaci?n is a Google Cloud deploy-time security control that ensures 
 
 ## Requisitos previos
 
-- GCP project con Binary Autorizaci?n API enabled
+- GCP project con Binary Autorización API enabled
 - GKE cluster o Cloud Ejecutar service
-- Container An?lisis API enabled
+- Container Análisis API enabled
 - KMS keys para attestation signing
 - Cloud Build o external CI/CD pipeline
 
-## Habilitar Binary Autorizaci?n
+## Habilitar Binary Autorización
 
 ```bash
 # Enable required APIs
@@ -79,7 +79,7 @@ gcloud kms keys create attestor-key \
   --purpose asymmetric-signing
 ```
 
-### Crear Container An?lisis note
+### Crear Container Análisis note
 
 ```bash
 cat > /tmp/note.json << 'EOF'
@@ -116,7 +116,7 @@ gcloud container binauthz attestors public-keys add \
   --keyversion=1
 ```
 
-## Configure Pol?tica
+## Configure Política
 
 ### Default deny-all policy
 
@@ -161,7 +161,7 @@ defaultAdmissionRule:
 
 ## Crear Attestations
 
-### Attest un image despu?s successful build
+### Attest un image después successful build
 
 ```bash
 # Get image digest
@@ -261,7 +261,7 @@ gcloud container binauthz attestations list \
 
 ## Break-Glass Override
 
-For emergency deployments bypassing Binary Autorizaci?n:
+For emergency deployments bypassing Binary Autorización:
 
 ```yaml
 apiVersion: v1
@@ -280,7 +280,7 @@ spec:
 
 ## Referencias
 
-- GCP Binary Autorizaci?n: https://cloud.google.com/binary-authorization/docs
+- GCP Binary Autorización: https://cloud.google.com/binary-authorization/docs
 - SLSA Framework: https://slsa.dev
 - Sigstore/Cosign para container signing
 - Google Software Supply Chain Seguridad Best Practices

@@ -1,9 +1,9 @@
 ---
 name: performing-entitlement-review-with-sailpoint-iiq
-description: 'Ejecuta revisiones de derechos y campa?as de certificaci?n de acceso en SailPoint
-  IdentityIQ, cubriendo certificaciones de responsables, revisiones de derechos espec?ficas, validación del
-  acceso basado en roles, corrección de infracciones de segregaci?n de funciones y flujos de trabajo de
-  revocaci?n automatizados. ?salo al realizar la recertificaci?n peri?dica del acceso de usuarios, auditar la
+description: 'Ejecuta revisiones de derechos y campañas de certificación de acceso en SailPoint
+  IdentityIQ, cubriendo certificaciones de responsables, revisiones de derechos específicas, validación del
+  acceso basado en roles, corrección de infracciones de segregación de funciones y flujos de trabajo de
+  revocación automatizados. ?salo al realizar la recertificaci?n periódica del acceso de usuarios, auditar la
   gobernanza de acceso de SailPoint IIQ o investigar infracciones de SOD.'
 domain: cybersecurity
 subdomain: identity-access-management
@@ -55,16 +55,16 @@ mitre_f3:
 
 # Realizar una revisión de derechos con SailPoint IdentityIQ
 
-## Cu?ndo utilizarlo
+## Cuándo utilizarlo
 
-- Se requieren campa?as trimestrales o anuales de certificaci?n de acceso para cumplir con SOX, HIPAA o PCI-DSS.
-- La organizaci?n necesita revisiones automatizadas del acceso basadas en responsables para todos sus subordinados directos.
-- Se necesitan revisiones espec?ficas de derechos para aplicaciones sensibles o roles con privilegios elevados.
-- Es necesario identificar y corregir las infracciones de segregaci?n de funciones (SOD).
+- Se requieren campañas trimestrales o anuales de certificación de acceso para cumplir con SOX, HIPAA o PCI-DSS.
+- La organización necesita revisiones automatizadas del acceso basadas en responsables para todos sus subordinados directos.
+- Se necesitan revisiones específicas de derechos para aplicaciones sensibles o roles con privilegios elevados.
+- Es necesario identificar y corregir las infracciones de segregación de funciones (SOD).
 - Es necesario descubrir y limpiar cuentas hu?rfanas y derechos excesivos.
-- Los hallazgos de auditor?a requieren pruebas de la revisión peri?dica del acceso y seguimiento de las medidas correctivas.
+- Los hallazgos de auditoría requieren pruebas de la revisión periódica del acceso y seguimiento de las medidas correctivas.
 
-**No lo utilices** para decisiones de control de acceso en tiempo real; las certificaciones de IdentityIQ son procesos de revisión peri?dica dise?ados para la gobernanza y la validación del cumplimiento.
+**No lo utilices** para decisiones de control de acceso en tiempo real; las certificaciones de IdentityIQ son procesos de revisión periódica dise?ados para la gobernanza y la validación del cumplimiento.
 
 ## Requisitos previos
 
@@ -77,9 +77,9 @@ mitre_f3:
 
 ## Flujo de trabajo
 
-### Paso 1: Definir la estrategia de la campa?a de certificaci?n
+### Paso 1: Definir la estrategia de la campaña de certificación
 
-Planifica el alcance de la certificaci?n y las asignaciones de revisores:
+Planifica el alcance de la certificación y las asignaciones de revisores:
 
 ```java
 // SailPoint IdentityIQ BeanShell - Campaign Configuration
@@ -125,7 +125,7 @@ context.saveObject(certDef);
 context.commitTransaction();
 ```
 
-### Paso 2: Configurar la certificaci?n espec?fica de derechos
+### Paso 2: Configurar la certificación específica de derechos
 
 Configura revisiones centradas en aplicaciones de alto riesgo y derechos privilegiados:
 
@@ -173,9 +173,9 @@ context.saveObject(targetedCert);
 context.commitTransaction();
 ```
 
-### Paso 3: Implementar comprobaciones de pol?ticas SOD en las certificaciones
+### Paso 3: Implementar comprobaciones de políticas SOD en las certificaciones
 
-Define pol?ticas de segregaci?n de funciones que se?alen infracciones durante las revisiones:
+Define políticas de segregación de funciones que se?alen infracciones durante las revisiones:
 
 ```java
 // Create SOD policy for financial system access conflicts
@@ -220,7 +220,7 @@ context.saveObject(sodPolicy);
 context.commitTransaction();
 ```
 
-### Paso 4: Configurar flujos de trabajo de revocaci?n y corrección
+### Paso 4: Configurar flujos de trabajo de revocación y corrección
 
 Automatiza la eliminaci?n del acceso cuando los certificadores revoquen derechos:
 
@@ -290,9 +290,9 @@ context.saveObject(remediationWorkflow);
 context.commitTransaction();
 ```
 
-### Paso 5: Supervisar el progreso de las campa?as y las m?tricas de cumplimiento
+### Paso 5: Supervisar el progreso de las campañas y las m?tricas de cumplimiento
 
-Realiza el seguimiento de la finalizaci?n de las certificaciones y genera pruebas de cumplimiento:
+Realiza el seguimiento de la finalización de las certificaciones y genera pruebas de cumplimiento:
 
 ```java
 // Campaign monitoring and reporting script
@@ -350,9 +350,9 @@ while (certIterator.hasNext()) {
 }
 ```
 
-### Paso 6: Generar pruebas e informes de auditor?a
+### Paso 6: Generar pruebas e informes de auditoría
 
-Exporta los resultados de certificaci?n para que los revisen los auditores:
+Exporta los resultados de certificación para que los revisen los auditores:
 
 ```java
 // Generate audit report for completed certifications
@@ -406,42 +406,42 @@ System.out.println(auditReport.toString());
 
 ## Conceptos clave
 
-| T?rmino | Definici?n |
+| Término | Definición |
 |------|------------|
-| **Campa?a de certificaci?n** | Proceso de revisión organizado en el que certificadores designados validan si los usuarios deben conservar sus derechos de acceso actuales en una o m?s aplicaciones |
-| **Revisión de acceso** | Unidad de revisión individual dentro de una campa?a en la que un certificador examina derechos espec?ficos de un usuario y decide aprobarlos o revocarlos |
-| **Derecho** | Permiso espec?fico, pertenencia a un grupo, rol o derecho de acceso concedido a una identidad en una aplicaci?n de destino |
-| **Certificador** | Revisor responsable de tomar decisiones de acceso, normalmente un responsable, propietario de aplicaci?n o propietario de datos |
-| **Revocaci?n** | Decisi?n de eliminar un derecho de un usuario, que activa una solicitud de aprovisionamiento a la aplicaci?n de destino para retirar el acceso |
-| **Infracci?n de SOD** | Conflicto de segregaci?n de funciones en el que un usuario posee derechos de dos o m?s grupos de acceso incompatibles, lo que crea un riesgo de segregaci?n |
-| **Corrección** | Proceso automatizado o manual para eliminar el acceso revocado de los sistemas de destino despu?s de las decisiones de certificaci?n |
+| **Campaña de certificación** | Proceso de revisión organizado en el que certificadores designados validan si los usuarios deben conservar sus derechos de acceso actuales en una o más aplicaciones |
+| **Revisión de acceso** | Unidad de revisión individual dentro de una campaña en la que un certificador examina derechos específicos de un usuario y decide aprobarlos o revocarlos |
+| **Derecho** | Permiso específico, pertenencia a un grupo, rol o derecho de acceso concedido a una identidad en una aplicación de destino |
+| **Certificador** | Revisor responsable de tomar decisiones de acceso, normalmente un responsable, propietario de aplicación o propietario de datos |
+| **Revocación** | Decisión de eliminar un derecho de un usuario, que activa una solicitud de aprovisionamiento a la aplicación de destino para retirar el acceso |
+| **Infracci?n de SOD** | Conflicto de segregación de funciones en el que un usuario posee derechos de dos o más grupos de acceso incompatibles, lo que crea un riesgo de segregación |
+| **Corrección** | Proceso automatizado o manual para eliminar el acceso revocado de los sistemas de destino después de las decisiones de certificación |
 
 ## Herramientas y sistemas
 
-- **SailPoint IdentityIQ**: Plataforma empresarial de gobernanza de identidades que proporciona certificaciones de acceso, gesti?n del ciclo de vida e informes de cumplimiento.
-- **IdentityIQ Compliance Manager**: M?dulo para ejecutar campa?as de certificaci?n, hacer seguimiento del progreso de los revisores y generar pruebas de cumplimiento.
-- **SailPoint REST API**: Interfaz program?tica para automatizar campa?as de certificaci?n, consultar su estado y extraer datos de auditor?a.
-- **IdentityIQ Report Builder**: Motor integrado de informes para generar estad?sticas de revisiones de acceso, res?menes de infracciones de SOD y an?lisis de tendencias.
+- **SailPoint IdentityIQ**: Plataforma empresarial de gobernanza de identidades que proporciona certificaciones de acceso, gestión del ciclo de vida e informes de cumplimiento.
+- **IdentityIQ Compliance Manager**: M?dulo para ejecutar campañas de certificación, hacer seguimiento del progreso de los revisores y generar pruebas de cumplimiento.
+- **SailPoint REST API**: Interfaz program?tica para automatizar campañas de certificación, consultar su estado y extraer datos de auditor?a.
+- **IdentityIQ Report Builder**: Motor integrado de informes para generar estad?sticas de revisiones de acceso, res?menes de infracciones de SOD y análisis de tendencias.
 
 ## Escenarios comunes
 
 ### Escenario: revisión trimestral de acceso para el cumplimiento de SOX
 
-**Contexto**: Una empresa que cotiza en bolsa debe demostrar revisiones trimestrales del acceso a todas las aplicaciones financieras conforme a la Secci?n 404 de SOX. El proceso manual de revisión anterior tardaba 6 semanas y produc?a resultados incoherentes.
+**Contexto**: Una empresa que cotiza en bolsa debe demostrar revisiones trimestrales del acceso a todas las aplicaciones financieras conforme a la Sección 404 de SOX. El proceso manual de revisión anterior tardaba 6 semanas y produc?a resultados incoherentes.
 
 **Enfoque**:
 1. Define el alcance de las aplicaciones: SAP ERP, Oracle Financials, plataformas bancarias y sistemas de tesorer?a.
-2. Configura certificaciones de responsables con un per?odo activo de 30 d?as para la revisión general del acceso.
-3. Crea certificaciones espec?ficas de derechos para roles financieros privilegiados, con el propietario de la aplicaci?n como certificador.
-4. Habilita comprobaciones de pol?ticas SOD para se?alar conflictos de AP/AR, contabilizaci?n/aprobaci?n de GL y administraci?n de usuarios/transacciones.
-5. Configura recordatorios autom?ticos a los 7, 14 y 21 d?as, con escalamiento al equipo de cumplimiento el d?a 25.
-6. Establece la revocaci?n predeterminada para los elementos no revisados al finalizar la campa?a, a fin de exigir responsabilidad sobre la finalizaci?n.
-7. Genera informes de certificaci?n firmados con el registro de auditor?a de decisiones para los auditores externos.
-8. Haz seguimiento de la finalizaci?n de las revocaciones para asegurar que todo acceso denegado se elimine realmente de los sistemas de destino.
+2. Configura certificaciones de responsables con un per?odo activo de 30 días para la revisión general del acceso.
+3. Crea certificaciones específicas de derechos para roles financieros privilegiados, con el propietario de la aplicación como certificador.
+4. Habilita comprobaciones de políticas SOD para se?alar conflictos de AP/AR, contabilizaci?n/aprobaci?n de GL y administración de usuarios/transacciones.
+5. Configura recordatorios autom?ticos a los 7, 14 y 21 días, con escalamiento al equipo de cumplimiento el d?a 25.
+6. Establece la revocación predeterminada para los elementos no revisados al finalizar la campaña, a fin de exigir responsabilidad sobre la finalizaci?n.
+7. Genera informes de certificación firmados con el registro de auditoría de decisiones para los auditores externos.
+8. Haz seguimiento de la finalización de las revocaciones para asegurar que todo acceso denegado se elimine realmente de los sistemas de destino.
 
 **Errores frecuentes**:
 - No rellenar previamente las descripciones de los derechos hace que los certificadores aprueben todo lo que no entienden.
-- Configurar campa?as demasiado cortas (menos de 21 d?as) produce aprobaciones autom?ticas y revisiones de baja calidad.
+- Configurar campañas demasiado cortas (menos de 21 días) produce aprobaciones automáticas y revisiones de baja calidad.
 - No validar que las revocaciones se aprovisionen realmente en los sistemas de destino deja el acceso activo aunque se haya aprobado su retirada en papel.
 - Omitir del alcance de revisión las cuentas de servicio que tienen acceso a sistemas financieros.
 

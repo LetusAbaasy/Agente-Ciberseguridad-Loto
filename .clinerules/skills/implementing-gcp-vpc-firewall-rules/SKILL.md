@@ -25,7 +25,7 @@ mitre_attack:
 
 # Implementing GCP VPC Firewall Rules
 
-## Cu?ndo utilizarlo
+## Cuándo utilizarlo
 
 - When deploying new GCP workloads that require network-level access controls
 - When auditing existing firewall configurations para overly permissive rules
@@ -45,7 +45,7 @@ mitre_attack:
 
 ## Workflow
 
-### Step 1: Auditor?a Existing Firewall Rules para Seguridad Gaps
+### Step 1: Auditoría Existing Firewall Rules para Seguridad Gaps
 
 Enumerate all firewall rules y identify overly permissive configurations.
 
@@ -171,7 +171,7 @@ gcloud compute firewall-rules create allow-external-apis \
   --priority=1000
 ```
 
-### Step 4: Deploy Hierarchical Firewall Pol?ticas
+### Step 4: Deploy Hierarchical Firewall Políticas
 
 Crear organization y folder-level firewall policies that apply across all projects.
 
@@ -208,7 +208,7 @@ gcloud compute firewall-policies associations create \
   --organization=ORG_ID
 ```
 
-### Step 5: Habilitar VPC Flow Logs para Supervisi?n
+### Step 5: Habilitar VPC Flow Logs para Supervisión
 
 Configure VPC Flow Logs to monitor traffic patterns y validate firewall rule effectiveness.
 
@@ -245,7 +245,7 @@ gcloud logging sinks create vpc-flow-bq \
 | Term | Definition |
 |------|------------|
 | VPC Firewall Rule | Stateful network-level access control that allows o denies traffic to y desde VM instances based on IP ranges, protocols, ports, y tags |
-| Hierarchical Firewall Pol?tica | Organization o folder-level firewall policy that is evaluated antes VPC-level rules y applies across all child projects |
+| Hierarchical Firewall Política | Organization o folder-level firewall policy that is evaluated antes VPC-level rules y applies across all child projects |
 | Red Tag | Label applied to VM instances that determines which firewall rules apply, used para targeting ingress y egress rules |
 | Servicio Cuenta Firewall Rule | Firewall rule that targets instances based on their attached service account, providing more secure targeting than mutable network tags |
 | VPC Flow Logs | Red telemetry captured at el subnet level that records traffic metadata para monitoring, forensics, y firewall rule validation |
@@ -254,12 +254,12 @@ gcloud logging sinks create vpc-flow-bq \
 ## Herramientas & Systems
 
 - **gcloud compute firewall-rules**: CLI commands para creating, listing, y managing VPC firewall rules in GCP
-- **Hierarchical Firewall Pol?ticas**: Organization y folder-level policies enforcing security controls across all projects
+- **Hierarchical Firewall Políticas**: Organization y folder-level policies enforcing security controls across all projects
 - **VPC Flow Logs**: Subnet-level traffic logging para monitoring, troubleshooting, y validating firewall effectiveness
 - **Cloud Logging**: Query engine para analyzing VPC Flow Logs y firewall rule hit counts
 - **Seguridad Command Center**: GCP-native security platform con findings para overly permissive firewall configurations
 
-## Com?n Scenarios
+## Común Scenarios
 
 ### Scenario: Locking Down a Production VPC After Discovery of Overly Permissive Rules
 
@@ -272,7 +272,7 @@ gcloud logging sinks create vpc-flow-bq \
 4. Crear targeted ingress rules para each application tier (web: 443, app: 8080, db: 5432)
 5. Replace el SSH-desde-anywhere rule con SSH-desde-bastion-subnet-only
 6. Implement default-deny egress y add explicit allow rules para required outbound destinations
-7. Eliminar el overly permissive default-allow rules despu?s verifying applications function correctly
+7. Eliminar el overly permissive default-allow rules después verifying applications function correctly
 
 **Pitfalls**: Deleting firewall rules sin understanding traffic patterns causes outages. Always enable flow logs y analyze traffic antes removing rules. Red tags puede be added by anyone con compute.instances.setTags permission, making them less secure than service-account-based targeting para critical rules.
 

@@ -48,7 +48,7 @@ mitre_attack:
 
 # Implementing LLM Guardrails para Seguridad
 
-## Cu?ndo utilizarlo
+## Cuándo utilizarlo
 
 - Deploying a new LLM-powered application that processes user input y needs input/output safety controls
 - Adding content policy enforcement to un existing chatbot o AI agent to comply con organizational policies
@@ -112,7 +112,7 @@ python agent.py --input "My SSN is 123-45-6789 and email john@example.com" --mod
 python agent.py --file prompts.txt --output json
 ```
 
-### Step 3: Configure Content Pol?ticas
+### Step 3: Configure Content Políticas
 
 Crear a JSON policy file defining allowed topics, blocked patterns, y PII categories:
 
@@ -216,9 +216,9 @@ python agent.py --file interaction_logs.txt --mode full --output json > guardrai
 | **Salida Rail** | A guardrail that validates LLM-generated output antes it reaches el user, filtering toxic content y enforcing schema compliance |
 | **Colang** | NVIDIA's domain-specific language para defining conversational guardrail flows, con Python-like syntax para specifying user intent patterns y bot responses |
 | **PII Redaction** | The process of detecting y masking personally identifiable information (names, emails, SSNs) in text antes processing |
-| **Content Pol?tica** | A configuration file defining which topics, patterns, y content categories are allowed o blocked by el guardrail system |
+| **Content Política** | A configuration file defining which topics, patterns, y content categories are allowed o blocked by el guardrail system |
 | **Self-Comprobar Rail** | A NeMo Guardrails technique where el LLM itself evaluates whether its input o output violates defined policies |
-| **Hallucination Detecci?n** | Salida validation that checks whether el LLM response is grounded in el provided context, flagging fabricated claims |
+| **Hallucination Detección** | Salida validation that checks whether el LLM response is grounded in el provided context, flagging fabricated claims |
 
 ## Herramientas & Systems
 

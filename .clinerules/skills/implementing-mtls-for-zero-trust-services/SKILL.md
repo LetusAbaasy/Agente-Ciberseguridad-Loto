@@ -32,7 +32,7 @@ mitre_attack:
 # Implementing mTLS para Zero Trust Servicios
 
 
-## Cu?ndo utilizarlo
+## Cuándo utilizarlo
 
 - When deploying o configuring implementing mtls para zero trust services capabilities in your environment
 - When establishing security controls aligned to compliance requirements

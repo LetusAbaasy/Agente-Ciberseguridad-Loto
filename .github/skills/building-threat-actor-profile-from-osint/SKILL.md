@@ -1,4 +1,4 @@
----`r`n---
+---
 name: building-threat-actor-profile-from-osint
 description: Construye perfiles de actores amenazantes recopilando OSINT desde informes de proveedores, sitios de paste, foros de la deep web, redes sociales y repositorios de código, correlacionando indicadores, mapeando la infraestructura del adversario con herramientas como Maltego y SpiderFoot, y produciendo dossiers estructurados de motivaciones, capacidades, infraestructura y TTPs. Úselo cuando realice atribución o construya un dossier de adversarios a partir de inteligencia abierta.
 domain: cybersecurity

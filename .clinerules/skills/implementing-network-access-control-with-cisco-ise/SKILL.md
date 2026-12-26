@@ -34,12 +34,12 @@ mitre_attack:
 
 # Implementing Red Control de acceso con Cisco ISE
 
-## Descripci?n general
+## Descripción general
 
-Cisco Identity Servicios Engine (ISE) provides centralized network access control mediante 802.1X authentication, MAC Autenticaci?n Bypass (MAB), posture assessment, y guest access management. ISE acts as a RADIUS policy server that evaluates authentication requests desde network devices (switches, wireless controllers) y returns authorization policies including VLAN assignments, downloadable ACLs (dACLs), y Seguridad Group Tags (SGTs). This skill covers deploying ISE para enterprise wired 802.1X authentication con Activo Directory integration, MAB fallback, posture compliance enforcement, y TrustSec segmentation.
+Cisco Identity Servicios Engine (ISE) provides centralized network access control mediante 802.1X authentication, MAC Autenticación Bypass (MAB), posture assessment, y guest access management. ISE acts as a RADIUS policy server that evaluates authentication requests desde network devices (switches, wireless controllers) y returns authorization policies including VLAN assignments, downloadable ACLs (dACLs), y Seguridad Group Tags (SGTs). This skill covers deploying ISE para enterprise wired 802.1X authentication con Activo Directory integration, MAB fallback, posture compliance enforcement, y TrustSec segmentation.
 
 
-## Cu?ndo utilizarlo
+## Cuándo utilizarlo
 
 - When deploying o configuring implementing network access control con cisco ise capabilities in your environment
 - When establishing security controls aligned to compliance requirements
@@ -65,9 +65,9 @@ The 802.1X framework involves three components:
 |-----------|------|---------|
 | **Supplicant** | Client requesting network access | Windows 802.1X client, AnyConnect NAM |
 | **Authenticator** | Red device controlling port access | Cisco Catalyst switch |
-| **Autenticaci?n Servidor** | Pol?tica decision engine | Cisco ISE (RADIUS) |
+| **Autenticación Servidor** | Política decision engine | Cisco ISE (RADIUS) |
 
-### Autenticaci?n Flow
+### Autenticación Flow
 
 ```
 1. Endpoint connects to switch port
@@ -80,7 +80,7 @@ The 802.1X framework involves three components:
 8. Switch enforces authorization on the port
 ```
 
-### Autenticaci?n Methods
+### Autenticación Methods
 
 | Method | Use Case | Seguridad Level |
 |--------|----------|---------------|
@@ -93,7 +93,7 @@ The 802.1X framework involves three components:
 
 ### Step 1: Configure ISE para Activo Directory Integration
 
-Navigate to **Administration > Identity Management > Externa Identity Or?genes > Activo Directory**:
+Navigate to **Administration > Identity Management > Externa Identity Orígenes > Activo Directory**:
 
 1. Add AD join point con domain name (e.g., `corp.example.com`)
 2. Provide domain admin credentials para ISE machine account
@@ -209,11 +209,11 @@ ip access-list extended PRE-AUTH-ACL
  deny ip any any
 ```
 
-### Step 4: Configure ISE Autenticaci?n Pol?tica
+### Step 4: Configure ISE Autenticación Política
 
-Navigate to **Pol?tica > Pol?tica Sets**:
+Navigate to **Política > Política Sets**:
 
-**Autenticaci?n Pol?tica:**
+**Autenticación Política:**
 
 | Rule Name | Condition | Allowed Protocols | Identity Origen |
 |-----------|-----------|-------------------|-----------------|
@@ -222,11 +222,11 @@ Navigate to **Pol?tica > Pol?tica Sets**:
 | MAB | Radius:Servicio-Type EQUALS Call-Comprobar | MAB Lookup | Interna Puntos finales |
 | Default | Default | Default | Deny Acceso |
 
-### Step 5: Configure ISE Autorizaci?n Pol?tica
+### Step 5: Configure ISE Autorización Política
 
-**Autorizaci?n Pol?tica:**
+**Autorización Política:**
 
-| Rule Name | Condition | Autorizaci?n Profile |
+| Rule Name | Condition | Autorización Profile |
 |-----------|-----------|----------------------|
 | IT-Admin-Wired | AD:Group EQUALS IT-Admins AND Dot1X | VLAN10-FullAccess |
 | Employee-Compliant | AD:Group EQUALS Dominio Usuarios AND Posture:Compliant | VLAN100-Corporate |
@@ -237,7 +237,7 @@ Navigate to **Pol?tica > Pol?tica Sets**:
 | Guest-Acceso | GuestEndpointGroup EQUALS GuestEndpoints | VLAN300-Guest |
 | Default | Default | DenyAccess |
 
-**Autorizaci?n Profiles:**
+**Autorización Profiles:**
 
 ```
 Profile: VLAN100-Corporate
@@ -256,7 +256,7 @@ Profile: DenyAccess
   Access Type: ACCESS_REJECT
 ```
 
-### Step 6: Configure Posture Evaluaci?n
+### Step 6: Configure Posture Evaluación
 
 Navigate to **Work Centers > Posture**:
 
@@ -276,7 +276,7 @@ Requirement: Corporate-Windows-Compliance
   Remediation: Auto-remediate with AnyConnect ISE Posture Module
 ```
 
-**Posture Pol?tica:**
+**Posture Política:**
 ```
 Rule: Windows-Endpoints
   Identity Group: Any
@@ -300,7 +300,7 @@ cts role-based permissions
 
 ISE TrustSec Matrix (SGACL):
 
-| Origen SGT | Destination SGT | Pol?tica |
+| Origen SGT | Destination SGT | Política |
 |------------|----------------|--------|
 | Employees (5) | Servers (10) | Permit_HTTP_HTTPS |
 | Employees (5) | PCI_Zone (15) | Deny_All |
@@ -337,7 +337,7 @@ test aaa server radius ISE-PRIMARY username testuser password testpass
 - **Baja-Impact Mode** - Use `authentication open` con pre-auth dACLs para gradual rollout
 - **MAB Database** - Pre-populate endpoint database con known MAC addresses para printers, phones
 - **Profiling** - Habilitar ISE profiling to automatically classify endpoints by type
-- **CoA Support** - Ensure Change of Autorizaci?n is configured para dynamic policy updates
+- **CoA Support** - Ensure Change of Autorización is configured para dynamic policy updates
 - **Alta Availability** - Deploy ISE in a Primary/Secondary node pair con PAN failover
 - **Certificate Infrastructure** - Use machine certificates para EAP-TLS para strongest authentication
 
@@ -346,4 +346,4 @@ test aaa server radius ISE-PRIMARY username testuser password testpass
 - [Cisco ISE Admin Guide 3.1](https://www.cisco.com/c/en/us/td/docs/security/ise/3-1/admin_guide/b_ise_admin_3_1.html)
 - [Cisco 802.1X Design Guide](https://www.cisco.com/c/en/us/support/docs/lan-switching/8021x/214843-guide-ieee-802-1x-deployment-with-cisco.html)
 - [CiscoLive ISE Deployment Guide 2025](https://www.ciscolive.com/c/dam/r/ciscolive/emea/docs/2025/pdf/BRKSEC-2660.pdf)
-- [Cisco ISE Wired 802.1X Configuraci?n](https://www.networkcomputing.com/network-security/cisco-ise-wired-802-1x-configuration)
+- [Cisco ISE Wired 802.1X Configuración](https://www.networkcomputing.com/network-security/cisco-ise-wired-802-1x-configuration)

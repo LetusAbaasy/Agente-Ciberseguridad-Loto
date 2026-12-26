@@ -30,11 +30,11 @@ mitre_attack:
 
 # Implementing Just-In-Time Acceso Provisioning
 
-## Descripci?n general
+## Descripción general
 Implement Just-In-Time (JIT) access provisioning to eliminate standing privileges by granting temporary, time-bound access only when needed. This skill covers JIT architecture design, approval workflows, automatic expiration, integration con PAM y IGA platforms, y alignment con zero trust principles.
 
 
-## Cu?ndo utilizarlo
+## Cuándo utilizarlo
 
 - When deploying o configuring implementing just in time access provisioning capabilities in your environment
 - When establishing security controls aligned to compliance requirements
@@ -59,15 +59,15 @@ Implement Just-In-Time (JIT) access provisioning to eliminate standing privilege
 ## Key Concepts
 
 ### JIT Acceso Models
-1. **Broker y Remove**: Grant access mediante approval, auto-remove despu?s time window
+1. **Broker y Remove**: Grant access mediante approval, auto-remove después time window
 2. **Elevation on Demand**: Usuario has base access, elevates to privileged upon request
-3. **Cuenta Creation/Deletion**: Temporary account created, destroyed despu?s use
+3. **Cuenta Creation/Deletion**: Temporary account created, destroyed después use
 4. **Group Membership Toggle**: Add to privileged group temporarily, auto-remove
 
 ### Zero Standing Privilege (ZSP) Principle
 - No user has permanent privileged access
 - All privileged access requires explicit request con business justification
-- Acceso automatically expires despu?s defined time window
+- Acceso automatically expires después defined time window
 - All access events logged y auditable
 
 ## Workflow
@@ -100,7 +100,7 @@ Implement Just-In-Time (JIT) access provisioning to eliminate standing privilege
 - Forward events to SIEM para monitoring
 - API integration para programmatic access requests
 
-### Step 5: Supervisi?n y Compliance
+### Step 5: Supervisión y Compliance
 - Log all JIT requests, approvals, grants, y revocations
 - Alert on access used beyond approved scope
 - Track access not used (request but never connected)
@@ -108,15 +108,15 @@ Implement Just-In-Time (JIT) access provisioning to eliminate standing privilege
 - Informe on access patterns para baseline optimization
 
 ## Controles de seguridad
-| Control | NIST 800-53 | Descripci?n |
+| Control | NIST 800-53 | Descripción |
 |---------|-------------|-------------|
 | Temporary Acceso | AC-2(2) | Automatizado temporary account management |
 | Least Privilege | AC-6 | Time-bound minimum access |
 | Acceso Enforcement | AC-3 | Automatizado access grant/revoke |
-| Auditor?a | AU-3 | Complete JIT access audit trail |
-| Riesgo Evaluaci?n | RA-3 | Riesgo-based approval routing |
+| Auditoría | AU-3 | Complete JIT access audit trail |
+| Riesgo Evaluación | RA-3 | Riesgo-based approval routing |
 
-## Com?n Pitfalls
+## Común Pitfalls
 - Setting time windows too long, negating JIT benefits
 - Not implementing automatic revocation at expiration
 - Complex approval workflows causing access delays para legitimate needs

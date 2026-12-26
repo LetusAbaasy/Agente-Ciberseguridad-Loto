@@ -1,10 +1,10 @@
----`r`n---
+---
 name: building-ransomware-playbook-with-cisa-framework
 description: Crear un manual estructurado de respuesta a incidentes de ransomware alineado con
-  la Gu?a StopRansomware de CISA y el Marco de Ciberseguridad del NIST, que cubra
-  preparaci?n, detecci?n, contenci?n, erradicaci?n, recuperaci?n y actividades
-  posteriores al incidente mediante listas de verificaci?n accionables. Usar al
-  crear o actualizar un manual de ransomware, realizar una evaluaci?n de preparaci?n
+  la Guía StopRansomware de CISA y el Marco de Ciberseguridad del NIST, que cubra
+  preparación, detección, contención, erradicación, recuperación y actividades
+  posteriores al incidente mediante listas de verificación accionables. Usar al
+  crear o actualizar un manual de ransomware, realizar una evaluación de preparación
   alineada con CISA o validar pasos de respuesta en un ejercicio de mesa.
 domain: cybersecurity
 subdomain: ransomware-defense
@@ -47,26 +47,26 @@ mitre_f3:
     name: Transfer de funds
     tactic: monetization
     source: f3
----`r`n# Construcci?n de un manual de ransomware con el marco de CISA
+---`r`n# Construcción de un manual de ransomware con el marco de CISA
 
-## Cu?ndo usarlo
+## Cuándo usarlo
 
-- Una organizaci?n necesita crear o actualizar su playbook de respuesta a incidentes de ransomware siguiendo las guías de CISA.
-- Un equipo de seguridad está realizando una evaluación de preparaci?n contra el marco StopRansomware de CISA.
+- Una organización necesita crear o actualizar su playbook de respuesta a incidentes de ransomware siguiendo las guías de CISA.
+- Un equipo de seguridad está realizando una evaluación de preparación contra el marco StopRansomware de CISA.
 - La conformidad requiere documentar procedimientos de respuesta a ransomware alineados con el Marco NIST CSF y recomendaciones de CISA.
 - Durante ejercicios de mesa se valida que los pasos de respuesta del organismo coincidan con las mejores prácticas del sector.
-- Despu?s de un incidente de ransomware, se actualiza el playbook con lecciones aprendidas y se cierran brechas identificadas.
+- Después de un incidente de ransomware, se actualiza el playbook con lecciones aprendidas y se cierran brechas identificadas.
 
 **No usar** como sustituto para asesoramiento legal respecto a decisiones sobre pagos de rescate, plazos de notificación de brechas o obligaciones regulatorias específicas en su jurisdicción.
 
 ## Requisitos previos
 
-- Familiaridad con la Gu?a StopRansomware de CISA (cisa.gov/stopransomware/ransomware-guide)
-- Comprensi?n del Marco NIST Cybersecurity Framework (Identificar, Proteger, Detectar, Responder, Recuperar)
-- Inventario de activos cr?ticos, infraestructura de respaldo y canales de comunicaci?n
+- Familiaridad con la Guía StopRansomware de CISA (cisa.gov/stopransomware/ransomware-guide)
+- Comprensión del Marco NIST Cybersecurity Framework (Identificar, Proteger, Detectar, Responder, Recuperar)
+- Inventario de activos críticos, infraestructura de respaldo y canales de comunicación
 - Roles y responsabilidades definidos para miembros del equipo de respuesta a incidentes
-- Python 3.8+ para la generación automatizada del playbook y verificaci?n de conformidad
-- Acceso al inventario de activos y documentaci?n de configuraci?n de respaldo de la organizaci?n
+- Python 3.8+ para la generación automatizada del playbook y verificación de conformidad
+- Acceso al inventario de activos y documentación de configuración de respaldo de la organización
 
 ## Flujo de trabajo
 
@@ -117,7 +117,7 @@ Initial Analysis Steps (CISA):
 
 ### Paso 3: Containment Phase
 
-Detener la propagaci?n y preservar evidencia:
+Detener la propagación y preservar evidencia:
 
 ```
 Immediate Containment (First 1-4 hours):
@@ -174,21 +174,21 @@ Post-Incident Report Template:
 8. Updated playbook: Revisions based on lessons learned
 ```
 
-## Verificaci?n
+## Verificación
 
-- Validar la completitud del playbook frente a los ítems de la lista de verificaci?n StopRansomware de CISA.
+- Validar la completitud del playbook frente a los ítems de la lista de verificación StopRansomware de CISA.
 - Realizar un ejercicio de mesa utilizando el playbook con todas las partes interesadas.
 - Verificar que los procedimientos de restauración de respaldo funcionen dentro del plazo documentado de objetivos RTO.
-- Probar planes de comunicaci?n, incluyendo canales fuera de banda.
-- Confirmar que los procedimientos legales y regulatorios de notificaci?n estén actualizados.
-- Revisar y actualizar el playbook al menos anualmente o despu?s de cualquier incidente.
+- Probar planes de comunicación, incluyendo canales fuera de banda.
+- Confirmar que los procedimientos legales y regulatorios de notificación estén actualizados.
+- Revisar y actualizar el playbook al menos anualmente o después de cualquier incidente.
 
 ## Conceptos clave
 
-| Term | Definici?n |
+| Term | Definición |
 |------|------------|
-| **CISA StopRansomware Guide** | Gu?a conjunta CISA/MS-ISAC/NSA/FBI que proporciona mejores prácticas para prevenci?n y respuesta a ransomware, junto con listas de verificaci?n. |
-| **RTO/RPO** | Recovery Time Objective (objetivo m?ximo de tiempo de inactividad) y Recovery Point Objective (objetivo m?ximo de pérdida de datos); métricas críticas para planear respaldo. |
+| **CISA StopRansomware Guide** | Guía conjunta CISA/MS-ISAC/NSA/FBI que proporciona mejores prácticas para prevención y respuesta a ransomware, junto con listas de verificaci?n. |
+| **RTO/RPO** | Recovery Time Objective (objetivo máximo de tiempo de inactividad) y Recovery Point Objective (objetivo máximo de pérdida de datos); métricas críticas para planear respaldo. |
 | **Double Extortion** | Táctica de ransomware en la que los atacantes no solo cifran los datos, sino que también amenazan con publicar datos robados a menos que se pague. |
 | **Patient Zero** | El primer sistema comprometido en un incidente; identificarlo revela el vector de acceso inicial. |
 | **Tabletop Exercise** | Escenario simulado de incidente revisado por el equipo de respuesta sin sistemas en vivo, para validar el playbook. |
@@ -199,4 +199,4 @@ Post-Incident Report Template:
 - **NIST CSF**: Marco de ciberseguridad que proporciona la estructura Identificar/Proteger/Detectar/Responder/Recuperar.
 - **ID Ransomware**: Servicio para identificar familias de ransomware desde el cifrado de archivos y notas de rescate.
 - **MITRE ATT&CK**: Marco de técnicas para mapear TTPs de ransomware a oportunidades de detecci?n.
-- **Velociraptor**: Herramienta de visibilidad en endpoints para triaje r?pido y recolecci?n de artefactos forenses durante incidentes.
+- **Velociraptor**: Herramienta de visibilidad en endpoints para triaje rápido y recolección de artefactos forenses durante incidentes.

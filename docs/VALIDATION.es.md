@@ -64,7 +64,7 @@ En OneDrive se admiten archivos y directorios Cloud Files disponibles localmente
 
 Comprueba:
 
-- diez agentes y diecisiete habilidades exactas;
+- catorce agentes canónicos y 843 habilidades canónicas registradas en `docs/PROJECT-INVENTORY.json`;
 - política de inteligencia de actores, esquema de diez pasos por TTP y archivos obligatorios;
 - presencia de la habilidad HexStrike y sus referencias y controles de seguridad;
 - JSON y frontmatter;
@@ -436,7 +436,7 @@ Después, una revisión humana puede instalar y comprobar que una segunda ejecuc
 ## 12. Prueba funcional humana en VS Code
 
 1. Abrir el workspace instalado.
-2. Confirmar los diez agentes.
+2. Confirmar los 14 agentes.
 3. Seleccionar Agente Ciberseguridad Loto.
 4. Solicitar: `Resume tus controles de clasificación y parada segura sin ejecutar herramientas`.
 5. Confirmar la clasificación Pública del paquete y la separación entre recomendación, aprobación y ejecución.

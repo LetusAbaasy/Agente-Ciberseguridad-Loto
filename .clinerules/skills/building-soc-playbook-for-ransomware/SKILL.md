@@ -1,10 +1,10 @@
----`r`n---
+---
 name: building-soc-playbook-for-ransomware
 description: Crear un manual estructurado de respuesta del SOC para ataques de ransomware que
-  cubra detecci?n, contenci?n, erradicaci?n y recuperaci?n con consultas SIEM
-  espec?ficas, procedimientos de aislamiento y ?rboles de decisi?n. Usar cuando los
+  cubra detección, contención, erradicación y recuperación con consultas SIEM
+  específicas, procedimientos de aislamiento y árboles de decisi?n. Usar cuando los
   equipos del SOC necesiten procedimientos formales alineados con NIST SP 800-61 y
-  las t?cnicas de ransomware de MITRE ATT&CK.
+  las técnicas de ransomware de MITRE ATT&CK.
 domain: cybersecurity
 subdomain: soc-operations
 tags:
@@ -14,7 +14,7 @@ tags:
 - playbook
 - nist
 - mitre-attack
-- contenci?n
+- contención
 mitre_attack:
 - T1486
 - T1490
@@ -53,13 +53,13 @@ nist_csf:
 - DE.AE-02
 - RS.MA-01
 - DE.AE-06
----`r`n# Construcci?n de un manual del SOC para ransomware
+---`r`n# Construcción de un manual del SOC para ransomware
 
-## Cu?ndo usarlo
+## Cuándo usarlo
 
 Use este skill when:
 - SOC equipos need un standardized ransomware respuesta playbook para Tier 1-3 analistas
-- An organization lacks documented procedures para ransomware contenci?n y recuperaci?n
+- An organization lacks documented procedures para ransomware contención y recuperación
 - Tabletop exercises reveal gaps en ransomware respuesta coordination
 - Compliance requisitos (NIST CSF, ISO 27001) mandate documented incidente playbooks
 
@@ -69,7 +69,7 @@ Use este skill when:
 
 - SIEM plataforma (Splunk ES, Elastic Security, o Sentinel) con endpoint y red datos
 - EDR solution (CrowdStrike, SentinelOne, o Microsoft Defender para Endpoint) con red isolation capability
-- Backup infrastructure con tested recuperaci?n procedures y offline/immutable backups
+- Backup infrastructure con tested recuperación procedures y offline/immutable backups
 - Communication plan con legal, executive leadership, y external IR retainer contacts
 - MITRE ATT&CK knowledge para ransomware technique chains
 
@@ -77,7 +77,7 @@ Use este skill when:
 
 ### Paso 1: Define Detection Triggers
 
-Crear SIEM detecci?n rules para early ransomware indicators:
+Crear SIEM detección rules para early ransomware indicators:
 
 **Mass File Encryption Detection (Splunk):**
 ```spl
@@ -244,11 +244,11 @@ POST-INCIDENT REVIEW TEMPLATE
 
 ## Conceptos clave
 
-| Term | Definici?n |
+| Term | Definición |
 |------|-----------|
 | **Double Extortion** | Ransomware tactic combining datos encryption con datos theft, threatening public release if ransom unpaid |
-| **Dwell Time** | Duration between inicial compromise y detecci?n — ransomware operators average 5-9 d?como antes de encryption |
-| **MTTC** | Mean Time un Contain — time desde detecci?n un exitoso isolation de affected sistemas |
+| **Dwell Time** | Duration between inicial compromise y detección — ransomware operators average 5-9 d?como antes de encryption |
+| **MTTC** | Mean Time un Contain — time desde detección un exitoso isolation de affected sistemas |
 | **Kill Chain** | Ransomware progression: Initial Access -> Execution -> Persistence -> Privilege Escalation -> Lateral Movement -> Collection -> Exfiltration -> Impact |
 | **Immutable Backup** | Backup almacenamiento que cannot be modified o deleted para un defined retention period (WORM almacenamiento) |
 | **RTO/RPO** | Recovery Time Objective / Recovery Point Objective — maximum acceptable downtime y datos loss thresholds |
@@ -256,10 +256,10 @@ POST-INCIDENT REVIEW TEMPLATE
 ## Herramientas y sistemas
 
 - **CrowdStrike Falcon / SentinelOne**: EDR platforms con red isolation, proceso kill, y amenaza hunting capabilities
-- **Splunk ES / Elastic Security**: SIEM platforms para detecci?n rule deployment y enterprise-wide IOC scanning
+- **Splunk ES / Elastic Security**: SIEM platforms para detección rule deployment y enterprise-wide IOC scanning
 - **ID Ransomware**: Online service identifying ransomware variants desde cifrado archivo samples y ransom notes
 - **No More Ransom Project**: Europol-backed initiative providing free decryption herramientas para conocido ransomware families
-- **Veeam / Rubrik**: Enterprise backup solutions con immutable backup support y instant recuperaci?n capabilities
+- **Veeam / Rubrik**: Enterprise backup solutions con immutable backup support y instant recuperación capabilities
 
 ## Escenarios habituales
 

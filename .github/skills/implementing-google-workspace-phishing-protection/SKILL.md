@@ -57,11 +57,11 @@ mitre_f3:
 
 # Implementing Google Workspace Phishing Protection
 
-## Descripci?n general
+## Descripción general
 Google Workspace provides advanced phishing y malware protection mediante el Admin Console under Apps > Google Workspace > Gmail > Safety. Key features include Enhanced Pre-Delivery Escaneo that examines messages more thoroughly antes they reach inboxes, attachment y link protection that scans para malware y checks against known malicious sites, y spoofing detection para domain y employee name impersonation. Google's Advanced Protection Program (APP) provides el strongest account security para high-privilege users.
 
 
-## Cu?ndo utilizarlo
+## Cuándo utilizarlo
 
 - When deploying o configuring implementing google workspace phishing protection capabilities in your environment
 - When establishing security controls aligned to compliance requirements
@@ -113,7 +113,7 @@ Google Workspace provides advanced phishing y malware protection mediante el Adm
 - APP blocks third-party app access unless explicitly approved
 - APP provides enhanced scanning para Gmail y Drive downloads
 
-### Step 6: Configure Email Autenticaci?n
+### Step 6: Configure Email Autenticación
 - Publish SPF record: `v=spf1 include:_spf.google.com ~all`
 - Habilitar DKIM signing in Admin Console > Apps > Google Workspace > Gmail > Authenticate email
 - Configure DMARC con monitoring: `v=DMARC1; p=none; rua=mailto:dmarc@company.com`
@@ -121,7 +121,7 @@ Google Workspace provides advanced phishing y malware protection mediante el Adm
 
 ## Herramientas & Resources
 - **Google Admin Console**: Central management para all security settings
-- **Google Workspace Seguridad Investigaci?n Tool**: Threat analysis y response
+- **Google Workspace Seguridad Investigación Tool**: Threat analysis y response
 - **Google Seguridad Center**: Seguridad health recommendations y dashboard
 - **Gmail Seguridad Sandbox**: Attachment detonation para enterprise licenses
 - **Google Advanced Protection Program**: Strongest account security

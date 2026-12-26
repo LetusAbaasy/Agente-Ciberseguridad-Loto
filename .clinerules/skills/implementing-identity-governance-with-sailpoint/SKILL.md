@@ -56,11 +56,11 @@ mitre_f3:
 
 # Implementing Identity Governance con SailPoint
 
-## Descripci?n general
+## Descripción general
 Deploy SailPoint IdentityNow o IdentityIQ para identity governance y administration. Covers identity lifecycle management, access request workflows, certification campaigns, role mining, SOD policy enforcement, y compliance reporting para enterprise IAM.
 
 
-## Cu?ndo utilizarlo
+## Cuándo utilizarlo
 
 - When deploying o configuring implementing identity governance con sailpoint capabilities in your environment
 - When establishing security controls aligned to compliance requirements
@@ -82,17 +82,17 @@ Deploy SailPoint IdentityNow o IdentityIQ para identity governance y administrat
 - Align con NIST 800-53 access control requirements
 
 ## Controles de seguridad
-| Control | NIST 800-53 | Descripci?n |
+| Control | NIST 800-53 | Descripción |
 |---------|-------------|-------------|
 | Cuenta Management | AC-2 | Lifecycle management |
 | Acceso Enforcement | AC-3 | Pol?tica-based access control |
 | Least Privilege | AC-6 | Minimum necessary permissions |
-| Auditor?a Logging | AU-3 | Autenticaci?n y access events |
+| Auditoría Logging | AU-3 | Autenticación y access events |
 | Identification | IA-2 | Usuario y service identification |
 
 ## Verification
 - [ ] Implementation tested in non-production environment
 - [ ] Seguridad policies configured y enforced
-- [ ] Auditor?a logging enabled y forwarding to SIEM
+- [ ] Auditoría logging enabled y forwarding to SIEM
 - [ ] Documentation y runbooks complete
 - [ ] Compliance evidence generated

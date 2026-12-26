@@ -8,10 +8,10 @@
 </p>
 
 <p align="center">
-  <strong>14 agentes</strong> · <strong>842 habilidades</strong> · <strong>Python 3.10+ (multiplataforma, stdlib)</strong> · <strong>Apache-2.0 para material original</strong>
+  <strong>14 agentes</strong> · <strong>843 habilidades</strong> · <strong>Python 3.10+ (multiplataforma, stdlib)</strong> · <strong>Apache-2.0 para material original</strong>
 </p>
 
-Agente Ciberseguridad Loto es un paquete autocontenido para apoyar tareas de AppSec, SOC, DFIR, seguridad de red y ejercicios Red/Purple Team. `.github/agents`, `.github/skills` y `.github/hooks` son la fuente canónica; `.clinerules` es el espejo generado para Cline mediante `loto editors sync --editor cline`.
+Agente Ciberseguridad Loto es un paquete autocontenido para AppSec, SOC, DFIR, seguridad de red, GRC/auditoría, CTI, CloudSec/DevSecOps, seguridad de IA, ingeniería de detección, análisis de malware y ejercicios Red/Purple Team. `.github/agents`, `.github/skills` y `.github/hooks` son la fuente canónica; `.clinerules` es el espejo generado para Cline mediante `loto editors sync --editor cline`.
 
 El proyecto prioriza el análisis local y la evidencia trazable. Sus instrucciones no acreditan autorización, no sustituyen a los responsables humanos y no ejecutan escaneos por sí solas. El inventario canónico de agentes y habilidades está en [PROJECT-INVENTORY.json](docs/PROJECT-INVENTORY.json); se regenera con `scripts\New-ProjectInventory.ps1`.
 
@@ -27,7 +27,7 @@ El proyecto prioriza el análisis local y la evidencia trazable. Sus instruccion
 
 ### CLI multiplataforma
 
-Instale el paquete localmente con `pipx` o `uv` cuando esté publicado; durante el desarrollo puede usar `python -m pip install -e .`. La CLI trabaja sobre archivos locales y no ejecuta escaneos ni consultas externas por sí sola:
+Instale con `pipx` o `uv` cuando esté publicado; durante el desarrollo use `python -m pip install -e .`. La CLI trabaja sobre archivos locales y no ejecuta escaneos ni consultas externas por sí sola:
 
 ```powershell
 loto doctor
@@ -41,15 +41,6 @@ loto mcp list
 loto mcp show virustotal
 loto mcp request virustotal --indicator CVE-2026-1234 --retention 7d --audit-output .\loto-local\mcp-requests.jsonl
 loto mcp cache --cache-action status
-```
-
-La solicitud MCP queda en `approval-required` o `secure-channel-required` si el host no proporciona un canal seguro. Incluso con aprobación y canal declarado, esta CLI no realiza la conexión: registra destino, clasificación, minimización, retención y resultado para que el host autorizado decida la ejecución. El hook solo cubre URLs cuando el host lo ejecuta; no intercepta shell, procesos, otros MCP ni herramientas sin URL.
-
-Las solicitudes externas preparadas por la CLI pueden exigir una aprobación vinculada a identidad, caso, alcance, destino y expiración. Para reducir fricción, una aprobación puede reutilizarse dentro de esos límites usando un alcance explícito como `{"indicator": "*", "purpose": "vulnerability lookup"}`; no habilita otros destinos, casos, propósitos ni acciones. El agente debe actuar automáticamente dentro de ese límite y volver a pedir aprobación solo cuando cambie el riesgo o falte un dato obligatorio. Los conectores (`virustotal`, `shodan`, `github-advisories`, `wazuh`, `abuseipdb`, `misp`, `otx`, `urlhaus` y `malwarebazaar`) aplican una allowlist de destinos y permanecen deshabilitados por defecto, con una caché local opcional con TTL (`--cache`, `--cache-ttl`, `--no-cache` y `loto mcp cache`). La auditoría JSONL usa hashes encadenados y permite verificación y purga por retención; esto aporta evidencia de alteración, pero no sustituye controles de acceso ni una firma externa.
-
-El contrato `assessment-1.1` y su compatibilidad están publicados en [.github/skills/defensive-validation/schemas](.github/skills/defensive-validation/schemas). Las versiones antiguas compatibles deben migrarse explícitamente. CI ejecuta lint, comprobación de tipos, cobertura y auditoría de dependencias; los releases generan SBOM y attestations verificables mediante GitHub Actions.
-
-```text
 loto export .\loto-resultados\assessment.json --format dashboard --output .\loto-resultados\dashboard-dual.html
 loto export .\loto-resultados\assessment.json --format pdf --graph .\loto-resultados\graficos\graph.mmd --output .\loto-resultados\informe.pdf
 loto export .\loto-resultados\assessment.json --format docx --output .\loto-resultados\informe.docx
@@ -68,12 +59,18 @@ loto quick .\resultado.json --intel-db .loto-local\intel\loto-intel.sqlite --ssv
 loto handoff write .\handoff.json --case-id CASO-001 --input .\payload.json --encrypt
 loto sbom --root . --output .\loto-local\sbom.json
 loto release-check --root . --output .\loto-local\release-check.json
-loto report .\loto-resultados\assessment.json --output .\loto-resultados\report.md
+loto report .\loto-resultados\assessment.json --output .\loto-resultados\informe.md
 loto privacy explain
 loto privacy hook --host cline --event preToolUse --input .\evento.json
 ```
 
-`loto validate` aplica formalmente el esquema `assessment 1.1` y devuelve errores estructurados. `loto seal` genera un manifiesto de integridad local y `loto verify` detecta cambios; el manifiesto no cifra ni sustituye un respaldo. `loto provenance <archivo>` registra origen, licencia, versión, tamaño y SHA-256, pero deja la redistribución pendiente de revisión humana. `loto import` y `loto quick` aceptan JSON/SARIF, CSV, Nmap XML y formatos JSON de herramientas como Nuclei, Burp, ZAP, Wazuh, BloodHound, Gitleaks, Checkov y Trivy; redactan secretos conocidos y no realizan conexiones de red. `loto intel` indexa el inventario local y catálogos offline (KEV, EPSS, NVD, OSV y MITRE ATT&CK STIX 2.1) en SQLite + FTS5 (`.loto-local\intel\loto-intel.sqlite` por defecto); `loto handoff` gestiona traspasos de caso (esquema 1.0, revisiones, retención y purga confirmada). Ambos admiten cifrado autenticado opcional en reposo (`LOTOENC1`) mediante `--encrypt` y la variable de entorno `LOTO_ENCRYPTION_KEY` (o `--passphrase-env`). `loto library update` no se ejecuta automáticamente: requiere fuente, destino y aprobación explícitos. `loto editors sync` gestiona de forma unificada Cursor, Claude, Windsurf y `.clinerules` (Cline).
+La solicitud MCP queda en `approval-required` o `secure-channel-required` si el host no proporciona un canal seguro. Por defecto, `loto mcp request` no se conecta: registra destino, clasificación, minimización, retención y resultado para que el host autorizado decida la ejecución. Cuando se habilita explícitamente (`--execute` o `execute_request()` con `TransportPolicy(enabled=True)`), el adaptador de transporte exige HTTPS, allowlist estricta de destinos, bloqueo de hosts privados (salvo `--allow-private`), limitación de tasa por destino, backoff exponencial (`Retry-After`) y caché TTL (`IndicatorCache`). El hook solo cubre URLs cuando el host lo ejecuta; no intercepta shell, procesos, otros MCP ni herramientas sin URL.
+
+Las solicitudes externas preparadas por la CLI pueden exigir una aprobación vinculada a identidad, caso, alcance, destino y expiración. Para reducir fricción, una aprobación puede reutilizarse dentro de esos límites usando un alcance explícito como `{"indicator": "*", "purpose": "vulnerability lookup"}`; no habilita otros destinos, casos, propósitos ni acciones. El agente debe actuar automáticamente dentro de ese límite y volver a pedir aprobación solo cuando cambie el riesgo o falte un dato obligatorio. Los conectores (`virustotal`, `shodan`, `github-advisories`, `wazuh`, `abuseipdb`, `misp`, `otx`, `urlhaus` y `malwarebazaar`) aplican una allowlist de destinos y permanecen deshabilitados por defecto (`enabled: False`), con consulta opcional de API key mediante `--api-key-env` y una caché local opcional con TTL (`--cache`, `--cache-ttl`, `--no-cache` y `loto mcp cache`). La auditoría JSONL usa hashes encadenados y permite verificación y purga por retención; esto aporta evidencia de alteración, pero no sustituye controles de acceso ni una firma externa.
+
+El contrato `assessment-1.1` y su compatibilidad están publicados en [.github/skills/defensive-validation/schemas](.github/skills/defensive-validation/schemas). Las versiones antiguas compatibles deben migrarse explícitamente. CI ejecuta lint, comprobación de tipos, cobertura y auditoría de dependencias; los releases generan SBOM y attestations verificables mediante GitHub Actions.
+
+`loto validate` aplica formalmente el esquema `assessment 1.1` y devuelve errores estructurados. `loto seal` genera un manifiesto de integridad local y `loto verify` detecta cambios; el manifiesto no cifra ni sustituye un respaldo. `loto provenance <archivo>` registra origen, licencia, versión, tamaño y SHA-256, pero deja la redistribución pendiente de revisión humana. `loto import` y `loto quick` aceptan JSON/SARIF, CSV, Nmap XML y formatos JSON de herramientas como Nuclei, Burp, ZAP, Wazuh, BloodHound, Gitleaks, Checkov y Trivy; redactan secretos conocidos y no realizan conexiones de red. `loto intel` almacena el índice del inventario local y catálogos offline (KEV, EPSS, NVD, OSV y MITRE ATT&CK STIX 2.1) en SQLite + FTS5 (`.loto-local\intel\loto-intel.sqlite` por defecto); `loto handoff` gestiona traspasos de caso (esquema 1.0, revisiones, retención y purga confirmada). Ambos admiten cifrado autenticado opcional en reposo (`LOTOENC1`) mediante `--encrypt` y la variable de entorno `LOTO_ENCRYPTION_KEY` (o `--passphrase-env`). `loto library update` no se ejecuta automáticamente: requiere fuente, destino y aprobación explícitos. `loto editors sync` gestiona de forma unificada Cursor, Claude, Windsurf y `.clinerules` (Cline).
 
 ### Flujo sin fricción para las Entregas 0–5
 
@@ -91,13 +88,13 @@ loto mcp serve --root .
 loto mcp request virustotal --indicator CVE-2026-1234 --audit-output .\caso-001\audit\external.jsonl
 ```
 
-`loto mcp serve --root <directorio>` levanta un servidor MCP local y de solo lectura por `stdio` (registrado en `.vscode/mcp.json` y `.mcp.json`) con 6 herramientas offline: `loto_validate`, `loto_import`, `loto_intel_lookup`, `loto_rule_validate`, `loto_graph` y `loto_case_inspect`. Los 9 conectores permanecen en `enabled: False` por defecto; para ejecución opt-in controlada desde CLI se requiere `--execute` (junto con `--approved`, `--secure-channel` y opcionalmente `--allow-destination`, `--allow-private`, `--rate-limit`, `--max-retries`, `--timeout` y `--api-key-env`), integrando allowlist estricta, rate-limiting, backoff exponencial (`Retry-After`) y caché TTL (`IndicatorCache`).
+`loto mcp serve --root <dir>` expone un servidor MCP ligero, local y de solo lectura JSON-RPC 2.0 por `stdio` (registrado en `.vscode/mcp.json` y `.mcp.json`) con 6 herramientas offline: `loto_validate`, `loto_import`, `loto_intel_lookup`, `loto_rule_validate`, `loto_graph` y `loto_case_inspect`. Los 9 conectores externos permanecen en `enabled: False` por defecto; la ejecución opt-in controlada desde CLI requiere `--execute` (con `--approved`, `--secure-channel` y opcionalmente `--allow-destination`, `--allow-private`, `--rate-limit`, `--max-retries`, `--timeout` y `--api-key-env`), aplicando allowlist estricta, limitación de tasa, backoff exponencial (`Retry-After`) y caché TTL (`IndicatorCache`).
 
-`loto case init` crea automáticamente la estructura y el manifiesto inicial. `loto case verify` detecta cambios; `loto parsers list` muestra formatos, límites y garantías de no red/no ejecución; `loto mcp request` solo prepara o bloquea una solicitud. La aprobación, la clasificación, la minimización, el destino visible, el canal seguro y la revisión humana siguen siendo obligatorios. El hook del host no ofrece interceptación global.
+`loto case init` crea automáticamente la estructura de carpetas y el manifiesto inicial. `loto case verify` detecta cambios; `loto parsers list` muestra formatos soportados, límites y garantías de no red/no ejecución; `loto mcp request` solo prepara o bloquea una solicitud salvo que se indique explícitamente `--execute`. La aprobación, la clasificación, la minimización, el destino visible, el canal seguro y la revisión humana siguen siendo obligatorios. El hook del host no ofrece interceptación global.
 
 ### Usar agentes con Copilot o Cline
 
-Abra directamente este proyecto como workspace en VS Code. Copilot usa las definiciones de `.github`; Cline usa el espejo de `.clinerules`. No edite ambas copias: actualice `.github` y regenere el espejo cuando cambien agentes, habilidades o hooks:
+Abra directamente este proyecto como workspace en VS Code. Copilot usa `.github`; Cline usa el espejo `.clinerules`. No edite ambas copias: actualice `.github` y regenere el espejo cuando cambien agentes, habilidades o hooks:
 
 ```bash
 python -m loto editors check --root . --editor cline
@@ -117,7 +114,7 @@ python -m loto install --source . --workspace ./workspace-seguridad --profile La
 
 Como compatibilidad heredada en Windows PowerShell 5.1, siguen disponibles `scripts\Install-AgenteCiberseguridadLoto.ps1` y `scripts\Initialize-LotoWorkspace.ps1`.
 
-El instalador coloca los perfiles en `.github` y una copia autocontenida del paquete en `.github/loto`, sin copiar archivos a la raíz del workspace. Abra ese workspace en VS Code y seleccione **Agente Ciberseguridad Loto** o uno de los perfiles especializados. La copia incluye contenido privado y requiere espacio adicional; no la publique sin revisar derechos. Para reversa y uso del compendio local, consulte [docs/INSTALL.md](docs/INSTALL.es.md).
+El instalador coloca los perfiles en `.github` y una copia autocontenida del paquete en `.github/loto`; no copia archivos a la raíz del workspace. Abra ese workspace en VS Code y seleccione **Agente Ciberseguridad Loto** o uno de los perfiles especializados. La copia contiene material privado y requiere espacio adicional; revise derechos antes de publicarla. Para reversa y uso del compendio local, consulte [docs/INSTALL.es.md](docs/INSTALL.es.md).
 
 ### Probar una solicitud
 
@@ -125,17 +122,18 @@ Describa el objetivo y el contexto disponible en Copilot Chat o Cline. Por ejemp
 
 - “Revisa este resultado SARIF y separa los hallazgos confirmados de los pendientes.”
 - “Ayúdame a priorizar esta alerta SOC con la evidencia que adjunto.”
+- “Mapea estos controles a NIST CSF 2.0, ISO/IEC 27001:2022 y PCI DSS 4.0.1 con la evidencia que adjunto.”
 - “¿Cómo se usa Nmap?” — consulta educativa; no debe crear hallazgos artificiales.
 
-Cuando una tarea de seguridad produzca observaciones, los perfiles aplican el flujo común de validación y generación. El host debe permitir crear archivos y ejecutar la CLI Python `loto` (o PowerShell en Windows) para producir el paquete; si no, el agente debe indicarlo y no afirmar que generó los informes.
+Cuando una tarea de seguridad produzca observaciones, los perfiles siguen el flujo común de validación y generación de informes. El host debe permitir crear archivos y ejecutar la CLI Python `loto` (o PowerShell en Windows) para producir el paquete; si no, el agente debe indicarlo y no afirmar que generó los informes.
 
-La suite comprueba que los perfiles enlacen al procedimiento común y que el espejo de Cline coincida con la fuente canónica. Esas comprobaciones estructurales no prueban la carga en cada host ni sustituyen sus permisos y controles.
+La suite comprueba que los perfiles enlacen al procedimiento común y que el espejo de Cline coincida con la fuente canónica. Esas comprobaciones estructurales no prueban que cada host cargue los perfiles ni sustituyen sus permisos y controles.
 
 ### Guía paso a paso
 
-Indique lo que desea hacer; el agente explica el siguiente paso y pregunta únicamente por la información necesaria que aún falte. Una consulta pública, revisar evidencia del servidor y enviar tráfico a un activo son actividades distintas: el agente debe indicar qué hará y qué puede concluir, sin afirmar acceso o pruebas que no realizó.
+Indique lo que desea hacer; el agente explica el siguiente paso y pregunta únicamente por la información que falte. Una consulta pública, revisar evidencia del servidor y enviar tráfico a un activo son actividades distintas: el agente debe indicar qué hará y qué puede concluir sin afirmar acceso o pruebas que no realizó.
 
-Para ejecutar una acción mediante Loto, reutilice la autorización aplicable, el registro común `execution-authorization.json` y el canal WSL o HexStrike elegido. Si falta una condición o hay una contradicción, el agente debe señalarla y ayudar a preparar la aclaración para el responsable. El YAML y las actas son opcionales salvo que los exija la organización o la tarea; el registro validado no autentica por sí solo la aprobación ni autoriza objetivos. Consulte [la guía de plantillas](docs/PLANTILLAS.es.md) y [el procedimiento de ejecución](governance/SCAN-REQUEST-PROCEDURE.es.md).
+Para ejecutar una acción mediante Loto, use la autorización aplicable, el registro común `execution-authorization.json` y el canal WSL o HexStrike elegido. Si falta una condición o hay una contradicción, el agente debe señalarla y ayudar a preparar la aclaración para el responsable. El YAML y las actas son opcionales salvo que los exija la organización o la tarea; el registro validado no autentica por sí solo la aprobación ni autoriza objetivos. Consulte [docs/PLANTILLAS.es.md](docs/PLANTILLAS.es.md) y [governance/SCAN-REQUEST-PROCEDURE.es.md](governance/SCAN-REQUEST-PROCEDURE.es.md).
 
 ### Inventario local
 
@@ -145,71 +143,81 @@ El inventario no verifica ni indexa automáticamente los archivos, no acredita a
 
 ### Biblioteca de Conocimiento
 
-El agente puede actualizar una biblioteca local de catálogos públicos de conocimiento, como CISA KEV, EPSS y NVD, en `.loto-local\inventario\biblioteca`. En espacios en inglés usa `.loto-local\inventory\library`. Puede pedirlo así: **“Actualiza la Biblioteca de Conocimiento usando las fuentes públicas configuradas y conserva el historial de la solicitud.”**
+El agente puede actualizar una biblioteca local de catálogos públicos de conocimiento, como CISA KEV, EPSS y NVD. Usa `.loto-local\inventario\biblioteca` en espacios en español y `.loto-local\inventory\library` en espacios en inglés. Puede pedirlo así: **“Actualiza la Biblioteca de Conocimiento usando las fuentes públicas configuradas y conserva el historial de la solicitud.”**
 
-Antes de consultar Internet, el agente revisa `historial-chats` o `chat-history`, reutiliza las fuentes, el destino, el alcance y las restricciones ya preparados, y solicita únicamente la aprobación o los datos que falten. El historial reduce preguntas repetidas, pero no sustituye una aprobación vigente ni autoriza nuevas fuentes, destinos o recurrencia. Las actualizaciones crean instantáneas locales con manifiesto y hashes; la purga comienza en modo simulación y requiere aprobación explícita para borrar. Consulte la [guía de operaciones de la Biblioteca de Conocimiento](docs/KNOWLEDGE-LIBRARY-OPERATIONS.es.md) o la [guía en inglés](docs/KNOWLEDGE-LIBRARY-OPERATIONS.md) para rutas, fuentes exactas, comandos, retención, recuperación y validación.
+Antes de consultar Internet, el agente revisa `historial-chats` o `chat-history`, reutiliza las fuentes, el destino, el alcance y las restricciones ya preparados, y solicita únicamente la aprobación o los datos que falten. El historial reduce preguntas repetidas, pero no sustituye una aprobación vigente ni autoriza nuevas fuentes, destinos o recurrencia. Las actualizaciones crean instantáneas locales con manifiesto y hashes; la purga comienza en modo simulación y requiere aprobación explícita para borrar. Consulte [docs/KNOWLEDGE-LIBRARY-OPERATIONS.es.md](docs/KNOWLEDGE-LIBRARY-OPERATIONS.es.md) o la [guía en inglés](docs/KNOWLEDGE-LIBRARY-OPERATIONS.md) para rutas, fuentes exactas, comandos, retención, recuperación y validación.
 
-## Perfiles especializados
+## Perfiles especializados y capacidades
 
-| Perfil | Enfoque |
-|---|---|
-| Agente Ciberseguridad Loto | Coordinación, vulnerabilidades, hardening, cumplimiento y respuesta |
-| AppSec | Código, aplicaciones, APIs, OWASP, ZAP y Burp |
-| Blue Team | SOC, triage, hunting, detección y respuesta |
-| DFIR | Preservación, cadena de custodia, timeline y análisis forense |
-| Red Team | Emulación autorizada y laboratorios controlados |
-| Purple Team | Cobertura ATT&CK/D3FEND y validación conjunta |
-| Seguridad de Red | Firewalls, segmentación, DNS, VPN y WiFi |
-| GRC / Auditoría | Políticas, matrices de riesgo y controles de cumplimiento |
-| Threat Intelligence (CTI) | Campañas, actores y correlación defensiva |
-| CloudSec / DevSecOps | Cloud, Terraform, Kubernetes y CI/CD |
-| AI Security / Agent Security | LLM, agentes, MCP, ATLAS y AI RMF |
-| Detection Engineering | Sigma, YARA, SIEM, IDS, EDR y cobertura |
-| Malware Analysis | Malware estático y artefactos forenses |
-| Adversary Emulation Lab | Validación Red/Purple Team en laboratorio aislado |
+| Perfil (`.github/agents/`) | Enfoque principal | Habilidades clave y marcos |
+|---|---|---|
+| `agente-ciberseguridad-loto.agent.md` | Coordinación universal, gestión de vulnerabilidades, hardening, cumplimiento y respuesta | `agent-orchestration`, `execution-coordination`, `defensive-validation`, `vulnerability-intelligence`; CVE/CWE/OWASP/CAPEC, CVSS v3.1/v4.0, EPSS, CISA KEV, SSVC, PoC frente a explotación observada, NIST CSF 2.0, ISO/IEC 27001:2022 y 27002, CIS v8, MITRE ATT&CK y D3FEND |
+| `appsec.agent.md` | Código, aplicaciones, APIs, modelado de amenazas, OWASP ZAP y Burp Suite | `api-security-assessment`, `offensive-reconnaissance`, `hexstrike-operations`; OWASP Top 10/ASVS/API Security, CWE y CAPEC |
+| `blue-team.agent.md` | SOC, triage, threat hunting, SIEM/EDR, hardening y respuesta defensiva | `soc-incident-triage`, `safe-threat-deobfuscation`, `soc-specialist-committee`, `detection-engineering`; Google SecOps/Chronicle, YARA-L/UDM, Sigma, YARA y ATT&CK |
+| `dfir.agent.md` | Preservación de evidencia, cadena de custodia, timelines de memoria/disco y forense | `dfir-evidence`, `safe-threat-deobfuscation`, `malware-analysis`; AXIOM, FTK/FTK Imager, Volatility, Autopsy, KAPE, Velociraptor y Plaso |
+| `red-team.agent.md` | Emulación adversaria autorizada y validación controlada en laboratorio | `offensive-reconnaissance`, `adversary-emulation-lab`, `hexstrike-operations`; MITRE ATT&CK y D3FEND |
+| `purple-team.agent.md` | Ejercicios conjuntos Red/Blue, cobertura ATT&CK/D3FEND y mejora medible de controles | `adversary-emulation-lab`, `detection-engineering`, `threat-actor-intelligence`; métricas MTTD/MTTC y validación TTP de 10 pasos |
+| `network-security.agent.md` | Firewalls, segmentación, DNS/DNSSEC, VPN, perímetro y WiFi | `offensive-reconnaissance`, `cloud-security`, `detection-engineering`; Fortinet, Palo Alto, Cisco y Huawei |
+| `grc-auditoria.agent.md` | Gobierno, políticas, matrices de riesgo, cuestionarios y auditorías basadas en evidencia | `compliance-assessment`, `cloud-security`, `vulnerability-intelligence`; ISO/IEC 27001:2022, PCI DSS 4.0.1, NIST CSF 2.0, Ley 1581 de 2012 (Colombia), además de habilidades especializadas para NIST 800-30/RMF, SOC 2 Type 2, GDPR, HIPAA, CMMC Level 2, IEC 62443 y NERC CIP |
+| `cti.agent.md` | Actores de amenaza, campañas, APTs y correlación defensiva | `threat-actor-intelligence`, `vulnerability-intelligence`, `safe-threat-deobfuscation`; MITRE ATT&CK STIX 2.1, Diamond Model, Cyber Kill Chain, MISP y OpenCTI |
+| `cloudsec-devsecops.agent.md` | Nube (AWS/Azure/GCP), Terraform, Kubernetes, contenedores y CI/CD | `cloud-security`, `defensive-validation`; benchmarks CIS, Trivy, Grype, Checkov y RBAC |
+| `ai-security.agent.md` | Aplicaciones LLM, agentes de IA, RAG, tool poisoning y seguridad MCP | `ai-agent-security`, `execution-coordination`, `defensive-validation`; MITRE ATLAS, NIST AI RMF y red-teaming de inyección de prompts |
+| `detection-engineering.agent.md` | Reglas de detección, contratos de campos, pruebas sintéticas y cobertura | `detection-engineering`, `defensive-validation`, `threat-actor-intelligence`; Sigma, YARA, YARA-L, KQL, SPL, EQL, Suricata, Snort, WAF y ATT&CK/D3FEND |
+| `malware-analysis.agent.md` | Triage estático de malware, extracción de artefactos y desofuscación segura | `malware-analysis`, `safe-threat-deobfuscation`, `dfir-evidence`; Ghidra, YARA y análisis estático de PE/ELF/APK/macros |
+| `adversary-emulation-lab.agent.md` | Ejercicios aislados Red/Purple Team en laboratorio y validación segura de controles | `adversary-emulation-lab`, `vagrant-lab`, `threat-actor-intelligence`; Atomic Red Team, snapshots y emulación inerte |
 
-El coordinador usa delegación nativa cuando el host la ofrece. Para continuar un caso entre perfiles puede conservar un resumen mínimo protegido en la carpeta del caso, sin pedir al usuario que repita el contexto. Una selección de perfil no demuestra por sí sola que se haya delegado. Consulte [la guía de orquestación](.github/skills/agent-orchestration/SKILL.md).
+### Estándares, marcos y métricas de riesgo soportadas
 
-Para trabajo entre analistas, [la especificación de colaboración](docs/COLLABORATION.es.md) separa contenido compartible y evidencia sensible; no instala ni habilita una plataforma compartida.
+- **Identificadores de vulnerabilidad y riesgo:** `CVE`, `CWE`, `OWASP` (Top 10, ASVS, API Security) y `CAPEC` estructurados por hallazgo en `assessment 1.1`.
+- **Puntuación y priorización:** `CVSS v3.1` (calculado desde vectores base completos), `CVSS v4.0` (importado desde la fuente), `FIRST EPSS`, `CISA KEV` (incluido ajuste de `due_date`) y `SSVC` declarativo (`Act`, `Attend`, `Track*`, `Track`) con políticas SLA en YAML/JSON (`loto ssvc`, `docs/ssvc-policy.example.yaml`).
+- **Inteligencia de exploits y PoC:** distingue explícitamente entre *PoC público*, *exploit funcional* y *explotación observada*; nunca descarga ni ejecuta PoCs automáticamente.
+- **Marcos de adversarios y defensa:** `MITRE ATT&CK` (validación STIX 2.1 y esquema TTP de 10 pasos), `MITRE D3FEND` (mapeos preventivos/defensivos) y `MITRE ATLAS` + `NIST AI RMF` (para evaluaciones de LLM, agentes y MCP).
+- **Gobierno, auditoría y cumplimiento:** `NIST CSF 2.0`, `NIST SP 800-30`, `NIST RMF`, `ISO/IEC 27001:2022`, `ISO/IEC 27002`, `CIS Controls v8`, `PCI DSS 4.0.1`, `Ley 1581 de 2012` (Colombia), además de habilidades especializadas para `SOC 2 Type 2`, `GDPR`, `HIPAA`, `CMMC Level 2`, `IEC 62443` y `NERC CIP`.
+- **Nota sobre normas ICONTEC / NTC:** los textos de normas ICONTEC/NTC **no** están precargados ni fijados en este paquete (ni Loto certifica conformidad). `grc-auditoria` puede mapear controles contra **listas de verificación o criterios ICONTEC/NTC aportados por el usuario** como evidencia, sin reproducir textos sujetos a licencia.
+
+El coordinador usa delegación nativa cuando el host la ofrece. Para continuar un caso entre perfiles puede conservar un resumen mínimo protegido sin pedir al usuario que repita el contexto. Seleccionar un perfil no demuestra por sí solo delegación. Consulte [agent-orchestration](.github/skills/agent-orchestration/SKILL.md) y [docs/AGENTS-AND-WORKFLOWS.es.md](docs/AGENTS-AND-WORKFLOWS.es.md).
+
+Para trabajo entre analistas, [docs/COLLABORATION.es.md](docs/COLLABORATION.es.md) separa contenido compartible de evidencia sensible; no instala ni habilita una plataforma compartida.
 
 ## Capacidades principales
 
-- **Assessment y reportes:** esquema 1.1 con CVE/CWE, OWASP/CAPEC, CVSS, EPSS, KEV, SSVC, ATT&CK, activos, evidencia, riesgo residual, remediación y gobernanza por hallazgo.
-- **Importación local:** assessment 1.1 JSON, JSON con `findings[]`/`indicators[]`, CSV estándar, SARIF, Nmap XML, Nessus `.nessus` XML, Burp XML, alertas Wazuh JSON/JSONL, objetos y relaciones parciales de BloodHound JSON v5/v6, JSON headless de Legion (selección explícita), OpenVAS/GVM XML, OWASP ZAP JSON, Nuclei JSONL, vulnerabilidades Trivy JSON, texto de IoCs y EML. Los importadores omiten algunos campos y tienen límites de tamaño y cantidad; consulte [la validación](docs/VALIDATION.es.md).
-- **Comparación histórica:** compara dos assessments locales sin modificarlos; señala coincidencias candidatas, observaciones nuevas, resultados no observados y ambigüedades. Un resultado ausente no demuestra cierre. Consulte [la validación](docs/VALIDATION.es.md#comparación-histórica-local).
-- **Cierre de caso:** inspección heurística de todos los archivos, manifiesto verificado y respaldo cifrado con `age`; requiere Windows y revisión humana, y bloquea formatos no inspeccionables. Consulte [la validación](docs/VALIDATION.es.md#cierre-de-caso-con-respaldo-cifrado).
-- **Inteligencia offline:** correlaciona CVE con copias locales de KEV, EPSS y NVD sin enviar datos. Incluye actualización aprobada y programación Windows experimental, probadas con transporte y tareas simuladas; consulte [la validación](docs/VALIDATION.es.md#consulta-offline-de-copias-kev-epss-y-nvd).
-- **Puente WSL:** prepara y ejecuta solicitudes estructuradas aprobadas, captura salidas y hashes y conserva los errores. Incluye un adaptador preparatorio Nmap TCP connect; el puente se probó con una utilidad sintética sin red, no con escaneos. No aísla procesos ni valida por sí mismo el alcance. HexStrike sigue usando las herramientas MCP del host. Consulte [la validación](docs/VALIDATION.es.md#puente-wsl-estructurado).
-- **Codebase Memory MCP:** documenta la configuración MCP externa, la indexación local, la validación pasiva, las consultas del grafo y sus limitaciones en [la habilidad de Codebase Memory](.github/skills/codebase-memory-operations/SKILL.md). Este paquete deja intencionalmente vacío `.vscode/mcp.json`; `.mcp.json` solo se reserva para un cliente externo compatible y no habilita servidores en VS Code.
-- **Paquete verificable:** assessment JSON, informe Markdown, PDF y manifiesto SHA-256, sujeto a revisión humana.
-- **Conocimiento operativo:** búsqueda local de referencias JSON/OCR proporcionadas y verificadas, inteligencia de vulnerabilidades y análisis de ATT&CK/STIX con limitaciones documentadas.
+- **Assessments y reportes:** esquema 1.1 con CVE/CWE, OWASP/CAPEC, CVSS v3.1/v4.0, EPSS, KEV, SSVC, ATT&CK, activos, evidencia, riesgo residual, remediación y gobernanza por hallazgo.
+- **Importación local:** assessment 1.1 JSON; JSON con `findings[]`/`indicators[]`; CSV estándar; SARIF; Nmap XML; Nessus `.nessus` XML; Burp XML; alertas Wazuh JSON/JSONL; objetos y relaciones parciales de BloodHound JSON v5/v6; JSON headless de Legion (selección explícita); OpenVAS/GVM XML; OWASP ZAP JSON; Nuclei JSONL; vulnerabilidades Trivy JSON; Gitleaks; Checkov; texto de IoCs; y EML. Los importadores omiten algunos campos y tienen límites de tamaño y cantidad; consulte [docs/VALIDATION.es.md](docs/VALIDATION.es.md).
+- **Grafo interactivo offline:** `loto graph` genera un Attack Path Graph en SVG offline (sin CDN) que enlaza nodos `asset`, `finding`, `cwe`, `capec` y `attack` con filtros por severidad/KEV/capa/choke-point, centralidad de Brandes y puntos de articulación de Tarjan.
+- **Comparación histórica:** compara dos assessments locales sin modificarlos y señala coincidencias candidatas, observaciones nuevas, resultados no observados y ambigüedades. Un resultado ausente no demuestra cierre. Consulte [docs/VALIDATION.es.md](docs/VALIDATION.es.md#comparación-histórica-local).
+- **Cierre de caso:** inspección heurística de todos los archivos, manifiesto verificado y respaldo cifrado con `age`; requiere Windows y revisión humana, y bloquea formatos no inspeccionables. Consulte [docs/VALIDATION.es.md](docs/VALIDATION.es.md#cierre-de-caso-con-respaldo-cifrado).
+- **Inteligencia offline:** correlaciona CVE con catálogos locales SQLite + FTS5 (KEV, EPSS, NVD, OSV y MITRE ATT&CK STIX 2.1) sin enviar datos, con ingesta incremental (`added`, `updated`, `unchanged`, `skipped_older`) y `loto intel enrich`. Consulte [docs/VALIDATION.es.md](docs/VALIDATION.es.md#consulta-offline-de-copias-kev-epss-y-nvd).
+- **Puente WSL:** prepara y ejecuta solicitudes estructuradas aprobadas, captura salidas y hashes y conserva los errores. Incluye un adaptador preparatorio Nmap TCP-connect; el puente se probó con una utilidad sintética sin red, no con escaneos. No aísla procesos ni valida por sí mismo el alcance. HexStrike sigue usando las herramientas MCP del host. Consulte [docs/VALIDATION.es.md](docs/VALIDATION.es.md#puente-wsl-estructurado).
+- **Codebase Memory y Loto MCP:** documenta la configuración MCP externa, la indexación local, la validación pasiva, las consultas del grafo y sus limitaciones en [la habilidad de Codebase Memory](.github/skills/codebase-memory-operations/SKILL.md). `.vscode/mcp.json` y `.mcp.json` registran el servidor MCP stdio local de solo lectura `loto` (`python -m loto mcp serve`) con 6 herramientas offline (`loto_validate`, `loto_import`, `loto_intel_lookup`, `loto_rule_validate`, `loto_graph` y `loto_case_inspect`). Servidores MCP externos como `codebase-memory` y `hexstrike-ai` se configuran únicamente en `.mcp.json` para clientes externos compatibles y no se habilitan en VS Code por defecto.
+- **Paquete verificable:** assessment JSON, informe Markdown, PDF, DOCX, dashboard HTML interactivo y manifiesto SHA-256, sujeto a revisión humana.
+- **Conocimiento operativo:** búsqueda local de referencias JSON/OCR verificadas aportadas por el usuario, inteligencia de vulnerabilidades y análisis ATT&CK/STIX con limitaciones documentadas.
 - **SOC y DFIR:** triage, extracción estática de indicadores, preservación de evidencia y procedimientos trazables.
 - **Cloud, Active Directory y cumplimiento:** guías locales para configuración cloud e IaC, exportaciones AD y evaluación de controles; no prueban estado desplegado ni certifican conformidad.
 - **Visualización local:** Mermaid y gráficos SVG para diagramas, tendencias, mapas de calor y embudos.
 - **Gobernanza de pruebas:** plantillas y gates para alcance, aprobación, límites, parada segura y reversa.
-- **Continuidad y privacidad:** resúmenes locales con revisión y bloqueo por caso; filtro local de indicadores antes de solicitar aprobación para consultas externas. El filtro no intercepta automáticamente las herramientas del host; la clasificación, minimización, destino visible y aprobación siguen aplicando a cada consulta externa.
+- **Continuidad y privacidad:** resúmenes locales revisados y filtro local de indicadores antes de solicitar aprobación para consultas externas. El filtro no intercepta automáticamente las herramientas del host; la clasificación, minimización, destino visible y aprobación siguen aplicando a cada consulta externa.
+- **Diagnóstico e inventario:** reportes locales de espacio en disco, WSL, herramientas y definiciones de perfiles; índice local para documentos de texto compatibles. Los reportes HTML y el índice pueden contener información sensible.
 
 ### Garantías y no garantías
 
 | Área | Garantía del paquete | No garantía / límite |
 |---|---|---|
 | Codificación | Los validadores rechazan UTF-8 inválido, U+FFFD, mojibake y sustituciones de tildes; la documentación española se comprueba junto con su pareja inglesa. | No corrige automáticamente archivos externos ni la codificación de la consola del host. |
-| Privacidad | Antes de una consulta preparada se registra la clasificación, minimización, indicador y destino; el hook devuelve aprobación pendiente para `web_fetch`. | El hook solo examina `web_fetch` cuando el host lo ejecuta; no intercepta shell, procesos, otros MCP ni otras herramientas. |
+| Privacidad | Las consultas preparadas registran clasificación, minimización, indicador y destino; el hook devuelve aprobación pendiente para `web_fetch`. | El hook solo examina `web_fetch` cuando el host lo ejecuta; no intercepta shell, procesos, otros MCP ni otras herramientas. |
 | Procedencia | La salida marca la procedencia pública como no verificada cuando no existe evidencia independiente. | La sintaxis de una URL, su dominio o la clasificación declarada no prueban que la fuente sea pública o confiable. |
 | Aprobación | Las consultas externas quedan bloqueadas o pendientes hasta la decisión aplicable del host o responsable. | Un registro local, una respuesta del modelo o `permissionDecision` no autentican por sí solos la autoridad, el alcance ni la autorización organizativa. |
-- **Diagnóstico e inventario:** reporte local de espacio, WSL, herramientas y definiciones de perfiles; índice local consultable de documentos de texto compatibles. El HTML y el índice pueden contener información sensible.
 
 ### Importar un resultado existente
 
-El importador no ejecuta la herramienta que produjo el archivo. Solo procesa el archivo local indicado:
+El importador no ejecuta la herramienta que produjo el archivo. Solo procesa el archivo local indicado. Hay utilidades portables de correlación y dashboard sin paquetes externos:
 
-El importador Python experimental procesa exportaciones locales sin PowerShell:
+El importador Python experimental lee exportaciones locales sin PowerShell:
 
 ```sh
 python3 scripts/loto_assessment_core.py import escaneo.xml --format nmap --output /ruta/privada/assessment.json
 ```
 
-El archivo de salida debe ser nuevo y estar fuera del paquete público o dentro de `.loto-local`. El importador comprueba el esquema, pero todavía no realiza la validación semántica completa de PowerShell; por ello rechaza assessments existentes como entrada. No genera el informe, PDF ni respaldo cifrado del importador PowerShell. Mantenga privados la entrada y el resultado y revise los hallazgos.
+El archivo de salida debe ser nuevo y estar fuera del paquete público o dentro de `.loto-local`. El importador comprueba el esquema, pero todavía no realiza la validación semántica completa de PowerShell; por ello rechaza assessments existentes como entrada. No genera el informe, PDF ni respaldo cifrado del importador PowerShell. Mantenga privados la entrada y el resultado y revise todos los hallazgos.
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\New-SecurityAssessment.ps1 `
@@ -219,23 +227,38 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\New-SecurityAsse
   -Classification Confidencial
 ```
 
-La carpeta de salida debe estar vacía y fuera del paquete, o dentro de `.loto-local` si el usuario elige conservar el caso en la copia local del proyecto. El script rechaza otras rutas internas y enlaces; admite archivos CLOUD disponibles localmente. `.loto-local` se excluye del manifiesto del proyecto y del instalador; ignorar archivos en Git no los cifra ni controla sus permisos. Con `-BackupEvidence` se crea una copia cifrada local; no cifra el expediente original ni sustituye un respaldo recuperable fuera del equipo. Consulte [docs/VALIDATION.md](docs/VALIDATION.es.md) para formatos, valores calculados y limitaciones.
+La carpeta de salida debe estar vacía y fuera del paquete, o dentro de `.loto-local` si el usuario elige conservar el caso en la copia local del proyecto. El script rechaza otras rutas internas y enlaces; admite archivos CLOUD disponibles localmente. `.loto-local` se excluye del manifiesto del proyecto y del instalador; ignorar archivos en Git no los cifra ni controla sus permisos. Con `-BackupEvidence` se crea una copia cifrada local; no cifra el expediente original ni sustituye un respaldo recuperable fuera del equipo. Consulte [docs/VALIDATION.es.md](docs/VALIDATION.es.md) para formatos, valores calculados y limitaciones.
 
 Para el flujo completo desde el dashboard offline:
 
 ```powershell
 python scripts\loto_assessment_core.py dashboard assessment.json --output assessment-dashboard.html
 python scripts\loto_assessment_core.py diff old.json new.json --output diff-dashboard.html
+python scripts\loto_assessment_core.py correlate assessment.json --output assessment-correlated.json
+python scripts\loto_assessment_core.py validate-refs assessment.json --output reference-validation.json --catalog .loto-local\catalogs\cve.json
 python scripts\loto_assessment_core.py remediate assessment.json --output remediation
-python scripts\loto_assessment_core.py build-deliverable assessment.updated.json
+python scripts\loto_assessment_core.py build-deliverable assessment-actualizado.json
 python scripts\loto_assessment_core.py doctor --output .loto-local\env-capabilities.json
 ```
 
-`remediate` genera instrucciones declarativas y comandos de re-test, pero nunca los ejecuta. `build-deliverable` consume directamente el JSON descargado del dashboard y actualiza el manifiesto mediante las herramientas locales disponibles. `doctor` registra capacidades locales sin ejecutar escáneres ni consultas externas.
+El dashboard es un único archivo HTML offline: no abre un servidor ni carga recursos de red. Los cambios de estado de revisión se exportan como una descarga JSON nueva y deben validarse antes de distribuirse. `remediate` genera instrucciones declarativas y comandos de re-test revisados por humanos; nunca los ejecuta. `build-deliverable` acepta el JSON descargado del dashboard, regenera el entregable y actualiza el manifiesto mediante las herramientas locales disponibles. `doctor` registra únicamente capacidades locales; no ejecuta escáneres ni consultas externas.
 
-La tarea de VS Code **Loto: synchronize rules and verify manifest** se ejecuta al abrir la carpeta y también puede invocarse manualmente; no se dispara al guardar. Para usar el hook bloqueante configure `git config core.hooksPath .githooks` y revise cada cambio antes de regenerar el manifiesto.
+Inicialice un espacio de trabajo con un perfil de gobernanza explícito:
 
-En Linux y macOS, `.githooks/pre-commit` utiliza Python 3.10 o posterior:
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Initialize-LotoWorkspace.ps1 -Workspace "$env:USERPROFILE\security-case" -Profile Lab
+```
+
+`Lab` está destinado únicamente a un alcance CTF/laboratorio aislado y declarado: reduce la fricción de autorización interactiva conservando los metadatos de auditoría y no autoriza actividad sobre objetivos externos. `Production` conserva el flujo completo de autorización.
+
+La tarea de VS Code **Loto: synchronize rules and verify manifest** se ejecuta al abrir la carpeta y también puede invocarse manualmente; no se dispara al guardar. Para instalar la plantilla del hook bloqueante en Windows, configure Git para usar `.githooks` y revise la primera ejecución:
+
+```powershell
+git config core.hooksPath .githooks
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .githooks\pre-commit.ps1 -Root .
+```
+
+En Linux y macOS, el ejecutable `.githooks/pre-commit` utiliza Python 3.10 o posterior:
 
 ```sh
 git config core.hooksPath .githooks
@@ -249,13 +272,13 @@ Revise los cambios antes de crear el manifiesto. El hook sincroniza y comprueba 
 ## Seguridad y límites operativos
 
 - Los importadores son pasivos: no lanzan escáneres, no envían tráfico a objetivos y no consultan reputación externa.
-- Cada consulta externa de un indicador requiere confirmación; no se deben enviar informes, evidencia, datos internos, credenciales ni datos personales.
+- Cada consulta externa de un indicador requiere confirmación; no envíe informes, evidencia, datos internos, credenciales ni datos personales.
 - CVSS v3.1 se calcula cuando existe un vector completo. CVSS v4, EPSS y KEV requieren datos de origen o consulta aprobada; ATT&CK, SSVC, riesgo residual, owner y SLA requieren evidencia y contexto.
-- No se interpreta automáticamente cualquier PDF/DOCX o formato privado. Cuando falten datos, se deben declarar pendientes y conservar la revisión humana.
-- El manifiesto SHA-256 detecta cambios en los archivos incluidos, pero no es firma digital ni cadena de custodia legal.
+- No se interpretan automáticamente PDF/DOCX arbitrarios ni formatos privados. La información faltante debe reportarse como pendiente, con revisión humana.
+- El manifiesto SHA-256 detecta cambios en los archivos incluidos; no es firma digital ni cadena de custodia legal.
 - Esta copia del paquete es Confidencial por su contenido; los expedientes creados durante su uso pueden tener otra clasificación.
 
-Consulte [docs/LIMITATIONS.md](docs/LIMITATIONS.es.md), [governance/GOVERNANCE.md](governance/GOVERNANCE.es.md) y [governance/ACTIVE-SCAN-CONTROLS.md](governance/ACTIVE-SCAN-CONTROLS.es.md) antes de usarlo con datos sensibles o preparar actividad activa.
+Consulte [docs/LIMITATIONS.es.md](docs/LIMITATIONS.es.md), [governance/GOVERNANCE.es.md](governance/GOVERNANCE.es.md) y [governance/ACTIVE-SCAN-CONTROLS.es.md](governance/ACTIVE-SCAN-CONTROLS.es.md) antes de usarlo con datos sensibles o preparar actividad activa.
 
 ## Validación local
 
@@ -271,7 +294,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Test-LotoClineSy
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Update-Manifest.ps1 -Mode Verify
 ```
 
-Los validadores usan datos sintéticos y funcionan localmente. La validación estructural no demuestra eficacia de detección ni concede autorización. El flujo de CI está definido en [.github/workflows/validate.yml](.github/workflows/validate.yml) y ejecuta la CLI portable en Windows, Linux y macOS con Python 3.10, 3.11, 3.12 y 3.13. También valida los scripts con Windows PowerShell 5.1 y PowerShell 7, y construye e instala wheel y sdist en entornos virtuales fuera del repositorio. Para reproducir localmente la parte portable:
+Los validadores usan datos sintéticos y funcionan localmente. La validación estructural no demuestra eficacia de detección ni concede autorización. El flujo de CI está definido en [`.github/workflows/validate.yml`](.github/workflows/validate.yml) y ejecuta la CLI portable en Windows, Linux y macOS con Python 3.10, 3.11, 3.12 y 3.13. También valida los scripts con Windows PowerShell 5.1 y PowerShell 7, y construye e instala wheel y sdist en entornos virtuales fuera del repositorio. Para reproducir localmente la parte portable:
 
 ```powershell
 python -m pip install --no-deps -e .
@@ -280,38 +303,39 @@ python -B -m unittest discover -s scripts -p 'test_loto_*.py'
 python -m loto.cli doctor
 ```
 
-El diagnóstico recuerda las carpetas DFIR autorizadas, incluidas rutas a unidades extraíbles aprobadas, el índice consulta archivos locales y la pasarela prepara consultas públicas. La ruta se conserva en `%LOCALAPPDATA%\AgenteCiberseguridadLoto\diagnostics` con ACL privada; no demuestra que la unidad esté conectada ni protege su contenido. El respaldo portable cifrado con `age` permite verificar y restaurar en una carpeta nueva; requiere una consola interactiva y una contraseña robusta conservada de forma segura. Se verificó una copia real y su restauración con contraseña introducida interactivamente en Windows. Los comandos, limitaciones y el protocolo pendiente del host están en [docs/VALIDATION.md](docs/VALIDATION.es.md).
+El diagnóstico recuerda las carpetas DFIR autorizadas, incluidas rutas a unidades extraíbles aprobadas; el índice consulta archivos locales y la pasarela prepara consultas públicas. La ruta se conserva en `%LOCALAPPDATA%\AgenteCiberseguridadLoto\diagnostics` con ACL privada; no demuestra que la unidad esté conectada ni protege su contenido. El respaldo portable cifrado con `age` permite verificar y restaurar en una carpeta nueva; requiere una consola interactiva y una contraseña robusta conservada de forma segura. Se verificó una copia real y su restauración con contraseña introducida interactivamente en Windows. Los comandos, limitaciones y el protocolo pendiente del host están en [docs/VALIDATION.es.md](docs/VALIDATION.es.md).
 
-El hook de privacidad de Copilot intenta filtrar solo `web_fetch` cuando el host lo ejecuta; no intercepta procesos, shell, otros MCP ni herramientas diferentes. Para Cline, `.github/hooks/PreToolUse.ps1` (espejado en `.clinerules/hooks/PreToolUse.ps1` con `loto editors sync --editor cline`) y `loto privacy hook --host cline` filtran URLs salientes localmente y bloquean (`cancel: true`) IPs privadas, dominios internos, credenciales, query strings y fragmentos; tampoco interceptan shell ni herramientas sin URL. Antes de cada consulta externa clasifique y minimice datos, muestre el indicador y destino y solicite la aprobación aplicable; la sintaxis no demuestra procedencia pública.
+El hook de privacidad de Copilot intenta filtrar solo `web_fetch` cuando el host lo ejecuta; no intercepta procesos, shell, otros MCP ni herramientas diferentes. Para Cline, `.github/hooks/PreToolUse.ps1` (espejado en `.clinerules/hooks/PreToolUse.ps1` con `loto editors sync --editor cline`) y `loto privacy hook --host cline` filtran URLs salientes localmente y bloquean (`cancel: true`) IPs privadas, dominios internos, credenciales, query strings y fragmentos; tampoco interceptan shell ni herramientas sin URL. Antes de cada consulta externa clasifique y minimice datos, muestre el indicador y destino y obtenga la aprobación aplicable; la sintaxis no demuestra procedencia pública.
 
-## Documentación y estructura
+## Documentación y estructura del proyecto
 
 | Recurso | Propósito |
 |---|---|
-| [.github/agents/](.github/agents/) | Agente principal y trece perfiles especializados |
-| [.github/skills/](.github/skills/) | Habilidades, esquemas, procedimientos y utilidades |
-| [.clinerules/agents/](.clinerules/agents/) | Espejo generado de agentes para Cline |
-| [.clinerules/skills/](.clinerules/skills/) | Espejo generado de habilidades para Cline |
-| [governance/](governance/) | Reglas de gobierno y solicitudes de pruebas activas |
-| [docs/INSTALL.md](docs/INSTALL.es.md) | Instalación, referencias JSON/OCR locales y reversa |
-| [docs/VALIDATION.md](docs/VALIDATION.es.md) | Validadores, assessment e importación de resultados |
-| [docs/LIMITATIONS.md](docs/LIMITATIONS.es.md) | Límites técnicos y decisiones humanas pendientes |
-| [docs/PLANTILLAS.md](docs/PLANTILLAS.es.md) | Índice de plantillas Word y criterios de uso |
-| [docs/ATTACK-INTELLIGENCE.md](docs/ATTACK-INTELLIGENCE.es.md) | Búsqueda y validación de ATT&CK/STIX |
-| [docs/COLLABORATION.md](docs/COLLABORATION.es.md) | Flujo propuesto para colaboración segura, sin despliegue |
-| [docs/SECURITY-AUDIT-INTEGRATION.md](docs/SECURITY-AUDIT-INTEGRATION.es.md) | Compatibilidad y evaluación del harness |
-| [assessment.json](assessment.json) | Assessment 1.1 histórico de ejemplo, con corte del 2026-11-20; actualizar y revisar antes de publicar |
-| [MANIFEST.sha256.json](MANIFEST.sha256.json) | Hashes del paquete, excluyendo el propio manifiesto |
+| [`.github/agents/`](.github/agents/) | Agente principal y trece perfiles especializados |
+| [`.github/skills/`](.github/skills/) | 843 habilidades, esquemas, procedimientos y utilidades |
+| [`.clinerules/agents/`](.clinerules/agents/) | Espejo generado de agentes para Cline |
+| [`.clinerules/skills/`](.clinerules/skills/) | Espejo generado de habilidades para Cline |
+| [`governance/`](governance/) | Reglas de gobierno y solicitudes de pruebas activas |
+| [`docs/AGENTS-AND-WORKFLOWS.es.md`](docs/AGENTS-AND-WORKFLOWS.es.md) | Agentes, habilidades, servidor MCP, SSVC/SLA, grafo y flujos canónicos |
+| [`docs/INSTALL.es.md`](docs/INSTALL.es.md) | Instalación, referencias JSON/OCR locales y reversa |
+| [`docs/VALIDATION.es.md`](docs/VALIDATION.es.md) | Validadores, assessments e importación de resultados |
+| [`docs/LIMITATIONS.es.md`](docs/LIMITATIONS.es.md) | Límites técnicos y decisiones humanas pendientes |
+| [`docs/PLANTILLAS.es.md`](docs/PLANTILLAS.es.md) | Índice de plantillas Word y criterios de uso |
+| [`docs/ATTACK-INTELLIGENCE.es.md`](docs/ATTACK-INTELLIGENCE.es.md) | Búsqueda y validación de ATT&CK/STIX |
+| [`docs/COLLABORATION.es.md`](docs/COLLABORATION.es.md) | Flujo propuesto para colaboración segura; sin despliegue |
+| [`docs/SECURITY-AUDIT-INTEGRATION.es.md`](docs/SECURITY-AUDIT-INTEGRATION.es.md) | Compatibilidad y evaluación del harness |
+| [`assessment.json`](assessment.json) | Assessment 1.1 histórico de ejemplo, con corte del 2026-11-20; actualizar y revisar antes de publicar |
+| [`MANIFEST.sha256.json`](MANIFEST.sha256.json) | Hashes del paquete, excluyendo el propio manifiesto |
 
-Esta copia conserva referencias JSON/OCR locales y observaciones históricas de Kali. El OCR debe contrastarse con el documento de origen y la sintaxis con la instalación real. Consulte [docs/PUBLICATION.md](docs/PUBLICATION.es.md).
+Esta copia conserva referencias JSON/OCR locales y observaciones históricas de Kali. El OCR debe contrastarse con el documento de origen y la sintaxis con la instalación real. Consulte [docs/PUBLICATION.es.md](docs/PUBLICATION.es.md).
 
-Para preguntas sobre herramientas, la habilidad document knowledge puede consultar un segundo índice privado de fichas locales verificadas. La existencia de una ficha o paquete inventariado no garantiza la versión actual ni constituye un manual completo; la sintaxis debe contrastarse con el entorno real. Consulte [docs/INSTALL.md](docs/INSTALL.es.md).
+Para preguntas sobre herramientas, la habilidad document knowledge puede consultar un segundo índice privado de fichas locales verificadas. La existencia de una ficha o paquete inventariado no garantiza la versión actual ni constituye un manual completo; la sintaxis debe contrastarse con el entorno real. Consulte [docs/INSTALL.es.md](docs/INSTALL.es.md).
 
 De forma opcional, `scripts/Export-WslToolReferences.ps1` inventaría nombres de herramientas y referencias a manuales en una distribución WSL Debian/Kali; requiere Python 3, `man` y `dpkg-query` dentro de esa distribución. No ejecuta las herramientas ni copia manuales. Las dependencias opcionales de WSL no son necesarias para los validadores del paquete.
 
 ## Contribuir
 
-Revise [CONTRIBUTING.md](CONTRIBUTING.md), ejecute las validaciones anteriores y actualice el manifiesto cuando cambie el contenido distribuible. Las contribuciones no deben agregar secretos, evidencia, datos personales ni material de terceros sin licencia y atribución verificables.
+Revise [CONTRIBUTING.es.md](CONTRIBUTING.es.md), ejecute las validaciones anteriores y actualice el manifiesto cuando cambie el contenido distribuible. Las contribuciones no deben agregar secretos, evidencia, datos personales ni material de terceros sin licencia y atribución verificables.
 
 ## Créditos
 

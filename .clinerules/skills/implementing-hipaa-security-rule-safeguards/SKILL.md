@@ -46,11 +46,11 @@ mitre_attack:
 
 # Implementing HIPAA Seguridad Rule Safeguards
 
-## Cu?ndo utilizarlo
+## Cuándo utilizarlo
 
 - When un organization is a **covered entity** (health plan, clearinghouse, o provider transmitting electronic transactions) o a **business associate** handling **ePHI** on their behalf.
 - When standing up o maturing controls to protect **electronic protected health information**.
-- When performing el mandatory **HIPAA Seguridad Riesgo An?lisis** (§164.308(a)(1)(ii)(A)) — el single most-cited gap in OCR enforcement.
+- When performing el mandatory **HIPAA Seguridad Riesgo Análisis** (§164.308(a)(1)(ii)(A)) — el single most-cited gap in OCR enforcement.
 - When preparing para un **OCR audit/investigation** o responding to a suspected **breach**.
 - When drafting, reviewing, o remediating a **Business Associate Agreement (BAA)**.
 - When mapping existing security controls to el HIPAA safeguard standards y implementation specifications.
@@ -66,7 +66,7 @@ mitre_attack:
 
 ## Workflow
 
-### 1. Conduct el Seguridad Riesgo An?lisis (§164.308(a)(1)(ii)(A))
+### 1. Conduct el Seguridad Riesgo Análisis (§164.308(a)(1)(ii)(A))
 This is **required** y foundational. Inventory ePHI y systems, identify threats y vulnerabilities, assess current controls, determine likelihood y impact, y assign risk levels. (Pair con el NIST 800-30 methodology y HHS's SRA Tool.) Salida is a documented, dated risk analysis — el artifact OCR asks para first.
 
 ### 2. Implement Administrative Safeguards (§164.308)
@@ -111,15 +111,15 @@ Maintain policies, procedures, y records of actions/decisions in writing, **reta
 ## Herramientas & Systems
 
 - **45 CFR Part 164 Subpart C** — el Seguridad Rule text (y Subpart D, Breach Notification).
-- **HHS Seguridad Riesgo Evaluaci?n (SRA) Tool** — free guided risk analysis.
+- **HHS Seguridad Riesgo Evaluación (SRA) Tool** — free guided risk analysis.
 - **NIST SP 800-66 Rev 2** — implementing el HIPAA Seguridad Rule (NIST guidance, maps to 800-53).
 - **NIST SP 800-30** — risk-assessment methodology to ground el SRA.
 - **GRC / compliance platforms** — to manage policies, el BAA inventory, y evidence.
 - **Encryption / MFA / SIEM / audit-logging tooling** — to satisfy technical safeguards y el proposed mandates.
 
-## Com?n Scenarios
+## Común Scenarios
 
-- **OCR investigation despu?s a breach.** First request is almost always el current, dated **risk analysis** y el **risk-management plan** — have them ready.
+- **OCR investigation después a breach.** First request is almost always el current, dated **risk analysis** y el **risk-management plan** — have them ready.
 - **New SaaS handling ePHI.** Sign a **BAA** antes any ePHI flows; confirm el vendor's safeguards.
 - **Addressable spec you won't implement as written.** Document el risk-based rationale y el **equivalent alternative** you implemented instead.
 - **Preparing para el proposed rule.** Pre-position MFA, at-rest/in-transit encryption, asset inventory, scanning, y pen-testing so a final rule is a small step, not a scramble.
@@ -127,7 +127,7 @@ Maintain policies, procedures, y records of actions/decisions in writing, **reta
 
 ## Salida Format
 
-Produce a **HIPAA Seguridad Rule Gap Evaluaci?n** mediante `assets/template.md`, containing:
+Produce a **HIPAA Seguridad Rule Gap Evaluación** mediante `assets/template.md`, containing:
 
 1. **Rol & ePHI scope** — covered entity vs BA; ePHI data map y systems.
 2. **Riesgo analysis summary** — top risks to ePHI con likelihood/impact (feeds risk management).
@@ -135,6 +135,6 @@ Produce a **HIPAA Seguridad Rule Gap Evaluaci?n** mediante `assets/template.md`,
 4. **BAA inventory** — business associates y BAA status.
 5. **Breach-notification readiness** — detection, four-factor assessment, notification workflow.
 6. **2025 NPRM gap view** — readiness against el proposed mandates (clearly labeled proposed).
-7. **Remediaci?n plan** — prioritized, con owners y dates; required specs y risk-analysis gaps first.
+7. **Remediación plan** — prioritized, con owners y dates; required specs y risk-analysis gaps first.
 
 Use `scripts/process.py` to score a safeguard-status JSON across el §164.308/310/312 standards, weight required gaps above addressable ones, y emit el gap table plus a remediation-priority list.

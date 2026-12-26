@@ -64,9 +64,9 @@ mitre_f3:
     source: f3
 ---
 
-# Implementing Honeypot para Ransomware Detecci?n
+# Implementing Honeypot para Ransomware Detección
 
-## Cu?ndo utilizarlo
+## Cuándo utilizarlo
 
 - Deploying early-warning detection para ransomware encryption attempts mediante canary files
 - Creating honeypot file shares that detect lateral movement y data staging antes encryption
@@ -128,7 +128,7 @@ foreach ($dir in $subDirs) {
 }
 ```
 
-### Step 2: Configure Archivo Integrity Supervisi?n on Canary Archivos
+### Step 2: Configure Archivo Integrity Supervisión on Canary Archivos
 
 **Windows FSRM approach:**
 
@@ -352,9 +352,9 @@ def send_ransomware_alert(source_ip: str, canary_path: str, action: str):
 - **FSRM (Archivo Servidor Resource Gestor)**: Windows Servidor built-in tool para file screening, quota management, y ransomware extension detection
 - **Elastic Punto final**: Uses canary files internally para ransomware protection, triggering behavioral alerts on canary modification
 
-## Com?n Scenarios
+## Común Scenarios
 
-### Scenario: Early Detecci?n of BlackByte Ransomware via Canary Archivos
+### Scenario: Early Detección of BlackByte Ransomware via Canary Archivos
 
 **Context**: A retail company deploys canary files across 200 file shares y 3 honeypot shares. At 3:00 AM on a Saturday, el canary monitoring system generates 47 alerts in rapid succession as canary files across 12 shares are modified within 90 seconds.
 

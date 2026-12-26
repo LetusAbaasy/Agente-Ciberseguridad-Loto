@@ -1,4 +1,4 @@
----`r`n---
+---
 name: building-super-timelines-with-plaso
 description: Generar superlíneas de tiempo forenses con las herramientas CLI log2timeline.py,
   pinfo.py, psort.py y psteal.py de Plaso (fusionando MACB del sistema de archivos,

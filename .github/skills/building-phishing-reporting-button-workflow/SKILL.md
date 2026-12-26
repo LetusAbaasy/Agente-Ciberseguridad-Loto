@@ -1,4 +1,4 @@
----`r`n---
+---
 name: building-phishing-reporting-button-workflow
 description: Implementar un botón de reporte de phishing (botón integrado de Microsoft 365 o
   soluciones de terceros como KnowBe4/Cofense) en clientes de correo, con un flujo

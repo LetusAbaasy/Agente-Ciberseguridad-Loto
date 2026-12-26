@@ -24,14 +24,14 @@ mitre_attack:
 ---
 
 
-# Implementing GCP Organization Pol?tica Constraints
+# Implementing GCP Organization Política Constraints
 
-## Descripci?n general
+## Descripción general
 
-The GCP Organization Pol?tica Servicio provides centralized y programmatic control over cloud resources. Organization policies configure constraints that restrict one o more Google Cloud services, enforced at organization, folder, o project levels. They improve security by blocking external IPs, requiring encryption, y minimizing unauthorized access. Changes puede take up to 15 minutes to propagate.
+The GCP Organization Política Servicio provides centralized y programmatic control over cloud resources. Organization policies configure constraints that restrict one o more Google Cloud services, enforced at organization, folder, o project levels. They improve security by blocking external IPs, requiring encryption, y minimizing unauthorized access. Changes puede take up to 15 minutes to propagate.
 
 
-## Cu?ndo utilizarlo
+## Cuándo utilizarlo
 
 - When deploying o configuring implementing gcp organization policy constraints capabilities in your environment
 - When establishing security controls aligned to compliance requirements
@@ -43,7 +43,7 @@ The GCP Organization Pol?tica Servicio provides centralized y programmatic contr
 - GCP Organization con Organization Administrator role
 - `gcloud` CLI configured y authenticated
 - Terraform o gcloud para policy management
-- Organization Pol?tica Administrator IAM role (`roles/orgpolicy.policyAdmin`)
+- Organization Política Administrator IAM role (`roles/orgpolicy.policyAdmin`)
 
 ## Core Concepts
 
@@ -53,9 +53,9 @@ The GCP Organization Pol?tica Servicio provides centralized y programmatic contr
 2. **Boolean Constraints**: Habilitar o disable a capability (e.g., disable serial port access)
 3. **Custom Constraints**: Usuario-defined rules targeting specific resource fields (Preview)
 
-### Pol?tica Inheritance
+### Política Inheritance
 
-Pol?ticas inherit desde el lowest ancestor con un enforced policy. If no ancestor has a policy, Google's managed default behavior applies.
+Políticas inherit desde el lowest ancestor con un enforced policy. If no ancestor has a policy, Google's managed default behavior applies.
 
 ## Essential Seguridad Constraints
 
@@ -188,7 +188,7 @@ resource "google_folder_organization_policy" "dev_folder_external_ip" {
 
 ## Dry-Ejecutar Pruebas
 
-Use Pol?tica Intelligence tools to test changes antes enforcement:
+Use Política Intelligence tools to test changes antes enforcement:
 
 ```bash
 # Create a dry-run policy to monitor impact
@@ -231,7 +231,7 @@ description: Prevents enabling auto-upgrade on GKE node pools for controlled upg
 gcloud org-policies set-custom-constraint custom-constraint.yaml
 ```
 
-## Supervisi?n y Compliance
+## Supervisión y Compliance
 
 ### List active policies
 
@@ -246,7 +246,7 @@ gcloud org-policies describe constraints/compute.vmExternalIpAccess \
   --organization=ORGANIZATION_ID
 ```
 
-### Auditor?a policy violations con Cloud Asset Inventory
+### Auditoría policy violations con Cloud Asset Inventory
 
 ```bash
 gcloud asset search-all-resources \
@@ -254,9 +254,9 @@ gcloud asset search-all-resources \
   --query="policy:constraints/compute.vmExternalIpAccess"
 ```
 
-## Recommended Baseline Pol?ticas
+## Recommended Baseline Políticas
 
-| Constraint | Type | Alcance | Prop?sito |
+| Constraint | Type | Alcance | Propósito |
 |-----------|------|-------|---------|
 | compute.vmExternaIpAccess | List/Deny | Org | Prevent public VM IPs |
 | gcp.resourceLocations | List/Allow | Org | Restrict to approved regions |
@@ -269,6 +269,6 @@ gcloud asset search-all-resources \
 
 ## Referencias
 
-- GCP Organization Pol?tica Constraints: https://docs.google.com/resource-manager/docs/organization-policy/org-policy-constraints
-- GCP Pol?tica Intelligence: https://cloud.google.com/policy-intelligence
+- GCP Organization Política Constraints: https://docs.google.com/resource-manager/docs/organization-policy/org-policy-constraints
+- GCP Política Intelligence: https://cloud.google.com/policy-intelligence
 - CIS GCP Foundations Benchmark

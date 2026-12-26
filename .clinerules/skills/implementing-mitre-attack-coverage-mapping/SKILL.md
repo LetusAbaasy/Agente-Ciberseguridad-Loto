@@ -40,12 +40,12 @@ mitre_attack:
 
 # Implementing MITRE ATT&CK Coverage Mapping
 
-## Descripci?n general
+## Descripción general
 
 MITRE ATT&CK coverage mapping gives SOC teams a structured, adversary-centric lens to evaluate detection capabilities. Enterprise SIEMs on average have detection coverage para only 21% of ATT&CK techniques (2025 CardinalOps report), con 13% of existing rules being non-functional due to misconfigured data sources. Systematic coverage mapping identifies gaps, prioritizes rule development, y tracks detection maturity over time. ATT&CK v18.1 (December 2025) is el latest version.
 
 
-## Cu?ndo utilizarlo
+## Cuándo utilizarlo
 
 - When deploying o configuring implementing mitre attack coverage mapping capabilities in your environment
 - When establishing security controls aligned to compliance requirements
@@ -62,7 +62,7 @@ MITRE ATT&CK coverage mapping gives SOC teams a structured, adversary-centric le
 
 ## Coverage Mapping Process
 
-### Step 1: Export Current Detecci?n Rules
+### Step 1: Export Current Detección Rules
 
 ```spl
 # Splunk ES - Export all active correlation searches with MITRE mappings
@@ -138,7 +138,7 @@ SecurityAlert
 
 | Score | Color | Meaning | Criteria |
 |---|---|---|---|
-| 0 | Red | No Detecci?n | No rules, missing data sources |
+| 0 | Red | No Detección | No rules, missing data sources |
 | 25 | Orange | Minimal | Rule exists but not validated/tested |
 | 50 | Yellow | Partial | Rule works but limited coverage |
 | 75 | Light Green | Good | Validated rule con good data sources |
@@ -211,7 +211,7 @@ Feasibility (0-10):
 | Datos Encrypted para Impact | T1486 | Alta | Archivo system monitoring |
 | Ingress Tool Transfer | T1105 | Media | Red traffic analysis |
 
-### Step 5: Build Detecci?n Roadmap
+### Step 5: Build Detección Roadmap
 
 ```
 Quarter 1: Close Critical Gaps (Score 0, High Prevalence)
@@ -236,7 +236,7 @@ Quarter 4: Excellence (Score 75-100)
   - Red team validation
 ```
 
-## Automatizado Coverage Evaluaci?n
+## Automatizado Coverage Evaluación
 
 ### Datos Origen to Technique Mapping
 
@@ -268,7 +268,7 @@ DATA_SOURCE_TECHNIQUE_MAP = {
 }
 ```
 
-## Elaboraci?n de informes Dashboard Queries
+## Elaboración de informes Dashboard Queries
 
 ### Coverage Resumen by Tactic
 
@@ -288,6 +288,6 @@ DATA_SOURCE_TECHNIQUE_MAP = {
 
 - [CyberDefenders - MITRE ATT&CK para SOC & DFIR Analysts](https://cyberdefenders.org/blog/mitre-attack-framework/)
 - [MITRE ATT&CK Navigator](https://mitre-attack.github.io/attack-navigator/)
-- [CardinalOps - SIEM Detecci?n Coverage Informe 2025](https://www.helpnetsecurity.com/2025/06/09/siem-detection-coverage/)
+- [CardinalOps - SIEM Detección Coverage Informe 2025](https://www.helpnetsecurity.com/2025/06/09/siem-detection-coverage/)
 - [Datadog - Cloud SIEM MITRE ATT&CK Map](https://www.datadoghq.com/blog/cloud-siem-mitre-attack-map/)
 - [Picus Seguridad - MITRE ATT&CK Framework Guide](https://www.picussecurity.com/mitre-attack-framework)

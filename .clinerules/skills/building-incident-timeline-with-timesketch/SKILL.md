@@ -1,4 +1,4 @@
----`r`n---
+---
 name: building-incident-timeline-with-timesketch
 description: Construye cronologías forenses colaborativas utilizando Timesketch para ingestar, normalizar y analizar datos de eventos multi-fuentes (incluyendo salida de Plaso) con el fin de reconstruir cadenas de ataques e investigaciones documentadas. Úsalo al reconstruir la secuencia de eventos durante una investigación de incidentes o cuando varios analistas necesiten etiquetar, anotar y buscar conjuntamente una cronología compartida de DFIR.
 domain: cybersecurity

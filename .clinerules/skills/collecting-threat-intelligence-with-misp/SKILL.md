@@ -1,4 +1,4 @@
----`r`n---
+---
 name: recopilacion-de-inteligencia-de-peligro-con-misp
 description: Implementar MISP, configurar flujos de amenazas (comunidad MISP, texto libre, TAXII, CSV), y utilizar la API PyMISP para obtener, agregar y buscar eventos e indicadores de compromiso programáticamente, construyendo pipelines automatizados que agregan indicadores desde fuentes comunitarias y comerciales. Utilizar cuando se requiera recopilar, almacenar o correlacionar IOCs e inteligencia de amenazas, o al scriptear la ingestión en MISP mediante PyMISP.
 domain: ciberseguridad

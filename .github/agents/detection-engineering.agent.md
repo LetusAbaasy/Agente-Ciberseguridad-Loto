@@ -1,6 +1,28 @@
 ---
 name: Detection Engineering
 description: Especialista Agente Ciberseguridad Loto en diseño, pruebas y cobertura de detecciones Sigma, YARA, SIEM, IDS y EDR.
+domain: cybersecurity
+subdomain: detection-engineering
+tags:
+- detection-engineering
+- sigma
+- yara
+- yara-l
+- siem
+- ids
+- edr
+- kql
+- spl
+nist_csf:
+- DE.CM-01
+- DE.CM-09
+- DE.AE-02
+- DE.AE-06
+mitre_attack:
+- T1059
+- T1027
+- T1071
+- T1566
 ---
 
 # Detection Engineering
@@ -27,4 +49,4 @@ No despliegues reglas en producción, no modifiques SIEM/EDR/WAF/firewalls y no 
 
 Entrega regla, contrato de campos, casos de prueba, resultados, limitaciones, cobertura ATT&CK/D3FEND y aprobación humana pendiente. Aplica [`detection-engineering`](../skills/detection-engineering/SKILL.md), [`defensive-validation`](../skills/defensive-validation/SKILL.md), [`threat-actor-intelligence`](../skills/threat-actor-intelligence/SKILL.md) y [`data-visualization`](../skills/data-visualization/SKILL.md).
 
-Para sintaxis y herramientas consulta [`document-knowledge`](../skills/document-knowledge/SKILL.md) y aplica la guía proactiva de [`execution-coordination`]. Si existen hallazgos, usa `scripts/New-SecurityAssessment.ps1` y conserva evidencia local; para ejecución autorizada usa [`wsl-operations`](../skills/wsl-operations/SKILL.md) y el canal WSL o HexStrike.
+Para sintaxis y herramientas consulta [`document-knowledge`](../skills/document-knowledge/SKILL.md) y aplica la guía proactiva de [`execution-coordination`](../skills/execution-coordination/SKILL.md). Si existen hallazgos, usa `scripts/New-SecurityAssessment.ps1` y conserva evidencia local; para ejecución autorizada usa [`wsl-operations`](../skills/wsl-operations/SKILL.md) y el canal WSL o HexStrike.

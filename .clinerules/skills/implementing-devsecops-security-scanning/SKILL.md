@@ -36,7 +36,7 @@ mitre_attack:
 
 # Implementing DevSecOps Seguridad Escaneo
 
-## Cu?ndo utilizarlo
+## Cuándo utilizarlo
 
 - Setting up automated security scanning in a new o existing CI/CD pipeline
 - Shifting security left by catching vulnerabilities antes code reaches production
@@ -60,7 +60,7 @@ mitre_attack:
 
 ## Workflow
 
-### Step 1: Add Secrets Detecci?n con Gitleaks
+### Step 1: Add Secrets Detección con Gitleaks
 
 Secrets detection runs first because leaked credentials are el highest-priority finding. Add to `.github/workflows/security.yml`:
 
@@ -243,7 +243,7 @@ Trivy scans dependencies, container images, IaC files, y generates SBOM:
 
 ### Step 4: Add DAST Escaneo con OWASP ZAP
 
-DAST runs against a deployed staging environment. It is slower than SAST/SCA y deber?a run asynchronously o on a schedule:
+DAST runs against a deployed staging environment. It is slower than SAST/SCA y debería run asynchronously o on a schedule:
 
 ```yaml
   dast-scan:
@@ -370,7 +370,7 @@ pre-commit run --all-files  # Test against existing codebase
 |------|------------|
 | **SAST (Static Application Pruebas de seguridad)** | Analyzes source code sin executing it to find security vulnerabilities; runs fast, catches issues early, but cannot find runtime flaws |
 | **DAST (Dynamic Application Pruebas de seguridad)** | Tests a running application by sending requests y analyzing responses; finds runtime issues but requires a deployed environment |
-| **SCA (Software Composition An?lisis)** | Scans project dependencies against vulnerability databases (NVD, GitHub Advisory) to find known-vulnerable libraries |
+| **SCA (Software Composition Análisis)** | Scans project dependencies against vulnerability databases (NVD, GitHub Advisory) to find known-vulnerable libraries |
 | **SBOM (Software Bill of Materials)** | Machine-readable inventory of all components y dependencies in un application, used para vulnerability tracking y compliance |
 | **Shift Left** | Seguridad practice of moving security testing earlier in el SDLC, desde post-deployment to pre-commit y CI stages |
 | **Seguridad Gate** | A CI/CD pipeline checkpoint that blocks deployment if security scan results exceed defined severity thresholds |

@@ -54,11 +54,11 @@ OpenCTI uses un GraphQL API frontend backed por ElasticSearch para almacenamient
 
 ### Enrichment Connector Model
 
-Internal enrichment connectors son triggered autom?ticamente when new observables son created o manualmente por analistas. Each connector receives STIX objects, queries external services, y returns STIX 2.1 bundles que augment el original observable con adicional context, labels, y relationships.
+Internal enrichment connectors son triggered automáticamente when new observables son created o manualmente por analistas. Each connector receives STIX objects, queries external services, y returns STIX 2.1 bundles que augment el original observable con adicional context, labels, y relationships.
 
 ### Confidence Scoring
 
-OpenCTI uses un 0-100 confidence scale para indicators. Enrichment connectors puede update confidence scores seg?n external validación: VirusTotal detecci?n ratios, Shodan exposure datos, AbuseIPDB report counts, y GreyNoise classification resultados.
+OpenCTI uses un 0-100 confidence scale para indicators. Enrichment connectors puede update confidence scores según external validación: VirusTotal detección ratios, Shodan exposure datos, AbuseIPDB report counts, y GreyNoise classification resultados.
 
 ## Flujo de trabajo
 
@@ -208,7 +208,7 @@ class CustomEnrichmentConnector:
                 )
                 objects.append(note)
 
-                # Add labels seg?n classification
+                # Add labels según classification
                 if classification == "malicious":
                     self.helper.api.stix_cyber_observable.add_label(
                         id=entity_id, label_name="greynoise:malicious"

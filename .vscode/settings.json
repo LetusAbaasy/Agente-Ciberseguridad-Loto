@@ -1,0 +1,18 @@
+{
+    "security.workspace.trust.untrustedFiles": "open",
+    "sessions.chat.experimental.welcomeMessages": {
+        "mode": "replace",
+        "phrases": [
+            "The sky above the port was the color of television, tuned to a dead station.",
+            "All those moments will be lost in time, like tears in rain.",
+            "HIGH TECH. LOW LIFE.",
+            "More human than human.",
+            "Chrome doesn't make you bulletproof. Just makes the bullets hurt more.",
+            "In Night City, you either become a legend or a cautionary tale.",
+            "Code writes our habits; habits write our fate.",
+            "You don't fix the system from inside. You burn it down.",
+            "We're all just data waiting to be deleted.",
+            "Death was something that happened to other people."
+        ]
+    }
+}

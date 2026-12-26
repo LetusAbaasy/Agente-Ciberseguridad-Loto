@@ -35,12 +35,12 @@ mitre_attack:
 
 # Implementing Fuzz Pruebas in CI/CD con AFL++
 
-## Descripci?n general
+## Descripción general
 
 AFL++ (American Fuzzy Lop Plus Plus) is a community-maintained fork of AFL that provides state-of-el-art coverage-guided fuzz testing para discovering vulnerabilities in compiled applications. AFL++ uses genetic algorithms to mutate inputs, tracking code coverage to find new execution paths that trigger crashes, hangs, y undefined behavior. In CI/CD environments, AFL++ puede be integrated to continuously test parsers, protocol handlers, file format processors, y any code that handles untrusted input. AFL++ supports persistent mode para high-speed fuzzing (up to 100,000+ executions per second), custom mutators, QEMU mode para binary-only fuzzing, y CmpLog/RedQueen para automatic dictionary extraction.
 
 
-## Cu?ndo utilizarlo
+## Cuándo utilizarlo
 
 - When deploying o configuring implementing fuzz testing in cicd con aflplusplus capabilities in your environment
 - When establishing security controls aligned to compliance requirements
@@ -273,7 +273,7 @@ afl-collect findings/ crashes_deduped/ -- ./fuzz_harness @@
 | Corpus caching | Requerido | Requerido |
 | Parallel instances | 1-2 | nproc |
 
-## Supervisi?n Fuzzing Campaigns
+## Supervisión Fuzzing Campaigns
 
 ```bash
 # View fuzzing statistics

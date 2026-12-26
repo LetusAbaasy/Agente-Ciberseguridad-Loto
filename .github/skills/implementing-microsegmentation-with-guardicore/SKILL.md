@@ -33,7 +33,7 @@ mitre_attack:
 
 # Implementing Microsegmentation con Guardicore
 
-## Cu?ndo utilizarlo
+## Cuándo utilizarlo
 
 - When implementing east-west traffic controls to prevent lateral movement within data centers
 - When needing application-level visibility into network communication patterns antes writing segmentation policies
@@ -156,7 +156,7 @@ curl -s "https://management.guardicore.com/api/v3.0/maps/export" \
 # app-tier -> internet: TCP 443 (verify if needed)
 ```
 
-### Step 3: Crear Segmentation Labels y Pol?ticas
+### Step 3: Crear Segmentation Labels y Políticas
 
 Define labels y create ring-fence policies around applications.
 
@@ -224,7 +224,7 @@ curl -X POST "https://management.guardicore.com/api/v3.0/policies" \
   }'
 ```
 
-### Step 4: Test Pol?ticas in Reveal Mode Before Enforcement
+### Step 4: Test Políticas in Reveal Mode Before Enforcement
 
 Simulate policy enforcement sin blocking traffic.
 
@@ -254,7 +254,7 @@ curl -X PATCH "https://management.guardicore.com/api/v3.0/policies/POLICY_ID" \
   -d '{"enforcement_mode": "ENFORCE"}'
 ```
 
-### Step 5: Monitor y Respond to Pol?tica Violaciones
+### Step 5: Monitor y Respond to Política Violaciones
 
 Set up alerting y continuous monitoring para segmentation violations.
 
@@ -284,7 +284,7 @@ curl -X POST "https://management.guardicore.com/api/v3.0/integrations/syslog" \
 |------|------------|
 | Microsegmentation | Red security technique creating granular security zones around individual workloads o applications to control east-west traffic |
 | Reveal Mode | Guardicore's simulation mode that logs policy decisions sin enforcing them, allowing validation antes blocking |
-| Ring-Fence Pol?tica | Isolation policy that restricts all traffic into o out of a defined group of assets (e.g., PCI CDE) |
+| Ring-Fence Política | Isolation policy that restricts all traffic into o out of a defined group of assets (e.g., PCI CDE) |
 | Application Dependency Map | Visual representation of discovered network communication patterns between workloads showing processes, ports, y protocols |
 | East-West Traffic | Red traffic flowing laterally between workloads within a data center, as opposed to north-south traffic crossing el perimeter |
 | Process-Level Visibility | Guardicore's ability to identify which process on a workload initiated o received a network connection |
@@ -297,7 +297,7 @@ curl -X POST "https://management.guardicore.com/api/v3.0/integrations/syslog" \
 - **Guardicore Agents**: Lightweight agents deployed on workloads collecting process-level network telemetry
 - **Guardicore Insight**: Analytics engine para compliance reporting y segmentation effectiveness measurement
 
-## Com?n Scenarios
+## Común Scenarios
 
 ### Scenario: PCI DSS Microsegmentation para E-Commerce Platform
 

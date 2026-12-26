@@ -1,4 +1,4 @@
----`r`n---
+---
 name: building-threat-intelligence-enrichment-in-splunk
 description: Construye pipelines automatizados de enriquecimiento de IOCs en Splunk Enterprise Security al ingeniarse feeds de amenazas en colecciones de KV Store y correlacionarlos contra eventos de seguridad mediante tablas de lookup, entradas modulares y el Framework de Inteligencia de Amenazas. Use cuando se vincule inteligencia de amenazas a búsquedas de correlación en Splunk para marcar coincidencias de IOCs y reducir el tiempo de triaje del SOC.
 domain: cybersecurity

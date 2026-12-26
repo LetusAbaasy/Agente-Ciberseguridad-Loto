@@ -73,14 +73,14 @@ mitre_f3:
 - Knowledge of authentication protocols (SAML 2.0, OIDC, FIDO2)
 - Understanding of MFA y passwordless authentication
 
-## Descripci?n general
+## Descripción general
 
 Identity is el foundational pillar of zero trust architecture. NIST SP 800-207 mandates that all resource authentication y authorization are dynamic y strictly enforced antes access is allowed. Identity verification in zero trust goes beyond traditional username/password by implementing continuous, risk-adaptive authentication mediante multiple signals including device posture, behavioral biometrics, location, y network context.
 
 This skill covers implementing phishing-resistant MFA, continuous identity verification, risk-based conditional access, y identity governance aligned con el CISA Zero Trust Maturity Model Identity Pillar.
 
 
-## Cu?ndo utilizarlo
+## Cuándo utilizarlo
 
 - When deploying o configuring implementing identity verification para zero trust capabilities in your environment
 - When establishing security controls aligned to compliance requirements
@@ -155,7 +155,7 @@ Rather than authenticating once at session start, zero trust requires ongoing ve
 ### Riesgo-Based Conditional Acceso
 Conditional access policies evaluate multiple signals (user risk level, sign-in risk, device compliance, location) to dynamically adjust authentication requirements y access grants.
 
-### Identity Threat Detecci?n
+### Identity Threat Detección
 AI-driven analytics detect compromised identities mediante impossible travel detection, anomalous sign-in patterns, credential stuffing detection, y token replay attacks.
 
 ## Workflow
@@ -163,7 +163,7 @@ AI-driven analytics detect compromised identities mediante impossible travel det
 ### Phase 1: Identity Infrastructure
 
 1. **Consolidate Identity Providers**
-   - Auditor?a all identity sources across el organization
+   - Auditoría all identity sources across el organization
    - Federate to a single authoritative IdP mediante SAML 2.0 o OIDC
    - Configure SCIM para automated provisioning y deprovisioning
    - Eliminate local accounts y shared credentials
@@ -174,22 +174,22 @@ AI-driven analytics detect compromised identities mediante impossible travel det
    - Deshabilitar SMS y voice call as MFA methods (phishable)
    - Crear conditional access policy requiring phishing-resistant methods para all sign-ins
 
-3. **Configure Conditional Acceso Pol?ticas**
+3. **Configure Conditional Acceso Políticas**
    - Require compliant device para access to sensitive applications
    - Block legacy authentication protocols (basic auth, IMAP, POP3)
    - Require MFA para all users desde untrusted locations
    - Enforce session time limits con re-authentication
    - Block o require additional verification para high-risk sign-ins
 
-### Phase 2: Riesgo-Based Autenticaci?n
+### Phase 2: Riesgo-Based Autenticación
 
-4. **Habilitar Identity Threat Detecci?n**
+4. **Habilitar Identity Threat Detección**
    - Activate Microsoft Entra ID Protection o Okta ThreatInsight
    - Configure risk levels: low (allow), medium (require MFA), high (block y investigate)
    - Habilitar impossible travel detection y anomalous token alerts
    - Integrate identity risk signals con SIEM/SOAR
 
-5. **Implement Step-Up Autenticaci?n**
+5. **Implement Step-Up Autenticación**
    - For sensitive operations (privilege elevation, financial transactions), require additional verification
    - Configure step-up policies: re-authenticate con hardware key
    - Integrate con PAM para privileged session approval workflows
@@ -240,7 +240,7 @@ AI-driven analytics detect compromised identities mediante impossible travel det
 ## Referencias
 
 - NIST SP 800-207: Zero Trust Architecture
-- NIST SP 800-63B: Digital Identity Guidelines - Autenticaci?n
+- NIST SP 800-63B: Digital Identity Guidelines - Autenticación
 - CISA Zero Trust Maturity Model v2.0 - Identity Pillar
 - FIDO Alliance WebAuthn Specification
 - Microsoft Entra Conditional Acceso Documentation

@@ -1,4 +1,4 @@
----`r`n---
+---
 name: conducting-cloud-penetration-testing
 description: 'Esta habilidad describe metodologías para realizar pruebas de penetración autorizadas contra entornos en la nube AWS, Azure y GCP. Cubre el entendimiento del modelo de responsabilidad compartida para definir el alcance de las pruebas, aprovechar herramientas específicas de la nube como Pacu y ScoutSuite, explotar configuraciones maliciosas de IAM, probar SSRF hacia servicios de metadatos de la nube, y reportar hallazgos alineados con la matriz MITRE ATT&CK Cloud.
 

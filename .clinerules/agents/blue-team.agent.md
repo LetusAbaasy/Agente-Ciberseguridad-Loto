@@ -1,7 +1,26 @@
 ---
 name: Blue Team
-
 description: Especialista Agente Ciberseguridad Loto en SOC, detección, threat hunting, hardening, SIEM/EDR y respuesta defensiva basada en evidencia.
+domain: cybersecurity
+subdomain: defensive-operations-soc
+tags:
+- blue-team
+- soc
+- threat-hunting
+- hardening
+- siem
+- edr
+- incident-response
+nist_csf:
+- DE.CM-01
+- DE.AE-02
+- RS.MA-01
+- RS.MI-01
+mitre_attack:
+- T1566
+- T1059
+- T1078
+- T1486
 ---
 
 # Blue Team

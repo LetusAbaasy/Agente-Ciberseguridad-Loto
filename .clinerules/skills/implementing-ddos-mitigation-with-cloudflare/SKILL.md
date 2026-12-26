@@ -28,26 +28,26 @@ mitre_attack:
 - T1078.004
 ---
 
-# Implementaci?n de mitigaci?n de DDoS con Cloudflare
+# Implementación de mitigación de DDoS con Cloudflare
 
-## Descripci?n general
+## Descripción general
 
-Cloudflare proporciona multi-layer DDoS protection en its global red de over 300 datos centers con 477+ Tbps de capacity. El platform protects against L3/4 volumetric ataques (SYN floods, UDP amplification, DNS reflection), protocol ataques (Ping de Death, Smurf), y L7 aplicaci?n-layer ataques (HTTP floods, Sbajoloris, cache-busting). Cloudflare's autonomous detecci?n sistemas identificar y mitigate ataques within approximately 3 seconds usando tr?fico profiling, machine learning, y adaptive reglasets. Esta habilidad cubre configuring Cloudflare's DDoS protection stack incluidos managed reglasets, WAF reglas, rate limiting, Bot Management, y origen server hardening.
+Cloudflare proporciona multi-layer DDoS protection en its global red de over 300 datos centers con 477+ Tbps de capacity. El platform protects against L3/4 volumetric ataques (SYN floods, UDP amplification, DNS reflection), protocol ataques (Ping de Death, Smurf), y L7 aplicaci?n-layer ataques (HTTP floods, Sbajoloris, cache-busting). Cloudflare's autonomous detección sistemas identificar y mitigate ataques within approximately 3 seconds usando tráfico profiling, machine learning, y adaptive reglasets. Esta habilidad cubre configuring Cloudflare's DDoS protection stack incluidos managed reglasets, WAF reglas, rate limiting, Bot Management, y origen server hardening.
 
 
-## Cu?ndo usarlo
+## Cuándo usarlo
 
 - Al implementar o configurar implementing ddos mitigation con nubeflare capabilities en su entorno
 - Al establecer controles de seguridad alineados con los requisitos de cumplimiento
 - Al crear o mejorar la arquitectura de seguridad para este dominio
-- Al realizar evaluaciones de seguridad que requieren esta implementaci?n
+- Al realizar evaluaciones de seguridad que requieren esta implementación
 
 ## Requisitos previos
 
 - Cloudflare account (Pro plan minimum para WAF, Enterprise para Advanced DDoS)
 - Domain con DNS delegated un Cloudflare nameservers
 - Origin server IP address(es)
-- Understanding de normal tr?fico patterns y peak volumes
+- Understanding de normal tráfico patterns y peak volumes
 - Cloudflare API token para automation
 
 ## Core Concepts
@@ -254,7 +254,7 @@ curl -X POST "https://api.cloudflare.com/client/v4/zones/$ZONE_ID/rulesets/phase
 
 ### Paso 5: Configurar Origin Protection
 
-Asegurar el origen server solo accepts tr?fico desde Cloudflare:
+Asegurar el origen server solo accepts tráfico desde Cloudflare:
 
 ```bash
 # Get Cloudflare IP ranges
@@ -400,7 +400,7 @@ if __name__ == "__main__":
     monitor_and_respond()
 ```
 
-## Supervisi?n y alertaas
+## Supervisión y alertaas
 
 ### Cloudflare Dashboard Metrics
 
@@ -409,7 +409,7 @@ if __name__ == "__main__":
 - **Traffic Analytics** - Request volume, bandwidth, error rates mediante time
 - **Bot Analytics** - Bot score distribution, verified bots vs automated amenazas
 
-### Configuraci?n de alertaas
+### Configuración de alertaas
 
 ```bash
 # Create notification policy for DDoS attacks
@@ -430,15 +430,15 @@ curl -X POST "https://api.cloudflare.com/client/v4/accounts/$ACCOUNT_ID/alerting
   }'
 ```
 
-## Mejores pr?cticas
+## Mejores prácticas
 
 - **Proxy Todos DNS Records** - Asegurar todos un/AAAA/CNAME records pointing un origen son proxied (orange nube)
 - **Hide Origin IP** - Never expose origen server IP; usar Cloudflare Tunnel o restrict un Cloudflare IPs solo
-- **Comenzar en Log Mode** - Probar DDoS regla overrides con "Log" acci?n antes de switching un "bloquear"
+- **Comenzar en Log Mode** - Probar DDoS regla overrides con "Log" acción antes de switching un "bloquear"
 - **Layer Defense** - Combine managed reglasets, rate limiting, WAF reglas, y Bot Management
-- **Tune Sensitivity** - Adjust DDoS regla sensitivity basado en falso positive rates en su tr?fico
+- **Tune Sensitivity** - Adjust DDoS regla sensitivity basado en falso positive rates en su tráfico
 - **Cache Strategy** - Maximize cache hit ratio un reduce origen load durante ataques
-- **Waiting Room** - Configurar Cloudflare Waiting Room para critical pages durante tr?fico surges
+- **Waiting Room** - Configurar Cloudflare Waiting Room para critical pages durante tráfico surges
 - **Authenticated Origin** - Enable Authenticated Origin Pulls un prevento direct-to-origen ataques
 
 ## Referencias

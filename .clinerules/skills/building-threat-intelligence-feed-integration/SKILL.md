@@ -1,4 +1,4 @@
----`r`n---
+---
 name: building-threat-intelligence-feed-integration
 description: 'Construye pipelines de integración automatizada de feeds de inteligencia de amenazas que conectan feeds STIX/TAXII, inteligencia de amenazas de código abierto y plataformas comerciales de TI en SIEM y herramientas de seguridad para coincidencias en tiempo real de IOCs y alertas. Use cuando los equipos SOC necesiten operacionalizar la inteligencia de amenazas automatizando la ingestión de feeds, normalización, puntuación y distribución a sistemas de detección.
 

@@ -2,7 +2,7 @@
 
 # Avisos de terceros y procedencia de fuentes
 
-**Clasificación de distribución del repositorio:** Confidencial; uso privado únicamente
+**Clasificación de distribución del repositorio:** Paquete Público; los datos privados de casos permanecen excluidos
 
 La licencia Apache-2.0 se aplica únicamente al material original del proyecto cuyo titular tenga derecho a licenciarlo. No vuelve a licenciar trabajos, marcas, datos o materiales proporcionados por terceros o usuarios.
 

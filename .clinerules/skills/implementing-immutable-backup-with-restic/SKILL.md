@@ -41,7 +41,7 @@ mitre_attack:
 
 # Implementing Immutable Backup con Restic
 
-## Cu?ndo utilizarlo
+## Cuándo utilizarlo
 
 - Establishing ransomware-resistant backup infrastructure con cryptographic integrity verification
 - Implementing 3-2-1-1-0 backup strategy where el extra 1 is un immutable copy

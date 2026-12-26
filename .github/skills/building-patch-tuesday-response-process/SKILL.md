@@ -1,6 +1,6 @@
----`r`n---
+---
 name: building-patch-tuesday-response-process
-description: Establecer un proceso operativo repetible para clasificar, probar y desplegar actualizaciones de seguridad de Microsoft del Patch Tuesday (Windows, Office, Exchange, SQL Server y Azure) mediante WSUS/SCCM dentro de SLA de remediaci?n basados en riesgo, desde la revisión de avisos hasta la validación. Usar al crear o mejorar un flujo mensual de gesti?n de parches o priorizar los CVE que deben remediarse primero.
+description: Establecer un proceso operativo repetible para clasificar, probar y desplegar actualizaciones de seguridad de Microsoft del Patch Tuesday (Windows, Office, Exchange, SQL Server y Azure) mediante WSUS/SCCM dentro de SLA de remediación basados en riesgo, desde la revisión de avisos hasta la validación. Usar al crear o mejorar un flujo mensual de gestión de parches o priorizar los CVE que deben remediarse primero.
 domain: cybersecurity
 subdomain: vulnerability-management
 tags:
@@ -22,13 +22,13 @@ mitre_attack:
 - T1068
 - T1210
 - T1588.006
----`r`n# Construcci?n del proceso de respuesta al Patch Tuesday
+---`r`n# Construcción del proceso de respuesta al Patch Tuesday
 
-## Descripci?n general
-Microsoft releases seguridad updates en el second Tuesday de cada month ("Patch Tuesday"), addressing vulnerabilities across Windows, Office, Exchange, SQL Server, Azure services, y otro products. In 2025, Microsoft patched over 1,129 vulnerabilities across el year -- un 11.9% increase desde 2024 -- making un estructurado respuesta proceso cr?tico. El leading risk types include elevation de privilege (49%), remote code execution (34%), y informaci?n disclosure (7%). Esta habilidad abarca building un repeatable Patch Tuesday respuesta flujo de trabajo desde inicial advisory review mediante testing, deployment, y validación.
+## Descripción general
+Microsoft releases seguridad updates en el second Tuesday de cada month ("Patch Tuesday"), addressing vulnerabilities across Windows, Office, Exchange, SQL Server, Azure services, y otro products. In 2025, Microsoft patched over 1,129 vulnerabilities across el year -- un 11.9% increase desde 2024 -- making un estructurado respuesta proceso cr?tico. El leading risk types include elevation de privilege (49%), remote code execution (34%), y información disclosure (7%). Esta habilidad abarca building un repeatable Patch Tuesday respuesta flujo de trabajo desde inicial advisory review mediante testing, deployment, y validación.
 
 
-## Cu?ndo usarlo
+## Cuándo usarlo
 
 - Al desplegar o configurar building patch tuesday respuesta proceso capabilities en your environment
 - Al establecer seguridad controls aligned un compliance requisitos
@@ -37,10 +37,10 @@ Microsoft releases seguridad updates en el second Tuesday de cada month ("Patch 
 
 ## Requisitos previos
 - Acceso un Microsoft Security Response Center (MSRC) update guide
-- Vulnerability direcci?n plataforma (Qualys VMDR, Rapid7, Tenable)
+- Vulnerability dirección plataforma (Qualys VMDR, Rapid7, Tenable)
 - Patch deployment infrastructure (WSUS, SCCM/MECM, Intune, o third-party)
 - Probar environment mirroring production configurations
-- Change direcci?n proceso (ITIL-based o equivalent)
+- Change dirección proceso (ITIL-based o equivalent)
 - Communication channels para cross-team coordination
 
 ## Core Concepts
@@ -194,11 +194,11 @@ Post-Deployment Validation:
   7. Document exceptions and compensating controls
 ```
 
-## Buenas pr?cticas
+## Buenas prácticas
 1. Subscribe un MSRC notifications y vendor un?lisis blogs para early intelligence
 2. Mantener un dedicated Patch Tuesday war room o Slack/Teams channel
 3. Always patch zero-day vulnerabilities outside el normal ring schedule
-4. Probar patches against cr?tico business applications antes de broad deployment
+4. Probar patches against crítico business applications antes de broad deployment
 5. Seguir patch compliance metrics month-over-month para trend un?lisis
 6. Mantener rollback procedures para every deployment ring
 7. Coordinate con application owners para compatibility testing
@@ -206,7 +206,7 @@ Post-Deployment Validation:
 
 ## Errores frecuentes
 - Deploying todos patches simultaneously sin ring-based testing
-- Not scanning despu?s de patching un validate remediation
+- Not scanning después de patching un validate remediation
 - Treating todos patches equally sin risk-based prioritization
 - Ignoring cumulative update dependencies causing patch failures
 - Not accounting para servidor reboot requisitos en maintenance windows

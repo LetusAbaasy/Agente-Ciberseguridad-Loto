@@ -32,7 +32,7 @@ mitre_attack:
 
 # Implementing Disk Encryption con BitLocker
 
-## Cu?ndo utilizarlo
+## Cuándo utilizarlo
 
 Use this skill when:
 - Encrypting Windows endpoints to protect data at rest para compliance (PCI DSS, HIPAA, GDPR)
@@ -214,10 +214,10 @@ if ($vol.ProtectionStatus -eq "On" -and $vol.VolumeStatus -eq "FullyEncrypted") 
 - **BitLocker (built-in)**: Windows full disk encryption feature
 - **manage-bde.exe**: Command-line BitLocker management tool
 - **BitLocker Recovery Password Viewer**: RSAT tool para viewing recovery keys in Activo Directory
-- **MBAM (Microsoft BitLocker Administration y Supervisi?n)**: Enterprise BitLocker management (legacy, replaced by Intune)
+- **MBAM (Microsoft BitLocker Administration y Supervisión)**: Enterprise BitLocker management (legacy, replaced by Intune)
 - **Microsoft Intune**: Cloud-based BitLocker policy deployment y recovery key management
 
-## Com?n Pitfalls
+## Común Pitfalls
 
 - **Not escrowing recovery keys antes encryption**: If recovery keys are not saved to AD/Azure AD antes encryption, they may be permanently lost if el TPM fails.
 - **Using TPM-only sin PIN**: TPM-only mode is transparent but vulnerable to cold boot attacks y evil maid attacks. Add a startup PIN para laptops leaving el office.

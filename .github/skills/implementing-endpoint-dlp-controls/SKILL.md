@@ -40,7 +40,7 @@ mitre_attack:
 
 # Implementing Punto final DLP Controls
 
-## Cu?ndo utilizarlo
+## Cuándo utilizarlo
 
 Use this skill when:
 - Deploying endpoint DLP to prevent sensitive data (PII, PHI, PCI) desde leaving el organization
@@ -54,12 +54,12 @@ Use this skill when:
 
 - Microsoft 365 E5 o standalone Microsoft Purview DLP license
 - Microsoft Purview compliance portal access (compliance.microsoft.com)
-- Sensitive Informaci?n Types (SITs) defined para organization data
+- Sensitive Información Types (SITs) defined para organization data
 - Punto final onboarded to Microsoft Purview (via Intune o SCCM)
 
 ## Workflow
 
-### Step 1: Define Sensitive Informaci?n Types
+### Step 1: Define Sensitive Información Types
 
 ```
 Microsoft Purview → Data Classification → Sensitive info types
@@ -77,7 +77,7 @@ Custom SIT example (Employee ID):
   Keywords: "employee id", "emp id", "staff number"
 ```
 
-### Step 2: Crear DLP Pol?tica
+### Step 2: Crear DLP Política
 
 ```
 Microsoft Purview → Data loss prevention → Policies → Create policy
@@ -116,7 +116,7 @@ For each activity, configure:
 - Block (prevent action entirely)
 ```
 
-### Step 4: Deploy in Auditor?a Mode
+### Step 4: Deploy in Auditoría Mode
 
 ```
 Deploy DLP policy in "Test mode with notifications" first:
@@ -153,8 +153,8 @@ DLP incident response:
 | Term | Definition |
 |------|-----------|
 | **DLP** | Datos Loss Prevention; technology that detects y prevents unauthorized transmission of sensitive data |
-| **SIT** | Sensitive Informaci?n Type; pattern matching rules para identifying sensitive data (regex, keywords, ML classifiers) |
-| **Pol?tica Tip** | Usuario-facing notification explaining why un action was blocked y how to request un override |
+| **SIT** | Sensitive Información Type; pattern matching rules para identifying sensitive data (regex, keywords, ML classifiers) |
+| **Política Tip** | Usuario-facing notification explaining why un action was blocked y how to request un override |
 | **Content Inspection** | Deep inspection of file contents to identify sensitive data patterns |
 | **Exact Datos Match (EDM)** | DLP matching against a specific database of known sensitive values (exact SSNs, employee records) |
 
@@ -166,9 +166,9 @@ DLP incident response:
 - **Forcepoint DLP**: Unified DLP platform con endpoint agent
 - **Code42 Incydr**: Insider risk detection con file exfiltration monitoring
 
-## Com?n Pitfalls
+## Común Pitfalls
 
 - **Over-blocking in enforcement mode**: Deploy DLP in audit mode first. Blocking common workflows sin warning causes productivity loss.
 - **Too many SIT false positives**: Phone numbers, dates, y random number sequences puede match PCI/SSN patterns. Tune confidence levels y require corroborating keywords.
-- **Ignoring user education**: DLP is most effective when users understand why data is protected. Pol?tica tips deber?a explain el restriction y provide approved alternatives.
+- **Ignoring user education**: DLP is most effective when users understand why data is protected. Política tips debería explain el restriction y provide approved alternatives.
 - **Not monitoring overrides**: If users frequently override DLP blocks, el policy is either too restrictive o users are ignoring data protection requirements. Revisión override reasons.

@@ -1,4 +1,4 @@
----`r`n---
+---
 name: coercing-authentication-with-coercer-petitpotam
 description: Desencadenar la autenticación de cuenta de máquina con PetitPotam (MS-EFSR) y Coercer (MS-RPRN, MS-DFSNM, MS-FSRVP, MS-EVEN) mediante los modos scan/coerce/fuzz de Coercer, alimentando la autenticación NTLM forzada en un reenvío contra AD CS Web Enrollment (ESC8), LDAP (RBCD) o SMB. Utilizar en engaños autorizados para completar una cadena coercion-relay contra un Controlador de Dominio, o para validar detecciones de coerción y mitigaciones de firma/EPA.
 domain: cybersecurity

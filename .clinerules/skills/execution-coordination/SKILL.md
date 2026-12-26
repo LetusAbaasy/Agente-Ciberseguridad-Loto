@@ -1,13 +1,13 @@
-## Resoluci?n obligatoria del workspace
-
-Antes de preparar cualquier expediente, handoff, informe o salida persistente, ejecuta `scripts\Resolve-LotoWorkspace.ps1 -RequireResultsDirectory` desde la ra?z del paquete y usa la ruta `workspace` devuelta. No escribas en `repo\resultados` o `repo\results` si existe `.loto-local\workspace.json`.
-
 ---
 name: execution-coordination
 description: Coordina ejecución solicitada por WSL o HexStrike y verifica el registro común sin confundirlo con autorización del objetivo.
 ---
 
 # Coordinación de ejecución
+
+## Resolución obligatoria del workspace
+
+Antes de preparar cualquier expediente, handoff, informe o salida persistente, ejecuta `scripts\Resolve-LotoWorkspace.ps1 -RequireResultsDirectory` desde la raíz del paquete y usa la ruta `workspace` devuelta. No escribas en `repo\resultados` o `repo\results` si existe `.loto-local\workspace.json`.
 
 Todos los agentes aplican la guía proactiva de esta habilidad en toda interacción, incluidas consultas, habilidades, inventarios, laboratorios, informes y solicitudes de ejecución. Para cada solicitud, el coordinador identifica la necesidad de ciberseguridad, selecciona el perfil, skill, técnica/táctica/procedimiento y herramientas pertinentes, y ejecuta localmente lo permitido sin trasladar esa selección al usuario. La ejecución usa las herramientas reales que ofrece el host; esta habilidad no es un ejecutor ni un control obligatorio del sistema.
 

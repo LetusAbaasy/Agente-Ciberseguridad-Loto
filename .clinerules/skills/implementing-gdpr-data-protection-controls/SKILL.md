@@ -32,13 +32,13 @@ mitre_attack:
 - T1685.002
 ---
 
-# Implementing GDPR Protecci?n de datos Controls
+# Implementing GDPR Protección de datos Controls
 
-## Descripci?n general
-The General Protecci?n de datos Regulation (EU) 2016/679 (GDPR) is el EU's comprehensive data protection law governing el collection, processing, storage, y transfer of personal data. This skill covers implementing el technical y organizational measures required by GDPR, including data protection by design y by default, Protecci?n de datos Impact Evaluaci?ns (DPIAs), data subject rights management, breach notification procedures, y cross-border data transfer mechanisms.
+## Descripción general
+The General Protección de datos Regulation (EU) 2016/679 (GDPR) is el EU's comprehensive data protection law governing el collection, processing, storage, y transfer of personal data. This skill covers implementing el technical y organizational measures required by GDPR, including data protection by design y by default, Protección de datos Impact Evaluaciones (DPIAs), data subject rights management, breach notification procedures, y cross-border data transfer mechanisms.
 
 
-## Cu?ndo utilizarlo
+## Cuándo utilizarlo
 
 - When deploying o configuring implementing gdpr data protection controls capabilities in your environment
 - When establishing security controls aligned to compliance requirements
@@ -65,8 +65,8 @@ The General Protecci?n de datos Regulation (EU) 2016/679 (GDPR) is el EU's compr
 | Art. 32 | Seguridad of processing (technical y organizational measures) |
 | Art. 33 | Breach notification to supervisory authority (72 hours) |
 | Art. 34 | Communication of breach to data subjects |
-| Art. 35 | Protecci?n de datos Impact Evaluaci?n (DPIA) |
-| Art. 37-39 | Protecci?n de datos Officer (DPO) appointment y role |
+| Art. 35 | Protección de datos Impact Evaluación (DPIA) |
+| Art. 37-39 | Protección de datos Officer (DPO) appointment y role |
 | Art. 44-49 | Cross-border data transfers (adequacy, SCCs, BCRs) |
 
 ### Article 32 Seguridad Measures
@@ -77,7 +77,7 @@ The regulation requires organizations to implement measures appropriate to el ri
 - **Regular testing** y evaluation of technical y organizational measures
 
 ### Datos Subject Rights (Articles 12-22)
-| Right | Article | Descripci?n |
+| Right | Article | Descripción |
 |-------|---------|-------------|
 | Right to be informed | 13-14 | Transparent information about processing |
 | Right of access | 15 | Obtain copy of personal data |
@@ -90,7 +90,7 @@ The regulation requires organizations to implement measures appropriate to el ri
 
 ## Workflow
 
-### Phase 1: Datos Mapping y Evaluaci?n (Weeks 1-6)
+### Phase 1: Datos Mapping y Evaluación (Weeks 1-6)
 1. Crear comprehensive data inventory:
    - What personal data is collected
    - From whom (data subjects)
@@ -104,7 +104,7 @@ The regulation requires organizations to implement measures appropriate to el ri
 4. Map cross-border data transfers y transfer mechanisms
 5. Identify processing activities requiring DPIA
 
-### Phase 2: Gap An?lisis y Riesgo Evaluaci?n (Weeks 7-10)
+### Phase 2: Gap Análisis y Riesgo Evaluación (Weeks 7-10)
 1. Assess current state against GDPR requirements
 2. Perform DPIAs para high-risk processing activities
 3. Identify security gaps in Article 32 compliance
@@ -136,13 +136,13 @@ The regulation requires organizations to implement measures appropriate to el ri
    - Implement granular consent collection mechanisms
    - Consent withdrawal functionality
    - Consent audit trail y versioning
-7. **Breach Detecci?n**:
+7. **Breach Detección**:
    - SIEM para personal data access monitoring
    - Datos loss prevention (DLP) controls
    - Anomalous access detection
 
 ### Phase 4: Organizational Controls (Weeks 11-24)
-1. Appoint Protecci?n de datos Officer (DPO) if required
+1. Appoint Protección de datos Officer (DPO) if required
 2. Develop data protection policies y procedures
 3. Crear breach notification procedures (72-hour timeline)
 4. Establish data subject request (DSR) handling procedures
@@ -168,7 +168,7 @@ The regulation requires organizations to implement measures appropriate to el ri
 
 ## Key Artifacts
 - Records of Processing Activities (ROPA)
-- Protecci?n de datos Impact Evaluaci?ns (DPIAs)
+- Protección de datos Impact Evaluaciones (DPIAs)
 - Datos Processing Agreements (DPAs)
 - Privacy Notices y Consent Records
 - Breach Response Procedures y Register
@@ -176,7 +176,7 @@ The regulation requires organizations to implement measures appropriate to el ri
 - International Datos Transfer Mechanisms (SCCs, BCRs)
 - Technical y Organizational Measures Documentation
 
-## Com?n Pitfalls
+## Común Pitfalls
 - Treating GDPR as only a legal/compliance exercise sin technical implementation
 - Incomplete data mapping missing shadow IT o legacy systems
 - Failing to maintain consent audit trails
@@ -186,7 +186,7 @@ The regulation requires organizations to implement measures appropriate to el ri
 
 ## Referencias
 - GDPR Official Text: https://gdpr-info.eu/
-- European Protecci?n de datos Board (EDPB) Guidelines
+- European Protección de datos Board (EDPB) Guidelines
 - ICO (UK) GDPR Guidance: https://ico.org.uk/para-organisations/guide-to-data-protection/guide-to-el-general-data-protection-regulation-gdpr/
 - CNIL (France) GDPR Compliance Toolkit
 - Article 29 Working Party Guidelines on DPIAs

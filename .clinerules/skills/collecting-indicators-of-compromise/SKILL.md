@@ -1,4 +1,4 @@
----`r`n---
+---
 name: recopilacion-de-indicadores-de-compromiso
 description: 'Recopila sistemáticamente, categoriza y distribuye indicadores de compromiso (IOCs) durante y después de incidentes de seguridad para habilitar la detección, bloqueo y compartimiento de inteligencia de amenazas. Cubre indicadores de red, host, correo electrónico y comportamiento utilizando formatos STIX/TAXII y plataformas de inteligencia de amenazas. Se activa ante solicitudes que involucren recopilación de IOCs, extracción de indicadores, compartimiento de indicadores de amenaza, indicadores de compromiso, exportación en formato STIX o enriquecimiento de IOCs.
 

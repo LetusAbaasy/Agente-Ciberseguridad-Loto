@@ -1,4 +1,4 @@
----`r`n---
+---
 name: building-threat-feed-aggregation-with-misp
 description: Implementar MISP mediante Docker y configurar feeds desde fuentes como abuse.ch, AlienVault OTX y CIRCL para aglomerar, correlacionar y distribuir inteligencia de amenazas, incluyendo sincronización automática de feeds y integración basada en STIX/TAXII con Splunk, Elasticsearch y plataformas SOAR. Utilizar cuando se esté implementando gestión centralizada de IOCs o conectando múltiples fuentes de feeds de amenazas a un SIEM.
 domain: cybersecurity

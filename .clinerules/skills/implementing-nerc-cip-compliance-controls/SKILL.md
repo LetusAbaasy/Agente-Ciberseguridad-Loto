@@ -35,12 +35,12 @@ mitre_attack:
 
 # Implementing NERC CIP Compliance Controls
 
-## Cu?ndo utilizarlo
+## Cuándo utilizarlo
 
 - When a registered entity debe achieve o maintain NERC CIP compliance para BES cyber systems
 - When preparing para a NERC CIP compliance audit by el Regional Entity
 - When implementing el 2025 CIP standard updates (CIP-003-9, CIP-005-7, CIP-010-4, CIP-013-2)
-- When categorizing BES cyber systems despu?s commissioning new generation, transmission, o control center assets
+- When categorizing BES cyber systems después commissioning new generation, transmission, o control center assets
 - When developing a compliance monitoring y evidence collection program
 
 **Do not use** para non-BES industrial systems (see implementing-iec-62443-security-zones), para general IT compliance frameworks (see auditing-cloud-con-cis-benchmarks), o para physical security of substations sin cyber components.
@@ -404,7 +404,7 @@ cip_007_controls:
 
 ## Herramientas & Systems
 
-- **Tripwire Enterprise**: Configuraci?n compliance monitoring y file integrity monitoring para CIP-010 baseline management
+- **Tripwire Enterprise**: Configuración compliance monitoring y file integrity monitoring para CIP-010 baseline management
 - **Splunk con CIP Content Pack**: SIEM con pre-built CIP-007 security event monitoring dashboards y alerts
 - **Carbon Black App Control**: Application allowlisting para HMI stations y BES cyber assets (CIP-007 R3)
 - **Trellix/McAfee ePO**: Punto final protection con OT-optimized scanning policies para BES cyber assets

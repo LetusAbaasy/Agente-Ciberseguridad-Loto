@@ -35,7 +35,7 @@ mitre_attack:
 
 # Implementing ICS Firewall con Tofino
 
-## Cu?ndo utilizarlo
+## Cuándo utilizarlo
 
 - When deploying zone-level firewall protection directly in front of critical PLCs o RTUs
 - When requiring deep packet inspection of industrial protocols (Modbus, EtherNet/IP, OPC, S7comm)

@@ -1,4 +1,4 @@
----`r`n---
+---
 name: collecting-open-source-intelligence
 description: 'Recopila y sintetiza inteligencia de origen abierto (OSINT) sobre actores amenazantes, infraestructura maliciosa y campañas de ataque utilizando fuentes de datos públicamente disponibles, herramientas de reconocimiento pasivo y monitoreo de la red oscura. Use cuando se investigue infraestructura externa de actores amenazantes, realice reconocimiento previo a la participación para evaluaciones rojas autorizadas o enriquezca informes de TI con contexto del adversario disponible públicamente. Se activa para solicitudes que involucren Maltego, Shodan, marco OSINT, SpiderFoot o reconocimiento de infraestructura.
 

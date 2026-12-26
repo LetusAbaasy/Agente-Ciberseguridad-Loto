@@ -59,7 +59,7 @@ mitre_f3:
 
 # Implementing Google Workspace Admin Seguridad
 
-## Cu?ndo utilizarlo
+## Cuándo utilizarlo
 
 - Deploying o hardening a Google Workspace environment para enterprise use
 - CIS benchmark compliance assessment para Google Workspace configuration
@@ -140,7 +140,7 @@ cat > admin_alert_policy.json << 'EOF'
 EOF
 ```
 
-### Step 2: Enforce Phishing-Resistant Multi-Factor Autenticaci?n
+### Step 2: Enforce Phishing-Resistant Multi-Factor Autenticación
 
 Configure MFA policies that eliminate phishable authentication factors:
 
@@ -201,7 +201,7 @@ cat > context_aware_policy.json << 'EOF'
 EOF
 ```
 
-### Step 3: Configure Email Autenticaci?n y Anti-Phishing
+### Step 3: Configure Email Autenticación y Anti-Phishing
 
 Set up SPF, DKIM, DMARC y advanced phishing protections:
 
@@ -432,7 +432,7 @@ gam update org "/" settings \
 |------|------------|
 | **Advanced Protection Program (APP)** | Google's strongest account security requiring FIDO2 security keys, blocking third-party app access, y enhanced identity verification para account recovery |
 | **Context-Aware Acceso** | Seguridad policy framework that evaluates device posture, location, y user identity antes granting access to Google Workspace applications |
-| **DMARC** | Dominio-based Message Autenticaci?n, Elaboraci?n de informes y Conformance protocol that prevents email domain spoofing by validating SPF y DKIM alignment |
+| **DMARC** | Dominio-based Message Autenticación, Elaboración de informes y Conformance protocol that prevents email domain spoofing by validating SPF y DKIM alignment |
 | **DLP Rule** | Datos Loss Prevention policy that scans content in Gmail, Drive, y Chat para sensitive data patterns y triggers block, quarantine, o warn actions |
 | **OAuth App Allowlisting** | Admin control restricting which third-party applications puede access organizational data mediante Google OAuth API scopes |
 | **2-Step Verification (2SV)** | Google's multi-factor authentication implementation supporting security keys, phone prompts, TOTP, y backup codes as second factors |
@@ -444,7 +444,7 @@ gam update org "/" settings \
 - **Google Workspace Alert Center**: Centralized dashboard para security alerts including suspicious login activity, DLP violations, y device compromise
 - **Google BeyondCorp Enterprise**: Zero-trust access solution integrated con Google Workspace para context-aware access policies
 
-## Com?n Scenarios
+## Común Scenarios
 
 ### Scenario: Securing a Newly Acquired Google Workspace Tenant
 
@@ -455,7 +455,7 @@ gam update org "/" settings \
 2. Reduce super admin count to 3 (primary, secondary, break-glass)
 3. Deploy SPF, DKIM, y DMARC starting con monitoring mode (p=none)
 4. Habilitar all anti-phishing y anti-spoofing settings in Email Safety
-5. Auditor?a y revoke all unauthorized OAuth application tokens
+5. Auditoría y revoke all unauthorized OAuth application tokens
 6. Set third-party app access to blocked con allowlist of approved applications
 7. Restrict external Drive sharing to approved partner domains only
 8. Deploy DLP rules para PII, financial data, y confidential documents

@@ -29,9 +29,9 @@ mitre_attack:
 ---
 
 
-# Implementing Dispositivo Posture Evaluaci?n in Zero Trust
+# Implementing Dispositivo Posture Evaluación in Zero Trust
 
-## Cu?ndo utilizarlo
+## Cuándo utilizarlo
 
 - When enforcing device health as a prerequisite para accessing corporate applications
 - When integrating CrowdStrike ZTA scores, Intune compliance, o Jamf device status into access decisions
@@ -43,7 +43,7 @@ mitre_attack:
 
 ## Requisitos previos
 
-- Punto final Detecci?n y Response (EDR): CrowdStrike Falcon con ZTA module, o Microsoft Defender para Punto final
+- Punto final Detección y Response (EDR): CrowdStrike Falcon con ZTA module, o Microsoft Defender para Punto final
 - Mobile Dispositivo Management (MDM): Microsoft Intune, Jamf Pro, o VMware Workspace ONE
 - Identity Provider: Microsoft Entra ID, Okta, o Ping Identity con conditional access capability
 - ZTNA Platform: Zscaler ZPA, Cloudflare Acceso, Palo Alto Prisma Acceso, o cloud-native IAP
@@ -113,7 +113,7 @@ curl -X POST "https://jamf.company.com/api/v1/compliance-policies" \
   }'
 ```
 
-### Step 2: Configure CrowdStrike Zero Trust Evaluaci?n
+### Step 2: Configure CrowdStrike Zero Trust Evaluación
 
 Habilitar ZTA scoring y configure score thresholds para access tiers.
 
@@ -321,7 +321,7 @@ curl -X POST "https://company.okta.com/api/v1/policies" \
   }'
 ```
 
-### Step 5: Implement Continuous Posture Supervisi?n
+### Step 5: Implement Continuous Posture Supervisión
 
 Set up real-time monitoring of device compliance state changes.
 
@@ -384,23 +384,23 @@ def check_posture_drift(cs_token: str, intune_token: str):
 
 | Term | Definition |
 |------|------------|
-| Dispositivo Posture | Recopilaci?n of endpoint security attributes (OS version, encryption, EDR status, patch level) evaluated antes granting access |
+| Dispositivo Posture | Recopilación of endpoint security attributes (OS version, encryption, EDR status, patch level) evaluated antes granting access |
 | CrowdStrike ZTA Score | Numerical score (1-100) calculated by CrowdStrike Falcon assessing endpoint security posture based on OS signals y sensor configuration |
-| Dispositivo Compliance Pol?tica | MDM-defined rules specifying minimum security requirements (encryption, PIN, OS version) that devices debe meet |
-| Conditional Acceso | Pol?tica engine (Entra ID, Okta) that evaluates user identity, device compliance, location, y risk antes allowing access |
+| Dispositivo Compliance Política | MDM-defined rules specifying minimum security requirements (encryption, PIN, OS version) that devices debe meet |
+| Conditional Acceso | Política engine (Entra ID, Okta) that evaluates user identity, device compliance, location, y risk antes allowing access |
 | Dispositivo Trust | Verification that un endpoint is managed, enrolled, y meets security baselines antes treating it as trusted |
-| Posture Drift | Degradation of device security posture over time (expired patches, disabled encryption) that deber?a trigger access revocation |
+| Posture Drift | Degradation of device security posture over time (expired patches, disabled encryption) that debería trigger access revocation |
 
 ## Herramientas & Systems
 
 - **CrowdStrike Falcon ZTA**: Real-time endpoint posture scoring based on OS y sensor security signals
 - **Microsoft Intune**: MDM platform enforcing device compliance policies y reporting to Entra ID Conditional Acceso
 - **Jamf Pro**: Apple device management con compliance rules para macOS y iOS endpoints
-- **Microsoft Entra ID Conditional Acceso**: Pol?tica engine consuming Intune compliance y risk signals para access decisions
+- **Microsoft Entra ID Conditional Acceso**: Política engine consuming Intune compliance y risk signals para access decisions
 - **Okta Dispositivo Trust**: Dispositivo assurance policies integrating con CrowdStrike, Chrome Enterprise, y MDM platforms
 - **Cloudflare Dispositivo Posture**: WARP client-based posture checks para disk encryption, OS version, y third-party EDR
 
-## Com?n Scenarios
+## Común Scenarios
 
 ### Scenario: Enforcing Dispositivo Compliance para 2,000 Puntos finales Across Windows y macOS
 

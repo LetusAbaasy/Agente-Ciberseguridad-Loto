@@ -1,4 +1,4 @@
----`r`n---
+---
 name: conducting-domain-persistence-with-dcsync
 description: Realizar ataques DCSync abusando de los derechos de replicación MS-DRSR (DS-Replication-Get-Changes/-All) para impersonar un Controlador de Dominio y extraer hashes de KRBTGT, Domain Admin y cuentas de servicio para la creación de Golden Tickets, típicamente con Mimikatz. Utilizar en engaños autorizados tras identificar principios con derechos de replicación, para establecer persistencia a largo plazo en el dominio o validar detecciones por abuso de replicación.
 domain: cybersecurity

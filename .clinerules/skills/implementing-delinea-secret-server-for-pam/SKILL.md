@@ -58,7 +58,7 @@ mitre_f3:
 
 # Implementing Delinea Secret Servidor para PAM
 
-## Cu?ndo utilizarlo
+## Cuándo utilizarlo
 
 - Organization needs centralized privileged credential management across hybrid infrastructure
 - Compliance requirements mandate privileged access controls (SOX, PCI-DSS, HIPAA, NIST 800-53)
@@ -208,7 +208,7 @@ Write-Host "  - Local Admins: $($discoveredAccounts.localAdmins)"
 Write-Host "  - Service Accounts: $($discoveredAccounts.serviceAccounts)"
 ```
 
-### Step 4: Implement Password Rotation Pol?ticas
+### Step 4: Implement Password Rotation Políticas
 
 Configure automated password rotation con complexity requirements:
 
@@ -259,7 +259,7 @@ Invoke-RestMethod "$baseUrl/api/v1/secrets/100/heartbeat" -Method PUT `
     -Headers $headers -ContentType "application/json" -Body ($heartbeat | ConvertTo-Json)
 ```
 
-### Step 5: Configure Session Recording y Supervisi?n
+### Step 5: Configure Session Recording y Supervisión
 
 Habilitar session recording para privileged access sessions:
 
@@ -314,7 +314,7 @@ $approvalWorkflow = @{
 }
 ```
 
-### Step 6: Integrate con SIEM y Compliance Elaboraci?n de informes
+### Step 6: Integrate con SIEM y Compliance Elaboración de informes
 
 Connect Secret Servidor events to security monitoring:
 
@@ -382,7 +382,7 @@ Write-Host "Orphaned Accounts:     $($reportResult.orphanedAccounts)"
 - **Secret Servidor REST API**: RESTful API para programmatic secret management, automation, y integration con DevOps pipelines
 - **Secret Servidor SDK**: .NET y PowerShell SDKs para application-level integration con Secret Servidor vault
 
-## Com?n Scenarios
+## Común Scenarios
 
 ### Scenario: Migrating Shared Admin Credenciales to Vault
 

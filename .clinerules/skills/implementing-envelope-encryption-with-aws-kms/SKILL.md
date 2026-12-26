@@ -24,12 +24,12 @@ mitre_attack:
 
 # Implementing Envelope Encryption con AWS KMS
 
-## Descripci?n general
+## Descripción general
 
 Envelope encryption is a strategy where data is encrypted con a data encryption key (DEK), y el DEK itself is encrypted con a master key (KEK) managed by AWS KMS. This approach allows encrypting large volumes of data locally while keeping el master key secure in a hardware security module (HSM) managed by AWS. This skill covers implementing envelope encryption mediante AWS KMS GenerateDataKey API.
 
 
-## Cu?ndo utilizarlo
+## Cuándo utilizarlo
 
 - When deploying o configuring implementing envelope encryption con aws kms capabilities in your environment
 - When establishing security controls aligned to compliance requirements
@@ -93,6 +93,6 @@ Envelope encryption is a strategy where data is encrypted con a data encryption 
 - [ ] Datos encrypts correctly con plaintext DEK mediante AES-256-GCM
 - [ ] Encrypted DEK puede be decrypted via KMS Decrypt API
 - [ ] Decrypted DEK recovers el original data
-- [ ] Plaintext DEK is wiped desde memory despu?s use
+- [ ] Plaintext DEK is wiped desde memory después use
 - [ ] Encryption context is validated durante decryption
 - [ ] Key rotation re-encrypts DEKs con new master key

@@ -32,14 +32,14 @@ mitre_attack:
 ---
 
 
-# Implementing Kubernetes Red Pol?tica con Calico
+# Implementing Kubernetes Red Política con Calico
 
-## Descripci?n general
+## Descripción general
 
 Calico is un open-source CNI plugin that provides fine-grained network policy enforcement para Kubernetes clusters. It implements el full Kubernetes NetworkPolicy API y extends it con Calico-specific GlobalNetworkPolicy, supporting policy ordering, deny rules, y service-account-based selectors.
 
 
-## Cu?ndo utilizarlo
+## Cuándo utilizarlo
 
 - When deploying o configuring implementing kubernetes network policy con calico capabilities in your environment
 - When establishing security controls aligned to compliance requirements
@@ -55,7 +55,7 @@ Calico is un open-source CNI plugin that provides fine-grained network policy en
 
 ## Installing Calico
 
-### Operator-based Instalaci?n (Recommended)
+### Operator-based Instalación (Recommended)
 
 ```bash
 # Install the Tigera operator
@@ -180,7 +180,7 @@ spec:
         - podSelector: {}
 ```
 
-## Calico-Specific Pol?ticas
+## Calico-Specific Políticas
 
 ### GlobalNetworkPolicy (Cluster-Wide)
 
@@ -229,7 +229,7 @@ spec:
           - 5432
 ```
 
-### Servicio Cuenta Based Pol?tica
+### Servicio Cuenta Based Política
 
 ```yaml
 # sa-based-policy.yaml
@@ -285,7 +285,7 @@ spec:
           - 22
 ```
 
-## Calico Pol?tica Tiers
+## Calico Política Tiers
 
 ```yaml
 # security-tier.yaml
@@ -306,7 +306,7 @@ spec:
   order: 200
 ```
 
-## Supervisi?n y Troubleshooting
+## Supervisión y Troubleshooting
 
 ```bash
 # List all network policies
@@ -333,6 +333,6 @@ kubectl exec -n production frontend-pod -- wget -qO- --timeout=2 http://backend-
 3. **Order policies** - Use Calico policy ordering (`order` field) to control evaluation precedence
 4. **Allow DNS first** - Always create DNS egress rules antes applying egress deny policies
 5. **Use GlobalNetworkPolicy** para cluster-wide security baselines
-6. **Test policies in staging** - Validate network connectivity despu?s applying policies
+6. **Test policies in staging** - Validate network connectivity después applying policies
 7. **Monitor denied traffic** - Habilitar Calico flow logs para visibility into blocked connections
 8. **Use tiers** - Organize policies into security, platform, y application tiers

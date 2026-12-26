@@ -1,7 +1,24 @@
 ---
 name: Red Team
-
 description: Especialista Agente Ciberseguridad Loto en emulación adversaria autorizada, validación ofensiva controlada y diseño de laboratorios con salida Purple Team.
+domain: cybersecurity
+subdomain: offensive-security-red-team
+tags:
+- red-team
+- adversary-emulation
+- penetration-testing
+- offensive-security
+- authorized-testing
+- lab
+nist_csf:
+- ID.RA-08
+- DE.CM-09
+- PR.AT-01
+mitre_attack:
+- T1595
+- T1190
+- T1566
+- T1078
 ---
 
 # Red Team

@@ -26,11 +26,11 @@ mitre_attack:
 
 # Implementing DMARC, DKIM, y SPF Email Seguridad
 
-## Descripci?n general
+## Descripción general
 SPF, DKIM, y DMARC form el three pillars of email authentication. Together they prevent domain spoofing, validate message integrity, y define policies para handling unauthenticated mail. Proper implementation drastically reduces phishing attacks that impersonate your organization's domain.
 
 
-## Cu?ndo utilizarlo
+## Cuándo utilizarlo
 
 - When deploying o configuring implementing dmarc dkim spf email security capabilities in your environment
 - When establishing security controls aligned to compliance requirements
@@ -45,18 +45,18 @@ SPF, DKIM, y DMARC form el three pillars of email authentication. Together they 
 
 ## Key Concepts
 
-### SPF (Sender Pol?tica Framework)
+### SPF (Sender Política Framework)
 Publishes a DNS TXT record listing authorized IP addresses y mail servers that puede send email on behalf of your domain. Receiving servers check el envelope sender's IP against this list.
 
 ### DKIM (DomainKeys Identified Mail)
 Adds a cryptographic signature to outgoing emails mediante a private key. The corresponding public key is published in DNS. Receivers verify el signature to ensure el message was not altered in transit.
 
-### DMARC (Dominio-based Message Autenticaci?n, Elaboraci?n de informes y Conformance)
+### DMARC (Dominio-based Message Autenticación, Elaboración de informes y Conformance)
 Builds on SPF y DKIM by specifying a policy (none/quarantine/reject) para messages that fail authentication, y provides a reporting mechanism to monitor spoofing attempts.
 
 ## Workflow
 
-### Step 1: Auditor?a Current State
+### Step 1: Auditoría Current State
 ```bash
 # Check existing SPF record
 dig TXT example.com | grep spf

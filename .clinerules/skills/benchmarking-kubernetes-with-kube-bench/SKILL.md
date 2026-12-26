@@ -1,4 +1,4 @@
----`r`n---
+---
 name: benchmarking-kubernetes-with-kube-bench
 description: >-
   Instala y ejecuta la herramienta kube-bench contra un clúster de Kubernetes como un Job, DaemonSet o

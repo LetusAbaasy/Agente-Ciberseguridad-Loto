@@ -4,7 +4,7 @@
 
 **Clasificación actual del repositorio:** Paquete Público; los datos privados de casos permanecen excluidos
 
-El árbol actual puede incluir observaciones locales e índices JSON/OCR derivados. Estos datos deben clasificarse y revisarse antes de la publicación; no se distribuye material fuente de terceros sin licencia o permiso verificable.
+El árbol de publicación debe excluir observaciones privadas de Kali e índices JSON/OCR locales salvo que sus derechos y redistribución hayan sido revisados. La clasificación pública no establece por sí misma licencias ni procedencia para material de terceros.
 
 ## Titularidad y atribución
 

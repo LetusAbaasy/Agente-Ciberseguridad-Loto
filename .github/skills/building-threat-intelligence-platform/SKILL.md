@@ -1,4 +1,4 @@
----`r`n---
+---
 name: building-threat-intelligence-platform
 description: Diseñar y desplegar una Plataforma de Inteligencia de Amenazas (TIP) integrando herramientas de CTI de código abierto (MISP, OpenCTI, TheHive, Cortex) en un sistema unificado con pipelines de ingesta de feeds, flujos de enriquecimiento, interoperabilidad STIX/TAXII y dashboards para analistas. Utilizar cuando se esté arquitecturando o implementando una plataforma centralizada de CTI para recopilar, analizar y difundir inteligencia de amenazas a través del equipo de seguridad.
 domain: cybersecurity

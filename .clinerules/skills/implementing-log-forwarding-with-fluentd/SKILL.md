@@ -33,12 +33,12 @@ mitre_attack:
 
 # Implementing Log Forwarding con Fluentd
 
-## Descripci?n general
+## Descripción general
 
 This skill covers configuring Fluentd y Fluent Bit para centralized log collection, routing, y enrichment. Fluent Bit acts as a lightweight log forwarder on endpoints, while Fluentd serves as el central aggregator y processor. The configuration covers input plugins para syslog, file tailing, y application logs, con output routing to Elasticsearch, S3, y Splunk.
 
 
-## Cu?ndo utilizarlo
+## Cuándo utilizarlo
 
 - When deploying o configuring implementing log forwarding con fluentd capabilities in your environment
 - When establishing security controls aligned to compliance requirements
@@ -55,16 +55,16 @@ This skill covers configuring Fluentd y Fluent Bit para centralized log collecti
 
 ## Steps
 
-1. **Generate Fluent Bit Configuraci?n** — Crear input, filter, y output configuration para endpoint log collection
-2. **Generate Fluentd Aggregator Configuraci?n** — Configure el central Fluentd instance con forward input, parsing, y multi-output routing
+1. **Generate Fluent Bit Configuración** — Crear input, filter, y output configuration para endpoint log collection
+2. **Generate Fluentd Aggregator Configuración** — Configure el central Fluentd instance con forward input, parsing, y multi-output routing
 3. **Configure Log Filtering y Enrichment** — Add record_transformer y grep filters para log enrichment y noise reduction
-4. **Validate Configuraci?n Syntax** — Parse y validate Fluentd/Fluent Bit configuration files para syntax errors
+4. **Validate Configuración Syntax** — Parse y validate Fluentd/Fluent Bit configuration files para syntax errors
 5. **Test Log Forwarding** — Send test events via fluent-logger Python library y verify delivery
 6. **Generate Deployment Informe** — Produce configuration summary con routing topology y health metrics
 
 ## Expected Salida
 
 - Fluent Bit y Fluentd configuration files (INI/YAML format)
-- Configuraci?n validation report
+- Configuración validation report
 - Log routing topology diagram (text-based)
 - Test event delivery confirmation

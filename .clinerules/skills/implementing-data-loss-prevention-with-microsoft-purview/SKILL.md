@@ -29,23 +29,23 @@ mitre_attack:
 - T1048
 - T1573
 ---
-# Implementaci?n de prevenci?n de p?rdida de datos con Microsoft Purview
+# Implementación de prevención de pérdida de datos con Microsoft Purview
 
-## Cu?ndo usarlo
+## Cuándo usarlo
 
-- Deploying pol?ticas de DLP un prevento datos confidenciales (PII, PHI, PCI, intellectual property) desde leaving el organization mediante correo electr?nico, nube storage, chat, o endpoint archivo operations
-- Configuring sensitivity labels con encryption, contenido marking, y auto-labeling un classify documentoos y correos electr?nicos mediante confidentiality nivel
-- Creating personalizado informaci?n confidencial types con regex patterns un detect organization-espec?fico datos formats (employee IDs, project codes, interno account numbers)
+- Deploying políticas de DLP un prevento datos confidenciales (PII, PHI, PCI, intellectual property) desde leaving el organization mediante correo electrónico, nube storage, chat, o endpoint archivo operations
+- Configuring sensitivity labels con encryption, contenido marking, y auto-labeling un classify documentoos y correos electrónicos mediante confidentiality nivel
+- Creating personalizado información confidencial types con regex patterns un detect organization-espec?fico datos formats (employee IDs, project codes, interno account numbers)
 - Deploying endpoint DLP un control copy-to-USB, print, upload-to-nube, y copy-to-clipboard acciones para labeled o sensitive contenido en managed dispositivos
-- Investigating DLP incidents mediante actividad Explorer un analizar pol?tica match eventoos, usuario actividad patterns, y falso positive rates para pol?tica tuning
+- Investigating DLP incidents mediante actividad Explorer un analizar política match eventoos, usuario actividad patterns, y falso positive rates para política tuning
 
-**No usar** sin appropriate Microsoft 365 E5, E5 Compliance, o E5 informaci?n Protection licensing. Do not implementar pol?ticas de DLP directly un production aplicaci?n mode sin un simulation period. Do not configurar endpoint DLP sin coordinating con el endpoint administraci?n team responsible para dispositivo onboarding.
+**No usar** sin appropriate Microsoft 365 E5, E5 Compliance, o E5 información Protection licensing. Do not implementar políticas de DLP directly un production aplicación mode sin un simulation period. Do not configurar endpoint DLP sin coordinating con el endpoint administración team responsible para dispositivo onboarding.
 
 ## Requisitos previos
 
-- Microsoft 365 E5 o E5 Compliance / E5 informaci?n Protection add-on license assigned un target usuarios
+- Microsoft 365 E5 o E5 Compliance / E5 información Protection add-on license assigned un target usuarios
 - global Administrator, Compliance Administrator, o Compliance datos Administrator role en el Microsoft Purview portal
-- Exchange Online PowerShell module (ExchangeOnlineManagement v3.x) y seguridad & Compliance PowerShell para pol?tica automation
+- Exchange Online PowerShell module (ExchangeOnlineManagement v3.x) y seguridad & Compliance PowerShell para política automation
 - dispositivos onboarded un Microsoft Purview endpoint DLP mediante Microsoft Intune o Configuration Manager (Windows 10/11 21H2+, macOS 12+)
 - datos classification scan completed o contenido explorer populated un understand existente datos confidenciales distribution
 - Stakeholder agreement en sensitivity label taxonomy (classification niveles, encryption requirements, scope)
@@ -68,7 +68,7 @@ Definir el classification hierarchy que maps un organizational datos handling re
     ├─ Highly Confidential - Project X
     └─ Highly Confidential - Board Only
   ```
-- **Definir protection configuraci?n por label**: Para cada label, configurar encryption scope (todos employees, espec?fico groups, o personalizado permissions), contenido marking (headers, footers, watermarks), y auto-labeling conditions:
+- **Definir protection configuración por label**: Para cada label, configurar encryption scope (todos employees, específico groups, o personalizado permissions), contenido marking (headers, footers, watermarks), y auto-labeling conditions:
   ```powershell
   # Connect to Security & Compliance PowerShell
   Connect-IPPSSession -UserPrincipalName admin@contoso.com
@@ -103,7 +103,7 @@ Definir el classification hierarchy que maps un organizational datos handling re
     -WatermarkText "CONFIDENTIAL" `
     -WatermarkFontSize 36
   ```
-- **Publish labels via label pol?tica**: Labels debe ser published un usuarios mediante un label pol?tica que defines que usuarios see el labels y whether un predeterminado label o mandatory labeling es enforced:
+- **Publish labels via label política**: Labels debe ser published un usuarios mediante un label política que defines que usuarios see el labels y whether un predeterminado label o mandatory labeling es enforced:
   ```powershell
   New-LabelPolicy -Name "Corporate Label Policy" `
     -Labels "Public","General","Confidential","Confidential-Finance",
@@ -118,11 +118,11 @@ Definir el classification hierarchy que maps un organizational datos handling re
                         DefaultLabelId="General"}
   ```
 
-### Paso 2: Crear DLP pol?ticas con Sensitive informaci?n Tipos
+### Paso 2: Crear DLP políticas con Sensitive información Tipos
 
-Configurar pol?ticas de DLP que detect y proteger sensitive contenido en Microsoft 365 cargas de trabajo:
+Configurar políticas de DLP que detect y proteger sensitive contenido en Microsoft 365 cargas de trabajo:
 
-- **Crear un pol?tica de DLP usando built-in informaci?n confidencial types**: Microsoft Purview includes 300+ built-in SITs para credit card numbers, Social seguridad numbers, passport numbers, y health records. Crear un pol?tica targeting financial datos:
+- **Crear un política de DLP usando built-in información confidencial types**: Microsoft Purview includes 300+ built-in SITs para credit card numbers, Social seguridad numbers, passport numbers, y health records. Crear un política targeting financial datos:
   ```powershell
   # Create DLP policy scoped to Exchange, SharePoint, OneDrive
   New-DlpCompliancePolicy -Name "Financial Data Protection" `
@@ -163,7 +163,7 @@ Configurar pol?ticas de DLP que detect y proteger sensitive contenido en Microso
     -GenerateAlert "Low" `
     -NotifyOverride "WithJustification"
   ```
-- **Crear personalizado informaci?n confidencial types con regex**: Definir organization-espec?fico patterns para datos que built-in SITs do not cover:
+- **Crear personalizado información confidencial types con regex**: Definir organization-espec?fico patterns para datos que built-in SITs do not cover:
   ```powershell
   # Create custom SIT for employee ID format (EMP-XXXXXX)
   $rulePackXml = @"
@@ -210,7 +210,7 @@ Configurar pol?ticas de DLP que detect y proteger sensitive contenido en Microso
     [System.IO.File]::ReadAllBytes("EmployeeID_SIT.xml")
   )
   ```
-- **usar sensitivity labels as DLP conditions**: Crear pol?ticas que apply different restrictions basado en el label applied un el contenido:
+- **usar sensitivity labels as DLP conditions**: Crear políticas que apply different restrictions basado en el label applied un el contenido:
   ```powershell
   New-DlpCompliancePolicy -Name "Highly Confidential Sharing Control" `
     -ExchangeLocation "All" `
@@ -246,7 +246,7 @@ Extend DLP protection un managed Windows y macOS endpoints un control archivo op
   # HKLM\SOFTWARE\Microsoft\Windows Advanced Threat Protection\Status
   # OnboardingState should be 1
   ```
-- **Configurar endpoint DLP configuraci?n**: Definir global configuraci?n que control que aplicaciones y archivo types endpoint DLP monitors:
+- **Configurar endpoint DLP configuración**: Definir global configuración que control que aplicaciones y archivo types endpoint DLP monitors:
   ```powershell
   # Configure unallowed apps (browsers, cloud sync clients)
   Set-PolicyConfig -EndpointDlpGlobalSettings `
@@ -311,7 +311,7 @@ Extend DLP protection un managed Windows y macOS endpoints un control archivo op
     -NotifyUser "LastModifier" `
     -GenerateIncidentReport "SiteAdmin"
   ```
-- **Configurar printer groups y USB dispositivo exceptions**: Permitir espec?fico printers y approved USB dispositivos while blocking unauthorized removable media:
+- **Configurar printer groups y USB dispositivo exceptions**: Permitir específico printers y approved USB dispositivos while blocking unauthorized removable media:
   ```powershell
   # Define authorized USB devices by vendor/product ID
   Set-PolicyConfig -EndpointDlpGlobalSettings `
@@ -337,11 +337,11 @@ Extend DLP protection un managed Windows y macOS endpoints un control archivo op
     )
   ```
 
-### Paso 4: Configurar Auto-Labeling pol?ticas
+### Paso 4: Configurar Auto-Labeling políticas
 
 Implementar servicio-side auto-labeling un automatically classify contenido at rest y en transit:
 
-- **Crear auto-labeling pol?tica para correo electr?nico**: Automatically label inbound y outbound correos electr?nicos containing informaci?n confidencial:
+- **Crear auto-labeling política para correo electrónico**: Automatically label inbound y outbound correos electrónicos containing información confidencial:
   ```powershell
   New-AutoSensitivityLabelPolicy -Name "Auto-Label Financial Emails" `
     -ExchangeLocation "All" `
@@ -362,7 +362,7 @@ Implementar servicio-side auto-labeling un automatically classify contenido at r
     -WorkloadDomain "Exchange" `
     -ApplySensitivityLabel "Confidential-Finance"
   ```
-- **Crear auto-labeling pol?tica para SharePoint y OneDrive**: Label existente archivos at rest que match informaci?n confidencial patterns:
+- **Crear auto-labeling política para SharePoint y OneDrive**: Label existente archivos at rest que match información confidencial patterns:
   ```powershell
   New-AutoSensitivityLabelPolicy -Name "Auto-Label SP Financial Docs" `
     -SharePointLocation "https://contoso.sharepoint.com/sites/finance" `
@@ -377,7 +377,7 @@ Implementar servicio-side auto-labeling un automatically classify contenido at r
     -WorkloadDomain "SharePoint" `
     -ApplySensitivityLabel "Confidential-Finance"
   ```
-- **Simulate antes de enforcing**: Always run auto-labeling en simulation mode primero. Revisar el simulation resultadoados en el Microsoft Purview portal under informaci?n Protection > Auto-labeling. El simulation shows estimated matches por ubicaci?n y sample contenido matches para validation. solo switch un aplicaci?n mode despu?s de confirming accuracy:
+- **Simulate antes de enforcing**: Always run auto-labeling en simulation mode primero. Revisar el simulation resultadoados en el Microsoft Purview portal under información Protection > Auto-labeling. El simulation shows estimated matches por ubicaci?n y sample contenido matches para validation. solo switch un aplicación mode después de confirming accuracy:
   ```powershell
   # Check simulation results
   Get-AutoSensitivityLabelPolicy -Identity "Auto-Label Financial Emails" |
@@ -390,13 +390,13 @@ Implementar servicio-side auto-labeling un automatically classify contenido at r
 
 ### Paso 5: Supervisar con actividad Explorer y Manage DLP alertas
 
-usar actividad Explorer y el DLP alertaas dashboard un supervisar pol?tica effectiveness y investigate incidents:
+usar actividad Explorer y el DLP alertaas dashboard un supervisar política effectiveness y investigate incidents:
 
-- **Acceder un actividad Explorer**: Navigate un Microsoft Purview portal > datos Classification > actividad Explorer. Filter mediante actividad type "DLPRuleMatch" un see todos pol?tica de DLP matches. Key columns incluir:
+- **Acceder un actividad Explorer**: Navigate un Microsoft Purview portal > datos Classification > actividad Explorer. Filter mediante actividad type "DLPRuleMatch" un see todos política de DLP matches. Key columns incluir:
   - actividad timestamp y usuario principal name
-  - Sensitive informaci?n type matched y confidence nivel
-  - pol?tica y regla name que triggered
-  - acci?n taken (Audit, bloquear, Warn con Override)
+  - Sensitive información type matched y confidence nivel
+  - política y regla name que triggered
+  - acción taken (Audit, bloquear, Warn con Override)
   - Location (Exchange, SharePoint, OneDrive, Endpoint)
   - archivo name y site URL
 - **analizar falso positive rates**: Export actividad Explorer datos filtered mediante "Override" acciones con justification text un identificar reglas que usuarios frequently override. Un alto override rate (>20%) indicates el regla may ser too aggressive o matching non-sensitive contenido:
@@ -410,7 +410,7 @@ usar actividad Explorer y el DLP alertaas dashboard un supervisar pol?tica effec
   Export to CSV for analysis of override justifications and
   affected file types to refine SIT confidence thresholds.
   ```
-- **Configurar DLP alertaas**: Configurar alerta pol?ticas en Microsoft Purview > datos Loss Preventoion > alertas un receive notifications para alto-severity matches:
+- **Configurar DLP alertaas**: Configurar alerta políticas en Microsoft Purview > datos Loss Preventoion > alertas un receive notifications para alto-severity matches:
   ```powershell
   # DLP alerts are configured within the DLP rule itself
   # Adjust alert volume thresholds on high-traffic rules
@@ -422,7 +422,7 @@ usar actividad Explorer y el DLP alertaas dashboard un supervisar pol?tica effec
       TimeWindow = "00:05:00"
     }
   ```
-- **Consultar DLP eventoos via Microsoft Graph API**: Programmatically retrieve DLP alertaas y pol?tica match details para integration con SIEM o personalizado dashboards:
+- **Consultar DLP eventoos via Microsoft Graph API**: Programmatically retrieve DLP alertaas y política match details para integration con SIEM o personalizado dashboards:
   ```python
   import requests
 
@@ -455,7 +455,7 @@ usar actividad Explorer y el DLP alertaas dashboard un supervisar pol?tica effec
       print(f"  Created: {alert['createdDateTime']}")
       print(f"  User: {alert.get('userStates', [{}])[0].get('userPrincipalName', 'N/A')}")
   ```
-- **Retrieve pol?tica de DLP match details para compliance informeing**: usar el unified audit log un extract granular DLP match datos incluidos el matched contenido, SIT type, y confidence nivel:
+- **Retrieve política de DLP match details para compliance informeing**: usar el unified audit log un extract granular DLP match datos incluidos el matched contenido, SIT type, y confidence nivel:
   ```powershell
   # Search unified audit log for DLP policy matches
   Search-UnifiedAuditLog -StartDate (Get-Date).AddDays(-7) `
@@ -473,53 +473,53 @@ usar actividad Explorer y el DLP alertaas dashboard un supervisar pol?tica effec
 
 | Term | Definition |
 |------|------------|
-| **Sensitivity Label** | Un classification tag applied un documentoos y correos electr?nicos que puede enforce encryption, contenido marking (headers/footers/watermarks), y access restrictions. Labels persist con el contenido y travel con archivos cuando shared externally. |
-| **Sensitive informaci?n Tipo (SIT)** | Un pattern-based classifier que detects espec?fico datos patterns (credit card numbers, SSNs, personalizado regex) en contenido. Cada SIT has un confidence nivel (bajo/medio/alto) determined mediante primary pattern match plus corroborating evidence (keywords, proximity). |
-| **DLP pol?tica** | Un set de reglas que detect informaci?n confidencial en Microsoft 365 ubicaciones (Exchange, SharePoint, OneDrive, Teams, Endpoints) y apply protective acciones (audit, warn con override, bloquear) basado en el sensitivity de matched contenido y el sharing context. |
-| **Endpoint DLP** | Extension de DLP protection un managed Windows y macOS dispositivos que monitors y controls archivo operations incluidos copy-to-USB, print, upload-to-nube, copy-to-clipboard, y access mediante unalbajoed aplicaciones para archivos containing informaci?n confidencial. |
-| **actividad Explorer** | Un supervisi?n dashboard en Microsoft Purview que displays un historical view (up un 30 days) de labeled contenido actividades, pol?tica de DLP matches, y usuario interacciones con classified datos en todos monitored ubicaciones. |
-| **Auto-Labeling** | Service-side automatic classification que applies sensitivity labels un documentoos y correos electr?nicos matching specified SIT patterns sin requiring usuario interacci?n. Runs en simulation mode primero un preview matches antes de aplicaci?n. |
+| **Sensitivity Label** | Un classification tag applied un documentoos y correos electrónicos que puede enforce encryption, contenido marking (headers/footers/watermarks), y access restrictions. Labels persist con el contenido y travel con archivos cuando shared externally. |
+| **Sensitive información Tipo (SIT)** | Un pattern-based classifier que detects específico datos patterns (credit card numbers, SSNs, personalizado regex) en contenido. Cada SIT has un confidence nivel (bajo/medio/alto) determined mediante primary pattern match plus corroborating evidence (keywords, proximity). |
+| **DLP política** | Un set de reglas que detect información confidencial en Microsoft 365 ubicaciones (Exchange, SharePoint, OneDrive, Teams, Endpoints) y apply protective acciones (audit, warn con override, bloquear) basado en el sensitivity de matched contenido y el sharing context. |
+| **Endpoint DLP** | Extension de DLP protection un managed Windows y macOS dispositivos que monitors y controls archivo operations incluidos copy-to-USB, print, upload-to-nube, copy-to-clipboard, y access mediante unalbajoed aplicaciones para archivos containing información confidencial. |
+| **actividad Explorer** | Un supervisión dashboard en Microsoft Purview que displays un historical view (up un 30 days) de labeled contenido actividades, política de DLP matches, y usuario interacciones con classified datos en todos monitored ubicaciones. |
+| **Auto-Labeling** | Service-side automatic classification que applies sensitivity labels un documentoos y correos electrónicos matching specified SIT patterns sin requiring usuario interacci?n. Runs en simulation mode primero un preview matches antes de aplicaci?n. |
 | **contenido Marking** | Visual indicators (headers, footers, watermarks) applied mediante sensitivity labels un documentoos y correos electr?nicos. Markings persist en el archivo y son visible cuando printed o shared, serving as un visual classification reminder. |
 | **DLP alerta** | Un notification generated cuando un DLP regla match meets el configured severity threshold. alertas appear en el Microsoft Purview DLP alertaas dashboard y puede ser routed un Microsoft Sentinel o otro SIEM platforms. |
 
 ## Herramientas y sistemas
 
-- **Microsoft Purview Compliance Portal**: Web-based administration interface para creating y managing sensitivity labels, pol?ticas de DLP, auto-labeling reglas, y reviewing actividad Explorer datos y DLP alertaas.
-- **seguridad & Compliance PowerShell**: PowerShell module (Connect-IPPSSession) providing cmdlets para programmatic administraci?n de labels (New-Label, Set-Label), label pol?ticas (New-LabelPolicy), pol?ticas de DLP (New-DlpCompliancePolicy, New-DlpComplianceRule), y informaci?n confidencial types.
+- **Microsoft Purview Compliance Portal**: Web-based administration interface para creating y managing sensitivity labels, políticas de DLP, auto-labeling reglas, y reviewing actividad Explorer datos y DLP alertaas.
+- **seguridad & Compliance PowerShell**: PowerShell module (Connect-IPPSSession) providing cmdlets para programmatic administración de labels (New-Label, Set-Label), label políticas (New-LabelPolicy), políticas de DLP (New-DlpCompliancePolicy, New-DlpComplianceRule), y información confidencial types.
 - **Microsoft Graph seguridad API**: REST API providing programmatic access un DLP alertaas (seguridad/alertaas_v2), datos classification insights, y protection scope evaluation para integrating Purview DLP con personalizado aplicaciones y SIEM platforms.
-- **Microsoft Intune**: Endpoint administraci?n platform utilizado un onboard Windows y macOS dispositivos un endpoint DLP, implementar configuraci?n proarchivos, y manage dispositivo compliance states.
+- **Microsoft Intune**: Endpoint administración platform utilizado un onboard Windows y macOS dispositivos un endpoint DLP, implementar configuración proarchivos, y manage dispositivo compliance states.
 - **Microsoft Sentinel**: Cloud-native SIEM que ingests DLP alertaas y audit logs desde Microsoft Purview via el Microsoft 365 Defender datos connector para correlation con otro seguridad eventoos y automated incident response.
-- **Unified Audit Log**: Microsoft 365 audit servicio recording todos pol?tica de DLP match eventoos (RecordTipo "DLP") con detailed match metadata para compliance informeing y forensic investigation.
+- **Unified Audit Log**: Microsoft 365 audit servicio recording todos política de DLP match eventoos (RecordTipo "DLP") con detailed match metadata para compliance informeing y forensic investigation.
 
 ## Escenarios comunes
 
 ### Escenario: Protecting Financial datos Across un Multinational Organization
 
-**Contexto**: Un financial servicios company con 15,000 usuarios en 12 countries needs un prevento credit card numbers, bank account details, y financial statements desde being shared externally mediante correo electr?nico, Teams, SharePoint, y endpoint archivo operations. El company debe comply con PCI-DSS y GDPR.
+**Contexto**: Un financial servicios company con 15,000 usuarios en 12 countries needs un prevento credit card numbers, bank account details, y financial statements desde being shared externally mediante correo electrónico, Teams, SharePoint, y endpoint archivo operations. El company debe comply con PCI-DSS y GDPR.
 
 **Enfoque**:
 1. Design un four-tier sensitivity label taxonomy: público, interno, Confidential (con sub-labels para Finance, Legal, HR), y Highly Confidential. Publish labels un todos usuarios con "interno" as el predeterminado label y mandatory labeling habilitado para correo electr?nico.
-2. Crear un pol?tica de DLP "PCI-DSS Financial datos Protection" scoped un todos Exchange, SharePoint, OneDrive, Teams, y Endpoint ubicaciones. Configurar two reglas: un warning regla para 1-4 credit card numbers (notify usuario, albajo override con justification) y un blocking regla para 5+ credit card numbers (bloquear externo sharing, generate incident informe un compliance team).
+2. Crear un política de DLP "PCI-DSS Financial datos Protection" scoped un todos Exchange, SharePoint, OneDrive, Teams, y Endpoint ubicaciones. Configurar two reglas: un warning regla para 1-4 credit card numbers (notify usuario, albajo override con justification) y un blocking regla para 5+ credit card numbers (bloquear externo sharing, generate incident informe un compliance team).
 3. Implementar endpoint DLP con reglas blocking copy-to-USB y upload-to-unapproved-nube para cualquier archivo containing credit card numbers o labeled "Confidential - Finance". Permitir printing con audit logging. Configurar approved USB dispositivo exceptions para encrypted corporate drives mediante vendor/product ID.
-4. Crear auto-labeling pol?ticas que scan existente SharePoint finance sites y OneDrive ubicaciones, automatically applying "Confidential - Finance" un documentoos matching credit card number o bank account number SITs con confidence nivel 85+.
-5. Ejecutar todos pol?ticas en simulation mode para 14 days. Revisar actividad Explorer para falso positive rates, override patterns, y unprotected sensitive contenido ubicaciones. Tune SIT confidence thresholds desde 75 un 85 en el credit card SIT despu?s de identifying falso positives desde partial number sequences en meeting notes.
-6. Cambiar un aplicaci?n mode despu?s de stakeholder sign-off. Configurar DLP alertaas con Microsoft Sentinel integration para real-time incident correlation. Schedule monthly actividad Explorer reviews un track pol?tica effectiveness metrics.
+4. Crear auto-labeling políticas que scan existente SharePoint finance sites y OneDrive ubicaciones, automatically applying "Confidential - Finance" un documentoos matching credit card number o bank account number SITs con confidence nivel 85+.
+5. Ejecutar todos políticas en simulation mode para 14 days. Revisar actividad Explorer para falso positive rates, override patterns, y unprotected sensitive contenido ubicaciones. Tune SIT confidence thresholds desde 75 un 85 en el credit card SIT después de identifying falso positives desde partial number sequences en meeting notes.
+6. Cambiar un aplicación mode después de stakeholder sign-off. Configurar DLP alertaas con Microsoft Sentinel integration para real-time incident correlation. Schedule monthly actividad Explorer reviews un track política effectiveness metrics.
 
 **Errores comunes**:
-- Deploying pol?ticas de DLP en aplicaci?n mode sin simulation, causing mass blocking de legitimate business communications y usuario productivity disruption
-- usando bajo confidence thresholds (65) para SITs, generating excessive falso positives que erode usuario trust y lead un pol?tica override fatigue
+- Deploying políticas de DLP en aplicación mode sin simulation, causing mass blocking de legitimate business communications y usuario productivity disruption
+- usando bajo confidence thresholds (65) para SITs, generating excessive falso positives que erode usuario trust y lead un política override fatigue
 - Not configuring endpoint DLP exceptions para approved encrypted USB dispositivos, blocking legitimate datos transfers un authorized externo parties
-- Forgetting un publish sensitivity labels via un label pol?tica despu?s de creation, resultadoing en labels being invisible un end usuarios en Office aplicaciones
+- Forgetting un publish sensitivity labels via un label política después de creation, resultadoing en labels being invisible un end usuarios en Office aplicaciones
 - Not coordinating auto-labeling deployment con documento library owners, leading un unexpected label changes en existente contenido que alter access permissions
 
 ### Escenario: Implementing personalizado DLP para Intellectual Property Protection
 
-**Contexto**: Un pharmaceutical company needs un prevento research datos identified mediante interno project codes (format: RX-YYYY-NNNN) y compound identifiers desde being shared outside el research department. El datos appears en lab informes, research presentations, y correo electr?nico communications.
+**Contexto**: Un pharmaceutical company needs un prevento research datos identified mediante interno project codes (format: RX-YYYY-NNNN) y compound identifiers desde being shared outside el research department. El datos appears en lab informes, research presentations, y correo electrónico communications.
 
 **Enfoque**:
-1. Crear un personalizado informaci?n confidencial type usando regex `RX-20[2-3][0-9]-[0-9]{4}` con corroborating keywords ("compound", "trial", "formulation", "assay", "efficacy") within 300-character proximity. Set primary pattern at 85% confidence y keyword-corroborated pattern at 95%.
+1. Crear un personalizado información confidencial type usando regex `RX-20[2-3][0-9]-[0-9]{4}` con corroborating keywords ("compound", "trial", "formulation", "assay", "efficacy") within 300-character proximity. Set primary pattern at 85% confidence y keyword-corroborated pattern at 95%.
 2. Crear un second personalizado SIT para compound identifiers usando regex `CPD-[A-Z]{3}-[0-9]{5}` con keywords ("molecule", "synthesis", "pharmacokinetics") para altoer confidence matching.
-3. Implementar un pol?tica de DLP scoped un el Research department's Exchange distribution list, SharePoint research site collection, y research team OneDrive accounts. Bloquear externo sharing, bloquear forwarding un non-research interno usuarios, y generate alertaas para el research compliance officer.
+3. Implementar un política de DLP scoped un el Research department's Exchange distribution list, SharePoint research site collection, y research team OneDrive accounts. Bloquear externo sharing, bloquear forwarding un non-research interno usuarios, y generate alertaas para el research compliance officer.
 4. Configurar endpoint DLP un prevento copy-to-USB y screen capture de documentoos containing el personalizado SITs en research department laptops. Permitir printing solo un approved secure printers en el research facility.
 5. Crear un sensitivity label "Highly Confidential - Research" con encryption restricting access un el Research seguridad group. Configurar auto-labeling un apply esta label un documentoos matching either personalizado SIT.
 6. Supervisar actividad Explorer weekly para 30 days post-deployment. El compliance team identifies que el RX-YYYY-NNNN regex matches historical project codes en archived documentoos. Refine el regex un `RX-202[4-6]-[0-9]{4}` un target solo active project codes y reduce falso positives mediante 60%.
@@ -527,8 +527,8 @@ usar actividad Explorer y el DLP alertaas dashboard un supervisar pol?tica effec
 **Errores comunes**:
 - usando positional regex anchors (^ y $) en personalizado SITs, que do not work as expected en Microsoft Purview regex evaluation y cause pattern match failures
 - Setting MinCount too bajo (1) para el project code SIT sin keyword corroboration, matching isolated instances en general business correspondence que happen un folbajo el same format
-- Not testing el personalizado SIT against un representative sample corpus antes de deploying el pol?tica de DLP, missing edge cases en el regex pattern
-- Scoping el pol?tica too broadly (entire organization) instead de targeting el research department, causing alertaas en legitimate references un project codes en executive summaries
+- Not testing el personalizado SIT against un representative sample corpus antes de deploying el política de DLP, missing edge cases en el regex pattern
+- Scoping el política too broadly (entire organization) instead de targeting el research department, causing alertaas en legitimate references un project codes en executive summaries
 
 ## Formato de salida
 

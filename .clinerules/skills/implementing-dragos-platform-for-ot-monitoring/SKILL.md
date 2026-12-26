@@ -34,9 +34,9 @@ mitre_attack:
 ---
 
 
-# Implementing Dragos Platform para OT Supervisi?n
+# Implementing Dragos Platform para OT Supervisión
 
-## Cu?ndo utilizarlo
+## Cuándo utilizarlo
 
 - When deploying un OT-specific network detection y response (NDR) solution para industrial environments
 - When needing threat intelligence-driven detection against known ICS threat groups (VOLTZITE, CHERNOVITE, KAMACITE)
@@ -56,7 +56,7 @@ mitre_attack:
 
 ## Workflow
 
-### Step 1: Deploy Dragos Sensors y Configure Supervisi?n
+### Step 1: Deploy Dragos Sensors y Configure Supervisión
 
 ```python
 #!/usr/bin/env python3
@@ -234,7 +234,7 @@ if __name__ == "__main__":
         print(f"    MITRE ICS: {n.get('mitre_technique', 'N/A')}")
 ```
 
-### Step 2: Configure Detecci?n Analytics y Knowledge Packs
+### Step 2: Configure Detección Analytics y Knowledge Packs
 
 ```yaml
 # Dragos Platform Detection Configuration
@@ -321,7 +321,7 @@ detection_configuration:
 | PIPEDREAM/INCONTROLLER | Modular ICS attack framework developed by CHERNOVITE, targeting Schneider/OMRON PLCs y OPC UA servers |
 | Neighborhood Keeper | Dragos community defense program sharing anonymized threat data across participating OT environments |
 
-## Com?n Scenarios
+## Común Scenarios
 
 ### Scenario: Detecting VOLTZITE Reconocimiento in Energy Utility
 

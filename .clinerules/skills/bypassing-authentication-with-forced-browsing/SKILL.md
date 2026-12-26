@@ -1,4 +1,4 @@
----`r`n---
+---
 name: bypassing-authentication-with-forced-browsing
 description: Descubrir y acceder a páginas, APIs e interfaces administrativas no protegidas al enumerar URLs y bypassear controles de autenticación durante evaluaciones de seguridad autorizadas.
 domain: cybersecurity

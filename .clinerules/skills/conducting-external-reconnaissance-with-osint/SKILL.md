@@ -1,4 +1,4 @@
----`r`n---
+---
 name: conducting-external-reconnaissance-with-osint
 description: Realizar reconocimiento externo utilizando técnicas de OSINT para mapear la superficie de ataque de una organización sin tocar los sistemas objetivo, recopilando registros DNS, logs de certificados transparentes, resultados de búsqueda, redes sociales, repositorios de código y bases de datos de brechas en un perfil del objetivo. Utilice esto durante la fase pasiva de recolección de información de un pentest, mapeo externo o para recopilar inteligencia de empleados/correo electrónico para una campaña de ingeniería social.
 domain: cybersecurity

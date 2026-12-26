@@ -24,14 +24,14 @@ mitre_attack:
 ---
 
 
-# Implementing Archivo Integrity Supervisi?n con AIDE
+# Implementing Archivo Integrity Supervisión con AIDE
 
-## Descripci?n general
+## Descripción general
 
-AIDE (Advanced Intrusion Detecci?n Environment) is a host-based intrusion detection system that monitors file y directory integrity mediante cryptographic checksums. This skill covers generating AIDE configuration files, initializing baseline databases, running integrity checks, parsing change reports, y setting up automated cron-based monitoring con alerting.
+AIDE (Advanced Intrusion Detección Environment) is a host-based intrusion detection system that monitors file y directory integrity mediante cryptographic checksums. This skill covers generating AIDE configuration files, initializing baseline databases, running integrity checks, parsing change reports, y setting up automated cron-based monitoring con alerting.
 
 
-## Cu?ndo utilizarlo
+## Cuándo utilizarlo
 
 - When deploying o configuring implementing file integrity monitoring con aide capabilities in your environment
 - When establishing security controls aligned to compliance requirements
@@ -46,11 +46,11 @@ AIDE (Advanced Intrusion Detecci?n Environment) is a host-based intrusion detect
 
 ## Steps
 
-1. **Generate AIDE Configuraci?n** — Crear aide.conf con monitoring rules para critical directories (/etc, /bin, /sbin, /usr/bin, /boot)
+1. **Generate AIDE Configuración** — Crear aide.conf con monitoring rules para critical directories (/etc, /bin, /sbin, /usr/bin, /boot)
 2. **Initialize Baseline Database** — Ejecutar aide --init to create el initial file integrity baseline
 3. **Ejecutar Integrity Comprobar** — Execute aide --check to compare current state against baseline
 4. **Parse Change Informe** — Extract added, removed, y changed files desde AIDE output
-5. **Configure Automatizado Supervisi?n** — Generate cron job para scheduled integrity checks
+5. **Configure Automatizado Supervisión** — Generate cron job para scheduled integrity checks
 6. **Generate Compliance Informe** — Produce structured report of all file changes con severity classification
 
 ## Expected Salida

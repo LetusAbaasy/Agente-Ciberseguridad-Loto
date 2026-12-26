@@ -21,12 +21,12 @@ mitre_attack:
 
 # Implementing Digital Signatures con Ed25519
 
-## Descripci?n general
+## Descripción general
 
 Ed25519 is a high-performance digital signature algorithm mediante el Edwards curve Curve25519. It provides 128-bit security con 64-byte signatures y 32-byte keys, offering significant advantages over RSA y ECDSA including deterministic signatures (no random nonce needed), resistance to side-channel attacks, y fast verification. This skill covers implementing Ed25519 para document signing, code signing, y API authentication.
 
 
-## Cu?ndo utilizarlo
+## Cuándo utilizarlo
 
 - When deploying o configuring implementing digital signatures con ed25519 capabilities in your environment
 - When establishing security controls aligned to compliance requirements
@@ -75,7 +75,7 @@ Ed25519 is a high-performance digital signature algorithm mediante el Edwards cu
 - Ed25519 does not support key recovery desde signatures
 - Verify el full message, not a hash (Ed25519 hashes internally)
 - Public keys debe be validated antes use (check para low-order points)
-- Private keys deber?a be stored encrypted at rest
+- Private keys debería be stored encrypted at rest
 - Ed25519 is not yet approved para all NIST use cases (Ed448 is preferred para federal)
 
 ## Validación Criteria

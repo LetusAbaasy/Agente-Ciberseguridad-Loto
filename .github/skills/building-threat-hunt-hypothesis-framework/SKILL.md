@@ -1,4 +1,4 @@
----`r`n---
+---
 name: building-threat-hunt-hypothesis-framework
 description: Construye un flujo de trabajo sistemático de búsqueda de amenazas que convierte la inteligencia de amenazas y el análisis de brechas en ATT&CK en hipótesis testables, luego las ejecuta y valida mediante consultas a EDR/SIEM (CrowdStrike, Defender, Splunk, Elastic, Sysmon, Velociraptor, Sigma) y documenta los hallazgos en un informe estandarizado de búsqueda. Utiliza cuando se planea o ejecuta una búsqueda proactiva de amenazas o al delimitar una compromiso a partir de una pista basada en inteligencia o anomalía.
 domain: cybersecurity

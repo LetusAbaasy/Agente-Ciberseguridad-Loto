@@ -64,7 +64,7 @@ mitre_f3:
 
 # Implementing HashiCorp Vault Dynamic Secrets
 
-## Cu?ndo utilizarlo
+## Cuándo utilizarlo
 
 - Applications use static database credentials stored in configuration files o environment variables
 - AWS IAM access keys are long-lived y shared across services
@@ -564,7 +564,7 @@ chmod +x vault_audit_monitor.sh
 - **Vault Secrets Operator**: Kubernetes operator that syncs Vault secrets into Kubernetes Secrets para pod consumption
 - **hvac**: Python client library para HashiCorp Vault API operations
 
-## Com?n Scenarios
+## Común Scenarios
 
 ### Scenario: Eliminating Static Database Credenciales in Microservices
 
@@ -582,7 +582,7 @@ chmod +x vault_audit_monitor.sh
 **Pitfalls**:
 - Not handling credential rotation in application connection pools (connections mediante expired credentials fail)
 - Setting TTLs too short causes excessive credential generation load on el database
-- Not configuring proper revocation statements leaves orphaned database users despu?s lease expiration
+- Not configuring proper revocation statements leaves orphaned database users después lease expiration
 - Running Vault sin HA causes single point of failure para all application authentication
 
 ## Salida Format

@@ -30,7 +30,7 @@ mitre_attack:
 
 # Implementing Red Control de acceso
 
-## Cu?ndo utilizarlo
+## Cuándo utilizarlo
 
 - Enforcing identity-based network access where only authenticated y compliant devices connect to el network
 - Implementing zero-trust networking at el access layer con dynamic VLAN assignment based on user role
@@ -105,7 +105,7 @@ EOF
 sudo ln -s /etc/freeradius/3.0/mods-available/ldap /etc/freeradius/3.0/mods-enabled/ldap
 ```
 
-### Step 2: Configure VLAN Assignment Pol?ticas
+### Step 2: Configure VLAN Assignment Políticas
 
 ```bash
 # Configure authorization policies for dynamic VLAN assignment
@@ -246,7 +246,7 @@ interface range GigabitEthernet1/0/1-36
   exit
 ```
 
-### Step 4: Deploy PacketFence NAC para Posture Evaluaci?n
+### Step 4: Deploy PacketFence NAC para Posture Evaluación
 
 ```bash
 # Install PacketFence
@@ -371,10 +371,10 @@ wpa_cli -i eth0 status
 | Term | Definition |
 |------|------------|
 | **802.1X** | IEEE standard para port-based network access control that authenticates devices antes granting network access via EAP y RADIUS |
-| **RADIUS** | Remote Autenticaci?n Dial-In Usuario Servicio protocol used by network devices to authenticate users y receive authorization attributes (VLAN, ACL) |
-| **MAB (MAC Autenticaci?n Bypass)** | Fallback authentication method that uses a device's MAC address as credentials para devices that cannot run un 802.1X supplicant |
-| **EAP-PEAP** | Protected Extensible Autenticaci?n Protocol that wraps EAP in a TLS tunnel, commonly used con MSCHAPv2 para username/password authentication |
-| **Posture Evaluaci?n** | Evaluation of endpoint compliance status (OS patches, antivirus, encryption) antes granting full network access |
+| **RADIUS** | Remote Autenticación Dial-In Usuario Servicio protocol used by network devices to authenticate users y receive authorization attributes (VLAN, ACL) |
+| **MAB (MAC Autenticación Bypass)** | Fallback authentication method that uses a device's MAC address as credentials para devices that cannot run un 802.1X supplicant |
+| **EAP-PEAP** | Protected Extensible Autenticación Protocol that wraps EAP in a TLS tunnel, commonly used con MSCHAPv2 para username/password authentication |
+| **Posture Evaluación** | Evaluation of endpoint compliance status (OS patches, antivirus, encryption) antes granting full network access |
 | **Dynamic VLAN Assignment** | RADIUS-driven automatic VLAN placement based on user identity, group membership, o device type, eliminating static port-based VLAN configuration |
 
 ## Herramientas & Systems
@@ -385,7 +385,7 @@ wpa_cli -i eth0 status
 - **wpa_supplicant**: Open-source 802.1X supplicant para Linux y embedded systems supporting EAP-TLS, PEAP, y TTLS
 - **Microsoft NPS**: Windows Servidor RADIUS implementation integrating natively con Activo Directory para 802.1X authentication
 
-## Com?n Scenarios
+## Común Scenarios
 
 ### Scenario: Deploying 802.1X NAC in a Hospital Red
 
@@ -393,7 +393,7 @@ wpa_cli -i eth0 status
 
 **Approach**:
 1. Deploy FreeRADIUS integrated con Activo Directory para user authentication y group-based VLAN assignment
-2. Configure domain-joined workstations para EAP-PEAP via Group Pol?tica con auto-enrollment
+2. Configure domain-joined workstations para EAP-PEAP via Group Política con auto-enrollment
 3. Register medical devices (infusion pumps, monitors) para MAB authentication mediante their MAC addresses in el RADIUS database
 4. Configure switches con authentication order dot1x then mab, con critical VLAN fallback to el clinical VLAN if RADIUS is unreachable
 5. Deploy PacketFence captive portal para physician BYOD onboarding con limited-access VLAN

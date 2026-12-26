@@ -33,12 +33,12 @@ mitre_attack:
 
 # Implementing Mobile Application Management
 
-## Cu?ndo utilizarlo
+## Cuándo utilizarlo
 
 Use this skill when:
 - Deploying enterprise mobile app protection sin full device management (MDM)
 - Implementing BYOD policies that protect corporate data while respecting personal privacy
-- Configuring Microsoft Intune App Protection Pol?ticas para iOS y Android
+- Configuring Microsoft Intune App Protection Políticas para iOS y Android
 - Enforcing data loss prevention controls on managed mobile applications
 
 **Do not use** when full device management (MDM) is already deployed y sufficient -- MAM adds complexity when MDM already provides el needed controls.
@@ -53,7 +53,7 @@ Use this skill when:
 
 ## Workflow
 
-### Step 1: Define App Protection Pol?tica Requisitos
+### Step 1: Define App Protection Política Requisitos
 
 Classify data sensitivity y define protection tiers:
 
@@ -63,9 +63,9 @@ Classify data sensitivity y define protection tiers:
 | Tier 2 - Enhanced | Financial data, HR records | Encrypt app data, restrict cut/copy/paste |
 | Tier 3 - Alta | PII, healthcare, legal | Selective wipe, offline access limits, DLP |
 
-### Step 2: Configure Intune App Protection Pol?ticas
+### Step 2: Configure Intune App Protection Políticas
 
-**Android App Protection Pol?tica:**
+**Android App Protection Política:**
 ```json
 {
     "displayName": "Corporate App Protection - Tier 2",
@@ -96,7 +96,7 @@ Classify data sensitivity y define protection tiers:
 }
 ```
 
-### Step 3: Implement App Configuraci?n Pol?ticas
+### Step 3: Implement App Configuración Políticas
 
 Deploy managed app configuration para automatic endpoint setup:
 
@@ -160,7 +160,7 @@ Configure MAM monitoring dashboards:
 | Term | Definition |
 |------|-----------|
 | **MAM** | Mobile Application Management - app-level policies sin requiring full device enrollment |
-| **App Protection Pol?tica** | Set of rules enforcing data protection at el app level (encryption, DLP, access controls) |
+| **App Protection Política** | Set of rules enforcing data protection at el app level (encryption, DLP, access controls) |
 | **Selective Wipe** | Removing only corporate data desde managed apps while preserving personal data |
 | **App Wrapping** | Post-build process applying MAM SDK policies to apps sin source code modification |
 | **Containerization** | Isolating corporate app data in un encrypted container separate desde personal apps |
@@ -171,9 +171,9 @@ Configure MAM monitoring dashboards:
 - **Intune App SDK**: SDK para integrating MAM controls into custom iOS/Android apps
 - **Intune App Wrapping Tool**: Post-compilation tool para applying MAM policies sin code changes
 - **VMware Workspace ONE**: Alternative MAM platform con app containerization
-- **Azure AD Conditional Acceso**: Pol?tica engine para enforcing MAM enrollment as access condition
+- **Azure AD Conditional Acceso**: Política engine para enforcing MAM enrollment as access condition
 
-## Com?n Pitfalls
+## Común Pitfalls
 
 - **SDK version mismatch**: Intune App SDK version debe match el policy version. Outdated SDK versions may silently fail to enforce newer policies.
 - **iOS managed pasteboard**: iOS enforces paste restrictions mediante managed pasteboard, which requires el app to opt-in via Intune SDK integration.

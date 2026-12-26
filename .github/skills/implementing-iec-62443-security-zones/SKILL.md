@@ -34,10 +34,10 @@ mitre_attack:
 
 # Implementing IEC 62443 Seguridad Zones
 
-## Cu?ndo utilizarlo
+## Cuándo utilizarlo
 
 - When designing a greenfield OT network architecture para a new industrial facility
-- When retrofitting security zones into un existing flat OT network despu?s un assessment finding
+- When retrofitting security zones into un existing flat OT network después un assessment finding
 - When implementing network segmentation to comply con IEC 62443-3-2 certification requirements
 - When upgrading desde basic VLAN segmentation to policy-enforced zone/conduit architecture
 - When un IT/OT convergence project requires defining security boundaries between enterprise y operational networks
@@ -54,7 +54,7 @@ mitre_attack:
 
 ## Workflow
 
-### Step 1: Perform Zone Partitioning Based on Riesgo Evaluaci?n
+### Step 1: Perform Zone Partitioning Based on Riesgo Evaluación
 
 Partition el IACS into zones based on functional requirements, security requirements, criticality, y consequence of compromise. Each zone contains assets con common security requirements.
 
@@ -487,7 +487,7 @@ ping -c 3 10.30.1.100  # From DMZ to OT - should timeout
 - **Waterfall Seguridad Solutions**: Hardware-enforced unidirectional security gateways (data diodes) para OT-to-IT data transfer
 - **Tofino Xenon**: Industrial security appliance providing deep packet inspection para Modbus, OPC, y EtherNet/IP protocols
 
-## Com?n Scenarios
+## Común Scenarios
 
 ### Scenario: Migrating Flat OT Red to Zone Architecture
 

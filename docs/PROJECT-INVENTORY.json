@@ -1,6 +1,6 @@
 ﻿{
     "inventory_version":  "1.0",
-    "generated_at":  "2026-12-26T00:19:31.7196770+00:00",
+    "generated_at":  "2026-12-26T16:08:10.0006826+00:00",
     "canonical_root":  ".github",
     "agents":  [
                    "adversary-emulation-lab.agent",
@@ -822,6 +822,7 @@
                    "securing-kubernetes-on-cloud",
                    "securing-remote-access-to-ot-environment",
                    "securing-serverless-functions",
+                   "security-awareness-audit",
                    "soc-incident-triage",
                    "soc-specialist-committee",
                    "testing-android-intents-for-vulnerabilities",
@@ -864,6 +865,6 @@
                ],
     "counts":  {
                    "agents":  14,
-                   "skills":  842
+                   "skills":  843
                }
 }

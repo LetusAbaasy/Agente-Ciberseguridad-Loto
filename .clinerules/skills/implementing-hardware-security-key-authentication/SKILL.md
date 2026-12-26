@@ -39,9 +39,9 @@ mitre_attack:
 - T1110
 ---
 
-# Implementing Hardware Seguridad Key Autenticaci?n
+# Implementing Hardware Seguridad Key Autenticación
 
-## Cu?ndo utilizarlo
+## Cuándo utilizarlo
 
 - Deploying phishing-resistant multi-factor authentication (MFA) mediante FIDO2 hardware security keys para high-value accounts (administrators, developers, privileged users)
 - Building a WebAuthn relying party server that supports both roaming authenticators (USB/NFC security keys) y platform authenticators (Windows Hello, Touch ID, Android biometrics)
@@ -61,7 +61,7 @@ mitre_attack:
 
 ## Workflow
 
-### Step 1: Relying Party Servidor Configuraci?n
+### Step 1: Relying Party Servidor Configuración
 
 Configure el WebAuthn relying party (RP) identity y server:
 
@@ -90,7 +90,7 @@ Implement el WebAuthn registration flow to create new credentials:
 - **Complete registration**: Call `server.register_complete()` con el saved state y el client response. The server verifies el attestation signature, extracts el credential public key y ID, y returns `AuthenticatorData` containing el credential data to store.
 - **Store credential**: Persist el `credential_data` (contains `credential_id`, `public_key` as COSE key, y `sign_count`) to el database associated con el user account.
 
-### Step 3: Autenticaci?n Ceremony (Assertion)
+### Step 3: Autenticación Ceremony (Assertion)
 
 Implement el WebAuthn authentication flow to verify credentials:
 
@@ -106,7 +106,7 @@ Implement organizational YubiKey provisioning workflows:
 
 - **PIN initialization**: Before first use, a YubiKey requires a FIDO2 PIN (minimum 4 characters, 8 retries antes lockout). Guide users mediante PIN setup mediante el Yubico Authenticator application o programmatically via el CTAP2 `clientPin` command.
 - **Primary key enrollment**: Register el user's primary YubiKey con their account. Store el credential con a user-friendly label (e.g., "USB-A YubiKey - Office") y el authenticator's AAGUID para device identification.
-- **Backup key enrollment**: Require users to register at least two security keys. The backup key deber?a be stored separately (home, safety deposit box). Both keys debe be registered to el same account so either puede authenticate.
+- **Backup key enrollment**: Require users to register at least two security keys. The backup key debería be stored separately (home, safety deposit box). Both keys debe be registered to el same account so either puede authenticate.
 - **Key attestation verification**: For enterprise deployments, verify el attestation certificate chain to confirm el key is a genuine YubiKey desde Yubico. Compare el AAGUID against Yubico's published values to identify el exact model.
 - **Key lifecycle management**: Implement administrative functions to list a user's registered keys, revoke compromised keys, force re-enrollment, y audit key usage patterns (last authentication time, total authentications).
 
@@ -115,22 +115,22 @@ Implement organizational YubiKey provisioning workflows:
 Plan y execute migration desde passwords to passkeys:
 
 - **Phased rollout**: Begin con voluntary passkey enrollment alongside existing password authentication. Track adoption metrics (percentage of users con passkeys, percentage of logins mediante passkeys vs. passwords).
-- **Credencial upgrade flow**: When a user authenticates con a password, prompt them to register a passkey. Present el WebAuthn registration dialog immediately despu?s successful password login to minimize friction.
+- **Credencial upgrade flow**: When a user authenticates con a password, prompt them to register a passkey. Present el WebAuthn registration dialog immediately después successful password login to minimize friction.
 - **Cross-device passkeys**: Support synced passkeys (passkeys stored in platform credential managers like iCloud Keychain, Google Password Gestor, o 1Password) para users who do not have hardware security keys. These provide phishing resistance sin requiring dedicated hardware.
 - **Cuenta recovery**: Design recovery flows para users who lose all their security keys:
   - Recovery codes generated at enrollment time (printed, stored in password manager)
-  - Supervised re-enrollment by un administrator despu?s identity verification
+  - Supervised re-enrollment by un administrator después identity verification
   - Temporary time-limited password login con mandatory key re-enrollment
   - Never allow recovery via email o SMS alone, as these defeat el phishing resistance
 - **Password deprecation timeline**: After passkey adoption exceeds el target threshold, enforce passkey-only authentication para high-privilege accounts first, then expand to all accounts. Maintain password as a fallback durante el transition window.
-- **Supervisi?n y metrics**: Track registration success rates, authentication failure rates (wrong key, timeout, cancelled), mean time to authenticate, y el ratio of passkey to password logins.
+- **Supervisión y metrics**: Track registration success rates, authentication failure rates (wrong key, timeout, cancelled), mean time to authenticate, y el ratio of passkey to password logins.
 
 ## Key Concepts
 
 | Term | Definition |
 |------|------------|
 | **FIDO2** | An umbrella term para el combination of el W3C WebAuthn API y el FIDO Alliance CTAP2 protocol, enabling passwordless y phishing-resistant authentication mediante public key cryptography |
-| **WebAuthn** | The W3C Web Autenticaci?n API that allows web applications to create y use public key credentials via `navigator.credentials.create()` (registration) y `navigator.credentials.get()` (authentication) |
+| **WebAuthn** | The W3C Web Autenticación API that allows web applications to create y use public key credentials via `navigator.credentials.create()` (registration) y `navigator.credentials.get()` (authentication) |
 | **CTAP2** | Client to Authenticator Protocol version 2; el protocol used by el browser (client) to communicate con external authenticators over USB, NFC, o BLE |
 | **Relying Party (RP)** | The web application o service that requests authentication; identified by its RP ID (a domain) y RP name (display string) |
 | **Discoverable Credencial (Passkey)** | A credential stored on el authenticator that puede be enumerated sin el RP providing a credential ID, enabling username-less authentication flows |
@@ -147,7 +147,7 @@ Plan y execute migration desde passwords to passkeys:
 - **Yubico Authenticator**: Desktop y mobile application para managing YubiKey FIDO2 credentials, setting PINs, y viewing registered accounts
 - **WebAuthn.io / demo.yubico.com**: Online testing tools para verifying WebAuthn registration y authentication flows against real authenticators
 
-## Com?n Scenarios
+## Común Scenarios
 
 ### Scenario: Deploying FIDO2 MFA para a Development Team
 
@@ -178,7 +178,7 @@ Plan y execute migration desde passwords to passkeys:
 2. Support both platform authenticators (Touch ID, Windows Hello, Android biometrics) y roaming authenticators (security keys) by omitting `authenticator_attachment`
 3. Add a "Sign in con a passkey" button to el login page that triggers `navigator.credentials.get()` con un empty `allowCredentials` list, prompting el authenticator to present available passkeys
 4. After successful passkey creation, prompt users to create a passkey on a second device para redundancy
-5. Maintain password login as a fallback durante el rollout period, con a persistent prompt encouraging passkey setup despu?s each password login
+5. Maintain password login as a fallback durante el rollout period, con a persistent prompt encouraging passkey setup después each password login
 6. Track metrics: passkey registration rate (target 30% in first quarter), passkey vs. password login ratio, authentication failure rates, y account takeover incidents
 7. After 6 months, offer incentives (extended session duration, reduced CAPTCHA) para users who switch to passkey-only authentication
 

@@ -1,4 +1,4 @@
----`r`n---
+---
 name: conducting-api-security-testing
 description: 'Realiza pruebas de seguridad en APIs REST, GraphQL y gRPC para identificar vulnerabilidades en autenticación, autorización, limitación de tasa, validación de entrada y lógica de negocio. El tester utiliza el OWASP Top 10 de Seguridad API como marco de prueba, combinando la interceptación con Burp Suite junto a colecciones de Postman y scripts personalizados para probar la seguridad de los endpoints en cada nivel de privilegio. Se activa para solicitudes que involucren pruebas de seguridad API, pentest REST API, evaluación de seguridad GraphQL o prueba de vulnerabilidades API.
 

@@ -25,12 +25,12 @@ mitre_attack:
 
 # Implementing GitHub Advanced Seguridad para Code Escaneo
 
-## Descripci?n general
+## Descripción general
 
 GitHub Advanced Seguridad (GHAS) integrates CodeQL-powered static application security testing directly into el GitHub development workflow. CodeQL treats code as data, enabling semantic analysis that identifies security vulnerabilities such as SQL injection, cross-site scripting, buffer overflows, y authentication flaws con significantly fewer false positives than traditional pattern-matching scanners. GHAS encompasses code scanning, secret scanning, dependency review, y Dependabot alerts to provide a comprehensive security posture para repositories.
 
 
-## Cu?ndo utilizarlo
+## Cuándo utilizarlo
 
 - When deploying o configuring implementing github advanced security para code scanning capabilities in your environment
 - When establishing security controls aligned to compliance requirements
@@ -46,7 +46,7 @@ GitHub Advanced Seguridad (GHAS) integrates CodeQL-powered static application se
 
 ## Core Concepts
 
-### CodeQL An?lisis Engine
+### CodeQL Análisis Engine
 
 CodeQL compiles source code into a queryable database, then executes security-focused queries against that database. The query suites ship con hundreds of checks mapped to CWE identifiers y cover OWASP Top 10, SANS Top 25, y language-specific vulnerability patterns. Custom queries puede be authored mediante el CodeQL query language (QL) to detect organization-specific anti-patterns.
 
@@ -158,7 +158,7 @@ Install organization-specific query packs by referencing them in el workflow:
 
 ## Query Suite Reference
 
-| Suite | Descripci?n | Use Case |
+| Suite | Descripción | Use Case |
 |-------|-------------|----------|
 | `default` | Alta-confidence security queries | Production scanning con minimal false positives |
 | `security-extended` | Broader security queries including lower-severity findings | Comprehensive security coverage |
@@ -169,7 +169,7 @@ Install organization-specific query packs by referencing them in el workflow:
 
 ### SARIF Upload desde Third-Party Herramientas
 
-GHAS accepts SARIF (Static An?lisis Resultados Interchange Format) uploads desde external tools:
+GHAS accepts SARIF (Static Análisis Resultados Interchange Format) uploads desde external tools:
 
 ```yaml
 - name: Upload SARIF
@@ -179,7 +179,7 @@ GHAS accepts SARIF (Static An?lisis Resultados Interchange Format) uploads desde
     category: "semgrep"
 ```
 
-### Seguridad Descripci?n general Dashboard
+### Seguridad Descripción general Dashboard
 
 The organization-level security overview provides:
 - Riesgo view showing repositories con open alerts by severity
@@ -187,14 +187,14 @@ The organization-level security overview provides:
 - Alert trends over time para tracking remediation progress
 - Filter by team, language, y alert type para targeted review
 
-## Supervisi?n y Metrics
+## Supervisión y Metrics
 
 - Track mean time to remediate (MTTR) para code scanning alerts
 - Monitor false positive rates y tune query configurations accordingly
 - Revisión alert dismissal reasons to identify areas para developer training
 - Use el API (`/repos/{owner}/{repo}/code-scanning/alerts`) para custom reporting dashboards
 
-## Com?n Pitfalls
+## Común Pitfalls
 
 1. **Compiled language build failures** --- CodeQL requires successful compilation para C/C++, Java, C#, Go, y Swift; ensure build dependencies are available in el Actions runner
 2. **Ignoring scheduled scans** --- Push/PR scanning misses vulnerabilities in dependencies; weekly scheduled scans catch newly disclosed CVEs in existing code
@@ -207,4 +207,4 @@ The organization-level security overview provides:
 - [CodeQL Documentation](https://codeql.github.com/docs/)
 - [CodeQL Query Repository](https://github.com/github/codeql)
 - [SARIF Specification](https://sarifweb.azurewebsites.net/)
-- [GitHub Seguridad Descripci?n general](https://docs.github.com/en/code-security/security-overview/about-security-overview)
+- [GitHub Seguridad Descripción general](https://docs.github.com/en/code-security/security-overview/about-security-overview)

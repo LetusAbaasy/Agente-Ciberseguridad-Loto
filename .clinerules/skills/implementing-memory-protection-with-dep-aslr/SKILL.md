@@ -32,14 +32,14 @@ mitre_attack:
 
 # Implementing Memory Protection con DEP y ASLR
 
-## Cu?ndo utilizarlo
+## Cuándo utilizarlo
 
 Use this skill when hardening endpoints against memory-based exploits by configuring DEP, ASLR, CFG, y Windows Exploit Protection system-wide y per-application mitigations.
 
 ## Requisitos previos
 
 - Windows 10/11 o Windows Servidor 2016+ con administrative privileges
-- Group Pol?tica management access para enterprise-wide deployment
+- Group Política management access para enterprise-wide deployment
 - Understanding of memory corruption attack techniques (buffer overflow, ROP chains)
 - Test environment para validating application compatibility con exploit mitigations
 
@@ -101,7 +101,7 @@ GPO: Computer Configuration → Admin Templates → Windows Components
 - **EMET (legacy)**: Enhanced Mitigation Experience Toolkit (predecessor, now deprecated)
 - **ProcessMitigations PowerShell**: Get/Set-ProcessMitigation cmdlets
 
-## Com?n Pitfalls
+## Común Pitfalls
 - **DEP compatibility**: Legacy 32-bit applications may crash con DEP AlwaysOn. Use OptOut con exceptions.
 - **Mandatory ASLR breaking apps**: Some applications are not ASLR-compatible. Test antes enforcing ForceRelocateImages.
 - **CFG limited to compiled-in support**: CFG only works para applications compiled con /guard:cf. Cannot be retroactively applied.

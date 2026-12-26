@@ -1,4 +1,4 @@
----`r`n---
+---
 name: prueba-de-penetration-en-red-interna
 description: Ejecutar una prueba de penetración en red interna simulando una amenaza interna o un atacante tras una brecha para identificar rutas de movimiento lateral, vectores de escalada de privilegios y exposición de datos sensibles dentro de la red corporativa.
 domain: ciberseguridad

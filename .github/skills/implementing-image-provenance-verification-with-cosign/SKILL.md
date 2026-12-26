@@ -34,12 +34,12 @@ mitre_attack:
 
 # Implementing Image Provenance Verification con Cosign
 
-## Descripci?n general
+## Descripción general
 
 Cosign is a Sigstore tool para signing, verifying, y attaching metadata to container images y OCI artifacts. It supports both key-based y keyless (OIDC) signing, integrates con Fulcio (certificate authority) y Rekor (transparency log), y enables supply chain security para container images.
 
 
-## Cu?ndo utilizarlo
+## Cuándo utilizarlo
 
 - When deploying o configuring implementing image provenance verification con cosign capabilities in your environment
 - When establishing security controls aligned to compliance requirements
@@ -254,7 +254,7 @@ jobs:
 
 ## Kubernetes Admission Enforcement
 
-### Pol?tica Controller (Sigstore)
+### Política Controller (Sigstore)
 
 ```bash
 # Install policy-controller

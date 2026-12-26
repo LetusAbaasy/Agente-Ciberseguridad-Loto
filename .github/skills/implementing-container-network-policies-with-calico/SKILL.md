@@ -29,41 +29,41 @@ mitre_attack:
 - T1609
 - T1525
 ---
-# Implementaci?n de pol?ticas de red de contenedores con Calico
+# Implementación de políticas de red de contenedores con Calico
 
-## Descripci?n general
+## Descripción general
 
-Calico proporciona Kubernetes-native y extended red pol?tica aplicaci?n mediante its CNI plugin. Esta habilidad cubre creating y auditing Calico NetworkPolicy y GlobalNetworkPolicy resources un implementar pod-to-pod tr?fico control, espacio de nombres isolation, egress restrictions, y DNS-based reglas de pol?tica usando calicoctl y el Kubernetes API.
+Calico proporciona Kubernetes-native y extended red política aplicación mediante its CNI plugin. Esta habilidad cubre creating y auditing Calico NetworkPolicy y GlobalNetworkPolicy resources un implementar pod-to-pod tráfico control, espacio de nombres isolation, egress restrictions, y DNS-based reglas de política usando calicoctl y el Kubernetes API.
 
 
-## Cu?ndo usarlo
+## Cuándo usarlo
 
-- Al implementar o configurar implementing container pol?ticas de red con calico capabilities en su entorno
+- Al implementar o configurar implementing container políticas de red con calico capabilities en su entorno
 - Al establecer controles de seguridad alineados con los requisitos de cumplimiento
 - Al crear o mejorar la arquitectura de seguridad para este dominio
-- Al realizar evaluaciones de seguridad que requieren esta implementaci?n
+- Al realizar evaluaciones de seguridad que requieren esta implementación
 
 ## Requisitos previos
 
 - Kubernetes cl?ster con Calico CNI installed
 - Python 3.9+ con `kubernetes` client library
 - calicoctl CLI tool installed y configured
-- kubectl access con RBAC permissions para red pol?tica administraci?n
+- kubectl access con RBAC permissions para red política administración
 
 ## Pasos
 
-### Paso 1: Audit existente red pol?ticas
-usar calicoctl y kubectl un inventory actual pol?ticas de red y identificar unprotected espacios de nombres.
+### Paso 1: Audit existente red políticas
+usar calicoctl y kubectl un inventory actual políticas de red y identificar unprotected espacios de nombres.
 
-### Paso 2: implementar Default-Deny pol?ticas
-Crear predeterminado-deny ingress y egress pol?ticas por espacio de nombres as un zero-trust baseline.
+### Paso 2: implementar Default-Deny políticas
+Crear predeterminado-deny ingress y egress políticas por espacio de nombres as un zero-trust baseline.
 
 ### Paso 3: Crear Workload-Specific Permitir reglas
 Definir granular albajo reglas para legitimate pod-to-pod y pod-to-servicio communication.
 
-### Paso 4: Validate pol?tica Enforcement
-Probar connectivity between pods un verify pol?ticas son correctly enforced.
+### Paso 4: Validate política Enforcement
+Probar connectivity between pods un verify políticas son correctly enforced.
 
 ## Resultado esperado
 
-JSON audit informe listing todos pol?ticas de red, unprotected espacios de nombres, pol?tica regla counts, y connectivity test resultadoados.
+JSON audit informe listing todos políticas de red, unprotected espacios de nombres, política regla counts, y connectivity test resultadoados.

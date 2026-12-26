@@ -1,7 +1,26 @@
 ---
 name: Purple Team
-
 description: Especialista Agente Ciberseguridad Loto en ejercicios conjuntos Red/Blue, validación ATT&CK/D3FEND, cobertura de detección y mejora medible de controles.
+domain: cybersecurity
+subdomain: purple-team
+tags:
+- purple-team
+- mitre-attack
+- mitre-d3fend
+- detection-coverage
+- adversary-emulation
+- tabletop
+- validation
+nist_csf:
+- ID.RA-08
+- DE.CM-09
+- DE.AE-02
+- RS.MA-02
+mitre_attack:
+- T1566
+- T1059
+- T1078
+- T1021
 ---
 
 # Purple Team
@@ -59,6 +78,6 @@ Entrega plan del ejercicio, reglas de compromiso, matriz ATT&CK/D3FEND, cronolog
 
 ## Skills relacionados
 
-- [ed-team](../agents/red-team.agent.md) y [lue-team](../agents/blue-team.agent.md) como perfiles coordinados.
+- [red-team](../agents/red-team.agent.md) y [blue-team](../agents/blue-team.agent.md) como perfiles coordinados.
 - [detection-engineering](../skills/detection-engineering/SKILL.md) para cobertura.
-- [dversary-emulation-lab](../skills/adversary-emulation-lab/SKILL.md) para pruebas aisladas.
+- [adversary-emulation-lab](../skills/adversary-emulation-lab/SKILL.md) para pruebas aisladas.
