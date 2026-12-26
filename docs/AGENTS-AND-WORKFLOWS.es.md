@@ -80,7 +80,7 @@ Para indicadores externos, `loto mcp request` prepara solicitudes auditadas en J
 ### Ingesta incremental y enriquecimiento (`loto intel`)
 ```bash
 loto intel ingest kev .\kev.json --encrypt
-loto intel refresh --catalog-dir .loto-local\catalogos --osv --dry-run
+loto intel refresh --catalog-dir .loto-local\inventario\biblioteca --dry-run
 loto intel enrich .\assessment.json --db .loto-local\intel\loto-intel.sqlite --output .\assessment-enriquecido.json
 ```
 La ingesta incremental informa contadores `added`, `updated`, `unchanged` y `skipped_older` para KEV, EPSS, NVD, OSV y STIX 2.1 (anulable con `--full`).

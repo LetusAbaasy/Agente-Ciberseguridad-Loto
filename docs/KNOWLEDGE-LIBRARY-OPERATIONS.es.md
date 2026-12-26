@@ -97,7 +97,7 @@ No deduzca la capacidad necesaria de una sola ejecución: la paginación de NVD 
 
 ## Almacén offline SQLite + FTS5 y traspasos (CLI `loto`)
 
-Cuando la CLI `loto` esté instalada, prefiérala sobre los scripts heredados de PowerShell/Python para indexar el inventario, realizar consultas cruzadas entre catálogos y gestionar traspasos de caso (base predeterminada: `.loto-local\intel\loto-intel.sqlite`):
+Cuando la CLI `loto` esté instalada, prefiérala sobre los scripts heredados de PowerShell/Python para indexar el inventario, realizar consultas cruzadas entre catálogos y gestionar traspasos de caso (base ubicada en `intel\loto-intel.sqlite` dentro del workspace configurado):
 
 ```powershell
 # Frase de paso opcional para cifrado autenticado en reposo (LOTOENC1)
@@ -110,7 +110,7 @@ loto intel ingest epss .\epss.csv.gz --encrypt
 loto intel ingest nvd .\nvd.sqlite --encrypt
 loto intel ingest osv .\osv-dir --encrypt
 loto intel ingest stix .\enterprise-attack.json --encrypt
-loto intel refresh --catalog-dir .loto-local\catalogos --dry-run
+loto intel refresh --catalog-dir .loto-local\inventario\biblioteca --dry-run
 loto intel lookup "CVE-2026-1234"
 loto intel status
 
@@ -119,6 +119,8 @@ loto handoff inspect .\handoff.json --case-id CASO-001
 loto handoff read .\handoff.json --case-id CASO-001
 loto handoff purge .\handoff.json --case-id CASO-001 --expected-revision 2 --confirm
 ```
+
+La carpeta `intel` y `loto-intel.sqlite` no se crean al inicializar el workspace: se crean de forma diferida cuando una operación de escritura de `loto intel` abre la base (por ejemplo, `ingest`, `index-inventory` o un `refresh` sin `--dry-run`). `status`, `lookup` y un `refresh --dry-run` no crean la base. La ruta se toma del workspace configurado; si no hay workspace, se usa `.loto-local\intel\loto-intel.sqlite` relativo al directorio actual.
 
 Use `--passphrase-env VARIABLE` si guarda la frase de paso en una variable distinta. Sin `--encrypt`, la base SQLite y los traspasos se guardan sin cifrar en disco. Las rutas heredadas (`scripts\Invoke-LotoInventoryIndex.ps1`, `scripts\loto_offline_intelligence.py` y `scripts\Invoke-LotoHandoff.ps1`) siguen disponibles cuando la CLI `loto` no está instalada.
 

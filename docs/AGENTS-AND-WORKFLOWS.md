@@ -80,7 +80,7 @@ For external indicators, `loto mcp request` prepares audited JSONL requests and 
 ### Incremental Intelligence & Enrichment (`loto intel`)
 ```bash
 loto intel ingest kev .\kev.json --encrypt
-loto intel refresh --catalog-dir .loto-local\catalogs --osv --dry-run
+loto intel refresh --catalog-dir .loto-local\inventory\library --dry-run
 loto intel enrich .\assessment.json --db .loto-local\intel\loto-intel.sqlite --output .\assessment-enriched.json
 ```
 Incremental ingestion reports `added`, `updated`, `unchanged`, and `skipped_older` counts across KEV, EPSS, NVD, OSV, and STIX 2.1 (override with `--full`).

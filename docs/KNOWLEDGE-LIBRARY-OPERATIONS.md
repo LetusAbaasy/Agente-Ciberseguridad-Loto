@@ -97,7 +97,7 @@ Do not infer capacity from a single run; NVD pagination and catalog growth can c
 
 ## Offline SQLite + FTS5 intelligence store and handoffs (`loto` CLI)
 
-When the `loto` CLI is installed, prefer it over the legacy PowerShell/Python helpers for local indexing, cross-catalog lookups, and case handoffs (default database: `.loto-local\intel\loto-intel.sqlite`):
+When the `loto` CLI is installed, prefer it over the legacy PowerShell/Python helpers for local indexing, cross-catalog lookups, and case handoffs (database stored under `intel\loto-intel.sqlite` within the configured workspace):
 
 ```powershell
 # Optional passphrase for authenticated encryption at rest (LOTOENC1)
@@ -110,7 +110,7 @@ loto intel ingest epss .\epss.csv.gz --encrypt
 loto intel ingest nvd .\nvd.sqlite --encrypt
 loto intel ingest osv .\osv-dir --encrypt
 loto intel ingest stix .\enterprise-attack.json --encrypt
-loto intel refresh --catalog-dir .loto-local\catalogs --dry-run
+loto intel refresh --catalog-dir .loto-local\inventory\library --dry-run
 loto intel lookup "CVE-2026-1234"
 loto intel status
 
@@ -119,6 +119,8 @@ loto handoff inspect .\handoff.json --case-id CASE-001
 loto handoff read .\handoff.json --case-id CASE-001
 loto handoff purge .\handoff.json --case-id CASE-001 --expected-revision 2 --confirm
 ```
+
+The `intel` folder and `loto-intel.sqlite` are not created when the workspace is initialized; they are created lazily when a write operation opens the `loto intel` database (for example, `ingest`, `index-inventory`, or `refresh` without `--dry-run`). `status`, `lookup`, and `refresh --dry-run` do not create the database. The path comes from the configured workspace; without a workspace, it defaults to `.loto-local\intel\loto-intel.sqlite` relative to the current directory.
 
 Use `--passphrase-env VARIABLE` if you store the passphrase under a different variable name. Without `--encrypt`, the SQLite store and handoffs remain plaintext locally. Legacy fallbacks (`scripts\Invoke-LotoInventoryIndex.ps1`, `scripts\loto_offline_intelligence.py`, and `scripts\Invoke-LotoHandoff.ps1`) remain available when the `loto` CLI is not installed.
 

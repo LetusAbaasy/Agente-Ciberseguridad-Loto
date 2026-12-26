@@ -51,7 +51,7 @@ loto intel status
 loto intel index-inventory .loto-local\inventario --encrypt
 loto intel search-inventory "CVE-2026-1234"
 loto intel ingest kev .\kev.json --encrypt
-loto intel refresh --catalog-dir .loto-local\catalogos --dry-run
+loto intel refresh --catalog-dir .loto-local\inventario\biblioteca --dry-run
 loto intel lookup "CVE-2026-1234"
 loto intel enrich .\assessment.json --db .loto-local\intel\loto-intel.sqlite --output .\assessment-enriquecido.json
 loto ssvc .\assessment-enriquecido.json --policy .\docs\ssvc-policy.example.yaml --output .\assessment-priorizado.json
@@ -64,13 +64,15 @@ loto privacy explain
 loto privacy hook --host cline --event preToolUse --input .\evento.json
 ```
 
+La carpeta `intel` y la base `loto-intel.sqlite` se crean de forma diferida al ejecutar una operación de escritura de `loto intel`; no forman parte de la creación inicial del workspace. Su ubicación respeta el workspace configurado.
+
 La solicitud MCP queda en `approval-required` o `secure-channel-required` si el host no proporciona un canal seguro. Por defecto, `loto mcp request` no se conecta: registra destino, clasificación, minimización, retención y resultado para que el host autorizado decida la ejecución. Cuando se habilita explícitamente (`--execute` o `execute_request()` con `TransportPolicy(enabled=True)`), el adaptador de transporte exige HTTPS, allowlist estricta de destinos, bloqueo de hosts privados (salvo `--allow-private`), limitación de tasa por destino, backoff exponencial (`Retry-After`) y caché TTL (`IndicatorCache`). El hook solo cubre URLs cuando el host lo ejecuta; no intercepta shell, procesos, otros MCP ni herramientas sin URL.
 
 Las solicitudes externas preparadas por la CLI pueden exigir una aprobación vinculada a identidad, caso, alcance, destino y expiración. Para reducir fricción, una aprobación puede reutilizarse dentro de esos límites usando un alcance explícito como `{"indicator": "*", "purpose": "vulnerability lookup"}`; no habilita otros destinos, casos, propósitos ni acciones. El agente debe actuar automáticamente dentro de ese límite y volver a pedir aprobación solo cuando cambie el riesgo o falte un dato obligatorio. Los conectores (`virustotal`, `shodan`, `github-advisories`, `wazuh`, `abuseipdb`, `misp`, `otx`, `urlhaus` y `malwarebazaar`) aplican una allowlist de destinos y permanecen deshabilitados por defecto (`enabled: False`), con consulta opcional de API key mediante `--api-key-env` y una caché local opcional con TTL (`--cache`, `--cache-ttl`, `--no-cache` y `loto mcp cache`). La auditoría JSONL usa hashes encadenados y permite verificación y purga por retención; esto aporta evidencia de alteración, pero no sustituye controles de acceso ni una firma externa.
 
 El contrato `assessment-1.1` y su compatibilidad están publicados en [.github/skills/defensive-validation/schemas](.github/skills/defensive-validation/schemas). Las versiones antiguas compatibles deben migrarse explícitamente. CI ejecuta lint, comprobación de tipos, cobertura y auditoría de dependencias; los releases generan SBOM y attestations verificables mediante GitHub Actions.
 
-`loto validate` aplica formalmente el esquema `assessment 1.1` y devuelve errores estructurados. `loto seal` genera un manifiesto de integridad local y `loto verify` detecta cambios; el manifiesto no cifra ni sustituye un respaldo. `loto provenance <archivo>` registra origen, licencia, versión, tamaño y SHA-256, pero deja la redistribución pendiente de revisión humana. `loto import` y `loto quick` aceptan JSON/SARIF, CSV, Nmap XML y formatos JSON de herramientas como Nuclei, Burp, ZAP, Wazuh, BloodHound, Gitleaks, Checkov y Trivy; redactan secretos conocidos y no realizan conexiones de red. `loto intel` almacena el índice del inventario local y catálogos offline (KEV, EPSS, NVD, OSV y MITRE ATT&CK STIX 2.1) en SQLite + FTS5 (`.loto-local\intel\loto-intel.sqlite` por defecto); `loto handoff` gestiona traspasos de caso (esquema 1.0, revisiones, retención y purga confirmada). Ambos admiten cifrado autenticado opcional en reposo (`LOTOENC1`) mediante `--encrypt` y la variable de entorno `LOTO_ENCRYPTION_KEY` (o `--passphrase-env`). `loto library update` no se ejecuta automáticamente: requiere fuente, destino y aprobación explícitos. `loto editors sync` gestiona de forma unificada Cursor, Claude, Windsurf y `.clinerules` (Cline).
+`loto validate` aplica formalmente el esquema `assessment 1.1` y devuelve errores estructurados. `loto seal` genera un manifiesto de integridad local y `loto verify` detecta cambios; el manifiesto no cifra ni sustituye un respaldo. `loto provenance <archivo>` registra origen, licencia, versión, tamaño y SHA-256, pero deja la redistribución pendiente de revisión humana. `loto import` y `loto quick` aceptan JSON/SARIF, CSV, Nmap XML y formatos JSON de herramientas como Nuclei, Burp, ZAP, Wazuh, BloodHound, Gitleaks, Checkov y Trivy; redactan secretos conocidos y no realizan conexiones de red. `loto intel` almacena el índice del inventario local y catálogos offline (KEV, EPSS, NVD, OSV y MITRE ATT&CK STIX 2.1) en SQLite + FTS5 (en `intel\loto-intel.sqlite` dentro del workspace configurado; `.loto-local\intel\loto-intel.sqlite` cuando el workspace es `.loto-local`); `loto handoff` gestiona traspasos de caso (esquema 1.0, revisiones, retención y purga confirmada). Ambos admiten cifrado autenticado opcional en reposo (`LOTOENC1`) mediante `--encrypt` y la variable de entorno `LOTO_ENCRYPTION_KEY` (o `--passphrase-env`). `loto library update` no se ejecuta automáticamente: requiere fuente, destino y aprobación explícitos. `loto editors sync` gestiona de forma unificada Cursor, Claude, Windsurf y `.clinerules` (Cline).
 
 ### Flujo sin fricción para las Entregas 0–5
 
@@ -235,7 +237,7 @@ Para el flujo completo desde el dashboard offline:
 python scripts\loto_assessment_core.py dashboard assessment.json --output assessment-dashboard.html
 python scripts\loto_assessment_core.py diff old.json new.json --output diff-dashboard.html
 python scripts\loto_assessment_core.py correlate assessment.json --output assessment-correlated.json
-python scripts\loto_assessment_core.py validate-refs assessment.json --output reference-validation.json --catalog .loto-local\catalogs\cve.json
+python scripts\loto_assessment_core.py validate-refs assessment.json --output reference-validation.json
 python scripts\loto_assessment_core.py remediate assessment.json --output remediation
 python scripts\loto_assessment_core.py build-deliverable assessment-actualizado.json
 python scripts\loto_assessment_core.py doctor --output .loto-local\env-capabilities.json

@@ -660,6 +660,11 @@ def main(argv: list[str] | None = None) -> int:
         try:
             passphrase = resolve_passphrase(env_var=args.passphrase_env)
             action = args.intel_action
+            db_path = pathlib.Path(args.db)
+            if args.db == str(DEFAULT_DB_PATH):
+                ws_cfg = resolve_workspace()
+                if ws_cfg is not None:
+                    db_path = ws_cfg.intel_db
             if action == "encrypt":
                 if not passphrase:
                     print(f"Error: define la variable de entorno {args.passphrase_env} para cifrar.", file=sys.stderr)
@@ -671,13 +676,13 @@ def main(argv: list[str] | None = None) -> int:
                     return 2
                 result = decrypt_database_file(pathlib.Path(args.input), pathlib.Path(args.output), passphrase)
             elif action == "status":
-                with IntelStore(pathlib.Path(args.db), passphrase=passphrase, read_only=True) as store:
+                with IntelStore(db_path, passphrase=passphrase, read_only=True) as store:
                     result = store_status(store)
             elif action == "index-inventory":
-                with IntelStore(pathlib.Path(args.db), passphrase=passphrase, encrypt_on_save=args.encrypt) as store:
+                with IntelStore(db_path, passphrase=passphrase, encrypt_on_save=args.encrypt) as store:
                     result = ingest_inventory(store, pathlib.Path(args.inventory_dir))
             elif action == "search-inventory":
-                with IntelStore(pathlib.Path(args.db), passphrase=passphrase, read_only=True) as store:
+                with IntelStore(db_path, passphrase=passphrase, read_only=True) as store:
                     result = search_inventory(store, args.query, verify_sources=not args.no_verify, limit=args.limit)
             elif action == "ingest":
                 ingestors = {
@@ -687,11 +692,11 @@ def main(argv: list[str] | None = None) -> int:
                     "osv": ingest_osv,
                     "stix": ingest_stix,
                 }
-                with IntelStore(pathlib.Path(args.db), passphrase=passphrase, encrypt_on_save=args.encrypt) as store:
+                with IntelStore(db_path, passphrase=passphrase, encrypt_on_save=args.encrypt) as store:
                     result = ingestors[args.source_type](store, pathlib.Path(args.input), incremental=not args.full)
             elif action == "enrich":
                 doc = load_assessment(pathlib.Path(args.input))
-                with IntelStore(pathlib.Path(args.db), passphrase=passphrase, read_only=True) as store:
+                with IntelStore(db_path, passphrase=passphrase, read_only=True) as store:
                     result = enrich_assessment(store, doc, overwrite=args.overwrite)
                 errors = schema_errors(doc)
                 if errors:
@@ -716,7 +721,7 @@ def main(argv: list[str] | None = None) -> int:
                     print("Error: indica --catalog-dir o al menos uno de --kev, --epss, --nvd, --osv, --stix.", file=sys.stderr)
                     return 2
                 result = refresh_catalogs(
-                    pathlib.Path(args.db),
+                    db_path,
                     candidates,
                     dry_run=args.dry_run,
                     incremental=not args.full,
@@ -724,7 +729,7 @@ def main(argv: list[str] | None = None) -> int:
                     encrypt_on_save=args.encrypt,
                 )
             else:
-                with IntelStore(pathlib.Path(args.db), passphrase=passphrase, read_only=True) as store:
+                with IntelStore(db_path, passphrase=passphrase, read_only=True) as store:
                     result = lookup_indicator(store, args.query, limit=args.limit)
             print(json.dumps(result, ensure_ascii=False, indent=2))
             return 0
