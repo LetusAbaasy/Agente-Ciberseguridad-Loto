@@ -149,6 +149,51 @@ _I18N: dict[str, dict[str, str]] = {
         "browser_storage": "Almacenamiento local del navegador (offline)",
         "description": "Descripción",
         "asset": "Activo",
+        "owner": "Responsable",
+        "sla": "SLA",
+        "frameworks": "Marcos de cumplimiento",
+        "filter_asset": "Activo",
+        "filter_owner": "Responsable",
+        "filter_sla": "SLA",
+        "filter_framework": "Marco",
+        "sla_overdue": "Vencido",
+        "sla_due_soon": "Próximo (≤7 días)",
+        "sla_on_track": "Vigente",
+        "sla_none": "Sin SLA",
+        "export_filtered_json": "Exportar filtrado (JSON)",
+        "export_filtered_csv": "Exportar filtrado (CSV)",
+        "history_heading": "Historial entre múltiples snapshots (t0 → t1 → t2)",
+        "history_load_label": "Añadir snapshots (.json, selección múltiple) offline:",
+        "history_clear": "Limpiar snapshots extra",
+        "history_trend_title": "Tendencia por snapshot",
+        "history_transitions": "Transiciones entre snapshots",
+        "history_lifecycle": "Ciclo de vida de hallazgos",
+        "history_persistent": "Persistentes",
+        "history_new": "Nuevos",
+        "history_resolved": "Ausentes / Remediados",
+        "history_reopened": "Reabiertos",
+        "history_snapshot": "Snapshot",
+        "history_crit_high": "Críticos/Altos",
+        "history_kev_count": "KEV",
+        "history_overdue_count": "SLA vencidos",
+        "history_no_extra": "Agrega uno o más archivos JSON históricos (o usa --snapshot) para visualizar la evolución t0 → t1 → t2.",
+        "theme_toggle": "Tema oscuro",
+        "theme_light": "Tema claro",
+        "download_svg": "↓ SVG",
+        "chart_sla_donut": "Estado SLA",
+        "chart_funnel": "Embudo de triage",
+        "chart_scatter": "Dispersión CVSS vs EPSS",
+        "chart_heatmap": "Mapa de calor Activo × Severidad",
+        "chart_owner_stack": "Backlog por responsable",
+        "chart_cwe_pareto": "Pareto de CWE",
+        "funnel_detected": "Detectados",
+        "funnel_confirmed": "Confirmados",
+        "funnel_assigned": "Asignados",
+        "funnel_remediated": "Remediados",
+        "no_cvss_epss": "Sin datos CVSS/EPSS suficientes.",
+        "no_cwe_data": "Sin identificadores CWE.",
+        "no_owner_data": "Sin responsables asignados.",
+        "no_asset_data": "Sin activos registrados.",
         "sev_critical": "Crítica",
         "sev_high": "Alta",
         "sev_medium": "Media",
@@ -239,6 +284,51 @@ _I18N: dict[str, dict[str, str]] = {
         "browser_storage": "Local browser storage (offline)",
         "description": "Description",
         "asset": "Asset",
+        "owner": "Owner",
+        "sla": "SLA",
+        "frameworks": "Compliance frameworks",
+        "filter_asset": "Asset",
+        "filter_owner": "Owner",
+        "filter_sla": "SLA",
+        "filter_framework": "Framework",
+        "sla_overdue": "Overdue",
+        "sla_due_soon": "Due soon (≤7d)",
+        "sla_on_track": "On track",
+        "sla_none": "No SLA",
+        "export_filtered_json": "Export filtered (JSON)",
+        "export_filtered_csv": "Export filtered (CSV)",
+        "history_heading": "Multi-snapshot history (t0 → t1 → t2)",
+        "history_load_label": "Add snapshots (.json, multi-select) offline:",
+        "history_clear": "Clear extra snapshots",
+        "history_trend_title": "Trend by snapshot",
+        "history_transitions": "Snapshot transitions",
+        "history_lifecycle": "Finding lifecycle",
+        "history_persistent": "Persistent",
+        "history_new": "New",
+        "history_resolved": "Absent / Remediated",
+        "history_reopened": "Reopened",
+        "history_snapshot": "Snapshot",
+        "history_crit_high": "Critical/High",
+        "history_kev_count": "KEV",
+        "history_overdue_count": "Overdue SLA",
+        "history_no_extra": "Add one or more historical JSON files (or pass --snapshot) to visualize the t0 → t1 → t2 progression.",
+        "theme_toggle": "Dark theme",
+        "theme_light": "Light theme",
+        "download_svg": "↓ SVG",
+        "chart_sla_donut": "SLA status",
+        "chart_funnel": "Triage funnel",
+        "chart_scatter": "CVSS vs EPSS scatter",
+        "chart_heatmap": "Asset × Severity heatmap",
+        "chart_owner_stack": "Backlog by owner",
+        "chart_cwe_pareto": "CWE Pareto",
+        "funnel_detected": "Detected",
+        "funnel_confirmed": "Confirmed",
+        "funnel_assigned": "Assigned",
+        "funnel_remediated": "Remediated",
+        "no_cvss_epss": "Insufficient CVSS/EPSS data.",
+        "no_cwe_data": "No CWE identifiers.",
+        "no_owner_data": "No owners assigned.",
+        "no_asset_data": "No assets recorded.",
         "sev_critical": "Critical",
         "sev_high": "High",
         "sev_medium": "Medium",
@@ -331,6 +421,87 @@ def _extract_asset(finding: dict[str, Any]) -> str:
     if isinstance(likelihood, dict) and likelihood.get("affected_asset_refs"):
         return ", ".join(map(str, likelihood["affected_asset_refs"]))
     return ""
+
+
+def _extract_owner(finding: dict[str, Any]) -> str:
+    for container in (finding, finding.get("governance"), finding.get("remediation"), finding.get("ownership")):
+        if isinstance(container, dict):
+            for key in ("owner", "remediation_owner", "assigned_to", "responsible"):
+                val = container.get(key)
+                if isinstance(val, str) and val.strip():
+                    return val.strip()
+    return ""
+
+
+def _extract_sla_due_date(finding: dict[str, Any]) -> str:
+    for container in (finding, finding.get("governance"), finding.get("remediation"), finding.get("ssvc")):
+        if isinstance(container, dict):
+            for key in ("sla_due_date", "due_date", "sla_deadline", "remediation_due_date"):
+                val = container.get(key)
+                if isinstance(val, str) and val.strip():
+                    return val.strip()[:10]
+    return ""
+
+
+def _compute_sla_state(due_date: str, status: str) -> str:
+    closed = {"remediated", "closed", "mitigated", "false_positive", "accepted_risk", "resolved"}
+    if not due_date:
+        return "no_sla"
+    if status.strip().lower() in closed:
+        return "on_track"
+    try:
+        parsed = datetime.strptime(due_date[:10], "%Y-%m-%d").date()
+    except ValueError:
+        return "no_sla"
+    today = datetime.now(timezone.utc).date()
+    delta = (parsed - today).days
+    if delta < 0:
+        return "overdue"
+    if delta <= 7:
+        return "due_soon"
+    return "on_track"
+
+
+def _extract_compliance_frameworks(finding: dict[str, Any]) -> list[str]:
+    found: list[str] = []
+    seen: set[str] = set()
+
+    def _add(item: Any) -> None:
+        if isinstance(item, str):
+            val = item.strip()
+            if val and val.lower() not in seen:
+                seen.add(val.lower())
+                found.append(val)
+        elif isinstance(item, dict):
+            for key in ("framework", "standard", "name", "id"):
+                v = item.get(key)
+                if isinstance(v, str) and v.strip():
+                    _add(v)
+                    break
+
+    for key in ("compliance_frameworks", "frameworks", "compliance"):
+        raw = finding.get(key)
+        if isinstance(raw, list):
+            for entry in raw:
+                _add(entry)
+        elif isinstance(raw, dict):
+            for k, v in raw.items():
+                if isinstance(v, (list, str, dict, bool)) and v:
+                    _add(k)
+        elif isinstance(raw, str):
+            for part in re.split(r"[,;]", raw):
+                _add(part)
+    gov = finding.get("governance")
+    if isinstance(gov, dict):
+        g_comp = gov.get("compliance") or gov.get("frameworks")
+        if isinstance(g_comp, list):
+            for entry in g_comp:
+                _add(entry)
+        elif isinstance(g_comp, dict):
+            for k, v in g_comp.items():
+                if v:
+                    _add(k)
+    return found
 
 
 def _severity_counts(doc: dict[str, Any]) -> dict[str, int]:
@@ -446,17 +617,44 @@ def _normalize_dashboard_findings(doc: dict[str, Any], lang: str) -> list[dict[s
             ta = reporting.get("technical_analysis")
             if isinstance(ta, dict):
                 tech_desc = str(ta.get("description") or "")
+        status_val = str(raw.get("status") or lb["unverified"]).lower()
+        due_date = _extract_sla_due_date(raw)
+        cvss_raw = raw.get("cvss_score")
+        epss_raw = raw.get("epss_score")
+        risk_adj = raw.get("risk_adjustment") if isinstance(raw.get("risk_adjustment"), dict) else {}
+        if cvss_raw is None:
+            cvss_raw = risk_adj.get("cvss_score") or (raw.get("cvss") if isinstance(raw.get("cvss"), (int, float)) else None)
+            if cvss_raw is None and isinstance(raw.get("cvss"), dict):
+                cvss_raw = raw["cvss"].get("base_score") or raw["cvss"].get("score")
+        if epss_raw is None:
+            epss_raw = risk_adj.get("epss_score")
+            if epss_raw is None and isinstance(raw.get("epss"), dict):
+                epss_raw = raw["epss"].get("score") or raw["epss"].get("epss")
+        try:
+            cvss_val = float(cvss_raw) if cvss_raw is not None and str(cvss_raw).strip() != "" else None
+        except (TypeError, ValueError):
+            cvss_val = None
+        try:
+            epss_val = float(epss_raw) if epss_raw is not None and str(epss_raw).strip() != "" else None
+        except (TypeError, ValueError):
+            epss_val = None
         items.append({
             "finding_id": str(raw.get("finding_id") or f"F-{index:04d}"),
             "title": str(raw.get("title") or lb["untitled"]),
             "severity": _normalize_severity(raw.get("severity")),
             "severity_raw": str(raw.get("severity") or lb["not_determined"]),
-            "status": str(raw.get("status") or lb["unverified"]).lower(),
+            "status": status_val,
             "confidence": str(raw.get("confidence") or lb["not_determined"]).lower(),
             "kev_status": _extract_kev_status(raw),
+            "cvss_score": cvss_val,
+            "epss_score": epss_val,
             "source_refs": _extract_evidence(raw),
             "recommendations": _extract_recommendations(raw, lb["review_required"]),
             "asset": _extract_asset(raw),
+            "owner": _extract_owner(raw),
+            "sla_due_date": due_date,
+            "sla_state": _compute_sla_state(due_date, status_val),
+            "compliance_frameworks": _extract_compliance_frameworks(raw),
             "description": tech_desc or str(raw.get("description") or ""),
             "cve_ids": [str(c) for c in (raw.get("cve_ids") or [])],
             "cwe_ids": [str(c) for c in (raw.get("cwe_ids") or [])],
@@ -522,10 +720,21 @@ def _safe_json_for_script(obj: Any) -> str:
     return json.dumps(obj, ensure_ascii=False).replace("</", "<\\/")
 
 
+def _snapshot_entry(doc: dict[str, Any], lang: str, label: str = "") -> dict[str, Any]:
+    lb = _labels(lang)
+    return {
+        "assessment_id": str(doc.get("assessment_id") or label or lb["not_determined_m"]),
+        "title": str(doc.get("title") or lb["title"]),
+        "created_at": str(doc.get("created_at") or ""),
+        "findings": _normalize_dashboard_findings(doc, lang),
+    }
+
+
 def _render_dashboard_html(
     doc: dict[str, Any],
     lang: str = "en",
     baseline_doc: dict[str, Any] | None = None,
+    history_docs: list[dict[str, Any]] | None = None,
     graph_text: str = "",
     serve_mode: bool = False,
 ) -> str:
@@ -533,6 +742,23 @@ def _render_dashboard_html(
     findings = _normalize_dashboard_findings(doc, lang)
     initial_diff = diff_assessments(doc, baseline_doc) if baseline_doc else None
     parsed_graph = _parse_graph_svg(graph_text)
+    history_entries: list[dict[str, Any]] = []
+    seen_ids: set[str] = set()
+    if history_docs:
+        for idx, hdoc in enumerate(history_docs):
+            if not isinstance(hdoc, dict):
+                continue
+            entry = _snapshot_entry(hdoc, lang, f"t{idx}")
+            history_entries.append(entry)
+            seen_ids.add(entry["assessment_id"])
+    if baseline_doc and isinstance(baseline_doc, dict):
+        base_entry = _snapshot_entry(baseline_doc, lang, "baseline")
+        if base_entry["assessment_id"] not in seen_ids:
+            history_entries.append(base_entry)
+            seen_ids.add(base_entry["assessment_id"])
+    curr_entry = _snapshot_entry(doc, lang, "current")
+    if curr_entry["assessment_id"] not in seen_ids:
+        history_entries.append(curr_entry)
     state = {
         "lang": "es" if lang == "es" else "en",
         "meta": {
@@ -545,6 +771,7 @@ def _render_dashboard_html(
         },
         "findings": findings,
         "initial_diff": initial_diff,
+        "history_snapshots": history_entries,
         "graph": parsed_graph,
         "serve_mode": serve_mode,
         "labels": lb,
@@ -561,7 +788,9 @@ def _render_dashboard_html(
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{t_esc(lb['dashboard_title'])}</title>
 <style>
-:root{{--bg:#f8fafc;--card:#ffffff;--ink:#101828;--muted:#475467;--border:#d0d5dd;--accent:#175cd3;--accent-bg:#eff8ff;--crit:#b42318;--high:#d92d20;--med:#dc6803;--low:#1570ef;--ok:#027a48;--warn-bg:#fffaeb}}
+:root{{--bg:#f8fafc;--card:#ffffff;--ink:#101828;--muted:#475467;--border:#d0d5dd;--accent:#175cd3;--accent-bg:#eff8ff;--crit:#b42318;--high:#d92d20;--med:#dc6803;--low:#1570ef;--ok:#027a48;--warn-bg:#fffaeb;--bar-track:#eaecf0;--plot-bg:#fcfcfd;--plot-empty:#f2f4f7;--th-bg:#f2f4f7;--badge-bg:#f2f4f7;--badge-ink:#344054;--input-bg:#ffffff}}
+[data-theme="dark"]{{--bg:#0f172a;--card:#1e293b;--ink:#f1f5f9;--muted:#cbd5e1;--border:#334155;--accent:#60a5fa;--accent-bg:#1e3a5f;--bar-track:#334155;--plot-bg:#0f172a;--plot-empty:#1e293b;--th-bg:#0f172a;--badge-bg:#334155;--badge-ink:#e2e8f0;--input-bg:#0f172a}}
+@media (prefers-color-scheme: dark){{:root:not([data-theme="light"]){{--bg:#0f172a;--card:#1e293b;--ink:#f1f5f9;--muted:#cbd5e1;--border:#334155;--accent:#60a5fa;--accent-bg:#1e3a5f;--bar-track:#334155;--plot-bg:#0f172a;--plot-empty:#1e293b;--th-bg:#0f172a;--badge-bg:#334155;--badge-ink:#e2e8f0;--input-bg:#0f172a}}}}
 *{{box-sizing:border-box}}
 body{{font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:var(--bg);color:var(--ink)}}
 :focus{{outline:3px solid var(--accent);outline-offset:2px}}
@@ -572,7 +801,7 @@ h1{{margin:0;font-size:1.5rem}}
 h2{{margin:0 0 .75rem;font-size:1.15rem}}
 .sub{{color:var(--muted);margin:.2rem 0 0;font-size:.9rem}}
 .badges{{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}}
-.badge{{display:inline-block;padding:.18rem .55rem;border-radius:999px;font-size:.78rem;font-weight:600;border:1px solid var(--border);background:#f2f4f7;color:#344054}}
+.badge{{display:inline-block;padding:.18rem .55rem;border-radius:999px;font-size:.78rem;font-weight:600;border:1px solid var(--border);background:var(--badge-bg);color:var(--badge-ink)}}
 .badge.serve{{background:#ecfdf3;border-color:#abefc6;color:var(--ok)}}
 .sev{{color:#fff;border:none;text-transform:uppercase;letter-spacing:.02em;font-size:.72rem}}
 .tabs{{display:flex;flex-wrap:wrap;gap:.4rem;margin:1rem 0}}
@@ -581,29 +810,46 @@ h2{{margin:0 0 .75rem;font-size:1.15rem}}
 .btn.primary{{background:var(--accent);color:#fff;border-color:var(--accent)}}
 .btn:hover{{filter:brightness(.97)}}
 .card{{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:1rem;margin-bottom:1rem}}
-.charts{{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem;margin-bottom:1rem}}
-.controls{{display:grid;grid-template-columns:2fr repeat(4,1fr) auto;gap:.6rem;align-items:end}}
-@media(max-width:900px){{.controls{{grid-template-columns:1fr 1fr}}}}
+.charts{{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1rem;margin-bottom:1rem}}
+.chart-card{{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:.75rem;margin:0;position:relative;display:flex;flex-direction:column;gap:.35rem}}
+.chart-card svg{{width:100%;height:auto;display:block}}
+.chart-hdr{{display:flex;justify-content:space-between;align-items:center;gap:.5rem}}
+.chart-hdr strong{{font-size:.86rem;color:var(--ink)}}
+.dl-svg{{background:transparent;color:var(--muted);border:1px solid var(--border);border-radius:5px;padding:.15rem .45rem;font-size:.72rem;font-weight:600;cursor:pointer}}
+.dl-svg:hover{{color:var(--ink);border-color:var(--accent)}}
+.cf-item{{cursor:pointer;transition:opacity .15s ease}}
+.cf-item:hover,.cf-item:focus{{opacity:.8;outline:none}}
+#svg-tooltip{{position:fixed;z-index:9999;pointer-events:none;background:#0f172a;color:#f8fafc;padding:.35rem .6rem;border-radius:6px;font-size:.78rem;box-shadow:0 4px 12px rgba(0,0,0,.25);max-width:260px;display:none;white-space:pre-line}}
+.controls{{display:grid;grid-template-columns:2fr repeat(4,1fr);gap:.6rem;align-items:end}}
+.controls-row2{{display:grid;grid-template-columns:repeat(4,1fr) auto;gap:.6rem;align-items:end;margin-top:.6rem}}
+.export-bar{{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.75rem;align-items:center}}
+.pill{{display:inline-block;padding:.1rem .45rem;border-radius:999px;font-size:.72rem;font-weight:600;background:var(--badge-bg);color:var(--badge-ink);margin:.1rem .15rem 0 0}}
+.pill.overdue{{background:#fef3f2;color:#b42318;border:1px solid #fecdca}}
+.pill.soon{{background:#fffaeb;color:#b54708;border:1px solid #fedf89}}
+.pill.ok{{background:#ecfdf3;color:#027a48;border:1px solid #abefc6}}
+.history-box{{margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--border)}}
+@media(max-width:900px){{.controls,.controls-row2{{grid-template-columns:1fr 1fr}}}}
 label.fld{{display:flex;flex-direction:column;gap:.25rem;font-size:.78rem;font-weight:600;color:var(--muted)}}
-input[type="search"],input[type="text"],select,textarea{{padding:.45rem .6rem;border:1px solid var(--border);border-radius:6px;font:inherit;font-size:.88rem;background:#fff;color:var(--ink);width:100%}}
+input[type="search"],input[type="text"],select,textarea{{padding:.45rem .6rem;border:1px solid var(--border);border-radius:6px;font:inherit;font-size:.88rem;background:var(--input-bg);color:var(--ink);width:100%}}
 table{{border-collapse:collapse;width:100%;font-size:.88rem}}
 th,td{{border-bottom:1px solid var(--border);padding:.55rem .5rem;text-align:left;vertical-align:top}}
-th{{background:#f2f4f7;font-weight:600;white-space:nowrap}}
+th{{background:var(--th-bg);font-weight:600;white-space:nowrap}}
 .scroll{{overflow-x:auto}}
 .meta-row{{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.5rem;margin-bottom:.6rem;font-size:.85rem;color:var(--muted)}}
 .diff-kpis{{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.75rem;margin:1rem 0}}
-.kpi{{padding:.75rem;border:1px solid var(--border);border-radius:8px;background:#f8fafc}}
+.kpi{{padding:.75rem;border:1px solid var(--border);border-radius:8px;background:var(--plot-bg)}}
 .kpi .num{{font-size:1.5rem;font-weight:700}}
 .triage-grid{{display:flex;flex-direction:column;gap:.35rem;min-width:190px}}
 .triage-status{{font-size:.75rem;color:var(--ok);font-weight:600}}
 .empty{{padding:1.25rem;text-align:center;color:var(--muted)}}
-.graph-box svg{{width:100%;height:auto;border:1px solid var(--border);border-radius:6px;background:#fcfcfd}}
+.graph-box svg{{width:100%;height:auto;border:1px solid var(--border);border-radius:6px;background:var(--plot-bg)}}
 .hidden{{display:none}}
 footer{{text-align:center;color:var(--muted);font-size:.8rem;padding:1.5rem}}
-@media print{{.tabs,.controls,.no-print{{display:none!important}}body{{background:#fff}}}}
+@media print{{.tabs,.controls,.controls-row2,.export-bar,.dl-svg,.no-print{{display:none!important}}body{{background:#fff;color:#000}}}}
 </style>
 </head>
 <body>
+<div id="svg-tooltip" role="tooltip"></div>
 <header>
   <div class="inner">
     <div>
@@ -620,6 +866,7 @@ footer{{text-align:center;color:var(--muted);font-size:.8rem;padding:1.5rem}}
     <button id="tab-diff" aria-pressed="false">{t_esc(lb['diff_view'])}</button>
     <button id="tab-graph" aria-pressed="false" class="hidden">{t_esc(lb['graph_view'])}</button>
     <button id="btn-export-triage" class="btn">{t_esc(lb['triage_export'])}</button>
+    <button id="btn-theme" type="button" class="btn">{t_esc(lb['theme_toggle'])}</button>
   </div>
 
   <section class="charts" id="charts-section" aria-label="Charts"></section>
@@ -646,7 +893,29 @@ footer{{text-align:center;color:var(--muted);font-size:.8rem;padding:1.5rem}}
         <span>{t_esc(lb['filter_confidence'])}</span>
         <select id="f-confidence"></select>
       </label>
+    </div>
+    <div class="controls-row2">
+      <label class="fld">
+        <span>{t_esc(lb['filter_asset'])}</span>
+        <select id="f-asset"></select>
+      </label>
+      <label class="fld">
+        <span>{t_esc(lb['filter_owner'])}</span>
+        <select id="f-owner"></select>
+      </label>
+      <label class="fld">
+        <span>{t_esc(lb['filter_sla'])}</span>
+        <select id="f-sla"></select>
+      </label>
+      <label class="fld">
+        <span>{t_esc(lb['filter_framework'])}</span>
+        <select id="f-framework"></select>
+      </label>
       <button id="f-clear" class="btn">{t_esc(lb['clear_filters'])}</button>
+    </div>
+    <div class="export-bar">
+      <button id="btn-export-filtered-json" type="button" class="btn">{t_esc(lb['export_filtered_json'])}</button>
+      <button id="btn-export-filtered-csv" type="button" class="btn">{t_esc(lb['export_filtered_csv'])}</button>
     </div>
   </section>
 
@@ -696,11 +965,42 @@ function initHeader() {{
     document.querySelector('#tab-graph').classList.remove('hidden');
   }}
 }}
+const FILTER_SELS = ['#f-search','#f-severity','#f-status','#f-kev','#f-confidence','#f-asset','#f-owner','#f-sla','#f-framework'];
+const HISTORY_BASE = Array.isArray(STATE.history_snapshots) ? STATE.history_snapshots.slice() : [];
+let historyExtra = [];
+function effectiveOwner(f) {{
+  const tr = triageMap[f.finding_id];
+  return String((tr && tr.owner) || f.owner || '').trim();
+}}
+function slaLabel(st) {{
+  if (st === 'overdue') return L.sla_overdue;
+  if (st === 'due_soon') return L.sla_due_soon;
+  if (st === 'on_track') return L.sla_on_track;
+  return L.sla_none;
+}}
+function effectiveSlaState(f) {{
+  const closed = new Set(['remediated','closed','mitigated','false_positive','accepted_risk','resolved']);
+  const tr = triageMap[f.finding_id];
+  const dec = tr && tr.decision ? String(tr.decision).toLowerCase() : '';
+  if (closed.has(String(f.status||'').toLowerCase()) || closed.has(dec)) return f.sla_due_date ? 'on_track' : 'no_sla';
+  if (!f.sla_due_date) return f.sla_state || 'no_sla';
+  const due = new Date(String(f.sla_due_date).slice(0,10) + 'T00:00:00Z');
+  if (isNaN(due.getTime())) return f.sla_state || 'no_sla';
+  const now = new Date();
+  const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  const days = Math.floor((due - today) / 86400000);
+  if (days < 0) return 'overdue';
+  if (days <= 7) return 'due_soon';
+  return 'on_track';
+}}
 function initFilters() {{
   const fill = (sel, opts) => {{
     const el = document.querySelector(sel);
+    if (!el) return;
+    const prev = el.value;
     el.innerHTML = '<option value="">' + esc(L.all) + '</option>'
       + opts.map(([v, t]) => '<option value="' + esc(v) + '">' + esc(t) + '</option>').join('');
+    if ([...el.options].some(o => o.value === prev)) el.value = prev;
   }};
   fill('#f-severity', SEV_ORDER.map(s => [s, SEV_LABEL[s] || s]));
   const statuses = [...new Set(STATE.findings.map(f => f.status).filter(Boolean))].sort();
@@ -708,60 +1008,383 @@ function initFilters() {{
   fill('#f-kev', [['listed', L.kev_listed], ['not_listed', L.kev_not_listed], ['not_applicable', L.kev_na]]);
   const confs = [...new Set([...['high','medium','low','not_determined'], ...STATE.findings.map(f => f.confidence).filter(Boolean)])];
   fill('#f-confidence', confs.map(c => [c, c]));
+  const assets = [...new Set(STATE.findings.map(f => String(f.asset||'').trim()).filter(Boolean))].sort();
+  fill('#f-asset', assets.map(a => [a, a]));
+  const owners = [...new Set(STATE.findings.map(effectiveOwner).filter(Boolean))].sort();
+  fill('#f-owner', owners.map(o => [o, o]));
+  fill('#f-sla', [['overdue', L.sla_overdue], ['due_soon', L.sla_due_soon], ['on_track', L.sla_on_track], ['no_sla', L.sla_none]]);
+  const fws = [...new Set(STATE.findings.flatMap(f => Array.isArray(f.compliance_frameworks) ? f.compliance_frameworks : []).map(x => String(x).trim()).filter(Boolean))].sort();
+  fill('#f-framework', fws.map(x => [x, x]));
+}}
+function activeFilters() {{
+  return {{
+    search: document.querySelector('#f-search').value.trim(),
+    severity: document.querySelector('#f-severity').value,
+    status: document.querySelector('#f-status').value,
+    kev: document.querySelector('#f-kev').value,
+    confidence: document.querySelector('#f-confidence').value,
+    asset: document.querySelector('#f-asset').value,
+    owner: document.querySelector('#f-owner').value,
+    sla: document.querySelector('#f-sla').value,
+    framework: document.querySelector('#f-framework').value,
+  }};
 }}
 function filteredFindings() {{
-  const q = document.querySelector('#f-search').value.trim().toLowerCase();
-  const sev = document.querySelector('#f-severity').value;
-  const st = document.querySelector('#f-status').value;
-  const kev = document.querySelector('#f-kev').value;
-  const conf = document.querySelector('#f-confidence').value;
+  const af = activeFilters();
+  const q = af.search.toLowerCase();
   return STATE.findings.filter(f => {{
-    if (sev && f.severity !== sev) return false;
-    if (st && f.status !== st) return false;
-    if (kev && f.kev_status !== kev) return false;
-    if (conf && f.confidence !== conf) return false;
+    if (af.severity && f.severity !== af.severity) return false;
+    if (af.status && f.status !== af.status) return false;
+    if (af.kev && f.kev_status !== af.kev) return false;
+    if (af.confidence && f.confidence !== af.confidence) return false;
+    if (af.asset && String(f.asset||'').trim() !== af.asset) return false;
+    if (af.owner && effectiveOwner(f) !== af.owner) return false;
+    if (af.sla && effectiveSlaState(f) !== af.sla) return false;
+    if (af.framework && !(f.compliance_frameworks||[]).includes(af.framework)) return false;
     if (q) {{
-      const hay = [f.finding_id, f.title, f.description, f.asset, (f.source_refs||[]).join(' '), (f.recommendations||[]).join(' '), (f.cve_ids||[]).join(' '), (f.cwe_ids||[]).join(' ')].join(' ').toLowerCase();
+      const hay = [f.finding_id, f.title, f.description, f.asset, effectiveOwner(f), (f.compliance_frameworks||[]).join(' '), (f.source_refs||[]).join(' '), (f.recommendations||[]).join(' '), (f.cve_ids||[]).join(' '), (f.cwe_ids||[]).join(' ')].join(' ').toLowerCase();
       if (!hay.includes(q)) return false;
     }}
     return true;
   }});
 }}
-function svgBarChart(title, entries, colorFn) {{
+function chartCard(id, title, svgBody) {{
+  return '<div class="chart-card" data-chart-id="' + esc(id) + '">'
+    + '<div class="chart-hdr"><strong>' + esc(title) + '</strong>'
+    + '<button type="button" class="dl-svg no-print" data-dl-svg="' + esc(id) + '">' + esc(L.download_svg) + '</button></div>'
+    + svgBody + '</div>';
+}}
+function applyCrossFilter(key, val) {{
+  const map = {{
+    severity: '#f-severity',
+    status: '#f-status',
+    kev: '#f-kev',
+    sla: '#f-sla',
+    asset: '#f-asset',
+    owner: '#f-owner',
+    search: '#f-search'
+  }};
+  const sel = map[key];
+  if (!sel) return;
+  const el = document.querySelector(sel);
+  if (!el) return;
+  el.value = (el.value === String(val)) ? '' : String(val);
+  renderTable(currentTab === 'technical');
+}}
+function svgBarChart(id, title, entries, colorFn, filterKey) {{
   const max = Math.max(1, ...entries.map(e => e[1]));
-  const rowH = 26, top = 28, h = top + entries.length * rowH + 10;
+  const rowH = 26, top = 8, h = top + entries.length * rowH + 8;
   let bars = '';
-  entries.forEach(([label, val], i) => {{
+  entries.forEach(([label, val, rawKey], i) => {{
     const y = top + i * rowH;
     const w = Math.max(val > 0 ? 4 : 0, Math.round((val / max) * 165));
-    bars += '<text x="2" y="' + (y + 15) + '" font-size="11" fill="#344054">' + esc(label.slice(0,16)) + '</text>'
-      + '<rect x="115" y="' + (y + 3) + '" width="165" height="14" rx="3" fill="#eaecf0"/>'
+    const fk = rawKey !== undefined ? rawKey : label;
+    const tip = label + ': ' + val;
+    const cfAttrs = filterKey ? ' class="cf-item" tabindex="0" data-cf-key="' + esc(filterKey) + '" data-cf-val="' + esc(fk) + '"' : '';
+    bars += '<g' + cfAttrs + ' data-tip="' + esc(tip) + '">'
+      + '<text x="2" y="' + (y + 15) + '" font-size="11" fill="var(--muted)">' + esc(String(label).slice(0,16)) + '</text>'
+      + '<rect x="115" y="' + (y + 3) + '" width="165" height="14" rx="3" fill="var(--bar-track)"/>'
       + '<rect x="115" y="' + (y + 3) + '" width="' + w + '" height="14" rx="3" fill="' + colorFn(label, i) + '"/>'
-      + '<text x="288" y="' + (y + 15) + '" font-size="11" font-weight="600" fill="#101828">' + val + '</text>';
+      + '<text x="288" y="' + (y + 15) + '" font-size="11" font-weight="600" fill="var(--ink)">' + val + '</text></g>';
   }});
-  return '<div class="card" style="margin:0"><svg viewBox="0 0 320 ' + h + '" role="img" aria-label="' + esc(title) + '">'
-    + '<text x="2" y="16" font-size="12" font-weight="700" fill="#101828">' + esc(title) + '</text>' + bars + '</svg></div>';
+  return chartCard(id, title, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 ' + h + '" role="img" aria-label="' + esc(title) + '">' + bars + '</svg>');
+}}
+function svgDonutChart(id, title, entries, filterKey) {{
+  const total = entries.reduce((a, e) => a + e[1], 0);
+  const cx = 74, cy = 78, r = 46, circ = 2 * Math.PI * r;
+  let body = '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="var(--bar-track)" stroke-width="18"/>';
+  let offset = 0;
+  entries.forEach(([label, val, color, rawKey]) => {{
+    if (val <= 0 || total <= 0) return;
+    const seg = (val / total) * circ;
+    const pct = Math.round((val / total) * 100);
+    const tip = label + ': ' + val + ' (' + pct + '%)';
+    const cfAttrs = filterKey ? ' class="cf-item" tabindex="0" data-cf-key="' + esc(filterKey) + '" data-cf-val="' + esc(rawKey) + '"' : '';
+    body += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="18"'
+      + ' stroke-dasharray="' + seg.toFixed(2) + ' ' + (circ - seg).toFixed(2) + '" stroke-dashoffset="' + (-offset).toFixed(2) + '"'
+      + ' transform="rotate(-90 ' + cx + ' ' + cy + ')"' + cfAttrs + ' data-tip="' + esc(tip) + '"/>';
+    offset += seg;
+  }});
+  body += '<text x="' + cx + '" y="' + (cy + 5) + '" font-size="16" font-weight="700" text-anchor="middle" fill="var(--ink)">' + total + '</text>'
+    + '<text x="' + cx + '" y="' + (cy + 18) + '" font-size="9" text-anchor="middle" fill="var(--muted)">' + esc(L.total) + '</text>';
+  let ly = 40;
+  entries.forEach(([label, val, color, rawKey]) => {{
+    const pct = total > 0 ? Math.round((val / total) * 100) : 0;
+    const cfAttrs = filterKey ? ' class="cf-item" tabindex="0" data-cf-key="' + esc(filterKey) + '" data-cf-val="' + esc(rawKey) + '"' : '';
+    body += '<g' + cfAttrs + ' data-tip="' + esc(label + ': ' + val) + '">'
+      + '<rect x="148" y="' + (ly - 9) + '" width="10" height="10" rx="2" fill="' + color + '"/>'
+      + '<text x="164" y="' + ly + '" font-size="11" fill="var(--ink)">' + esc(label.slice(0,14)) + ' (' + val + ' · ' + pct + '%)</text></g>';
+    ly += 24;
+  }});
+  return chartCard(id, title, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 156" role="img" aria-label="' + esc(title) + '">' + body + '</svg>');
+}}
+function svgFunnelChart(id, title, stages) {{
+  const max = Math.max(1, ...stages.map(s => s[1]));
+  const colors = ['#175cd3','#2e90fa','#dc6803','#027a48'];
+  const rowH = 30, innerW = 190;
+  let body = '';
+  stages.forEach(([label, val], i) => {{
+    const y = 8 + i * rowH;
+    const w = Math.max(val > 0 ? 28 : 6, Math.round((val / max) * innerW));
+    const x = 118 + (innerW - w) / 2;
+    body += '<g data-tip="' + esc(label + ': ' + val) + '">'
+      + '<text x="2" y="' + (y + 16) + '" font-size="11" fill="var(--muted)">' + esc(label.slice(0,16)) + '</text>'
+      + '<rect x="' + x.toFixed(1) + '" y="' + (y + 3) + '" width="' + w + '" height="20" rx="4" fill="' + colors[i % colors.length] + '"/>'
+      + '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (y + 17) + '" font-size="11" font-weight="700" text-anchor="middle" fill="#fff">' + val + '</text></g>';
+  }});
+  return chartCard(id, title, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 ' + (stages.length * rowH + 16) + '" role="img" aria-label="' + esc(title) + '">' + body + '</svg>');
+}}
+function svgScatterChart(id, title, rows) {{
+  const pts = rows.filter(f => f.cvss_score !== null && f.cvss_score !== undefined && f.epss_score !== null && f.epss_score !== undefined);
+  if (!pts.length) {{
+    return chartCard(id, title, '<div class="empty" style="padding:.8rem;font-size:.82rem">' + esc(L.no_cvss_epss) + '</div>');
+  }}
+  const W = 320, H = 190, pL = 38, pR = 14, pT = 12, pB = 30;
+  const pW = W - pL - pR, pH = H - pT - pB;
+  let body = '<rect x="' + pL + '" y="' + pT + '" width="' + pW + '" height="' + pH + '" fill="var(--plot-bg)" stroke="var(--border)"/>';
+  [0, 25, 50, 75, 100].forEach(pct => {{
+    const y = pT + pH - (pct / 100) * pH;
+    body += '<line x1="' + pL + '" y1="' + y.toFixed(1) + '" x2="' + (pL + pW) + '" y2="' + y.toFixed(1) + '" stroke="var(--bar-track)"/>'
+      + '<text x="' + (pL - 5) + '" y="' + (y + 3).toFixed(1) + '" font-size="9" text-anchor="end" fill="var(--muted)">' + pct + '%</text>';
+  }});
+  [0, 2, 4, 6, 8, 10].forEach(cv => {{
+    const x = pL + (cv / 10) * pW;
+    body += '<text x="' + x.toFixed(1) + '" y="' + (pT + pH + 12) + '" font-size="9" text-anchor="middle" fill="var(--muted)">' + cv + '</text>';
+  }});
+  body += '<text x="' + (pL + pW / 2).toFixed(1) + '" y="' + (H - 4) + '" font-size="9" text-anchor="middle" fill="var(--muted)">CVSS (0–10) vs EPSS</text>';
+  pts.forEach(f => {{
+    const cv = Math.max(0, Math.min(10, Number(f.cvss_score)));
+    let ep = Number(f.epss_score);
+    if (ep > 1) ep = ep / 100;
+    ep = Math.max(0, Math.min(1, ep));
+    const x = pL + (cv / 10) * pW;
+    const y = pT + pH - ep * pH;
+    const isKev = f.kev_status === 'listed';
+    const col = isKev ? '#b42318' : '#175cd3';
+    const tip = f.finding_id + '\nCVSS: ' + cv.toFixed(1) + ' | EPSS: ' + (ep * 100).toFixed(1) + '%' + (isKev ? ' [KEV]' : '');
+    body += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (isKev ? 5.5 : 4.2) + '" fill="' + col + '" fill-opacity="0.85" stroke="#fff" stroke-width="1"'
+      + ' class="cf-item" tabindex="0" data-cf-key="search" data-cf-val="' + esc(f.finding_id) + '" data-tip="' + esc(tip) + '"/>';
+  }});
+  return chartCard(id, title, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(title) + '">' + body + '</svg>');
+}}
+function svgHeatmapChart(id, title, rows) {{
+  const sevs = ['critical','high','medium','low'];
+  const map = new Map();
+  rows.forEach(f => {{
+    const a = String(f.asset || '').trim();
+    if (!a) return;
+    const rec = map.get(a) || {{critical:0, high:0, medium:0, low:0, total:0}};
+    if (rec[f.severity] !== undefined) rec[f.severity]++;
+    rec.total++;
+    map.set(a, rec);
+  }});
+  const assets = [...map.entries()].sort((a, b) => b[1].total - a[1].total).slice(0, 6);
+  if (!assets.length) {{
+    return chartCard(id, title, '<div class="empty" style="padding:.8rem;font-size:.82rem">' + esc(L.no_asset_data) + '</div>');
+  }}
+  let maxV = 1;
+  assets.forEach(([, r]) => sevs.forEach(s => {{ if (r[s] > maxV) maxV = r[s]; }}));
+  const pL = 112, pT = 22, cw = 50, ch = 24;
+  const W = pL + sevs.length * cw + 6;
+  const H = pT + assets.length * ch + 8;
+  let body = '';
+  sevs.forEach((s, c) => {{
+    body += '<text x="' + (pL + c * cw + cw / 2) + '" y="14" font-size="9" font-weight="600" text-anchor="middle" fill="var(--muted)">' + esc((SEV_LABEL[s] || s).slice(0,7)) + '</text>';
+  }});
+  const heatCol = ratio => {{
+    if (ratio <= 0) return 'var(--plot-empty)';
+    if (ratio < 0.35) return '#bfdbfe';
+    if (ratio < 0.65) return '#fdba74';
+    if (ratio < 0.85) return '#f97316';
+    return '#b42318';
+  }};
+  assets.forEach(([asset, rec], r) => {{
+    const y = pT + r * ch;
+    body += '<text x="2" y="' + (y + 16) + '" font-size="10" fill="var(--ink)">' + esc(asset.slice(0,16)) + '</text>';
+    sevs.forEach((s, c) => {{
+      const v = rec[s] || 0;
+      const ratio = v / maxV;
+      const fill = heatCol(ratio);
+      const tcol = ratio >= 0.65 ? '#fff' : '#101828';
+      const x = pL + c * cw;
+      const tip = asset + ' × ' + (SEV_LABEL[s] || s) + ': ' + v;
+      body += '<g class="cf-item" tabindex="0" data-cf-asset="' + esc(asset) + '" data-cf-sev="' + esc(s) + '" data-tip="' + esc(tip) + '">'
+        + '<rect x="' + (x + 1) + '" y="' + (y + 1) + '" width="' + (cw - 2) + '" height="' + (ch - 2) + '" rx="3" fill="' + fill + '"/>'
+        + '<text x="' + (x + cw / 2) + '" y="' + (y + 16) + '" font-size="10" font-weight="600" text-anchor="middle" fill="' + tcol + '">' + v + '</text></g>';
+    }});
+  }});
+  return chartCard(id, title, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(title) + '">' + body + '</svg>');
+}}
+function svgOwnerStackedChart(id, title, rows) {{
+  const map = new Map();
+  rows.forEach(f => {{
+    const ow = effectiveOwner(f);
+    if (!ow) return;
+    const rec = map.get(ow) || {{ch:0, ml:0, other:0, total:0}};
+    if (f.severity === 'critical' || f.severity === 'high') rec.ch++;
+    else if (f.severity === 'medium' || f.severity === 'low') rec.ml++;
+    else rec.other++;
+    rec.total++;
+    map.set(ow, rec);
+  }});
+  const items = [...map.entries()].sort((a, b) => b[1].total - a[1].total).slice(0, 6);
+  if (!items.length) {{
+    return chartCard(id, title, '<div class="empty" style="padding:.8rem;font-size:.82rem">' + esc(L.no_owner_data) + '</div>');
+  }}
+  const maxT = Math.max(1, ...items.map(([, r]) => r.total));
+  const rowH = 26, barX = 112, barW = 165, top = 22;
+  let body = '<rect x="4" y="4" width="9" height="9" rx="2" fill="#b42318"/><text x="16" y="12" font-size="9" fill="var(--muted)">Crit/High</text>'
+    + '<rect x="78" y="4" width="9" height="9" rx="2" fill="#dc6803"/><text x="90" y="12" font-size="9" fill="var(--muted)">Med/Low</text>'
+    + '<rect x="150" y="4" width="9" height="9" rx="2" fill="#667085"/><text x="162" y="12" font-size="9" fill="var(--muted)">Info</text>';
+  items.forEach(([ow, r], i) => {{
+    const y = top + i * rowH;
+    const w1 = (r.ch / maxT) * barW;
+    const w2 = (r.ml / maxT) * barW;
+    const w3 = (r.other / maxT) * barW;
+    const tip = ow + ': ' + r.total + ' (' + r.ch + ' C/H, ' + r.ml + ' M/L)';
+    body += '<g class="cf-item" tabindex="0" data-cf-key="owner" data-cf-val="' + esc(ow) + '" data-tip="' + esc(tip) + '">'
+      + '<text x="2" y="' + (y + 15) + '" font-size="11" fill="var(--muted)">' + esc(ow.slice(0,15)) + '</text>'
+      + '<rect x="' + barX + '" y="' + (y + 3) + '" width="' + barW + '" height="14" rx="3" fill="var(--bar-track)"/>'
+      + (w1 > 0 ? '<rect x="' + barX + '" y="' + (y + 3) + '" width="' + w1.toFixed(1) + '" height="14" fill="#b42318"/>' : '')
+      + (w2 > 0 ? '<rect x="' + (barX + w1).toFixed(1) + '" y="' + (y + 3) + '" width="' + w2.toFixed(1) + '" height="14" fill="#dc6803"/>' : '')
+      + (w3 > 0 ? '<rect x="' + (barX + w1 + w2).toFixed(1) + '" y="' + (y + 3) + '" width="' + w3.toFixed(1) + '" height="14" fill="#667085"/>' : '')
+      + '<text x="' + (barX + barW + 6) + '" y="' + (y + 15) + '" font-size="11" font-weight="600" fill="var(--ink)">' + r.total + '</text></g>';
+  }});
+  return chartCard(id, title, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 ' + (top + items.length * rowH + 8) + '" role="img" aria-label="' + esc(title) + '">' + body + '</svg>');
+}}
+function svgParetoCweChart(id, title, rows) {{
+  const counts = new Map();
+  rows.forEach(f => (f.cwe_ids || []).forEach(c => {{
+    const k = String(c).trim();
+    if (k) counts.set(k, (counts.get(k) || 0) + 1);
+  }}));
+  const entries = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6);
+  if (!entries.length) {{
+    return chartCard(id, title, '<div class="empty" style="padding:.8rem;font-size:.82rem">' + esc(L.no_cwe_data) + '</div>');
+  }}
+  const total = entries.reduce((a, e) => a + e[1], 0) || 1;
+  const maxV = Math.max(1, ...entries.map(e => e[1]));
+  const W = 320, H = 178, pL = 26, pR = 32, pT = 12, pB = 34;
+  const pW = W - pL - pR, pH = H - pT - pB;
+  const slot = pW / entries.length, bw = Math.max(14, slot * 0.6);
+  let body = '', cum = 0, pts = [];
+  entries.forEach(([cwe, val], i) => {{
+    cum += val;
+    const bh = (val / maxV) * pH;
+    const bx = pL + i * slot + (slot - bw) / 2;
+    const by = pT + pH - bh;
+    const pct = Math.round((cum / total) * 100);
+    const cx = bx + bw / 2, cy = pT + pH - (pct / 100) * pH;
+    pts.push(cx.toFixed(1) + ',' + cy.toFixed(1));
+    body += '<g class="cf-item" tabindex="0" data-cf-key="search" data-cf-val="' + esc(cwe) + '" data-tip="' + esc(cwe + ': ' + val + ' (' + pct + '%)') + '">'
+      + '<rect x="' + bx.toFixed(1) + '" y="' + by.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="2" fill="#175cd3"/>'
+      + '<text x="' + cx.toFixed(1) + '" y="' + (pT + pH + 12) + '" font-size="8" text-anchor="middle" fill="var(--muted)">' + esc(cwe.slice(0,9)) + '</text></g>';
+  }});
+  body += '<polyline fill="none" stroke="#dc6803" stroke-width="2" points="' + pts.join(' ') + '"/>'
+    + '<text x="' + (pL + pW + 3) + '" y="' + (pT + 8) + '" font-size="8" fill="#dc6803">100%</text>'
+    + '<text x="' + (pL + pW + 3) + '" y="' + (pT + pH) + '" font-size="8" fill="#dc6803">0%</text>';
+  return chartCard(id, title, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(title) + '">' + body + '</svg>');
+}}
+function bindChartInteractions() {{
+  const tip = document.querySelector('#svg-tooltip');
+  document.querySelectorAll('#charts-section [data-tip]').forEach(el => {{
+    const show = ev => {{
+      if (!tip) return;
+      tip.textContent = el.getAttribute('data-tip') || '';
+      tip.style.display = 'block';
+      const x = (ev.clientX !== undefined ? ev.clientX : el.getBoundingClientRect().left) + 12;
+      const y = (ev.clientY !== undefined ? ev.clientY : el.getBoundingClientRect().top) + 12;
+      tip.style.left = Math.min(window.innerWidth - 270, Math.max(8, x)) + 'px';
+      tip.style.top = Math.min(window.innerHeight - 60, Math.max(8, y)) + 'px';
+    }};
+    const hide = () => {{ if (tip) tip.style.display = 'none'; }};
+    el.addEventListener('mousemove', show);
+    el.addEventListener('mouseenter', show);
+    el.addEventListener('mouseleave', hide);
+    el.addEventListener('focus', show);
+    el.addEventListener('blur', hide);
+  }});
+  document.querySelectorAll('#charts-section .cf-item').forEach(el => {{
+    const activate = () => {{
+      if (el.hasAttribute('data-cf-asset')) {{
+        const aEl = document.querySelector('#f-asset');
+        const sEl = document.querySelector('#f-severity');
+        const aVal = el.getAttribute('data-cf-asset');
+        const sVal = el.getAttribute('data-cf-sev');
+        if (aEl && sEl) {{
+          const same = aEl.value === aVal && sEl.value === sVal;
+          aEl.value = same ? '' : aVal;
+          sEl.value = same ? '' : sVal;
+          renderTable(currentTab === 'technical');
+        }}
+        return;
+      }}
+      applyCrossFilter(el.getAttribute('data-cf-key'), el.getAttribute('data-cf-val'));
+    }};
+    el.addEventListener('click', activate);
+    el.addEventListener('keydown', ev => {{ if (ev.key === 'Enter' || ev.key === ' ') {{ ev.preventDefault(); activate(); }} }});
+  }});
+  document.querySelectorAll('[data-dl-svg]').forEach(btn => {{
+    btn.onclick = () => {{
+      const cid = btn.getAttribute('data-dl-svg');
+      const svg = document.querySelector('[data-chart-id="' + cid + '"] svg');
+      if (!svg) return;
+      const xml = new XMLSerializer().serializeToString(svg);
+      downloadBlob(xml, (STATE.meta.assessment_id || 'loto') + '-' + cid + '.svg', 'image/svg+xml;charset=utf-8');
+    }};
+  }});
 }}
 function renderCharts(rows) {{
   const sevCounts = {{}};
   SEV_ORDER.forEach(s => sevCounts[s] = 0);
   const stCounts = {{}};
   const kevCounts = {{listed:0, not_listed:0, not_applicable:0}};
+  const slaCounts = {{overdue:0, due_soon:0, on_track:0, no_sla:0}};
+  let confirmed = 0, assigned = 0, remediated = 0;
   rows.forEach(f => {{
     sevCounts[f.severity] = (sevCounts[f.severity] || 0) + 1;
     stCounts[f.status || 'unknown'] = (stCounts[f.status || 'unknown'] || 0) + 1;
     if (f.kev_status === 'listed') kevCounts.listed++;
     else if (f.kev_status === 'not_listed') kevCounts.not_listed++;
     else kevCounts.not_applicable++;
+    const sl = effectiveSlaState(f);
+    slaCounts[sl] = (slaCounts[sl] || 0) + 1;
+    const st = String(f.status || '').toLowerCase();
+    if (st === 'confirmed' || st === 'open' || st === 'active') confirmed++;
+    if (effectiveOwner(f)) assigned++;
+    if (st === 'remediated' || st === 'closed' || st === 'mitigated' || st === 'resolved') remediated++;
   }});
   const sevEntries = SEV_ORDER.map(s => [SEV_LABEL[s] || s, sevCounts[s] || 0, s]);
-  const stEntries = Object.entries(stCounts).sort((a,b) => b[1]-a[1]).slice(0,6);
-  if (!stEntries.length) stEntries.push([L.unverified, 0]);
-  const kevEntries = [[L.kev_listed, kevCounts.listed], [L.kev_not_listed, kevCounts.not_listed], [L.kev_na, kevCounts.not_applicable]];
+  const stEntries = Object.entries(stCounts).sort((a,b) => b[1]-a[1]).slice(0,6).map(([k, v]) => [k, v, k]);
+  if (!stEntries.length) stEntries.push([L.unverified, 0, '']);
+  const kevEntries = [
+    [L.kev_listed, kevCounts.listed, 'listed'],
+    [L.kev_not_listed, kevCounts.not_listed, 'not_listed'],
+    [L.kev_na, kevCounts.not_applicable, 'not_applicable']
+  ];
+  const slaEntries = [
+    [L.sla_overdue, slaCounts.overdue, '#b42318', 'overdue'],
+    [L.sla_due_soon, slaCounts.due_soon, '#dc6803', 'due_soon'],
+    [L.sla_on_track, slaCounts.on_track, '#027a48', 'on_track'],
+    [L.sla_none, slaCounts.no_sla, '#667085', 'no_sla']
+  ];
+  const funnelStages = [
+    [L.funnel_detected, rows.length],
+    [L.funnel_confirmed, confirmed],
+    [L.funnel_assigned, assigned],
+    [L.funnel_remediated, remediated]
+  ];
   document.querySelector('#charts-section').innerHTML =
-    svgBarChart(L.chart_severity, sevEntries.map(e => [e[0], e[1]]), (_, i) => STATE.severity_colors[SEV_ORDER[i]] || '#667085')
-    + svgBarChart(L.chart_status, stEntries, () => '#175cd3')
-    + svgBarChart(L.chart_kev, kevEntries, (_, i) => ['#b42318','#027a48','#667085'][i] || '#667085');
+    svgBarChart('severity', L.chart_severity, sevEntries, (_, i) => STATE.severity_colors[SEV_ORDER[i]] || '#667085', 'severity')
+    + svgBarChart('status', L.chart_status, stEntries, () => '#175cd3', 'status')
+    + svgBarChart('kev', L.chart_kev, kevEntries, (_, i) => ['#b42318','#027a48','#667085'][i] || '#667085', 'kev')
+    + svgDonutChart('sla-donut', L.chart_sla_donut, slaEntries, 'sla')
+    + svgFunnelChart('triage-funnel', L.chart_funnel, funnelStages)
+    + svgScatterChart('cvss-epss', L.chart_scatter, rows)
+    + svgHeatmapChart('asset-heatmap', L.chart_heatmap, rows)
+    + svgOwnerStackedChart('owner-backlog', L.chart_owner_stack, rows)
+    + svgParetoCweChart('cwe-pareto', L.chart_cwe_pareto, rows);
+  bindChartInteractions();
 }}
 function triageCell(fid) {{
   const rec = triageMap[fid] || {{decision:'pending', owner:'', notes:''}};
@@ -827,8 +1450,16 @@ function renderTable(tech) {{
     const bg = STATE.severity_colors[f.severity] || '#667085';
     const sevBadge = '<span class="badge sev" style="background:' + bg + '">' + esc(SEV_LABEL[f.severity] || f.severity_raw) + '</span>';
     if (tech) {{
+      const ow = effectiveOwner(f);
+      const slaSt = effectiveSlaState(f);
+      const slaCls = slaSt === 'overdue' ? 'overdue' : (slaSt === 'due_soon' ? 'soon' : (slaSt === 'on_track' ? 'ok' : ''));
+      const fws = (f.compliance_frameworks||[]).map(x => '<span class="pill">' + esc(x) + '</span>').join('');
+      const meta = (f.asset ? '<div class="sub">' + esc(L.asset) + ': ' + esc(f.asset) + '</div>' : '')
+        + (ow ? '<div class="sub">' + esc(L.owner) + ': ' + esc(ow) + '</div>' : '')
+        + (f.sla_due_date || slaSt === 'overdue' ? '<div><span class="pill ' + slaCls + '">' + esc(L.sla) + ': ' + esc(slaLabel(slaSt)) + (f.sla_due_date ? ' (' + esc(f.sla_due_date) + ')' : '') + '</span></div>' : '')
+        + (fws ? '<div>' + fws + '</div>' : '');
       return '<tr><td><strong>' + esc(f.finding_id) + '</strong></td>'
-        + '<td>' + esc(f.title) + (f.asset ? '<div class="sub">' + esc(L.asset) + ': ' + esc(f.asset) + '</div>' : '') + '</td>'
+        + '<td>' + esc(f.title) + meta + '</td>'
         + '<td>' + sevBadge + '</td>'
         + '<td>' + esc(f.status) + '</td>'
         + '<td>' + esc(f.confidence) + '</td>'
@@ -900,6 +1531,7 @@ function renderDiff() {{
           + '</td></tr>').join('') + '</tbody></table></div>';
     }}
   }}
+  html += renderHistorySection();
   panel.innerHTML = html;
   const fi = document.querySelector('#diff-file');
   if (fi) {{
@@ -915,6 +1547,155 @@ function renderDiff() {{
       }}
     }};
   }}
+  const hi = document.querySelector('#history-files');
+  if (hi) {{
+    hi.onchange = async (ev) => {{
+      const files = [...(ev.target.files || [])];
+      for (const file of files) {{
+        try {{
+          const parsed = JSON.parse(await file.text());
+          if (parsed && typeof parsed === 'object') {{
+            historyExtra.push({{
+              assessment_id: String(parsed.assessment_id || file.name.replace(/\.json$/i, '')),
+              title: String(parsed.title || file.name),
+              created_at: String(parsed.created_at || ''),
+              findings: Array.isArray(parsed.findings) ? parsed.findings : []
+            }});
+          }}
+        }} catch (err) {{
+          alert(file.name + ': JSON invalid: ' + err);
+        }}
+      }}
+      renderDiff();
+    }};
+  }}
+  const hclr = document.querySelector('#history-clear');
+  if (hclr) hclr.onclick = () => {{ historyExtra = []; renderDiff(); }};
+}}
+function allSnapshots() {{
+  const byId = new Map();
+  [...HISTORY_BASE, ...historyExtra].forEach((snap, idx) => {{
+    if (!snap || typeof snap !== 'object') return;
+    const id = String(snap.assessment_id || ('t' + idx));
+    if (!byId.has(id)) byId.set(id, snap);
+  }});
+  const arr = [...byId.values()];
+  arr.sort((a, b) => {{
+    const ta = a.created_at ? Date.parse(a.created_at) : NaN;
+    const tb = b.created_at ? Date.parse(b.created_at) : NaN;
+    if (!isNaN(ta) && !isNaN(tb)) return ta - tb;
+    if (!isNaN(ta)) return -1;
+    if (!isNaN(tb)) return 1;
+    return 0;
+  }});
+  return arr;
+}}
+function snapStats(snap) {{
+  const list = snap.findings || [];
+  let critHigh = 0, kev = 0, overdue = 0;
+  list.forEach(f => {{
+    const sev = String(f.severity || '').toLowerCase();
+    if (sev === 'critical' || sev === 'high') critHigh++;
+    const kv = String((f.kev_status ?? (f.risk_adjustment && f.risk_adjustment.kev_status) ?? '')).toLowerCase();
+    if (kv === 'listed' || kv === 'yes' || kv === 'true') kev++;
+    if (effectiveSlaState(f) === 'overdue') overdue++;
+  }});
+  return {{total: list.length, critHigh, kev, overdue}};
+}}
+function renderHistoryTrendSvg(snaps) {{
+  const W = 680, H = 200, padL = 42, padR = 24, padT = 22, padB = 46;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const stats = snaps.map(snapStats);
+  const maxV = Math.max(1, ...stats.flatMap(s => [s.total, s.critHigh, s.kev]));
+  const xOf = i => snaps.length === 1 ? padL + plotW / 2 : padL + (i / (snaps.length - 1)) * plotW;
+  const yOf = v => padT + plotH - (v / maxV) * plotH;
+  const poly = (vals, color) => {{
+    const pts = vals.map((v, i) => xOf(i).toFixed(1) + ',' + yOf(v).toFixed(1)).join(' ');
+    return '<polyline fill="none" stroke="' + color + '" stroke-width="2.2" points="' + pts + '"/>';
+  }};
+  let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;max-width:760px;height:auto;border:1px solid var(--border);border-radius:6px;background:#fcfcfd" role="img" aria-label="' + esc(L.history_trend_title) + '">';
+  for (let g = 0; g <= 4; g++) {{
+    const y = padT + (g / 4) * plotH;
+    const val = Math.round(maxV * (1 - g / 4));
+    svg += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" stroke="#eaecf0"/>'
+      + '<text x="' + (padL - 6) + '" y="' + (y + 4).toFixed(1) + '" font-size="10" text-anchor="end" fill="#475467">' + val + '</text>';
+  }}
+  svg += poly(stats.map(s => s.total), '#175cd3')
+    + poly(stats.map(s => s.critHigh), '#b42318')
+    + poly(stats.map(s => s.kev), '#dc6803');
+  snaps.forEach((s, i) => {{
+    const x = xOf(i), st = stats[i];
+    svg += '<circle cx="' + x.toFixed(1) + '" cy="' + yOf(st.total).toFixed(1) + '" r="3.5" fill="#175cd3"/>'
+      + '<circle cx="' + x.toFixed(1) + '" cy="' + yOf(st.critHigh).toFixed(1) + '" r="3.5" fill="#b42318"/>'
+      + '<circle cx="' + x.toFixed(1) + '" cy="' + yOf(st.kev).toFixed(1) + '" r="3.5" fill="#dc6803"/>'
+      + '<text x="' + x.toFixed(1) + '" y="' + (H - 22) + '" font-size="10" text-anchor="middle" fill="#101828">t' + i + '</text>'
+      + '<text x="' + x.toFixed(1) + '" y="' + (H - 8) + '" font-size="9" text-anchor="middle" fill="#475467">' + esc(String(s.assessment_id).slice(0,14)) + '</text>';
+  }});
+  svg += '<text x="' + padL + '" y="14" font-size="10" fill="#175cd3">&#9679; ' + esc(L.total) + '</text>'
+    + '<text x="' + (padL + 90) + '" y="14" font-size="10" fill="#b42318">&#9679; ' + esc(L.history_crit_high) + '</text>'
+    + '<text x="' + (padL + 210) + '" y="14" font-size="10" fill="#dc6803">&#9679; ' + esc(L.history_kev_count) + '</text></svg>';
+  return svg;
+}}
+function computeLifecycle(snaps) {{
+  const seen = new Map();
+  snaps.forEach((s, i) => {{
+    (s.findings || []).forEach((f, idx) => {{
+      const fid = String(f.finding_id || ('idx-' + idx));
+      const arr = seen.get(fid) || [];
+      if (!arr.includes(i)) arr.push(i);
+      seen.set(fid, arr);
+    }});
+  }});
+  const last = snaps.length - 1;
+  let persistent = 0, newlyAdded = 0, resolved = 0, reopened = 0;
+  seen.forEach(idxs => {{
+    const inLast = idxs.includes(last);
+    const inFirst = idxs.includes(0);
+    let gaps = false;
+    for (let k = 1; k < idxs.length; k++) if (idxs[k] - idxs[k - 1] > 1) gaps = true;
+    if (gaps && inLast) reopened++;
+    else if (inFirst && inLast && idxs.length === snaps.length) persistent++;
+    else if (!inLast) resolved++;
+    else newlyAdded++;
+  }});
+  return {{persistent, newlyAdded, resolved, reopened}};
+}}
+function renderHistorySection() {{
+  const snaps = allSnapshots();
+  let out = '<div class="history-box"><h2>' + esc(L.history_heading) + '</h2>'
+    + '<div style="display:flex;flex-wrap:wrap;gap:.6rem;align-items:end" class="no-print">'
+    + '<label class="fld" style="max-width:460px"><span>' + esc(L.history_load_label) + '</span>'
+    + '<input type="file" id="history-files" accept=".json" multiple></label>'
+    + '<button type="button" id="history-clear" class="btn">' + esc(L.history_clear) + '</button></div>';
+  if (snaps.length < 2) {{
+    return out + '<p class="sub" style="margin-top:.75rem">' + esc(L.history_no_extra) + '</p></div>';
+  }}
+  const lc = computeLifecycle(snaps);
+  out += '<div style="margin-top:.85rem">' + renderHistoryTrendSvg(snaps) + '</div>'
+    + '<div class="diff-kpis">'
+    + '<div class="kpi"><div class="num">' + lc.persistent + '</div><div>' + esc(L.history_persistent) + '</div></div>'
+    + '<div class="kpi"><div class="num" style="color:#027a48">+' + lc.newlyAdded + '</div><div>' + esc(L.history_new) + '</div></div>'
+    + '<div class="kpi"><div class="num" style="color:#1570ef">' + lc.resolved + '</div><div>' + esc(L.history_resolved) + '</div></div>'
+    + '<div class="kpi"><div class="num" style="color:#b42318">' + lc.reopened + '</div><div>' + esc(L.history_reopened) + '</div></div>'
+    + '</div>'
+    + '<h3>' + esc(L.history_transitions) + '</h3><div class="scroll"><table><thead><tr>'
+    + '<th>' + esc(L.history_snapshot) + '</th><th>' + esc(L.total) + '</th><th>' + esc(L.history_crit_high) + '</th><th>' + esc(L.history_kev_count) + '</th><th>' + esc(L.history_overdue_count) + '</th><th>+' + esc(L.diff_added) + '</th><th>-' + esc(L.diff_removed) + '</th><th>~' + esc(L.diff_changed) + '</th><th>=</th></tr></thead><tbody>';
+  for (let i = 0; i < snaps.length; i++) {{
+    const s = snaps[i], st = snapStats(s);
+    const label = 't' + i + ' (' + s.assessment_id + ')';
+    let a = '-', r = '-', c = '-', u = '-';
+    if (i > 0) {{
+      const d = computeDiff(s.findings, snaps[i - 1]);
+      a = '+' + d.added.length;
+      r = '-' + d.removed.length;
+      c = String(d.changed.length);
+      u = String(d.unchanged_count);
+    }}
+    out += '<tr><td><strong>' + esc(label) + '</strong>' + (s.created_at ? '<div class="sub">' + esc(s.created_at) + '</div>' : '') + '</td>'
+      + '<td>' + st.total + '</td><td>' + st.critHigh + '</td><td>' + st.kev + '</td><td>' + st.overdue + '</td>'
+      + '<td>' + a + '</td><td>' + r + '</td><td>' + c + '</td><td>' + u + '</td></tr>';
+  }}
+  return out + '</tbody></table></div></div>';
 }}
 function renderGraph() {{
   const panel = document.querySelector('#graph-panel');
@@ -983,13 +1764,59 @@ async function loadTriage() {{
     }} catch (e) {{}}
   }}
 }}
-function exportTriage() {{
-  const blob = new Blob([JSON.stringify({{assessment_id: STATE.meta.assessment_id, exported_at: new Date().toISOString(), decisions: triageMap}}, null, 2)], {{type:'application/json'}});
+function downloadBlob(content, filename, mime) {{
+  const blob = new Blob([content], {{type: mime}});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = (STATE.meta.assessment_id || 'loto') + '.triage.json';
+  a.download = filename;
   a.click();
   URL.revokeObjectURL(a.href);
+}}
+function exportTriage() {{
+  downloadBlob(
+    JSON.stringify({{assessment_id: STATE.meta.assessment_id, exported_at: new Date().toISOString(), decisions: triageMap}}, null, 2),
+    (STATE.meta.assessment_id || 'loto') + '.triage.json',
+    'application/json'
+  );
+}}
+function exportFilteredJson() {{
+  const rows = filteredFindings().map(f => Object.assign({{}}, f, {{
+    effective_owner: effectiveOwner(f),
+    effective_sla_state: effectiveSlaState(f),
+    triage: triageMap[f.finding_id] || null
+  }}));
+  downloadBlob(
+    JSON.stringify({{
+      assessment_id: STATE.meta.assessment_id,
+      exported_at: new Date().toISOString(),
+      filters: activeFilters(),
+      total_findings: STATE.findings.length,
+      filtered_count: rows.length,
+      findings: rows
+    }}, null, 2),
+    (STATE.meta.assessment_id || 'loto') + '.filtered.json',
+    'application/json'
+  );
+}}
+function csvCell(v) {{
+  const s = String(v ?? '');
+  return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}}
+function exportFilteredCsv() {{
+  const cols = ['finding_id','title','severity','status','confidence','kev_status','asset','owner','sla_due_date','sla_state','frameworks','cve_ids','cwe_ids','triage_decision','triage_owner','triage_notes'];
+  const lines = [cols.join(',')];
+  filteredFindings().forEach(f => {{
+    const tr = triageMap[f.finding_id] || {{}};
+    const row = [
+      f.finding_id, f.title, f.severity, f.status, f.confidence, f.kev_status,
+      f.asset || '', effectiveOwner(f), f.sla_due_date || '', effectiveSlaState(f),
+      (f.compliance_frameworks || []).join('; '),
+      (f.cve_ids || []).join('; '), (f.cwe_ids || []).join('; '),
+      tr.decision || '', tr.owner || '', tr.notes || ''
+    ];
+    lines.push(row.map(csvCell).join(','));
+  }});
+  downloadBlob('\uFEFF' + lines.join('\r\n'), (STATE.meta.assessment_id || 'loto') + '.filtered.csv', 'text/csv;charset=utf-8');
 }}
 initHeader();
 initFilters();
@@ -998,15 +1825,37 @@ document.querySelector('#tab-technical').onclick = () => switchTab('technical');
 document.querySelector('#tab-diff').onclick = () => switchTab('diff');
 document.querySelector('#tab-graph').onclick = () => switchTab('graph');
 document.querySelector('#btn-export-triage').onclick = exportTriage;
-['#f-search','#f-severity','#f-status','#f-kev','#f-confidence'].forEach(sel => {{
-  document.querySelector(sel).addEventListener('input', () => renderTable(currentTab === 'technical'));
-  document.querySelector(sel).addEventListener('change', () => renderTable(currentTab === 'technical'));
+const THEME_KEY = 'loto-theme';
+function applyTheme(mode) {{
+  const btn = document.querySelector('#btn-theme');
+  if (mode === 'dark' || mode === 'light') {{
+    document.documentElement.setAttribute('data-theme', mode);
+    if (btn) btn.textContent = mode === 'dark' ? L.theme_light : L.theme_toggle;
+  }}
+}}
+try {{ applyTheme(localStorage.getItem(THEME_KEY)); }} catch (e) {{}}
+const themeBtn = document.querySelector('#btn-theme');
+if (themeBtn) {{
+  themeBtn.onclick = () => {{
+    const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    const next = cur === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    try {{ localStorage.setItem(THEME_KEY, next); }} catch (e) {{}}
+  }};
+}}
+document.querySelector('#btn-export-filtered-json').onclick = exportFilteredJson;
+document.querySelector('#btn-export-filtered-csv').onclick = exportFilteredCsv;
+FILTER_SELS.forEach(sel => {{
+  const el = document.querySelector(sel);
+  if (!el) return;
+  el.addEventListener('input', () => renderTable(currentTab === 'technical'));
+  el.addEventListener('change', () => renderTable(currentTab === 'technical'));
 }});
 document.querySelector('#f-clear').onclick = () => {{
-  ['#f-search','#f-severity','#f-status','#f-kev','#f-confidence'].forEach(sel => document.querySelector(sel).value = '');
+  FILTER_SELS.forEach(sel => {{ const el = document.querySelector(sel); if (el) el.value = ''; }});
   renderTable(currentTab === 'technical');
 }};
-loadTriage().then(() => switchTab('simple'));
+loadTriage().then(() => {{ initFilters(); switchTab('simple'); }});
 </script>
 </body>
 </html>'''
@@ -1018,6 +1867,7 @@ def dashboard_dual(
     lang: str = "en",
     *,
     baseline_doc: dict[str, Any] | None = None,
+    history_docs: list[dict[str, Any]] | None = None,
     graph_text: str = "",
     serve_mode: bool = False,
 ) -> None:
@@ -1026,6 +1876,7 @@ def dashboard_dual(
         doc,
         lang=lang,
         baseline_doc=baseline_doc,
+        history_docs=history_docs,
         graph_text=graph_text,
         serve_mode=serve_mode,
     )
@@ -1041,6 +1892,7 @@ def serve_dashboard(
     port: int = 8765,
     triage_path: pathlib.Path | None = None,
     baseline_doc: dict[str, Any] | None = None,
+    history_docs: list[dict[str, Any]] | None = None,
     graph_text: str = "",
 ) -> None:
     """Sirve el dashboard dual únicamente en 127.0.0.1 con persistencia local de triage."""
@@ -1053,6 +1905,7 @@ def serve_dashboard(
         doc,
         lang=lang,
         baseline_doc=baseline_doc,
+        history_docs=history_docs,
         graph_text=graph_text,
         serve_mode=True,
     )
@@ -1177,8 +2030,76 @@ def serve_dashboard(
         server.server_close()
 
 
-def export_markdown(doc: dict[str, Any], path: pathlib.Path, lang: str = "en") -> None:
-    path.write_text("\n".join(_lines(doc, technical=True, lang=lang)) + "\n", encoding="utf-8")
+def _governance_summary(doc: dict[str, Any], lang: str = "en") -> dict[str, Any]:
+    """Calcula resúmenes de SLA, responsables y marcos de cumplimiento para Markdown, PDF y DOCX."""
+    lb = _labels(lang)
+    findings = _normalize_dashboard_findings(doc, lang)
+    sla_counts = {"overdue": 0, "due_soon": 0, "on_track": 0, "no_sla": 0}
+    owners: dict[str, int] = {}
+    frameworks: dict[str, int] = {}
+    for f in findings:
+        st = f.get("sla_state") or "no_sla"
+        sla_counts[st] = sla_counts.get(st, 0) + 1
+        ow = str(f.get("owner") or "").strip()
+        if ow:
+            owners[ow] = owners.get(ow, 0) + 1
+        for fw in f.get("compliance_frameworks") or []:
+            fw_s = str(fw).strip()
+            if fw_s:
+                frameworks[fw_s] = frameworks.get(fw_s, 0) + 1
+    return {
+        "sla_counts": sla_counts,
+        "owners": sorted(owners.items(), key=lambda kv: (-kv[1], kv[0])),
+        "frameworks": sorted(frameworks.items(), key=lambda kv: (-kv[1], kv[0])),
+        "labels": {
+            "overdue": lb["sla_overdue"],
+            "due_soon": lb["sla_due_soon"],
+            "on_track": lb["sla_on_track"],
+            "no_sla": lb["sla_none"],
+        },
+    }
+
+
+def export_markdown(
+    doc: dict[str, Any],
+    path: pathlib.Path,
+    lang: str = "en",
+    *,
+    include_charts: bool = True,
+) -> None:
+    from .charts import render_assessment_charts
+
+    lb = _labels(lang)
+    lines = list(_lines(doc, technical=True, lang=lang))
+    gov = _governance_summary(doc, lang)
+    lines.extend([
+        "",
+        f"## {lb['sla']}, {lb['owner']} & {lb['frameworks']}",
+        "",
+        f"| {lb['sla']} | {lb['count']} |",
+        "|---|---:|",
+    ])
+    for key in ("overdue", "due_soon", "on_track", "no_sla"):
+        lines.append(f"| {gov['labels'][key]} | {gov['sla_counts'].get(key, 0)} |")
+    if gov["owners"]:
+        lines.extend(["", f"### {lb['owner']}", "", f"| {lb['owner']} | {lb['count']} |", "|---|---:|"])
+        for ow, cnt in gov["owners"]:
+            lines.append(f"| {ow} | {cnt} |")
+    if gov["frameworks"]:
+        lines.extend(["", f"### {lb['frameworks']}", "", f"| {lb['frameworks']} | {lb['count']} |", "|---|---:|"])
+        for fw, cnt in gov["frameworks"]:
+            lines.append(f"| {fw} | {cnt} |")
+    if include_charts:
+        charts_dir = path.parent / f"{path.stem}-charts"
+        charts_dir.mkdir(parents=True, exist_ok=True)
+        charts = render_assessment_charts(doc, lang="es" if lang == "es" else "en")
+        lines.extend(["", f"## {lb['graph_section']}", ""])
+        for name, svg in charts.items():
+            svg_path = charts_dir / f"{name}.svg"
+            svg_path.write_text(svg + "\n", encoding="utf-8")
+            rel = f"{charts_dir.name}/{name}.svg"
+            lines.append(f"![{name}]({rel})")
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def validate_docx(path: pathlib.Path) -> dict[str, Any]:
@@ -1560,6 +2481,22 @@ def export_pdf(doc: dict[str, Any], path: pathlib.Path, graph_text: str = "", la
     pdf.table([lb["severity"], lb["count"], lb["percentage"]], summary_rows, [220.0, 140.0, pdf.CONTENT_W - 360.0], font_size=8.2)
     pdf.severity_chart(lb["chart_severity"], counts, lb)
 
+    gov = _governance_summary(doc, lang)
+    pdf.heading(f"{lb['sla']}, {lb['owner']} & {lb['frameworks']}", level=2)
+    sla_rows = [[gov["labels"][k], str(gov["sla_counts"].get(k, 0))] for k in ("overdue", "due_soon", "on_track", "no_sla")]
+    pdf.table([lb["sla"], lb["count"]], sla_rows, [260.0, pdf.CONTENT_W - 260.0], font_size=8.0)
+    if gov["owners"]:
+        pdf.table([lb["owner"], lb["count"]], [[ow, str(cnt)] for ow, cnt in gov["owners"][:10]], [260.0, pdf.CONTENT_W - 260.0], font_size=8.0)
+    if gov["frameworks"]:
+        pdf.table([lb["frameworks"], lb["count"]], [[fw, str(cnt)] for fw, cnt in gov["frameworks"][:10]], [260.0, pdf.CONTENT_W - 260.0], font_size=8.0)
+
+    from .charts import render_assessment_charts
+    auto_charts = render_assessment_charts(doc, lang="es" if lang == "es" else "en")
+    for key, title_key in (("asset_heatmap", "chart_heatmap"), ("triage_funnel", "chart_funnel")):
+        svg_src = auto_charts.get(key)
+        if svg_src:
+            pdf.draw_graph(svg_src, lb[title_key])
+
     pdf.heading(lb["findings"], level=2)
     if findings_raw:
         finding_rows = []
@@ -1726,6 +2663,15 @@ def export_docx(doc: dict[str, Any], path: pathlib.Path, lang: str = "en") -> No
     ]
     summary_rows.append([lb["total"], str(len(findings_raw)), "100.0%" if findings_raw else "0.0%"])
     body.append(_w_table([lb["severity"], lb["count"], lb["percentage"]], summary_rows, [4000, 2700, 2700], badge_col=0, badge_keys=list(SEVERITY_ORDER)))
+
+    gov = _governance_summary(doc, lang)
+    body.append(_w_para(f"{lb['sla']}, {lb['owner']} & {lb['frameworks']}", style="Heading1"))
+    sla_rows = [[gov["labels"][k], str(gov["sla_counts"].get(k, 0))] for k in ("overdue", "due_soon", "on_track", "no_sla")]
+    body.append(_w_table([lb["sla"], lb["count"]], sla_rows, [5600, 3800]))
+    if gov["owners"]:
+        body.append(_w_table([lb["owner"], lb["count"]], [[ow, str(cnt)] for ow, cnt in gov["owners"][:15]], [5600, 3800]))
+    if gov["frameworks"]:
+        body.append(_w_table([lb["frameworks"], lb["count"]], [[fw, str(cnt)] for fw, cnt in gov["frameworks"][:15]], [5600, 3800]))
 
     body.append(_w_para(lb["findings"], style="Heading1"))
     if findings_raw:

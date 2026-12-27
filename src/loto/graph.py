@@ -8,8 +8,197 @@ import pathlib
 import re
 from typing import Any
 
-NODE_TYPES = ("asset", "finding", "cwe", "capec", "attack")
+NODE_TYPES = ("asset", "finding", "cwe", "capec", "attack", "identity")
 SEVERITY_ORDER = ("critical", "high", "medium", "low", "info", "not_determined")
+IDENTITY_PROVIDERS = ("ad", "aws", "azure", "gcp", "generic")
+
+AD_ESCALATION_EDGES = frozenset({
+    "memberof",
+    "adminto",
+    "hassession",
+    "genericall",
+    "genericwrite",
+    "writedacl",
+    "writeowner",
+    "forcechangepassword",
+    "dcsync",
+    "getchangesall",
+    "getchanges",
+    "owns",
+    "addmember",
+    "addself",
+    "allowedtodelegate",
+    "allowedtoact",
+    "canrdp",
+    "canpsremote",
+    "sqladmin",
+    "readlaps",
+    "readlaps_password",
+    "readlapspassword",
+    "readgmsapassword",
+    "writeaccountrestrictions",
+    "allextendedrights",
+    "gplink",
+    "gpocolink",
+    "canexecdcom",
+    "executesdcom",
+    "addkeycredentiallink",
+    "sync_laps_password",
+    "synclapspassword",
+})
+
+AWS_ESCALATION_EDGES = frozenset({
+    "assumerole",
+    "stsassumerole",
+    "passrole",
+    "iampassrole",
+    "attachrolepolicy",
+    "attachuserpolicy",
+    "attachgrouppolicy",
+    "putrolepolicy",
+    "putuserpolicy",
+    "putgrouppolicy",
+    "createpolicyversion",
+    "setdefaultpolicyversion",
+    "updateassumerolepolicy",
+    "addusertogroup",
+    "hasadminpolicy",
+    "createaccesskey",
+    "createservicekey",
+    "updateloginprofile",
+    "createloginprofile",
+    "createlambdafunction",
+    "invoke",
+})
+
+AZURE_ESCALATION_EDGES = frozenset({
+    "roleassignment",
+    "owner",
+    "contributor",
+    "useraccessadministrator",
+    "globaladmin",
+    "globaladministrator",
+    "applicationowner",
+    "approleassignment",
+    "addpassword",
+    "addkey",
+    "hasmanagedidentity",
+    "consentgrant",
+    "privroleadmin",
+    "privilegedroleadministrator",
+    "delegatedpermissiongrant",
+    "azmemberof",
+    "azowns",
+    "azglobaladmin",
+    "azaddsecret",
+    "azresetpassword",
+    "azwebsitecontributor",
+    "azlogicappcontributor",
+    "azautomationcontributor",
+})
+
+GCP_ESCALATION_EDGES = frozenset({
+    "impersonates",
+    "serviceaccounttokencreator",
+    "iamserviceaccounttokencreator",
+    "serviceaccountkeyadmin",
+    "iamserviceaccountkeyadmin",
+    "serviceaccountuser",
+    "iamserviceaccountuser",
+    "projectiamadmin",
+    "resourcemanagerprojectiamadmin",
+    "setiampolicy",
+    "rolesowner",
+    "roleseditor",
+    "actas",
+    "bindrole",
+    "grantrole",
+})
+
+_ESCALATION_BY_PROVIDER: dict[str, frozenset[str]] = {
+    "ad": AD_ESCALATION_EDGES,
+    "aws": AWS_ESCALATION_EDGES,
+    "azure": AZURE_ESCALATION_EDGES,
+    "gcp": GCP_ESCALATION_EDGES,
+}
+_ALL_ESCALATION_EDGES = (
+    AD_ESCALATION_EDGES
+    | AWS_ESCALATION_EDGES
+    | AZURE_ESCALATION_EDGES
+    | GCP_ESCALATION_EDGES
+)
+
+
+def _norm_rel(value: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", value.strip().lower())
+
+
+def _infer_identity_provider(
+    relationship: str,
+    provider_hint: str | None = None,
+    src_id: str = "",
+    dst_id: str = "",
+) -> str:
+    hint = str(provider_hint or "").strip().lower()
+    if hint in ("ad", "active_directory", "activedirectory", "bloodhound", "ldap", "kerberos"):
+        return "ad"
+    if hint in ("aws", "aws_iam", "iam_aws"):
+        return "aws"
+    if hint in ("azure", "entra", "entra_id", "azure_ad", "aad", "rbac"):
+        return "azure"
+    if hint in ("gcp", "google_cloud", "gcp_iam"):
+        return "gcp"
+    norm = _norm_rel(relationship)
+    combined = f"{src_id} {dst_id}".lower()
+    if "arn:aws:" in combined or norm in AWS_ESCALATION_EDGES:
+        return "aws"
+    if "roles/" in combined or "gserviceaccount.com" in combined or "projects/" in combined or norm in GCP_ESCALATION_EDGES:
+        return "gcp"
+    if (
+        "subscriptions/" in combined
+        or "entra" in combined
+        or "onmicrosoft.com" in combined
+        or norm in AZURE_ESCALATION_EDGES
+    ):
+        return "azure"
+    if (
+        "s-1-5-" in combined
+        or "dc=" in combined
+        or "\\" in src_id
+        or "\\" in dst_id
+        or norm in AD_ESCALATION_EDGES
+    ):
+        return "ad"
+    return "generic"
+
+
+def _is_escalation_edge(relationship: str, provider: str = "generic", explicit: bool | None = None) -> bool:
+    if explicit is not None:
+        return bool(explicit)
+    norm = _norm_rel(relationship)
+    if provider in _ESCALATION_BY_PROVIDER and norm in _ESCALATION_BY_PROVIDER[provider]:
+        return True
+    return norm in _ALL_ESCALATION_EDGES
+
+
+def _infer_identity_kind(raw_kind: str | None, raw_id: str) -> str:
+    kind = str(raw_kind or "").strip().lower()
+    if kind:
+        return kind
+    low = raw_id.lower()
+    if ":role/" in low or low.startswith("role:"):
+        return "role"
+    if ":user/" in low or low.startswith("user:"):
+        return "user"
+    if ":group/" in low or low.startswith("group:"):
+        return "group"
+    if ":policy/" in low or low.startswith("policy:"):
+        return "policy"
+    if "gserviceaccount.com" in low or "svc-" in low or "serviceaccount" in low:
+        return "service_account"
+    if low.endswith("$"):
+        return "computer"
+    return "principal"
 
 
 def _safe_id(value: str) -> str:
@@ -121,22 +310,42 @@ def _compute_metrics_and_choke_points(
     else:
         scale = 1.0
 
+    esc_deg: dict[str, int] = {nid: 0 for nid in node_map}
+    for edge in edges:
+        if edge.get("is_escalation"):
+            src = edge["from"]
+            dst = edge["to"]
+            if src in esc_deg and dst in esc_deg and src != dst:
+                esc_deg[src] += 1
+                esc_deg[dst] += 1
+
     max_deg = max((len(adj[nid]) for nid in node_ids), default=1) or 1
     choke_points: list[dict[str, Any]] = []
 
     for nid, node in node_map.items():
         undir_deg = len(adj[nid])
+        node_esc_deg = esc_deg[nid]
         betw = round((cb[nid] * scale) / norm, 4) if n_count > 2 else 0.0
         is_art = nid in art_points and undir_deg >= 2
-        score = round(min(1.0, betw * 0.6 + (undir_deg / max_deg) * 0.25 + (0.25 if is_art else 0.0)), 4)
-        is_choke = bool(is_art or betw >= 0.15 or (undir_deg >= 3 and score >= 0.45))
+        is_id_node = node.get("type") == "identity"
+        esc_bonus = 0.1 if node_esc_deg >= 2 else 0.0
+        score = round(min(1.0, betw * 0.6 + (undir_deg / max_deg) * 0.25 + (0.25 if is_art else 0.0) + esc_bonus), 4)
+        is_choke = bool(
+            is_art
+            or betw >= 0.15
+            or (undir_deg >= 3 and score >= 0.45)
+            or (is_id_node and node_esc_deg >= 2)
+        )
+        is_id_choke = bool(is_choke and (is_id_node or node_esc_deg > 0))
         node["in_degree"] = in_deg[nid]
         node["out_degree"] = out_deg[nid]
         node["degree"] = undir_deg
+        node["escalation_edges"] = node_esc_deg
         node["betweenness"] = betw
         node["is_articulation_point"] = is_art
         node["choke_score"] = score
         node["is_choke_point"] = is_choke
+        node["is_identity_choke_point"] = is_id_choke
         if is_choke:
             reason_parts = []
             if is_art:
@@ -145,18 +354,27 @@ def _compute_metrics_and_choke_points(
                 reason_parts.append(f"alta intermediación ({betw:.2f})")
             if undir_deg >= 3:
                 reason_parts.append(f"alta conectividad (grado {undir_deg})")
-            choke_points.append({
+            if is_id_choke:
+                reason_parts.append(f"choke point de identidad ({node_esc_deg} aristas de escalación)")
+            item: dict[str, Any] = {
                 "id": nid,
                 "type": node["type"],
                 "label": node["label"],
                 "degree": undir_deg,
                 "in_degree": in_deg[nid],
                 "out_degree": out_deg[nid],
+                "escalation_edges": node_esc_deg,
                 "betweenness": betw,
                 "is_articulation_point": is_art,
                 "choke_score": score,
+                "is_identity_choke_point": is_id_choke,
                 "reason": ", ".join(reason_parts) or "nodo conector",
-            })
+            }
+            if node.get("provider"):
+                item["provider"] = node["provider"]
+            if node.get("identity_kind"):
+                item["identity_kind"] = node["identity_kind"]
+            choke_points.append(item)
 
     choke_points.sort(key=lambda item: (-item["choke_score"], -item["betweenness"], -item["degree"], item["id"]))
     return choke_points
@@ -255,18 +473,110 @@ def build_graph(doc: dict[str, Any]) -> dict[str, Any]:
                 if key not in existing or existing[key] in (None, "", []):
                     existing[key] = value
 
-    def add_edge(src: str, dst: str, relationship: str, evidence: list[Any], confidence: str) -> None:
+    def add_edge(
+        src: str,
+        dst: str,
+        relationship: str,
+        evidence: list[Any],
+        confidence: str,
+        *,
+        provider: str | None = None,
+        is_escalation: bool | None = None,
+    ) -> None:
         key = (src, dst, relationship)
         if key in seen_edges:
             return
         seen_edges.add(key)
-        edges.append({
+        edge: dict[str, Any] = {
             "from": src,
             "to": dst,
             "relationship": relationship,
             "evidence": list(evidence or []),
             "confidence": confidence or "low",
-        })
+        }
+        if provider:
+            edge["provider"] = provider
+        if is_escalation:
+            edge["is_escalation"] = True
+        edges.append(edge)
+
+    def add_identity_node(
+        ident_id: str,
+        label: str | None = None,
+        provider: str | None = None,
+        identity_kind: str | None = None,
+        privileged: bool | None = None,
+        confidence: str = "source",
+        extra: dict[str, Any] | None = None,
+    ) -> None:
+        prov = _infer_identity_provider("", provider, ident_id, "")
+        kind = _infer_identity_kind(identity_kind, ident_id)
+        node: dict[str, Any] = {
+            "id": ident_id,
+            "type": "identity",
+            "label": label or ident_id,
+            "provider": prov,
+            "identity_kind": kind,
+            "confidence": confidence,
+        }
+        if privileged is not None:
+            node["privileged"] = bool(privileged)
+        if extra:
+            for k, v in extra.items():
+                if v not in (None, "", []):
+                    node[k] = v
+        add_node(node)
+
+    def ingest_identity_relation(
+        rel_obj: dict[str, Any],
+        default_evidence: list[Any] | None = None,
+        default_provider: str | None = None,
+    ) -> None:
+        src = str(rel_obj.get("from") or rel_obj.get("source") or rel_obj.get("src") or "").strip()
+        dst = str(rel_obj.get("to") or rel_obj.get("target") or rel_obj.get("dst") or "").strip()
+        rel = str(rel_obj.get("relationship") or rel_obj.get("edge") or rel_obj.get("type") or rel_obj.get("right") or "").strip()
+        if not src or not dst or not rel:
+            return
+        prov = _infer_identity_provider(rel, rel_obj.get("provider") or rel_obj.get("platform") or default_provider, src, dst)
+        esc_raw = rel_obj.get("privilege_escalation")
+        if esc_raw is None:
+            esc_raw = rel_obj.get("is_escalation")
+        is_esc = _is_escalation_edge(rel, prov, explicit=bool(esc_raw) if esc_raw is not None else None)
+        ev = rel_obj.get("evidence") or rel_obj.get("source_refs") or default_evidence or []
+        if isinstance(ev, str):
+            ev = [ev]
+        conf = str(rel_obj.get("confidence") or "high").strip().lower()
+
+        src_type = str(rel_obj.get("source_type") or rel_obj.get("from_type") or "identity").strip().lower()
+        dst_type = str(rel_obj.get("target_type") or rel_obj.get("to_type") or "identity").strip().lower()
+        src_label = str(rel_obj.get("source_label") or rel_obj.get("from_label") or src).strip()
+        dst_label = str(rel_obj.get("target_label") or rel_obj.get("to_label") or dst).strip()
+
+        if src not in nodes_by_id:
+            if src_type == "asset":
+                add_node({"id": src, "type": "asset", "label": src_label, "confidence": conf})
+            else:
+                add_identity_node(
+                    src,
+                    label=src_label,
+                    provider=prov,
+                    identity_kind=rel_obj.get("source_kind") or (None if src_type == "identity" else src_type),
+                    privileged=rel_obj.get("source_privileged"),
+                    confidence=conf,
+                )
+        if dst not in nodes_by_id:
+            if dst_type == "asset":
+                add_node({"id": dst, "type": "asset", "label": dst_label, "confidence": conf})
+            else:
+                add_identity_node(
+                    dst,
+                    label=dst_label,
+                    provider=prov,
+                    identity_kind=rel_obj.get("target_kind") or (None if dst_type == "identity" else dst_type),
+                    privileged=rel_obj.get("target_privileged"),
+                    confidence=conf,
+                )
+        add_edge(src, dst, rel, list(ev), conf, provider=prov, is_escalation=is_esc)
 
     assets = doc.get("asset_context", [])
     if not isinstance(assets, list):
@@ -384,12 +694,176 @@ def build_graph(doc: dict[str, Any]) -> dict[str, Any]:
             else:
                 add_edge(finding_id, tid, "maps-to-attack", source_refs, mapping["confidence"])
 
+        finding_ident_refs = finding.get("identity_refs") or []
+        if isinstance(finding_ident_refs, (str, dict)):
+            finding_ident_refs = [finding_ident_refs]
+        for iref in finding_ident_refs:
+            if isinstance(iref, dict):
+                iid = str(iref.get("id") or iref.get("identity_id") or iref.get("principal") or "").strip()
+                ilabel = str(iref.get("label") or iref.get("name") or iid).strip()
+                iprov = iref.get("provider") or iref.get("platform")
+                ikind = iref.get("identity_kind") or iref.get("kind")
+                ipriv = iref.get("privileged")
+            else:
+                iid = str(iref).strip()
+                ilabel = iid
+                iprov = None
+                ikind = None
+                ipriv = None
+            if not iid:
+                continue
+            add_identity_node(iid, label=ilabel, provider=iprov, identity_kind=ikind, privileged=ipriv, confidence=confidence)
+            add_edge(iid, finding_id, "exposed-by-finding", source_refs, confidence, provider=_infer_identity_provider("", iprov, iid, ""))
+
+        src_rec = finding.get("source_record") if isinstance(finding.get("source_record"), dict) else {}
+        for rel_list in (finding.get("identity_relations"), src_rec.get("identity_relations")):
+            if isinstance(rel_list, list):
+                for rel_obj in rel_list:
+                    if isinstance(rel_obj, dict):
+                        ingest_identity_relation(rel_obj, default_evidence=source_refs)
+
+    # Top-level identities (AD, AWS, Azure/Entra, GCP)
+    identities = doc.get("identities", [])
+    if isinstance(identities, list):
+        for ident in identities:
+            if not isinstance(ident, dict):
+                continue
+            iid = str(ident.get("id") or ident.get("identity_id") or ident.get("arn") or ident.get("principal") or "").strip()
+            if not iid:
+                continue
+            ilabel = str(ident.get("label") or ident.get("name") or ident.get("display_name") or iid).strip()
+            iprov = ident.get("provider") or ident.get("platform")
+            ikind = ident.get("identity_kind") or ident.get("kind") or ident.get("type")
+            extra_attrs = {
+                k: ident.get(k)
+                for k in ("domain", "tenant_id", "account_id", "project_id", "admin_count")
+                if ident.get(k) not in (None, "", [])
+            }
+            add_identity_node(
+                iid,
+                label=ilabel,
+                provider=iprov,
+                identity_kind=ikind,
+                privileged=ident.get("privileged"),
+                confidence=str(ident.get("confidence") or "source").lower(),
+                extra=extra_attrs,
+            )
+            asset_refs = ident.get("asset_refs") or []
+            if isinstance(asset_refs, (str, dict)):
+                asset_refs = [asset_refs]
+            for aref in asset_refs:
+                aid = str(aref.get("asset_id") if isinstance(aref, dict) else aref).strip()
+                if not aid:
+                    continue
+                if aid not in nodes_by_id:
+                    add_node({"id": aid, "type": "asset", "label": aid, "confidence": "inferred-ref"})
+                add_edge(iid, aid, "can-access-asset", ident.get("source_refs") or [], "medium", provider=_infer_identity_provider("", iprov, iid, aid))
+
+    # Top-level identity privilege-escalation relations
+    identity_relations = doc.get("identity_relations", [])
+    if isinstance(identity_relations, list):
+        for rel_obj in identity_relations:
+            if isinstance(rel_obj, dict):
+                ingest_identity_relation(rel_obj)
+
+    # BloodHound-style export ingestion (nodes/edges or SharpHound data entries)
+    bh = doc.get("bloodhound")
+    if isinstance(bh, dict):
+        bh_nodes = bh.get("nodes")
+        if isinstance(bh_nodes, list):
+            for bn in bh_nodes:
+                if not isinstance(bn, dict):
+                    continue
+                props = bn.get("properties") or bn.get("Properties") or {}
+                if not isinstance(props, dict):
+                    props = {}
+                bid = str(bn.get("id") or bn.get("ObjectIdentifier") or props.get("objectid") or props.get("name") or "").strip()
+                if not bid:
+                    continue
+                blabel = str(bn.get("label") or props.get("name") or props.get("samaccountname") or bid).strip()
+                bkind = str(bn.get("kind") or bn.get("type") or (bn.get("kinds") or ["principal"])[0] if isinstance(bn.get("kinds"), list) and bn.get("kinds") else "principal").lower()
+                add_identity_node(
+                    bid,
+                    label=blabel,
+                    provider="ad",
+                    identity_kind=bkind,
+                    privileged=bool(props.get("admincount") or props.get("highvalue") or bn.get("privileged")),
+                    confidence="source",
+                )
+        bh_edges = bh.get("edges")
+        if isinstance(bh_edges, list):
+            for be in bh_edges:
+                if isinstance(be, dict):
+                    ingest_identity_relation(be, default_provider="ad")
+        bh_data = bh.get("data")
+        if isinstance(bh_data, list):
+            for entry in bh_data:
+                if not isinstance(entry, dict):
+                    continue
+                props = entry.get("Properties") or entry.get("properties") or {}
+                if not isinstance(props, dict):
+                    props = {}
+                oid = str(entry.get("ObjectIdentifier") or props.get("objectid") or props.get("name") or "").strip()
+                if not oid:
+                    continue
+                olabel = str(props.get("name") or props.get("samaccountname") or oid).strip()
+                add_identity_node(
+                    oid,
+                    label=olabel,
+                    provider="ad",
+                    identity_kind=str(entry.get("kind") or entry.get("type") or "principal").lower(),
+                    privileged=bool(props.get("admincount") or props.get("highvalue")),
+                    confidence="source",
+                )
+                for ace in entry.get("Aces") or []:
+                    if not isinstance(ace, dict):
+                        continue
+                    principal = str(ace.get("PrincipalSID") or ace.get("principal") or "").strip()
+                    right = str(ace.get("RightName") or ace.get("right") or "").strip()
+                    if principal and right:
+                        ingest_identity_relation(
+                            {"from": principal, "to": oid, "relationship": right, "provider": "ad", "evidence": ["bloodhound-ace"]},
+                            default_provider="ad",
+                        )
+                for member in entry.get("Members") or []:
+                    if not isinstance(member, dict):
+                        continue
+                    msid = str(member.get("ObjectIdentifier") or member.get("MemberId") or "").strip()
+                    if msid:
+                        ingest_identity_relation(
+                            {"from": msid, "to": oid, "relationship": "MemberOf", "provider": "ad", "evidence": ["bloodhound-member"]},
+                            default_provider="ad",
+                        )
+                for sess in entry.get("Sessions") or []:
+                    if not isinstance(sess, dict):
+                        continue
+                    usid = str(sess.get("UserSID") or sess.get("UserId") or "").strip()
+                    if usid:
+                        ingest_identity_relation(
+                            {"from": oid, "to": usid, "relationship": "HasSession", "provider": "ad", "evidence": ["bloodhound-session"]},
+                            default_provider="ad",
+                        )
+                for adm in entry.get("Admins") or []:
+                    if not isinstance(adm, dict):
+                        continue
+                    asid = str(adm.get("ObjectIdentifier") or adm.get("MemberId") or "").strip()
+                    if asid:
+                        ingest_identity_relation(
+                            {"from": asid, "to": oid, "relationship": "AdminTo", "provider": "ad", "evidence": ["bloodhound-admin"]},
+                            default_provider="ad",
+                        )
+
     nodes = list(nodes_by_id.values())
     choke_points = _compute_metrics_and_choke_points(nodes, edges)
+    identity_choke_points = [cp for cp in choke_points if cp.get("is_identity_choke_point")]
 
     by_type = {ntype: 0 for ntype in NODE_TYPES}
     by_severity: dict[str, int] = {}
+    identity_by_provider: dict[str, int] = {}
+    escalation_by_provider: dict[str, int] = {}
     kev_listed = 0
+    escalation_edge_count = 0
+
     for node in nodes:
         t = node.get("type", "other")
         by_type[t] = by_type.get(t, 0) + 1
@@ -398,6 +872,15 @@ def build_graph(doc: dict[str, Any]) -> dict[str, Any]:
             by_severity[sev] = by_severity.get(sev, 0) + 1
             if node.get("kev_status") == "listed":
                 kev_listed += 1
+        elif t == "identity":
+            prov = str(node.get("provider") or "generic")
+            identity_by_provider[prov] = identity_by_provider.get(prov, 0) + 1
+
+    for edge in edges:
+        if edge.get("is_escalation"):
+            escalation_edge_count += 1
+            prov = str(edge.get("provider") or "generic")
+            escalation_by_provider[prov] = escalation_by_provider.get(prov, 0) + 1
 
     return {
         "schema_version": "1.1",
@@ -405,6 +888,7 @@ def build_graph(doc: dict[str, Any]) -> dict[str, Any]:
         "nodes": nodes,
         "edges": edges,
         "choke_points": choke_points,
+        "identity_choke_points": identity_choke_points,
         "summary": {
             "total_nodes": len(nodes),
             "total_edges": len(edges),
@@ -412,10 +896,15 @@ def build_graph(doc: dict[str, Any]) -> dict[str, Any]:
             "findings_by_severity": by_severity,
             "kev_listed_findings": kev_listed,
             "choke_point_count": len(choke_points),
+            "identity_choke_point_count": len(identity_choke_points),
+            "identity_nodes_by_provider": identity_by_provider,
+            "escalation_edge_count": escalation_edge_count,
+            "escalation_edges_by_provider": escalation_by_provider,
         },
         "limitations": [
             "Las relaciones representan asociaciones de evidencia; no demuestran una ruta explotable ni atribución.",
-            "Los choke points son métricas topológicas (articulación, intermediación y grado) para priorizar revisión humana.",
+            "Los choke points son métricas topológicas (articulación, intermediación, grado y aristas de escalación) para priorizar revisión humana.",
+            "Las rutas de identidad (AD/BloodHound, AWS, Azure/Entra, GCP) se basan en relaciones ingeridas offline y deben verificarse en el entorno real.",
         ],
     }
 
@@ -430,6 +919,9 @@ def mermaid(graph: dict[str, Any]) -> str:
             lines.append(f'  {nid}[("{label}")]')
         elif ntype == "attack":
             lines.append(f'  {nid}{{{{"{label}"}}}}')
+        elif ntype == "identity":
+            suffix = " (id-choke)" if node.get("is_identity_choke_point") else ""
+            lines.append(f'  {nid}[/"{label}{suffix}"/]')
         elif node.get("is_choke_point"):
             lines.append(f'  {nid}[["{label} (choke)"]]')
         else:
@@ -438,7 +930,10 @@ def mermaid(graph: dict[str, Any]) -> str:
         src = _safe_id(str(edge["from"]))
         dst = _safe_id(str(edge["to"]))
         rel = str(edge.get("relationship", "rel")).replace("|", "/")
-        lines.append(f"  {src} -->|{rel}| {dst}")
+        if edge.get("is_escalation"):
+            lines.append(f"  {src} ==>|{rel}| {dst}")
+        else:
+            lines.append(f"  {src} -->|{rel}| {dst}")
     return "\n".join(lines) + "\n"
 
 
@@ -449,6 +944,8 @@ def html_report(graph: dict[str, Any], path: pathlib.Path) -> None:
     total_nodes = int(summary.get("total_nodes", len(graph.get("nodes", []))))
     total_edges = int(summary.get("total_edges", len(graph.get("edges", []))))
     choke_count = int(summary.get("choke_point_count", len(graph.get("choke_points", []))))
+    id_choke_count = int(summary.get("identity_choke_point_count", len(graph.get("identity_choke_points", []))))
+    esc_count = int(summary.get("escalation_edge_count", 0))
     kev_count = int(summary.get("kev_listed_findings", 0))
     title = html.escape("Attack Path Graph — Loto Offline")
 
@@ -468,6 +965,7 @@ def html_report(graph: dict[str, Any], path: pathlib.Path) -> None:
     --muted: #94a3b8;
     --accent: #38bdf8;
     --choke: #f97316;
+    --esc: #f59e0b;
     --kev: #ef4444;
     --sev-critical: #dc2626;
     --sev-high: #ea580c;
@@ -475,6 +973,7 @@ def html_report(graph: dict[str, Any], path: pathlib.Path) -> None:
     --sev-low: #22c55e;
     --sev-info: #38bdf8;
     --sev-nd: #64748b;
+    --type-identity: #14b8a6;
     --type-asset: #0ea5e9;
     --type-cwe: #a855f7;
     --type-capec: #ec4899;
@@ -681,11 +1180,13 @@ def html_report(graph: dict[str, Any], path: pathlib.Path) -> None:
     <span class="stat">Nodos: <strong id="s-nodes">{total_nodes}</strong></span>
     <span class="stat">Relaciones: <strong id="s-edges">{total_edges}</strong></span>
     <span class="stat choke">Choke points: <strong id="s-chokes">{choke_count}</strong></span>
+    <span class="stat choke">Identity chokes: <strong id="s-id-chokes">{id_choke_count}</strong></span>
+    <span class="stat">Escalación: <strong id="s-esc">{esc_count}</strong></span>
     <span class="stat kev">KEV listados: <strong id="s-kev">{kev_count}</strong></span>
   </div>
 </header>
 <div class="toolbar">
-  <input id="search" type="search" placeholder="Buscar ID, CVE, CWE, ATT&amp;CK…">
+  <input id="search" type="search" placeholder="Buscar ID, identidad, CVE, CWE, ATT&amp;CK…">
   <div class="group" id="sev-filters">
     <span>Severidad:</span>
     <label><input type="checkbox" value="critical" checked> critical</label>
@@ -697,6 +1198,7 @@ def html_report(graph: dict[str, Any], path: pathlib.Path) -> None:
   </div>
   <div class="group" id="type-filters">
     <span>Capas:</span>
+    <label><input type="checkbox" value="identity" checked> Identidad</label>
     <label><input type="checkbox" value="asset" checked> Activo</label>
     <label><input type="checkbox" value="finding" checked> Hallazgo</label>
     <label><input type="checkbox" value="cwe" checked> CWE</label>
@@ -706,6 +1208,7 @@ def html_report(graph: dict[str, Any], path: pathlib.Path) -> None:
   <div class="group">
     <label><input type="checkbox" id="kev-only"> Solo KEV</label>
     <label><input type="checkbox" id="choke-only"> Solo choke points</label>
+    <label><input type="checkbox" id="identity-only"> Solo identidad / escalación</label>
   </div>
   <div class="group">
     <button id="zoom-in" type="button">+</button>
@@ -716,10 +1219,13 @@ def html_report(graph: dict[str, Any], path: pathlib.Path) -> None:
 <div class="choke-bar" id="choke-bar"></div>
 <main>
   <div class="canvas-wrap">
-    <svg id="graph" viewBox="0 0 1200 620" xmlns="http://www.w3.org/2000/svg">
+    <svg id="graph" viewBox="0 0 1480 620" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
           <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+        </marker>
+        <marker id="arrow-esc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
         </marker>
         <marker id="arrow-active" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
           <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
@@ -738,6 +1244,7 @@ def html_report(graph: dict[str, Any], path: pathlib.Path) -> None:
   </aside>
 </main>
 <div class="legend">
+  <span><i class="dot" style="background:var(--type-identity)"></i>Identidad (AD/AWS/Azure/GCP)</span>
   <span><i class="dot" style="background:var(--type-asset)"></i>Activo</span>
   <span><i class="dot" style="background:var(--sev-critical)"></i>Critical</span>
   <span><i class="dot" style="background:var(--sev-high)"></i>High</span>
@@ -746,6 +1253,7 @@ def html_report(graph: dict[str, Any], path: pathlib.Path) -> None:
   <span><i class="dot" style="background:var(--type-cwe)"></i>CWE</span>
   <span><i class="dot" style="background:var(--type-capec)"></i>CAPEC</span>
   <span><i class="dot" style="background:var(--type-attack)"></i>MITRE ATT&amp;CK</span>
+  <span><i class="dot" style="background:var(--esc)"></i>Escalación</span>
   <span><i class="dot" style="background:transparent;border:2px dashed var(--choke)"></i>Choke point</span>
 </div>
 <details>
@@ -756,19 +1264,20 @@ def html_report(graph: dict[str, Any], path: pathlib.Path) -> None:
 const GRAPH = JSON.parse({json.dumps(payload)});
 const SVG_NS = "http://www.w3.org/2000/svg";
 const COLUMNS = [
-  {{ type: "asset", title: "Activos", x: 110 }},
-  {{ type: "finding", title: "Hallazgos", x: 360 }},
-  {{ type: "cwe", title: "CWE", x: 630 }},
-  {{ type: "capec", title: "CAPEC", x: 870 }},
-  {{ type: "attack", title: "MITRE ATT&CK", x: 1110 }},
+  {{ type: "identity", title: "Identidades", x: 110 }},
+  {{ type: "asset", title: "Activos", x: 350 }},
+  {{ type: "finding", title: "Hallazgos", x: 600 }},
+  {{ type: "cwe", title: "CWE", x: 850 }},
+  {{ type: "capec", title: "CAPEC", x: 1090 }},
+  {{ type: "attack", title: "MITRE ATT&CK", x: 1330 }},
 ];
 const SEV_COLORS = {{
   critical: "#dc2626", high: "#ea580c", medium: "#eab308",
   low: "#22c55e", info: "#38bdf8", not_determined: "#64748b"
 }};
 const TYPE_COLORS = {{
-  asset: "#0ea5e9", finding: "#64748b", cwe: "#a855f7",
-  capec: "#ec4899", attack: "#f43f5e"
+  identity: "#14b8a6", asset: "#0ea5e9", finding: "#64748b",
+  cwe: "#a855f7", capec: "#ec4899", attack: "#f43f5e"
 }};
 
 function el(tag, attrs, parent) {{
@@ -826,7 +1335,7 @@ const rowH = 74;
 const topPad = 70;
 const svgH = Math.max(520, topPad + maxRows * rowH + 60);
 const svg = document.getElementById("graph");
-svg.setAttribute("viewBox", `0 0 1240 ${{svgH}}`);
+svg.setAttribute("viewBox", `0 0 1480 ${{svgH}}`);
 
 const pos = new Map();
 for (const c of COLUMNS) {{
@@ -853,11 +1362,21 @@ for (const e of edges) {{
   const p1 = pos.get(e.from);
   const p2 = pos.get(e.to);
   if (!p1 || !p2) continue;
+  const isEsc = Boolean(e.is_escalation);
   const x1 = p1.x + (p2.x >= p1.x ? W / 2 : -W / 2);
   const x2 = p2.x + (p2.x >= p1.x ? -W / 2 : W / 2);
-  const cx = (x1 + x2) / 2;
+  const cx = Math.abs(p1.x - p2.x) < 10 ? p1.x + W / 2 + 56 : (x1 + x2) / 2;
   const d = `M ${{x1}} ${{p1.y}} C ${{cx}} ${{p1.y}}, ${{cx}} ${{p2.y}}, ${{x2}} ${{p2.y}}`;
-  const path = el("path", {{ d, class: "edge", "marker-end": "url(#arrow)" }}, layerEdges);
+  const attrs = {{
+    d,
+    class: isEsc ? "edge esc" : "edge",
+    "marker-end": isEsc ? "url(#arrow-esc)" : "url(#arrow)"
+  }};
+  if (isEsc) {{
+    attrs.stroke = "#f59e0b";
+    attrs["stroke-width"] = "2";
+  }}
+  const path = el("path", attrs, layerEdges);
   edgeEls.push({{ edge: e, el: path }});
 }}
 
@@ -906,7 +1425,8 @@ function selectNode(id) {{
   }}
   const badges = [];
   if (n.kev_status === "listed") badges.push('<span class="badge badge-kev">KEV listado</span>');
-  if (n.is_choke_point) badges.push('<span class="badge badge-choke">Choke point</span>');
+  if (n.is_identity_choke_point) badges.push('<span class="badge badge-choke">Identity choke point</span>');
+  else if (n.is_choke_point) badges.push('<span class="badge badge-choke">Choke point</span>');
   const fields = [
     ["ID", n.id],
     ["Tipo", n.type],
@@ -917,6 +1437,10 @@ function selectNode(id) {{
     ["Articulación", n.is_articulation_point ? "Sí" : "No"],
     ["Choke score", n.choke_score ?? 0],
   ];
+  if (n.provider) fields.push(["Proveedor IAM", String(n.provider).toUpperCase()]);
+  if (n.identity_kind) fields.push(["Clase identidad", n.identity_kind]);
+  if (n.privileged != null) fields.push(["Privilegiada", n.privileged ? "Sí" : "No"]);
+  if (n.escalation_edges) fields.push(["Aristas escalación", n.escalation_edges]);
   if (n.cvss_score != null) fields.push(["CVSS", n.cvss_score]);
   if (n.epss_score != null) fields.push(["EPSS", n.epss_score]);
   if (n.ssvc_decision) fields.push(["SSVC", n.ssvc_decision]);
@@ -936,7 +1460,8 @@ function selectNode(id) {{
       ${{incident.map(e => {{
         const other = e.from === id ? e.to : e.from;
         const dir = e.from === id ? "→" : "←";
-        return `<li data-id="${{esc(other)}}">${{dir}} <strong>${{esc(e.relationship)}}</strong>: ${{esc(other)}}</li>`;
+        const tag = e.is_escalation ? " [ESC]" : "";
+        return `<li data-id="${{esc(other)}}">${{dir}} <strong>${{esc(e.relationship)}}${{tag}}</strong>: ${{esc(other)}}</li>`;
       }}).join("")}}
     </ul>
   `;
@@ -956,6 +1481,7 @@ function applyFilters() {{
   const allowedTypes = new Set([...document.querySelectorAll("#type-filters input:checked")].map(i => i.value));
   const kevOnly = document.getElementById("kev-only").checked;
   const chokeOnly = document.getElementById("choke-only").checked;
+  const identityOnly = document.getElementById("identity-only").checked;
 
   const visible = new Set();
   for (const n of nodes) {{
@@ -963,8 +1489,9 @@ function applyFilters() {{
     if (n.type === "finding" && !allowedSevs.has(n.severity || "not_determined")) continue;
     if (kevOnly && n.kev_status !== "listed") continue;
     if (chokeOnly && !n.is_choke_point) continue;
+    if (identityOnly && n.type !== "identity" && !(n.escalation_edges > 0)) continue;
     if (query) {{
-      const hay = [n.id, n.label, n.type, n.tactic, (n.cves || []).join(" ")].join(" ").toLowerCase();
+      const hay = [n.id, n.label, n.type, n.provider, n.identity_kind, n.tactic, (n.cves || []).join(" ")].join(" ").toLowerCase();
       if (!hay.includes(query)) continue;
     }}
     visible.add(n.id);
@@ -977,7 +1504,7 @@ function applyFilters() {{
     const show = visible.has(item.edge.from) && visible.has(item.edge.to);
     item.el.style.display = show ? "" : "none";
     item.el.classList.remove("active", "dim");
-    item.el.setAttribute("marker-end", "url(#arrow)");
+    item.el.setAttribute("marker-end", item.edge.is_escalation ? "url(#arrow-esc)" : "url(#arrow)");
   }}
 }}
 
@@ -1030,5 +1557,6 @@ def write_graph(doc: dict[str, Any], output: pathlib.Path) -> dict[str, Any]:
         "nodes": len(graph["nodes"]),
         "edges": len(graph["edges"]),
         "choke_points": len(graph["choke_points"]),
+        "identity_choke_points": len(graph.get("identity_choke_points", [])),
         "network_used": False,
     }

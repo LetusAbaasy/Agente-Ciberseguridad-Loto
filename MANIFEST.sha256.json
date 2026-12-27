@@ -1,10 +1,10 @@
 {
     "manifest_version":  "1.0",
-    "generated_at":  "2026-12-26T23:45:49.8150038+00:00",
+    "generated_at":  "2026-12-27T00:07:37.0160238+00:00",
     "classification":  "Pública",
     "root_name":  "Agente-Ciberseguridad-Loto",
     "hash_algorithm":  "SHA-256",
-    "file_count":  213,
+    "file_count":  217,
     "files":  [
                   {
                       "path":  ".vscode/mcp.json",
@@ -857,9 +857,14 @@
                       "sha256":  "84BBCEE1764EE0B5E9BD412A8E09795020FF32B0CF3171661AE234BA17BD0AB4"
                   },
                   {
+                      "path":  "src/loto/charts.py",
+                      "size_bytes":  20832,
+                      "sha256":  "677CB4A5A0FE7AAA9F98CED2D9DB86094EB4272B075A05CEDBA08AB9CB0D0541"
+                  },
+                  {
                       "path":  "src/loto/cli.py",
-                      "size_bytes":  55216,
-                      "sha256":  "AE437B265CB5C6962E7FB183DC84327DDB6C38B71290391CB27284752B1DD033"
+                      "size_bytes":  56099,
+                      "sha256":  "51373CAF432376A858C0AC9CDCCA0BF5DADE0BF1C5333B052D4682908799552B"
                   },
                   {
                       "path":  "src/loto/compatibility.py",
@@ -892,9 +897,14 @@
                       "sha256":  "14E67D67CAE035AE479D691949BE3DA3D0D169B8A0DB785C519D4A2649D7705F"
                   },
                   {
+                      "path":  "src/loto/exporters_extra.py",
+                      "size_bytes":  9089,
+                      "sha256":  "0F20A2AF35940992ABFE1362894C36693668AA905909ECB4D82B7D5EC931FE50"
+                  },
+                  {
                       "path":  "src/loto/exports.py",
-                      "size_bytes":  84048,
-                      "sha256":  "489ABBF0BA6AB4F5F7EE4786DA3356A6E0B57F8C15FB812A65C75AB9C14A3EEF"
+                      "size_bytes":  133693,
+                      "sha256":  "67B0E071F0C8D4983544CA606C9E0E2642E0664A5F70BF7B3AB04EF67439B8C8"
                   },
                   {
                       "path":  "src/loto/graph.py",
@@ -928,8 +938,8 @@
                   },
                   {
                       "path":  "src/loto/mcp_server.py",
-                      "size_bytes":  17668,
-                      "sha256":  "78367D49841614061180387C3884D4ADDECDF8B55F3F4880B416F87C34D625BC"
+                      "size_bytes":  20513,
+                      "sha256":  "D0A1F893CBD49173F433E9B1EC2D4BE7AECA682490243F5CD68368C1068A2DF1"
                   },
                   {
                       "path":  "src/loto/migration.py",
@@ -1002,6 +1012,11 @@
                       "sha256":  "1D043C3A60087EE8AE2F46D7AAECF2F7502F0B297C11814FFAB89CDD40E127BF"
                   },
                   {
+                      "path":  "tests/test_charts.py",
+                      "size_bytes":  5253,
+                      "sha256":  "5B354BE8DAE54B317FDC9C26896E0E674A860EE84224B4B04A89427039ABF36E"
+                  },
+                  {
                       "path":  "tests/test_cli_e2e.py",
                       "size_bytes":  13099,
                       "sha256":  "10096DD71E5667D72F8A3EB42731E83C181B84DADD6EB3E1AF3C50CF9CFDCA41"
@@ -1017,9 +1032,14 @@
                       "sha256":  "6648CB5A01876CE6FFE2DA0C7D108BFE4DC5F56145E04000A456BC5A24A6FDBB"
                   },
                   {
+                      "path":  "tests/test_exporters_extra.py",
+                      "size_bytes":  6794,
+                      "sha256":  "1368A7371774CDCB6C969DF2B146F91E404D64DD3ADD6E02CCE2860AD07CE5DE"
+                  },
+                  {
                       "path":  "tests/test_exports.py",
-                      "size_bytes":  7812,
-                      "sha256":  "18D8643154AFFAE39B5921CABD30D6C8CFEEB1628D32DCCC7111B057A99DADB3"
+                      "size_bytes":  10364,
+                      "sha256":  "318F9C102B8D4A8CD185194394C5FD2CF89995F509ACAF0C530B4A19F68F7AE9"
                   },
                   {
                       "path":  "tests/test_hardening.py",
@@ -1048,8 +1068,8 @@
                   },
                   {
                       "path":  "tests/test_mcp_server.py",
-                      "size_bytes":  20127,
-                      "sha256":  "BA506D12CB2B012617AAA42D99D9A62BBB4B1CD48EF6560EE9701804B3BF8764"
+                      "size_bytes":  20187,
+                      "sha256":  "D5B349875143C78E1F834078F561FC851946A8644C699AB7A6C6D90C96991D10"
                   },
                   {
                       "path":  "tests/test_modernization_deliveries.py",

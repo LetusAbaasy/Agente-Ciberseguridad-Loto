@@ -161,6 +161,132 @@ def _tool_case_inspect(arguments: Mapping[str, Any], root: pathlib.Path | None) 
     return result
 
 
+def _tool_charts(arguments: Mapping[str, Any], root: pathlib.Path | None) -> dict[str, Any]:
+    from .charts import render_assessment_charts
+
+    path = _resolve_path(str(arguments.get("path", "")), root)
+    lang = "en" if str(arguments.get("lang", "es")).lower() == "en" else "es"
+    doc = AssessmentService().load(path)
+    charts = render_assessment_charts(doc, lang=lang)
+    return {
+        "status": "generated-in-memory",
+        "path": path.as_posix(),
+        "lang": lang,
+        "charts": charts,
+        "chart_names": sorted(charts.keys()),
+        "read_only": True,
+        "written_to_disk": False,
+        "network_used": False,
+    }
+
+
+def _tool_diff(arguments: Mapping[str, Any], root: pathlib.Path | None) -> dict[str, Any]:
+    from .exports import diff_assessments
+
+    baseline_path = _resolve_path(str(arguments.get("baseline_path", "")), root)
+    current_path = _resolve_path(str(arguments.get("current_path", "")), root)
+    service = AssessmentService()
+    baseline = service.load(baseline_path)
+    current = service.load(current_path)
+    result = diff_assessments(current, baseline)
+    result["baseline_path"] = baseline_path.as_posix()
+    result["current_path"] = current_path.as_posix()
+    result["read_only"] = True
+    result["network_used"] = False
+    return result
+
+
+def _tool_ssvc_evaluate(arguments: Mapping[str, Any], root: pathlib.Path | None) -> dict[str, Any]:
+    import copy
+
+    from .ssvc import apply_ssvc_policy, load_policy
+
+    path = _resolve_path(str(arguments.get("path", "")), root)
+    policy_raw = arguments.get("policy_path")
+    policy_path = _resolve_path(str(policy_raw), root) if policy_raw else None
+    overwrite = bool(arguments.get("overwrite", False))
+    include_assessment = bool(arguments.get("include_assessment", False))
+
+    doc = copy.deepcopy(AssessmentService().load(path))
+    policy = load_policy(policy_path)
+    summary = apply_ssvc_policy(doc, policy, overwrite=overwrite)
+    payload: dict[str, Any] = {
+        "status": "evaluated-in-memory",
+        "path": path.as_posix(),
+        "policy_path": policy_path.as_posix() if policy_path else None,
+        "summary": summary,
+        "read_only": True,
+        "written_to_disk": False,
+        "network_used": False,
+    }
+    if include_assessment:
+        payload["assessment"] = doc
+    return payload
+
+
+def _tool_sanitize_preview(arguments: Mapping[str, Any], root: pathlib.Path | None) -> dict[str, Any]:
+    from .sanitize import sanitize_assessment, sanitize_text
+
+    path_raw = arguments.get("path")
+    text_raw = arguments.get("text")
+    if not path_raw and text_raw is None:
+        raise ValueError("Indica 'path' o 'text' para previsualizar la sanitización.")
+    redact_emails = bool(arguments.get("redact_emails", True))
+    redact_private_ips = bool(arguments.get("redact_private_ips", True))
+    redact_secrets = bool(arguments.get("redact_secrets", True))
+    include_output = bool(arguments.get("include_output", True))
+
+    if path_raw:
+        path = _resolve_path(str(path_raw), root)
+        if path.suffix.lower() == ".json":
+            doc = AssessmentService().load(path)
+            sanitized, counts = sanitize_assessment(
+                doc,
+                redact_emails=redact_emails,
+                redact_private_ips=redact_private_ips,
+                redact_secrets=redact_secrets,
+            )
+            payload: dict[str, Any] = {
+                "status": "sanitized-preview",
+                "path": path.as_posix(),
+                "mode": "assessment-json",
+                "redactions": counts,
+                "total_redactions": sum(counts.values()),
+                "read_only": True,
+                "written_to_disk": False,
+                "network_used": False,
+            }
+            if include_output:
+                payload["sanitized_assessment"] = sanitized
+            return payload
+        raw_text = path.read_text(encoding="utf-8")
+        resolved_label: str | None = path.as_posix()
+    else:
+        raw_text = str(text_raw)
+        resolved_label = None
+
+    clean_text, counts = sanitize_text(
+        raw_text,
+        redact_emails=redact_emails,
+        redact_private_ips=redact_private_ips,
+        redact_secrets=redact_secrets,
+    )
+    payload = {
+        "status": "sanitized-preview",
+        "mode": "text",
+        "redactions": counts,
+        "total_redactions": sum(counts.values()),
+        "read_only": True,
+        "written_to_disk": False,
+        "network_used": False,
+    }
+    if resolved_label is not None:
+        payload["path"] = resolved_label
+    if include_output:
+        payload["sanitized_text"] = clean_text
+    return payload
+
+
 ToolHandler = Callable[[Mapping[str, Any], pathlib.Path | None], dict[str, Any]]
 
 TOOLS: tuple[dict[str, Any], ...] = (
@@ -290,6 +416,71 @@ TOOLS: tuple[dict[str, Any], ...] = (
         },
         "annotations": dict(_READ_ONLY_ANNOTATIONS),
     },
+    {
+        "name": "loto_charts",
+        "title": "Generar gráficas SVG offline (en memoria)",
+        "description": "Genera en memoria gráficas SVG offline (barras de severidad, mapa de calor Activo × Severidad, dispersión CVSS/EPSS, embudo de triage y Pareto CWE) desde un assessment.json.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "path": {"type": "string", "description": "Ruta local al archivo assessment.json."},
+                "lang": {"type": "string", "enum": ["es", "en"], "default": "es"},
+            },
+            "required": ["path"],
+            "additionalProperties": False,
+        },
+        "annotations": dict(_READ_ONLY_ANNOTATIONS),
+    },
+    {
+        "name": "loto_diff",
+        "title": "Comparar dos assessments locales (solo lectura)",
+        "description": "Compara un assessment base y uno actual para devolver hallazgos agregados, eliminados, modificados y sin cambios.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "baseline_path": {"type": "string", "description": "Ruta local al assessment base (.json)."},
+                "current_path": {"type": "string", "description": "Ruta local al assessment actual (.json)."},
+            },
+            "required": ["baseline_path", "current_path"],
+            "additionalProperties": False,
+        },
+        "annotations": dict(_READ_ONLY_ANNOTATIONS),
+    },
+    {
+        "name": "loto_ssvc_evaluate",
+        "title": "Evaluar prioridades SSVC/SLA (solo lectura)",
+        "description": "Aplica en memoria una política SSVC/SLA (YAML/JSON) a un assessment.json sin escribir en disco.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "path": {"type": "string", "description": "Ruta local al archivo assessment.json."},
+                "policy_path": {"type": "string", "description": "Ruta opcional a una política SSVC YAML/JSON."},
+                "overwrite": {"type": "boolean", "default": False},
+                "include_assessment": {"type": "boolean", "default": False},
+            },
+            "required": ["path"],
+            "additionalProperties": False,
+        },
+        "annotations": dict(_READ_ONLY_ANNOTATIONS),
+    },
+    {
+        "name": "loto_sanitize_preview",
+        "title": "Previsualizar sanitización de secretos/PII (solo lectura)",
+        "description": "Enmascara en memoria secretos, tokens, correos e IPs privadas en un assessment.json o texto plano sin escribir en disco.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "path": {"type": "string", "description": "Ruta local al archivo (.json o texto)."},
+                "text": {"type": "string", "description": "Texto plano cuando no se especifica path."},
+                "redact_emails": {"type": "boolean", "default": True},
+                "redact_private_ips": {"type": "boolean", "default": True},
+                "redact_secrets": {"type": "boolean", "default": True},
+                "include_output": {"type": "boolean", "default": True},
+            },
+            "additionalProperties": False,
+        },
+        "annotations": dict(_READ_ONLY_ANNOTATIONS),
+    },
 )
 
 _HANDLERS: dict[str, ToolHandler] = {
@@ -299,6 +490,10 @@ _HANDLERS: dict[str, ToolHandler] = {
     "loto_rule_validate": _tool_rule_validate,
     "loto_graph": _tool_graph,
     "loto_case_inspect": _tool_case_inspect,
+    "loto_charts": _tool_charts,
+    "loto_diff": _tool_diff,
+    "loto_ssvc_evaluate": _tool_ssvc_evaluate,
+    "loto_sanitize_preview": _tool_sanitize_preview,
 }
 
 

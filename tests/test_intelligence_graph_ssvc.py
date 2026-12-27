@@ -109,6 +109,84 @@ class AttackPathGraphTests(unittest.TestCase):
             self.assertIn("flowchart LR", mmd)
             self.assertIn("exhibits-weakness", mmd)
 
+    def test_identity_attack_paths_bloodhound_and_cloud_iam(self):
+        doc = self._sample_doc()
+        doc["bloodhound"] = {
+            "data": [
+                {
+                    "ObjectIdentifier": "S-1-5-21-1000-512",
+                    "Properties": {"name": "DOMAIN ADMINS@CORP.LOCAL", "highvalue": True},
+                    "kind": "group",
+                    "Members": [{"ObjectIdentifier": "S-1-5-21-1000-1105"}],
+                    "Aces": [{"PrincipalSID": "S-1-5-21-1000-1104", "RightName": "GenericAll"}],
+                },
+                {
+                    "ObjectIdentifier": "S-1-5-21-1000-1105",
+                    "Properties": {"name": "SVC-DEPLOY@CORP.LOCAL"},
+                    "kind": "user",
+                    "Aces": [{"PrincipalSID": "S-1-5-21-1000-1104", "RightName": "ForceChangePassword"}],
+                },
+            ]
+        }
+        doc["identity_relations"] = [
+            {
+                "from": "arn:aws:iam::123456789012:user/dev",
+                "to": "arn:aws:iam::123456789012:role/AdminRole",
+                "relationship": "iam:PassRole",
+                "provider": "aws",
+            },
+            {
+                "from": "arn:aws:iam::123456789012:role/AdminRole",
+                "to": "arn:aws:iam::123456789012:policy/AdministratorAccess",
+                "relationship": "AttachRolePolicy",
+                "provider": "aws",
+            },
+            {
+                "from": "app-ci@onmicrosoft.com",
+                "to": "GlobalAdmin",
+                "relationship": "RoleAssignment",
+                "provider": "azure",
+            },
+            {
+                "from": "ci-runner@proj.iam.gserviceaccount.com",
+                "to": "prod-admin@proj.iam.gserviceaccount.com",
+                "relationship": "iam.serviceAccountTokenCreator",
+                "provider": "gcp",
+            },
+        ]
+        graph = build_graph(doc)
+        types = {n["id"]: n["type"] for n in graph["nodes"]}
+        self.assertEqual(types["S-1-5-21-1000-512"], "identity")
+        self.assertEqual(types["arn:aws:iam::123456789012:role/AdminRole"], "identity")
+        self.assertEqual(types["app-ci@onmicrosoft.com"], "identity")
+        self.assertEqual(types["ci-runner@proj.iam.gserviceaccount.com"], "identity")
+
+        summary = graph["summary"]
+        self.assertEqual(summary["nodes_by_type"]["identity"], 10)
+        self.assertEqual(summary["escalation_edge_count"], 7)
+        for prov in ("ad", "aws", "azure", "gcp"):
+            self.assertGreaterEqual(summary["identity_nodes_by_provider"].get(prov, 0), 1)
+            self.assertGreaterEqual(summary["escalation_edges_by_provider"].get(prov, 0), 1)
+
+        id_choke_ids = {cp["id"] for cp in graph["identity_choke_points"]}
+        self.assertIn("S-1-5-21-1000-512", id_choke_ids)
+        self.assertIn("arn:aws:iam::123456789012:role/AdminRole", id_choke_ids)
+        self.assertEqual(summary["identity_choke_point_count"], len(graph["identity_choke_points"]))
+
+        with tempfile.TemporaryDirectory() as root:
+            out = pathlib.Path(root) / "graph-id"
+            res = write_graph(doc, out)
+            self.assertGreaterEqual(res["identity_choke_points"], 2)
+            self.assertFalse(res["network_used"])
+            mmd = (out / "graph.mmd").read_text(encoding="utf-8")
+            self.assertIn("==>|", mmd)
+            self.assertIn("(id-choke)", mmd)
+            page = (out / "graph.html").read_text(encoding="utf-8")
+            self.assertIn("identity-only", page)
+            self.assertIn("s-id-chokes", page)
+            self.assertNotIn("https://", page)
+
+
 
 class SsvcPolicyTests(unittest.TestCase):
     def _base_assessment(self) -> dict:

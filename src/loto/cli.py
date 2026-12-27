@@ -160,10 +160,11 @@ def build_parser() -> argparse.ArgumentParser:
     mcp.add_argument("--api-key-env", help="Variable de entorno opcional con API key para --execute")
     export = sub.add_parser("export", help="Exportar assessment offline")
     export.add_argument("input")
-    export.add_argument("--format", choices=("dashboard", "markdown", "pdf", "docx"), required=True)
+    export.add_argument("--format", choices=("dashboard", "markdown", "pdf", "docx", "sarif", "attack-layer", "charts"), required=True)
     export.add_argument("--output", required=True)
     export.add_argument("--graph")
     export.add_argument("--diff", help="Assessment JSON base para vista diff integrada")
+    export.add_argument("--snapshot", action="append", default=[], help="Assessment JSON histórico adicional (repetible) para evolución t0 → t1 → t2")
     export.add_argument("--serve", action="store_true", help="Servir el dashboard únicamente en 127.0.0.1")
     export.add_argument("--port", type=int, default=8765, help="Puerto local para --serve")
     export.add_argument("--triage-output", help="Archivo JSON local para guardar decisiones de triage")
@@ -415,6 +416,7 @@ def main(argv: list[str] | None = None) -> int:
             doc = load_assessment(pathlib.Path(args.input))
             output = pathlib.Path(args.output)
             baseline_doc = load_assessment(pathlib.Path(args.diff)) if args.diff else None
+            history_docs = [load_assessment(pathlib.Path(p)) for p in (args.snapshot or [])]
             graph_text = pathlib.Path(args.graph).read_text(encoding="utf-8") if args.graph else ""
             if args.serve:
                 if args.format != "dashboard":
@@ -429,6 +431,7 @@ def main(argv: list[str] | None = None) -> int:
                     port=args.port,
                     triage_path=triage_out,
                     baseline_doc=baseline_doc,
+                    history_docs=history_docs or None,
                     graph_text=graph_text,
                 )
                 return 0
@@ -437,11 +440,20 @@ def main(argv: list[str] | None = None) -> int:
                 return 2
             output.parent.mkdir(parents=True, exist_ok=True)
             if args.format == "dashboard":
-                dashboard_dual(doc, output, lang, baseline_doc=baseline_doc, graph_text=graph_text)
+                dashboard_dual(doc, output, lang, baseline_doc=baseline_doc, history_docs=history_docs or None, graph_text=graph_text)
             elif args.format == "markdown":
                 export_markdown(doc, output, lang)
             elif args.format == "pdf":
                 export_pdf(doc, output, graph_text, lang)
+            elif args.format == "sarif":
+                from .exporters_extra import export_sarif
+                export_sarif(doc, output, lang=lang)
+            elif args.format == "attack-layer":
+                from .exporters_extra import export_attack_navigator_layer
+                export_attack_navigator_layer(doc, output, lang=lang)
+            elif args.format == "charts":
+                from .exporters_extra import export_charts_dir
+                export_charts_dir(doc, output, lang=lang)
             else:
                 export_docx(doc, output, lang)
                 validate_docx(output)

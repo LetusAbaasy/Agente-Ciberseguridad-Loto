@@ -11,6 +11,11 @@ select = ["E4", "E7", "E9", "F"]
 [tool.mypy]
 disable_error_code = ["arg-type", "assignment", "attr-defined", "index", "union-attr"]
 
+[[tool.mypy.overrides]]
+module = ["loto.charts", "loto.exporters_extra", "loto.sanitize", "loto.exporters"]
+strict = true
+enable_error_code = ["arg-type", "assignment", "attr-defined", "index", "union-attr"]
+
 [project]
 name = "agente-loto"
 version = "1.1.1"

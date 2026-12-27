@@ -174,6 +174,59 @@ class ExportsTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 serve_dashboard(doc, out, lang="es", host="0.0.0.0", port=0)
 
+    def test_dashboard_combined_filters_history_and_filtered_exports(self) -> None:
+        t0 = _sample_assessment("SNAP-T0")
+        t0["created_at"] = "2026-10-01T10:00:00Z"
+        t0["findings"][0]["governance"] = {"owner": "SecOps", "sla_due_date": "2026-10-10", "compliance": ["NIST CSF 2.0", "ISO/IEC 27001:2022"]}
+        t1 = _sample_assessment("SNAP-T1")
+        t1["created_at"] = "2026-11-01T10:00:00Z"
+        t1["findings"].append({
+            "finding_id": "F-003",
+            "title": "Hallazgo temporal en t1",
+            "severity": "high",
+            "status": "confirmed",
+            "confidence": "high",
+            "asset": "db.local",
+            "governance": {"owner": "DBA", "sla_due_date": "2026-12-01"},
+            "compliance_frameworks": ["PCI DSS 4.0.1"],
+        })
+        t2 = _sample_assessment("SNAP-T2")
+        t2["created_at"] = "2026-12-26T10:00:00Z"
+        t2["findings"][0]["governance"] = {"owner": "SecOps", "sla_due_date": "2026-11-15", "compliance": ["NIST CSF 2.0", "Ley 1581 de 2012"]}
+        t2["findings"][1]["status"] = "remediated"
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out = pathlib.Path(tmp) / "dashboard.html"
+            dashboard_dual(
+                t2,
+                out,
+                lang="es",
+                baseline_doc=t0,
+                history_docs=[t0, t1],
+            )
+            content = out.read_text(encoding="utf-8")
+            # New combined filters
+            for fid in ("f-asset", "f-owner", "f-sla", "f-framework"):
+                self.assertIn(fid, content)
+            # Filtered export buttons
+            self.assertIn("btn-export-filtered-json", content)
+            self.assertIn("btn-export-filtered-csv", content)
+            self.assertIn("Exportar filtrado (JSON)", content)
+            self.assertIn("Exportar filtrado (CSV)", content)
+            # Multi-snapshot history timeline (t0 -> t1 -> t2)
+            self.assertIn("history_snapshots", content)
+            self.assertIn("SNAP-T0", content)
+            self.assertIn("SNAP-T1", content)
+            self.assertIn("SNAP-T2", content)
+            self.assertIn("history-files", content)
+            self.assertIn("renderHistoryTrendSvg", content)
+            self.assertIn("computeLifecycle", content)
+            # Extracted metadata present in JSON state
+            self.assertIn("SecOps", content)
+            self.assertIn("NIST CSF 2.0", content)
+            self.assertIn("Ley 1581 de 2012", content)
+            self.assertIn("overdue", content)
+
 
 if __name__ == "__main__":
     unittest.main()
