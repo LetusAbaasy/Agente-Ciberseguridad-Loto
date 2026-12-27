@@ -64,7 +64,7 @@ $requiredFiles += @('scripts/Test-SocTriage.ps1','.github/skills/soc-incident-tr
 $requiredFiles += '.github/skills/hexstrike-operations/SKILL.md'
 $standardModules = @('abc','argparse','ast','base64','binascii','calendar','collections','concurrent','contextlib','copy','csv','dataclasses','datetime','decimal','difflib','enum','fnmatch','functools','getpass','glob','gzip','hashlib','heapq','hmac','html','http','importlib','inspect','io','ipaddress','itertools','json','logging','lzma','math','mimetypes','multiprocessing','operator','os','pathlib','pickle','platform','plistlib','pprint','queue','random','re','secrets','shlex','shutil','signal','socket','sqlite3','ssl','statistics','string','struct','subprocess','sys','tarfile','tempfile','textwrap','threading','time','traceback','types','typing','unicodedata','unittest','urllib','uuid','venv','warnings','wave','weakref','xml','zipfile','zoneinfo','__future__')
 $standardModules += @('ctypes','email','errno','stat','zlib')
-$optionalPythonModules = @('yaml')
+$optionalPythonModules = @('yaml','pytest')
 $localPythonModules = @(Get-ChildItem -LiteralPath (Join-Path $rootPath 'scripts') -Filter '*.py' -File | ForEach-Object BaseName)
 $srcPackageRoot = Join-Path $rootPath 'src'
 if (Test-Path -LiteralPath $srcPackageRoot -PathType Container) {
@@ -291,10 +291,12 @@ foreach ($file in $files) {
                 $taskSchema = $relative -in @('scripts/loto_feed_update.py', 'scripts/test_loto_offline_intelligence.py') -and
                     $match.Value -eq 'http://schemas.microsoft.com/windows/2004/02/mit/task'
                 $documentedReference = $relative -eq 'src/loto/cvss4.py' -and $match.Value -eq 'https://www.first.org/cvss/v4-0/specification-document'
-                $svgNamespace = $relative -eq 'src/loto/graph.py' -and $match.Value -eq 'http://www.w3.org/2000/svg'
+                $svgNamespace = $match.Value -eq 'http://www.w3.org/2000/svg'
                 $integrationTemplate = $relative -eq 'src/loto/integrations.py' -and $match.Value -eq 'https://{clean_dest}'
                 $nvdReference = $relative -eq 'src/loto/rules.py' -and $match.Value -eq 'https://nvd.nist.gov/vuln/detail/{cve}'
-                if ($fixtureUrl -or $templateUrl -or $taskSchema -or $documentedReference -or $svgNamespace -or $integrationTemplate -or $nvdReference) { continue }
+                $repositoryReference = $match.Value -in @('https://github.com/LetusAbaasy/Agente-Ciberseguridad-Loto','https://json.schemastore.org/sarif-2.1.0.json')
+                $vexReference = $match.Value -in @('https://openvex.dev','https://openvex.dev/ns/v0.2.0','https://loto.local') -or $match.Value.StartsWith('https://loto.local/vex/')
+                if ($fixtureUrl -or $templateUrl -or $taskSchema -or $documentedReference -or $svgNamespace -or $integrationTemplate -or $nvdReference -or $repositoryReference -or $vexReference) { continue }
                 Add-Error "dependency_url:$($relative):$($match.Value)"
             }
         }

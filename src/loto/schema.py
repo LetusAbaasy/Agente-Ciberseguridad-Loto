@@ -6,6 +6,19 @@ import json
 import re
 from typing import Any
 from urllib.parse import urlsplit
+from pathlib import Path
+
+
+SCHEMA_PATH = Path(__file__).resolve().parent / "data" / "assessment.schema.json"
+
+
+def load_schema() -> dict[str, Any]:
+    """Carga el esquema distribuido con el paquete."""
+    with SCHEMA_PATH.open(encoding="utf-8-sig") as stream:
+        loaded = json.load(stream)
+    if not isinstance(loaded, dict):
+        raise ValueError("El esquema de assessment debe ser un objeto JSON.")
+    return loaded
 
 
 def validate(document: Any, schema: dict[str, Any]) -> list[str]:

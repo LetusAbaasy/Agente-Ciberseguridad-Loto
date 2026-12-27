@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import collections
+import heapq
 import html
 import json
 import pathlib
@@ -378,6 +379,130 @@ def _compute_metrics_and_choke_points(
 
     choke_points.sort(key=lambda item: (-item["choke_score"], -item["betweenness"], -item["degree"], item["id"]))
     return choke_points
+
+
+def _edge_attack_weight(edge: dict[str, Any], node_map: dict[str, dict[str, Any]]) -> float:
+    """Peso estrictamente positivo para Dijkstra ponderado (menor = ruta más crítica)."""
+    if edge.get("is_escalation"):
+        return 1.0
+    dst = node_map.get(str(edge.get("to") or ""), {})
+    if dst.get("kev_status") == "listed":
+        return 1.1
+    sev = str(dst.get("severity") or "").lower()
+    sev_weights = {
+        "critical": 1.2,
+        "high": 2.0,
+        "medium": 3.0,
+        "low": 4.0,
+        "info": 5.0,
+    }
+    if sev in sev_weights:
+        return sev_weights[sev]
+    ntype = str(dst.get("type") or "")
+    if ntype == "attack":
+        return 1.5
+    if ntype == "identity":
+        return 1.8
+    return 3.5
+
+
+def shortest_critical_paths(
+    graph: dict[str, Any],
+    sources: list[str] | None = None,
+    targets: list[str] | None = None,
+    max_paths: int = 5,
+) -> list[dict[str, Any]]:
+    """Calcula las rutas críticas más cortas mediante Dijkstra ponderado (tolerante a ciclos)."""
+    nodes = [n for n in graph.get("nodes", []) if isinstance(n, dict) and n.get("id")]
+    edges = [e for e in graph.get("edges", []) if isinstance(e, dict) and e.get("from") and e.get("to")]
+    node_map = {str(n["id"]): n for n in nodes}
+    if not node_map or not edges:
+        return []
+
+    adj: dict[str, list[tuple[str, float, str]]] = {nid: [] for nid in node_map}
+    in_deg: dict[str, int] = {nid: 0 for nid in node_map}
+    out_deg: dict[str, int] = {nid: 0 for nid in node_map}
+    for edge in edges:
+        src = str(edge["from"])
+        dst = str(edge["to"])
+        if src not in node_map or dst not in node_map or src == dst:
+            continue
+        w = _edge_attack_weight(edge, node_map)
+        rel = str(edge.get("relationship") or "rel")
+        adj[src].append((dst, w, rel))
+        out_deg[src] += 1
+        in_deg[dst] += 1
+
+    if sources is None:
+        src_candidates = [
+            nid
+            for nid, n in node_map.items()
+            if str(n.get("exposure") or "").lower() in {"external", "internet", "open"}
+            or (n.get("type") == "identity" and in_deg[nid] == 0)
+        ]
+        if not src_candidates:
+            src_candidates = [nid for nid in node_map if in_deg[nid] == 0 and out_deg[nid] > 0]
+        src_list = src_candidates[:10]
+    else:
+        src_list = [s for s in sources if s in node_map]
+
+    if targets is None:
+        tgt_set = {
+            nid
+            for nid, n in node_map.items()
+            if str(n.get("criticality") or "").lower() in {"mission_essential", "critical"}
+            or n.get("type") == "attack"
+            or bool(n.get("is_identity_choke_point"))
+        }
+        if not tgt_set:
+            tgt_set = {nid for nid in node_map if out_deg[nid] == 0 and in_deg[nid] > 0}
+    else:
+        tgt_set = {t for t in targets if t in node_map}
+
+    if not src_list or not tgt_set:
+        return []
+
+    found: list[dict[str, Any]] = []
+    seen_pairs: set[tuple[str, str]] = set()
+    for start in src_list:
+        dist: dict[str, float] = {start: 0.0}
+        prev: dict[str, tuple[str, str]] = {}
+        heap: list[tuple[float, str]] = [(0.0, start)]
+        visited: set[str] = set()
+        while heap:
+            cost, u = heapq.heappop(heap)
+            if u in visited:
+                continue
+            visited.add(u)
+            if u in tgt_set and u != start and (start, u) not in seen_pairs:
+                seen_pairs.add((start, u))
+                path_nodes: list[str] = [u]
+                path_rels: list[str] = []
+                cur = u
+                while cur in prev:
+                    p_node, rel = prev[cur]
+                    path_nodes.append(p_node)
+                    path_rels.append(rel)
+                    cur = p_node
+                path_nodes.reverse()
+                path_rels.reverse()
+                found.append({
+                    "source": start,
+                    "target": u,
+                    "weight": round(cost, 3),
+                    "hops": len(path_nodes) - 1,
+                    "nodes": path_nodes,
+                    "relationships": path_rels,
+                })
+            for v, w, rel in adj[u]:
+                new_cost = cost + w
+                if v not in dist or new_cost < dist[v]:
+                    dist[v] = new_cost
+                    prev[v] = (u, rel)
+                    heapq.heappush(heap, (new_cost, v))
+
+    found.sort(key=lambda p: (p["weight"], p["hops"], p["source"], p["target"]))
+    return found[: max(1, int(max_paths))]
 
 
 def _extract_cwe_ids(finding: dict[str, Any]) -> list[str]:
@@ -882,7 +1007,7 @@ def build_graph(doc: dict[str, Any]) -> dict[str, Any]:
             prov = str(edge.get("provider") or "generic")
             escalation_by_provider[prov] = escalation_by_provider.get(prov, 0) + 1
 
-    return {
+    graph_data: dict[str, Any] = {
         "schema_version": "1.1",
         "mode": "conservative-offline",
         "nodes": nodes,
@@ -907,6 +1032,10 @@ def build_graph(doc: dict[str, Any]) -> dict[str, Any]:
             "Las rutas de identidad (AD/BloodHound, AWS, Azure/Entra, GCP) se basan en relaciones ingeridas offline y deben verificarse en el entorno real.",
         ],
     }
+    crit_paths = shortest_critical_paths(graph_data)
+    graph_data["critical_paths"] = crit_paths
+    graph_data["summary"]["critical_path_count"] = len(crit_paths)
+    return graph_data
 
 
 def mermaid(graph: dict[str, Any]) -> str:
@@ -937,8 +1066,10 @@ def mermaid(graph: dict[str, Any]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def html_report(graph: dict[str, Any], path: pathlib.Path) -> None:
-    """Genera un grafo interactivo SVG completamente offline (cero CDN)."""
+def html_report(graph: dict[str, Any], path: pathlib.Path, lang: str = "es") -> None:
+    """Genera un grafo interactivo SVG completamente offline (cero CDN) con soporte es/en."""
+    is_en = str(lang or "es").strip().lower().startswith("en")
+    html_lang = "en" if is_en else "es"
     payload = json.dumps(graph, ensure_ascii=False).replace("</", "<\\/")
     summary = graph.get("summary") or {}
     total_nodes = int(summary.get("total_nodes", len(graph.get("nodes", []))))
@@ -947,10 +1078,29 @@ def html_report(graph: dict[str, Any], path: pathlib.Path) -> None:
     id_choke_count = int(summary.get("identity_choke_point_count", len(graph.get("identity_choke_points", []))))
     esc_count = int(summary.get("escalation_edge_count", 0))
     kev_count = int(summary.get("kev_listed_findings", 0))
+    crit_path_count = int(summary.get("critical_path_count", len(graph.get("critical_paths", []))))
     title = html.escape("Attack Path Graph — Loto Offline")
+    lbl_subtitle = (
+        "Conservative mode: edges represent evidence associations and require human review."
+        if is_en
+        else "Modo conservador: las relaciones representan asociaciones de evidencia y requieren revisión humana."
+    )
+    lbl_nodes = "Nodes" if is_en else "Nodos"
+    lbl_edges = "Edges" if is_en else "Relaciones"
+    lbl_esc = "Escalation" if is_en else "Escalación"
+    lbl_kev = "KEV listed" if is_en else "KEV listados"
+    lbl_cpaths = "Critical paths" if is_en else "Rutas críticas"
+    lbl_search = "Search ID, identity, CVE, CWE, ATT&amp;CK…" if is_en else "Buscar ID, identidad, CVE, CWE, ATT&amp;CK…"
+    lbl_sev = "Severity:" if is_en else "Severidad:"
+    lbl_layers = "Layers:" if is_en else "Capas:"
+    lbl_identity = "Identity" if is_en else "Identidad"
+    lbl_asset = "Asset" if is_en else "Activo"
+    lbl_finding = "Finding" if is_en else "Hallazgo"
+    lbl_kev_only = "KEV only" if is_en else "Solo KEV"
+    lbl_choke_only = "Choke points only" if is_en else "Solo choke points"
 
     page = f"""<!doctype html>
-<html lang="es">
+<html lang="{html_lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -1174,21 +1324,22 @@ def html_report(graph: dict[str, Any], path: pathlib.Path) -> None:
 <header>
   <div>
     <h1>Attack Path Graph (Offline / Sin CDN)</h1>
-    <p>Modo conservador: las relaciones representan asociaciones de evidencia y requieren revisión humana.</p>
+    <p>{html.escape(lbl_subtitle)}</p>
   </div>
   <div class="stats">
-    <span class="stat">Nodos: <strong id="s-nodes">{total_nodes}</strong></span>
-    <span class="stat">Relaciones: <strong id="s-edges">{total_edges}</strong></span>
+    <span class="stat">{html.escape(lbl_nodes)}: <strong id="s-nodes">{total_nodes}</strong></span>
+    <span class="stat">{html.escape(lbl_edges)}: <strong id="s-edges">{total_edges}</strong></span>
     <span class="stat choke">Choke points: <strong id="s-chokes">{choke_count}</strong></span>
     <span class="stat choke">Identity chokes: <strong id="s-id-chokes">{id_choke_count}</strong></span>
-    <span class="stat">Escalación: <strong id="s-esc">{esc_count}</strong></span>
-    <span class="stat kev">KEV listados: <strong id="s-kev">{kev_count}</strong></span>
+    <span class="stat">{html.escape(lbl_esc)}: <strong id="s-esc">{esc_count}</strong></span>
+    <span class="stat kev">{html.escape(lbl_kev)}: <strong id="s-kev">{kev_count}</strong></span>
+    <span class="stat">{html.escape(lbl_cpaths)}: <strong id="s-cpaths">{crit_path_count}</strong></span>
   </div>
 </header>
 <div class="toolbar">
-  <input id="search" type="search" placeholder="Buscar ID, identidad, CVE, CWE, ATT&amp;CK…">
+  <input id="search" type="search" placeholder="{lbl_search}">
   <div class="group" id="sev-filters">
-    <span>Severidad:</span>
+    <span>{html.escape(lbl_sev)}</span>
     <label><input type="checkbox" value="critical" checked> critical</label>
     <label><input type="checkbox" value="high" checked> high</label>
     <label><input type="checkbox" value="medium" checked> medium</label>
@@ -1197,17 +1348,17 @@ def html_report(graph: dict[str, Any], path: pathlib.Path) -> None:
     <label><input type="checkbox" value="not_determined" checked> n/d</label>
   </div>
   <div class="group" id="type-filters">
-    <span>Capas:</span>
-    <label><input type="checkbox" value="identity" checked> Identidad</label>
-    <label><input type="checkbox" value="asset" checked> Activo</label>
-    <label><input type="checkbox" value="finding" checked> Hallazgo</label>
+    <span>{html.escape(lbl_layers)}</span>
+    <label><input type="checkbox" value="identity" checked> {html.escape(lbl_identity)}</label>
+    <label><input type="checkbox" value="asset" checked> {html.escape(lbl_asset)}</label>
+    <label><input type="checkbox" value="finding" checked> {html.escape(lbl_finding)}</label>
     <label><input type="checkbox" value="cwe" checked> CWE</label>
     <label><input type="checkbox" value="capec" checked> CAPEC</label>
     <label><input type="checkbox" value="attack" checked> ATT&amp;CK</label>
   </div>
   <div class="group">
-    <label><input type="checkbox" id="kev-only"> Solo KEV</label>
-    <label><input type="checkbox" id="choke-only"> Solo choke points</label>
+    <label><input type="checkbox" id="kev-only"> {html.escape(lbl_kev_only)}</label>
+    <label><input type="checkbox" id="choke-only"> {html.escape(lbl_choke_only)}</label>
     <label><input type="checkbox" id="identity-only"> Solo identidad / escalación</label>
   </div>
   <div class="group">
@@ -1545,12 +1696,12 @@ applyFilters();
     path.write_text(page, encoding="utf-8")
 
 
-def write_graph(doc: dict[str, Any], output: pathlib.Path) -> dict[str, Any]:
+def write_graph(doc: dict[str, Any], output: pathlib.Path, lang: str = "es") -> dict[str, Any]:
     output.mkdir(parents=True, exist_ok=True)
     graph = build_graph(doc)
     (output / "graph.json").write_text(json.dumps(graph, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (output / "graph.mmd").write_text(mermaid(graph), encoding="utf-8")
-    html_report(graph, output / "graph.html")
+    html_report(graph, output / "graph.html", lang=lang)
     return {
         "status": "generated",
         "output": str(output),
@@ -1558,5 +1709,7 @@ def write_graph(doc: dict[str, Any], output: pathlib.Path) -> dict[str, Any]:
         "edges": len(graph["edges"]),
         "choke_points": len(graph["choke_points"]),
         "identity_choke_points": len(graph.get("identity_choke_points", [])),
+        "critical_paths": len(graph.get("critical_paths", [])),
+        "lang": "en" if lang == "en" else "es",
         "network_used": False,
     }

@@ -1,6 +1,7 @@
-"""Operaciones centralizadas de comparación, correlación y validación de referencias."""
+"""Operaciones centralizadas de comparación, correlación, MTTR, regresiones y proyección SLA."""
 from __future__ import annotations
 
+import datetime
 import html
 import json
 import pathlib
@@ -12,6 +13,16 @@ from .exports import diff_assessments
 CVE_RE = re.compile(r"^CVE-\d{4}-\d{4,19}$", re.IGNORECASE)
 CWE_RE = re.compile(r"^CWE-\d{1,6}$", re.IGNORECASE)
 ATTACK_RE = re.compile(r"^T\d{4}(?:\.\d{3})?$", re.IGNORECASE)
+
+_DEFAULT_SLA_DAYS: dict[str, int] = {
+    "critical": 7,
+    "high": 14,
+    "medium": 30,
+    "low": 90,
+    "info": 180,
+}
+
+_CLOSED_STATUSES = {"fixed", "closed", "resolved", "remediated", "not_affected"}
 
 
 def _extract_ids(finding: dict[str, Any]) -> list[str]:
@@ -53,13 +64,281 @@ def _asset_key(finding: dict[str, Any]) -> str:
     return combined or str(finding.get("finding_id") or "").strip().lower()
 
 
-def compare_assessments(previous: dict[str, Any], current: dict[str, Any]) -> dict[str, Any]:
-    """Compara dos assessments de forma conservadora y 100% offline."""
-    core = diff_assessments(current, previous)
+def _parse_iso_datetime(value: Any) -> datetime.datetime | None:
+    if not value or not isinstance(value, str):
+        return None
+    raw = value.strip()
+    if not raw:
+        return None
+    if raw.endswith("Z"):
+        raw = raw[:-1] + "+00:00"
+    try:
+        parsed = datetime.datetime.fromisoformat(raw)
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=datetime.timezone.utc)
+        return parsed.astimezone(datetime.timezone.utc)
+    except ValueError:
+        try:
+            d = datetime.date.fromisoformat(raw[:10])
+            return datetime.datetime(d.year, d.month, d.day, tzinfo=datetime.timezone.utc)
+        except ValueError:
+            return None
+
+
+def _parse_iso_date(value: Any) -> datetime.date | None:
+    dt = _parse_iso_datetime(value)
+    return dt.date() if dt is not None else None
+
+
+def _finding_owner(finding: dict[str, Any]) -> str:
+    owner = finding.get("owner") or finding.get("assignee")
+    if not owner and isinstance(finding.get("reporting"), dict):
+        gov = finding["reporting"].get("governance")
+        if isinstance(gov, dict):
+            owner = gov.get("owner") or gov.get("assignee")
+    return str(owner or "unassigned").strip() or "unassigned"
+
+
+def _finding_severity(finding: dict[str, Any]) -> str:
+    return str(finding.get("severity") or "not_determined").strip().lower() or "not_determined"
+
+
+def _finding_status(finding: dict[str, Any]) -> str:
+    vex = finding.get("vex")
+    if isinstance(vex, dict) and vex.get("status"):
+        return str(vex["status"]).strip().lower()
+    if finding.get("vex_suppressed") is True:
+        return "not_affected"
+    return str(finding.get("status") or "open").strip().lower()
+
+
+def _finding_sla_due(finding: dict[str, Any], reference_date: datetime.date) -> datetime.date | None:
+    ssvc = finding.get("ssvc")
+    if isinstance(ssvc, dict):
+        parsed = _parse_iso_date(ssvc.get("sla_due_date") or ssvc.get("due_date"))
+        if parsed is not None:
+            return parsed
+    reporting = finding.get("reporting")
+    if isinstance(reporting, dict):
+        gov = reporting.get("governance")
+        if isinstance(gov, dict):
+            sla = gov.get("sla")
+            if isinstance(sla, dict):
+                parsed = _parse_iso_date(sla.get("target_date"))
+                if parsed is not None:
+                    return parsed
+    direct = _parse_iso_date(finding.get("sla_due_date") or finding.get("due_date"))
+    if direct is not None:
+        return direct
+    sev = _finding_severity(finding)
+    days = _DEFAULT_SLA_DAYS.get(sev)
+    if days is None:
+        return None
+    detected = _parse_iso_date(finding.get("first_seen") or finding.get("detected_at") or finding.get("created_at"))
+    base = detected or reference_date
+    return base + datetime.timedelta(days=days)
+
+
+def compute_mttr(
+    previous: dict[str, Any],
+    current: dict[str, Any],
+) -> dict[str, Any]:
+    """Calcula MTTR (horas y días) por owner y severidad sobre hallazgos no observados o cerrados."""
+    prev_ts = _parse_iso_datetime(previous.get("created_at"))
+    curr_ts = _parse_iso_datetime(current.get("created_at")) or datetime.datetime.now(datetime.timezone.utc)
+
+    prev_findings = {
+        str(f.get("finding_id")): f
+        for f in previous.get("findings", [])
+        if isinstance(f, dict) and f.get("finding_id")
+    }
+    curr_findings = {
+        str(f.get("finding_id")): f
+        for f in current.get("findings", [])
+        if isinstance(f, dict) and f.get("finding_id")
+    }
+
+    samples_by_owner: dict[str, list[float]] = {}
+    samples_by_sev: dict[str, list[float]] = {}
+    all_hours: list[float] = []
+
+    for fid, prev_f in prev_findings.items():
+        curr_f = curr_findings.get(fid)
+        resolved = curr_f is None or _finding_status(curr_f) in _CLOSED_STATUSES
+        if not resolved:
+            continue
+        start_dt = (
+            _parse_iso_datetime(prev_f.get("first_seen") or prev_f.get("detected_at") or prev_f.get("created_at"))
+            or prev_ts
+        )
+        end_dt = (
+            _parse_iso_datetime((curr_f or {}).get("resolved_at") or (curr_f or {}).get("closed_at"))
+            or curr_ts
+        )
+        if start_dt is None or end_dt < start_dt:
+            continue
+        hours = round((end_dt - start_dt).total_seconds() / 3600.0, 2)
+        owner = _finding_owner(prev_f)
+        sev = _finding_severity(prev_f)
+        samples_by_owner.setdefault(owner, []).append(hours)
+        samples_by_sev.setdefault(sev, []).append(hours)
+        all_hours.append(hours)
+
+    def _summarize(buckets: dict[str, list[float]]) -> dict[str, dict[str, Any]]:
+        summary: dict[str, dict[str, Any]] = {}
+        for key in sorted(buckets):
+            vals = buckets[key]
+            avg_h = round(sum(vals) / len(vals), 2)
+            summary[key] = {
+                "count": len(vals),
+                "mean_hours": avg_h,
+                "mean_days": round(avg_h / 24.0, 2),
+            }
+        return summary
+
+    overall_h = round(sum(all_hours) / len(all_hours), 2) if all_hours else None
     return {
-        "schema_version": "1.0",
+        "resolved_count": len(all_hours),
+        "overall_hours": overall_h,
+        "overall_days": round(overall_h / 24.0, 2) if overall_h is not None else None,
+        "by_owner": _summarize(samples_by_owner),
+        "by_severity": _summarize(samples_by_sev),
+        "note": "Estimación basada en timestamps disponibles; la ausencia de un hallazgo no confirma cierre real.",
+    }
+
+
+def detect_regressions(
+    previous: dict[str, Any],
+    current: dict[str, Any],
+    history: list[dict[str, Any]] | None = None,
+) -> list[dict[str, Any]]:
+    """Detecta hallazgos reabiertos o reintroducidos tras haber sido cerrados o no observados."""
+    snapshots = list(history or [])
+    if not snapshots:
+        snapshots = [previous, current]
+    else:
+        if snapshots[0] is not previous:
+            snapshots = [previous] + snapshots
+        if snapshots[-1] is not current:
+            snapshots = snapshots + [current]
+
+    seen_state: dict[str, list[tuple[str, str]]] = {}
+    title_map: dict[str, str] = {}
+    sev_map: dict[str, str] = {}
+
+    for idx, snap in enumerate(snapshots):
+        snap_id = str(snap.get("assessment_id") or f"snapshot-{idx}")
+        present: dict[str, dict[str, Any]] = {}
+        for f in snap.get("findings", []):
+            if isinstance(f, dict) and f.get("finding_id"):
+                fid = str(f["finding_id"])
+                present[fid] = f
+                title_map[fid] = str(f.get("title") or fid)
+                sev_map[fid] = _finding_severity(f)
+        for fid in list(seen_state.keys()) + [k for k in present if k not in seen_state]:
+            if fid in present:
+                st = "closed" if _finding_status(present[fid]) in _CLOSED_STATUSES else "open"
+            else:
+                st = "absent"
+            seen_state.setdefault(fid, []).append((snap_id, st))
+
+    regressions: list[dict[str, Any]] = []
+    for fid in sorted(seen_state):
+        timeline = seen_state[fid]
+        if len(timeline) < 2:
+            continue
+        latest_snap, latest_state = timeline[-1]
+        if latest_state != "open":
+            continue
+        # Check if it was previously closed or absent after having been open
+        saw_open = False
+        closed_at: str | None = None
+        for snap_id, state in timeline[:-1]:
+            if state == "open":
+                saw_open = True
+            elif state == "closed":
+                closed_at = snap_id
+            elif state == "absent" and saw_open:
+                closed_at = snap_id
+        if closed_at is not None:
+            regressions.append({
+                "finding_id": fid,
+                "title": title_map.get(fid, fid),
+                "severity": sev_map.get(fid, "not_determined"),
+                "previously_closed_or_absent_in": closed_at,
+                "reopened_in": latest_snap,
+                "reason": "reintroduced_after_closed_or_absent",
+            })
+    return regressions
+
+
+def project_sla_breaches(
+    doc: dict[str, Any],
+    *,
+    as_of: datetime.date | None = None,
+    horizons: tuple[int, ...] = (7, 14, 30),
+) -> dict[str, Any]:
+    """Proyecta hallazgos vencidos y por vencer SLA a 7, 14 y 30 días."""
+    base_date = as_of or _parse_iso_date(doc.get("created_at")) or datetime.date.today()
+    overdue_now: list[str] = []
+    buckets: dict[int, list[str]] = {h: [] for h in horizons}
+    by_owner_horizon: dict[str, dict[str, int]] = {}
+
+    for finding in doc.get("findings", []):
+        if not isinstance(finding, dict):
+            continue
+        if _finding_status(finding) in _CLOSED_STATUSES:
+            continue
+        fid = str(finding.get("finding_id") or "")
+        if not fid:
+            continue
+        due = _finding_sla_due(finding, base_date)
+        if due is None:
+            continue
+        days_left = (due - base_date).days
+        owner = _finding_owner(finding)
+        owner_stats = by_owner_horizon.setdefault(owner, {"overdue_now": 0, **{f"d{h}": 0 for h in horizons}})
+        if days_left < 0:
+            overdue_now.append(fid)
+            owner_stats["overdue_now"] += 1
+        for h in horizons:
+            if days_left <= h:
+                buckets[h].append(fid)
+                owner_stats[f"d{h}"] += 1
+
+    return {
+        "as_of": base_date.isoformat(),
+        "overdue_now_count": len(overdue_now),
+        "overdue_now": overdue_now,
+        "horizons": {
+            f"{h}_days": {
+                "days": h,
+                "projected_due_or_overdue_count": len(buckets[h]),
+                "finding_ids": buckets[h],
+            }
+            for h in horizons
+        },
+        "by_owner": by_owner_horizon,
+    }
+
+
+def compare_assessments(
+    previous: dict[str, Any],
+    current: dict[str, Any],
+    *,
+    history: list[dict[str, Any]] | None = None,
+    as_of: datetime.date | None = None,
+) -> dict[str, Any]:
+    """Compara dos assessments de forma conservadora y 100% offline con MTTR, regresiones y SLA."""
+    core = diff_assessments(current, previous)
+    mttr = compute_mttr(previous, current)
+    regressions = detect_regressions(previous, current, history=history)
+    sla_projection = project_sla_breaches(current, as_of=as_of)
+    return {
+        "schema_version": "1.1",
         "previous_id": core["baseline_id"],
         "current_id": core["current_id"],
+        "current_title": str(current.get("title") or ""),
         "added": core["added"],
         "removed": core["removed"],
         "changed": core["changed"],
@@ -69,7 +348,11 @@ def compare_assessments(previous: dict[str, Any], current: dict[str, Any]) -> di
             "removed": len(core["removed"]),
             "changed": len(core["changed"]),
             "unchanged": core["unchanged_count"],
+            "regressions": len(regressions),
         },
+        "mttr": mttr,
+        "regressions": regressions,
+        "sla_projection": sla_projection,
         "human_review_required": True,
         "execution_allowed": False,
         "network_used": False,
@@ -77,6 +360,7 @@ def compare_assessments(previous: dict[str, Any], current: dict[str, Any]) -> di
             "Las coincidencias son estructurales por finding_id y requieren revisión humana.",
             "Un hallazgo ausente en el assessment actual no demuestra su cierre ni remediación.",
             "Una observación nueva no demuestra necesariamente una vulnerabilidad nueva.",
+            "El MTTR y las proyecciones SLA dependen de los timestamps y fechas objetivo declaradas.",
         ],
     }
 
@@ -85,7 +369,7 @@ def write_diff_html(result: dict[str, Any], output: pathlib.Path, lang: str = "e
     """Genera un informe HTML offline y autocontenido de la comparación entre assessments."""
     is_en = lang == "en"
 
-    def esc(value):
+    def esc(value: Any) -> str:
         return html.escape(str(value), quote=True)
 
     title = "Historical Assessment Diff" if is_en else "Comparación histórica de assessments"
@@ -93,6 +377,7 @@ def write_diff_html(result: dict[str, Any], output: pathlib.Path, lang: str = "e
         ("Added findings" if is_en else "Hallazgos nuevos", "added"),
         ("Changed findings" if is_en else "Hallazgos modificados", "changed"),
         ("Not observed (not closed)" if is_en else "No observados (cierre no demostrado)", "removed"),
+        ("Regressions" if is_en else "Regresiones", "regressions"),
     )
     maximum = max([len(result.get(key, [])) for _, key in sections] + [1])
     parts = [
@@ -101,11 +386,34 @@ def write_diff_html(result: dict[str, Any], output: pathlib.Path, lang: str = "e
         "<style>body{font:16px system-ui,sans-serif;margin:2rem;max-width:70rem;color:#111827}"
         "section{border:1px solid #d1d5db;border-radius:8px;padding:1rem;margin:1rem 0}"
         "progress{width:100%;height:1.1rem}code{overflow-wrap:anywhere;font-size:.9rem}"
-        ".meta{color:#4b5563;font-size:.95rem}</style></head><body>",
+        ".meta{color:#4b5563;font-size:.95rem}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem}"
+        ".kpi{border:1px solid #e5e7eb;border-radius:6px;padding:.75rem;background:#f9fafb}</style></head><body>",
         f"<h1>{esc(title)}</h1>",
         f'<p class="meta">{esc(result.get("previous_id", ""))} &rarr; {esc(result.get("current_id", ""))} · offline</p>',
+        f'<p class="meta">{esc(result.get("current_title", ""))}</p>' if result.get("current_title") else "",
         f'<p>{"Unchanged" if is_en else "Sin cambios"}: <strong>{int(result.get("unchanged_count", 0))}</strong></p>',
     ]
+    sla = result.get("sla_projection")
+    if isinstance(sla, dict) and isinstance(sla.get("horizons"), dict):
+        sla_title = "SLA Projection (7 / 14 / 30 days)" if is_en else "Proyección SLA (7 / 14 / 30 días)"
+        parts.append(f"<section><h2>{esc(sla_title)}</h2><div class=\"grid\">")
+        for key in ("7_days", "14_days", "30_days"):
+            h_info = sla["horizons"].get(key) or {}
+            cnt = int(h_info.get("projected_due_or_overdue_count", 0))
+            label = f"{h_info.get('days', key)}d"
+            parts.append(f'<div class="kpi"><strong>{esc(label)}</strong><div>{cnt}</div></div>')
+        parts.append("</div></section>")
+
+    mttr = result.get("mttr")
+    if isinstance(mttr, dict):
+        mttr_title = "Estimated MTTR" if is_en else "MTTR estimado"
+        overall = mttr.get("overall_days")
+        overall_txt = f"{overall} d" if overall is not None else "N/A"
+        parts.append(
+            f"<section><h2>{esc(mttr_title)}: {esc(overall_txt)}</h2>"
+            f"<code>{esc(json.dumps(mttr.get('by_severity', {}), ensure_ascii=False))}</code></section>"
+        )
+
     for heading, key in sections:
         items = result.get(key, [])
         parts.append(

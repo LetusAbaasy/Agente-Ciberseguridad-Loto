@@ -8,6 +8,8 @@ import pathlib
 import re
 from typing import Any
 
+from .vex import SUPPRESSING_STATUSES
+
 VALID_DECISIONS = ("Act", "Attend", "Track*", "Track")
 
 DEFAULT_POLICY: dict[str, Any] = {
@@ -388,6 +390,28 @@ def _matches_rule(when: dict[str, Any], signals: dict[str, Any]) -> bool:
     return True
 
 
+def _vex_suppression(finding: dict[str, Any]) -> dict[str, str] | None:
+    """Devuelve metadatos VEX si el hallazgo está suprimido (`not_affected` o `fixed`)."""
+    vex = finding.get("vex")
+    if isinstance(vex, dict):
+        status = str(vex.get("status") or "").strip().lower()
+        if status in SUPPRESSING_STATUSES or vex.get("suppressed") is True:
+            return {
+                "status": status or "not_affected",
+                "justification": str(vex.get("justification") or "").strip(),
+                "impact_statement": str(vex.get("impact_statement") or "").strip(),
+                "source_format": str(vex.get("source_format") or "vex").strip(),
+            }
+    if finding.get("vex_suppressed") is True:
+        return {
+            "status": "not_affected",
+            "justification": "",
+            "impact_statement": "Marcado como suprimido por VEX.",
+            "source_format": "vex",
+        }
+    return None
+
+
 def evaluate_finding_ssvc(
     finding: dict[str, Any],
     asset: dict[str, Any] | None,
@@ -400,6 +424,48 @@ def evaluate_finding_ssvc(
     now_iso = datetime.datetime.now(datetime.timezone.utc).isoformat()
     policy_id = str(policy.get("policy_id") or "POLICY-SSVC-DEFAULT")
     signals = _extract_signals(finding, asset, policy)
+
+    vex_sup = _vex_suppression(finding)
+    if vex_sup is not None:
+        vex_status = vex_sup["status"]
+        detail = vex_sup["justification"] or vex_sup["impact_statement"] or vex_status
+        decision = "Track"
+        matched_rule_id = f"vex-{vex_status}"
+        rationale = f"Supresión auditable por VEX ({vex_status}): {detail}. No se escala SLA activo."
+        decision_points = [
+            {"name": "vex_status", "value": vex_status, "source_refs": [policy_id]},
+            {"name": "exploitation", "value": signals["exploitation"], "source_refs": [policy_id]},
+            {"name": "exposure", "value": signals["exposure"], "source_refs": [policy_id]},
+            {"name": "asset_criticality", "value": signals["criticality"], "source_refs": [policy_id]},
+        ]
+        ssvc_obj: dict[str, Any] = {
+            "status": "decided",
+            "framework": "SSVC",
+            "version": str(policy.get("version") or "1.0"),
+            "stakeholder": str(policy.get("stakeholder") or "deployer"),
+            "decision": decision,
+            "decision_points": decision_points,
+            "rationale": f"{rationale} [Regla: {matched_rule_id}]",
+            "assessed_at": now_iso,
+            "source_refs": [policy_id],
+        }
+        sla_obj: dict[str, Any] = {
+            "status": "not_applicable",
+            "policy_ref": policy_id,
+            "target_date": None,
+            "rationale": rationale,
+        }
+        return {
+            "decision": decision,
+            "rule_id": matched_rule_id,
+            "sla_days": 0,
+            "target_date": None,
+            "vex_suppressed": True,
+            "vex_status": vex_status,
+            "ssvc": ssvc_obj,
+            "sla": sla_obj,
+            "signals": signals,
+        }
 
     decision = str(policy.get("default_decision") or "Track")
     matched_rule_id = "default"
@@ -467,6 +533,7 @@ def evaluate_finding_ssvc(
         "rule_id": matched_rule_id,
         "sla_days": days,
         "target_date": target_iso,
+        "vex_suppressed": False,
         "ssvc": ssvc_obj,
         "sla": sla_obj,
         "signals": signals,
@@ -492,6 +559,7 @@ def apply_ssvc_policy(
     counts: dict[str, int] = {d: 0 for d in VALID_DECISIONS}
     evaluated = 0
     skipped = 0
+    suppressed_by_vex = 0
 
     for finding in doc.get("findings") or []:
         if not isinstance(finding, dict):
@@ -508,24 +576,27 @@ def apply_ssvc_policy(
         reporting["ssvc"] = result["ssvc"]
         gov = reporting.setdefault("governance", {})
         cur_sla = gov.get("sla") if isinstance(gov.get("sla"), dict) else {}
-        if overwrite or cur_sla.get("status") != "defined":
+        if overwrite or cur_sla.get("status") != "defined" or result.get("vex_suppressed"):
             gov["sla"] = result["sla"]
 
-        risk_adj = reporting.get("risk_adjustment")
-        if isinstance(risk_adj, dict):
-            sigs = result["signals"]
-            schema_crit = {"mission_essential": "critical"}.get(sigs["criticality"], sigs["criticality"])
-            if schema_crit in {"critical", "high", "medium", "low"}:
-                risk_adj["asset_criticality"] = schema_crit
-            schema_exp = {"open": "internet", "controlled": "internal", "small": "isolated"}.get(sigs["exposure"], sigs["exposure"])
-            if schema_exp in {"external", "internet", "partner", "internal", "vpn", "isolated"}:
-                risk_adj["exposure"] = schema_exp
-            if sigs["cvss_score"] is not None:
-                risk_adj["cvss_base_score"] = sigs["cvss_score"]
-            if sigs["epss_score"] is not None:
-                risk_adj["epss_score"] = sigs["epss_score"]
-            if sigs["kev_status"] in {"listed", "not_listed"}:
-                risk_adj["kev_status"] = sigs["kev_status"]
+        if result.get("vex_suppressed"):
+            suppressed_by_vex += 1
+        else:
+            risk_adj = reporting.get("risk_adjustment")
+            if isinstance(risk_adj, dict):
+                sigs = result["signals"]
+                schema_crit = {"mission_essential": "critical"}.get(sigs["criticality"], sigs["criticality"])
+                if schema_crit in {"critical", "high", "medium", "low"}:
+                    risk_adj["asset_criticality"] = schema_crit
+                schema_exp = {"open": "internet", "controlled": "internal", "small": "isolated"}.get(sigs["exposure"], sigs["exposure"])
+                if schema_exp in {"external", "internet", "partner", "internal", "vpn", "isolated"}:
+                    risk_adj["exposure"] = schema_exp
+                if sigs["cvss_score"] is not None:
+                    risk_adj["cvss_base_score"] = sigs["cvss_score"]
+                if sigs["epss_score"] is not None:
+                    risk_adj["epss_score"] = sigs["epss_score"]
+                if sigs["kev_status"] in {"listed", "not_listed"}:
+                    risk_adj["kev_status"] = sigs["kev_status"]
 
         counts[result["decision"]] = counts.get(result["decision"], 0) + 1
         evaluated += 1
@@ -552,6 +623,7 @@ def apply_ssvc_policy(
         "policy_id": policy_id,
         "evaluated": evaluated,
         "skipped": skipped,
+        "suppressed_by_vex": suppressed_by_vex,
         "decisions": counts,
         "network_used": False,
     }

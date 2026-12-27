@@ -72,6 +72,18 @@ from .rules import validate as validate_rule
 from .rules import write_candidate, write_candidate_from_finding
 from .security import generate_sbom, release_check
 from .workspace import resolve_workspace, validate_workspace
+from .audience import AUDIENCES, filter_findings_for_audience, render_audience_markdown_header
+from .bloodhound_ingest import ingest_bloodhound_into_assessment
+from .doctor import run_doctor, verify_bundle
+from .modern_parsers import (
+    deduplicate_findings,
+    detect_and_parse_modern,
+    parse_grype_json,
+    parse_prowler_json,
+    parse_semgrep_json,
+)
+from .ticket_exporters import export_github_issues, export_jira_csv, export_servicenow
+from .vex import active_findings, apply_vex_statements, load_vex_file, suppressed_findings, write_vex
 
 
 def language(value: str | None) -> str:
@@ -86,7 +98,31 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--lang", choices=("es", "en"), default=None)
     parser.add_argument("--log-json", help="Anexar eventos estructurados y redactados a un archivo JSONL local")
     sub = parser.add_subparsers(dest="command", required=True)
-    sub.add_parser("doctor", help="Mostrar capacidades locales sin ejecutar herramientas")
+    doctor_cmd = sub.add_parser("doctor", help="Diagnóstico local offline (Python, catálogos, esquema y MCP)")
+    doctor_cmd.add_argument("--root", default=".", help="Directorio raíz del proyecto o workspace")
+    vb_cmd = sub.add_parser("verify-bundle", help="Validar hashes SHA-256 de un manifiesto sin scripts externos")
+    vb_cmd.add_argument("manifest", nargs="?", default="MANIFEST.sha256.json")
+    vb_cmd.add_argument("--root", help="Directorio raíz base (por defecto carpeta del manifiesto)")
+    vex_cmd = sub.add_parser("vex", help="Aplicar, exportar o inspeccionar declaraciones OpenVEX / CSAF 2.0")
+    vex_sub = vex_cmd.add_subparsers(dest="vex_action", required=True)
+    vex_apply = vex_sub.add_parser("apply", help="Aplicar declaraciones VEX a un assessment sin borrar historial")
+    vex_apply.add_argument("input")
+    vex_apply.add_argument("--vex", required=True, help="Archivo OpenVEX o CSAF 2.0 JSON")
+    vex_apply.add_argument("--output", required=True)
+    vex_export = vex_sub.add_parser("export", help="Exportar declaraciones VEX a OpenVEX o CSAF 2.0")
+    vex_export.add_argument("input")
+    vex_export.add_argument("--output", required=True)
+    vex_export.add_argument("--format", choices=("openvex", "csaf"), default="openvex")
+    vex_status = vex_sub.add_parser("status", help="Resumen de hallazgos activos y suprimidos por VEX")
+    vex_status.add_argument("input")
+    bh_cmd = sub.add_parser("bloodhound", help="Ingerir un paquete BloodHound CE / SharpHound (.zip, carpeta o JSON)")
+    bh_cmd.add_argument("input")
+    bh_cmd.add_argument("--output", required=True)
+    bh_cmd.add_argument("--assessment", help="Assessment JSON base opcional al que anexar el bundle")
+    modern_cmd = sub.add_parser("modern-import", help="Importar y deduplicar hallazgos Prowler, Grype o Semgrep JSON")
+    modern_cmd.add_argument("input")
+    modern_cmd.add_argument("--output", required=True)
+    modern_cmd.add_argument("--format", choices=("auto", "prowler", "grype", "semgrep"), default="auto")
     init = sub.add_parser("init", help="Crear una plantilla de assessment local")
     init.add_argument("--output", default="assessment.json")
     init.add_argument("--profile", choices=("lab", "fast-triage", "production"), default="fast-triage")
@@ -160,8 +196,9 @@ def build_parser() -> argparse.ArgumentParser:
     mcp.add_argument("--api-key-env", help="Variable de entorno opcional con API key para --execute")
     export = sub.add_parser("export", help="Exportar assessment offline")
     export.add_argument("input")
-    export.add_argument("--format", choices=("dashboard", "markdown", "pdf", "docx", "sarif", "attack-layer", "charts"), required=True)
+    export.add_argument("--format", choices=("dashboard", "markdown", "pdf", "docx", "sarif", "attack-layer", "charts", "jira-csv", "github-issues", "servicenow"), required=True)
     export.add_argument("--output", required=True)
+    export.add_argument("--audience", choices=AUDIENCES, default=None, help="Perfil de audiencia para adaptar la exportación")
     export.add_argument("--graph")
     export.add_argument("--diff", help="Assessment JSON base para vista diff integrada")
     export.add_argument("--snapshot", action="append", default=[], help="Assessment JSON histórico adicional (repetible) para evolución t0 → t1 → t2")
@@ -195,6 +232,7 @@ def build_parser() -> argparse.ArgumentParser:
     report = sub.add_parser("report", help="Generar reporte Markdown")
     report.add_argument("input")
     report.add_argument("--output", required=True)
+    report.add_argument("--audience", choices=AUDIENCES, default=None, help="Perfil de audiencia para adaptar el reporte")
     seal = sub.add_parser("seal", help="Crear un manifiesto local de integridad; no cifra")
     seal.add_argument("case_directory")
     verify = sub.add_parser("verify", help="Verificar el manifiesto local de integridad")
@@ -339,8 +377,83 @@ def main(argv: list[str] | None = None) -> int:
     if args.log_json:
         append_event(pathlib.Path(args.log_json), "command.start", command=args.command, profile=getattr(args, "profile", None), network_used=False)
     if args.command == "doctor":
-        print(json.dumps({"schema_version": "1.0", "status": "ready", "version": __version__, "execution_allowed": False, "network_used": False, "python": sys.version.split()[0], "notes": ["No se ejecutaron herramientas, escaneos ni consultas externas."]}, ensure_ascii=False, indent=2))
+        print(json.dumps(run_doctor(pathlib.Path(args.root), lang=lang), ensure_ascii=False, indent=2))
         return 0
+    if args.command == "verify-bundle":
+        try:
+            result = verify_bundle(
+                pathlib.Path(args.manifest),
+                pathlib.Path(args.root) if args.root else None,
+            )
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            return 0 if result["status"] == "passed" else 1
+        except (OSError, ValueError, json.JSONDecodeError) as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            return 1
+    if args.command == "vex":
+        try:
+            doc = load_assessment(pathlib.Path(args.input))
+            if args.vex_action == "apply":
+                stmts = load_vex_file(pathlib.Path(args.vex))
+                updated, summary = apply_vex_statements(doc, stmts)
+                out_path = pathlib.Path(args.output)
+                out_path.parent.mkdir(parents=True, exist_ok=True)
+                out_path.write_text(json.dumps(updated, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+                summary["output"] = out_path.as_posix()
+                print(json.dumps(summary, ensure_ascii=False, indent=2))
+            elif args.vex_action == "export":
+                payload = write_vex(doc, pathlib.Path(args.output), fmt=args.format)
+                print(json.dumps({"status": "exported", "format": args.format, "output": pathlib.Path(args.output).as_posix(), "statements": len(payload.get("statements") or payload.get("vulnerabilities") or [])}, ensure_ascii=False, indent=2))
+            else:
+                active = active_findings(doc)
+                suppressed = suppressed_findings(doc)
+                print(json.dumps({"active_count": len(active), "suppressed_count": len(suppressed), "suppressed_ids": [f.get("finding_id") for f in suppressed]}, ensure_ascii=False, indent=2))
+            return 0
+        except (OSError, ValueError, json.JSONDecodeError) as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            return 1
+    if args.command == "bloodhound":
+        try:
+            base_doc = load_assessment(pathlib.Path(args.assessment)) if args.assessment else None
+            updated = ingest_bloodhound_into_assessment(pathlib.Path(args.input), base_doc)
+            out_path = pathlib.Path(args.output)
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            out_path.write_text(json.dumps(updated, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            meta = updated.get("bloodhound", {}).get("meta", {})
+            print(json.dumps({"status": "ingested", "output": out_path.as_posix(), "counts_by_type": meta.get("counts_by_type", {}), "network_used": False}, ensure_ascii=False, indent=2))
+            return 0
+        except (OSError, ValueError, json.JSONDecodeError) as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            return 1
+    if args.command == "modern-import":
+        try:
+            src_path = pathlib.Path(args.input)
+            if args.format == "auto":
+                fmt_name, findings = detect_and_parse_modern(src_path)
+            else:
+                raw_data = json.loads(src_path.read_text(encoding="utf-8-sig"))
+                if args.format == "prowler":
+                    findings = deduplicate_findings(parse_prowler_json(raw_data))
+                elif args.format == "grype":
+                    findings = deduplicate_findings(parse_grype_json(raw_data))
+                else:
+                    findings = deduplicate_findings(parse_semgrep_json(raw_data))
+                fmt_name = args.format
+            doc_out = {
+                "schema_version": "1.1",
+                "assessment_id": f"LOTO-{fmt_name.upper()}-{src_path.stem.upper()[:20]}",
+                "title": f"{fmt_name.title()} import ({src_path.name})",
+                "created_at": datetime.now(timezone.utc).isoformat(),
+                "findings": findings,
+            }
+            out_path = pathlib.Path(args.output)
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            out_path.write_text(json.dumps(doc_out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            print(json.dumps({"status": "imported", "format": fmt_name, "findings": len(findings), "output": out_path.as_posix(), "network_used": False}, ensure_ascii=False, indent=2))
+            return 0
+        except (OSError, ValueError, json.JSONDecodeError) as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            return 1
     if args.command == "init":
         target = pathlib.Path(args.output)
         if target.exists():
@@ -366,7 +479,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.command == "graph":
         try:
-            result = write_graph(load_assessment(pathlib.Path(args.input)), pathlib.Path(args.output))
+            result = write_graph(load_assessment(pathlib.Path(args.input)), pathlib.Path(args.output), lang=lang)
             print(json.dumps(result, ensure_ascii=False))
             return 0
         except (OSError, ValueError, json.JSONDecodeError) as exc:
@@ -439,12 +552,23 @@ def main(argv: list[str] | None = None) -> int:
                 print("Error: el archivo de salida ya existe; no se sobrescribirá.", file=sys.stderr)
                 return 2
             output.parent.mkdir(parents=True, exist_ok=True)
+            audience = getattr(args, "audience", None)
+            export_doc = doc
+            if audience and args.format in ("dashboard", "markdown", "pdf", "docx"):
+                visible, _ = filter_findings_for_audience(doc, audience)
+                export_doc = dict(doc)
+                export_doc["findings"] = visible
             if args.format == "dashboard":
-                dashboard_dual(doc, output, lang, baseline_doc=baseline_doc, history_docs=history_docs or None, graph_text=graph_text)
+                dashboard_dual(export_doc, output, lang, baseline_doc=baseline_doc, history_docs=history_docs or None, graph_text=graph_text)
             elif args.format == "markdown":
-                export_markdown(doc, output, lang)
+                if audience:
+                    header = render_audience_markdown_header(doc, audience, lang)
+                    export_markdown(export_doc, output, lang)
+                    output.write_text(header + "\n" + output.read_text(encoding="utf-8"), encoding="utf-8")
+                else:
+                    export_markdown(export_doc, output, lang)
             elif args.format == "pdf":
-                export_pdf(doc, output, graph_text, lang)
+                export_pdf(export_doc, output, graph_text, lang)
             elif args.format == "sarif":
                 from .exporters_extra import export_sarif
                 export_sarif(doc, output, lang=lang)
@@ -454,10 +578,16 @@ def main(argv: list[str] | None = None) -> int:
             elif args.format == "charts":
                 from .exporters_extra import export_charts_dir
                 export_charts_dir(doc, output, lang=lang)
+            elif args.format == "jira-csv":
+                export_jira_csv(doc, output, lang=lang)
+            elif args.format == "github-issues":
+                export_github_issues(doc, output, lang=lang)
+            elif args.format == "servicenow":
+                export_servicenow(doc, output, lang=lang)
             else:
-                export_docx(doc, output, lang)
+                export_docx(export_doc, output, lang)
                 validate_docx(output)
-            print(json.dumps({"status": "exported", "format": args.format, "output": output.as_posix(), "offline": True, "graph_included": bool(graph_text), "diff_included": bool(baseline_doc), "docx_validated": args.format == "docx"}, ensure_ascii=False))
+            print(json.dumps({"status": "exported", "format": args.format, "output": output.as_posix(), "offline": True, "audience": audience, "graph_included": bool(graph_text), "diff_included": bool(baseline_doc), "docx_validated": args.format == "docx"}, ensure_ascii=False))
             return 0
         except (OSError, ValueError, json.JSONDecodeError) as exc:
             print(f"Error: {exc}", file=sys.stderr)
@@ -836,7 +966,14 @@ def main(argv: list[str] | None = None) -> int:
             return 0 if validation_result.status == "valid" else 1
         if args.command == "report":
             doc = load_assessment(pathlib.Path(args.input))
-            pathlib.Path(args.output).write_text(markdown(doc, lang), encoding="utf-8")
+            if getattr(args, "audience", None):
+                visible, _ = filter_findings_for_audience(doc, args.audience)
+                scoped = dict(doc)
+                scoped["findings"] = visible
+                body = render_audience_markdown_header(doc, args.audience, lang) + "\n" + markdown(scoped, lang)
+            else:
+                body = markdown(doc, lang)
+            pathlib.Path(args.output).write_text(body, encoding="utf-8")
             return 0
         if args.command == "import":
             source = pathlib.Path(args.input)
@@ -890,7 +1027,7 @@ def main(argv: list[str] | None = None) -> int:
             (output / "assessment.json").write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
             (output / "report.md").write_text(markdown(doc, lang), encoding="utf-8")
             html_report(doc, output / "dashboard.html", lang, graph_href="graph/graph.html")
-            graph_summary = write_graph(doc, output / "graph")
+            graph_summary = write_graph(doc, output / "graph", lang=lang)
             payload = {
                 "status": "generated",
                 "output": str(output),

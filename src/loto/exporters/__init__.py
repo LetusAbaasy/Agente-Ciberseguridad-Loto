@@ -1,4 +1,4 @@
-"""Fachada de subpaquete para modularización incremental de exportadores sin romper imports previos."""
+"""Subpaquete de exportadores, parsers e inteligencia offline (re-exportaciones compatibles)."""
 from __future__ import annotations
 
 from ..charts import (
@@ -12,30 +12,68 @@ from ..charts import (
     svg_scatter_cvss_epss,
     svg_stacked_bar_chart,
 )
-from ..exporters_extra import (
-    export_attack_navigator_layer,
-    export_charts_dir,
-    export_sarif,
-)
-from ..exports import (
+from .exports import (
+    apply_vex_statements,
     dashboard_dual,
     diff_assessments,
+    export_attack_navigator_layer,
+    export_charts_dir,
+    export_csaf_vex,
     export_docx,
+    export_github_issues,
+    export_jira_csv,
     export_markdown,
+    export_openvex,
     export_pdf,
+    export_sarif,
+    export_servicenow,
+    load_vex_file,
     serve_dashboard,
     validate_docx,
+    write_vex,
 )
+from .import_parsers import (
+    SUPPORTED_FORMATS,
+    ImportParserError,
+    deduplicate_findings,
+    detect_and_parse_modern,
+    import_file,
+    ingest_bloodhound_into_assessment,
+    load_bloodhound_bundle,
+    parse_grype_json,
+    parse_prowler_json,
+    parse_semgrep_json,
+)
+from .intel import IntelStore, enrich_assessment
 
 __all__ = [
+    "ImportParserError",
+    "IntelStore",
+    "SUPPORTED_FORMATS",
+    "apply_vex_statements",
     "dashboard_dual",
+    "deduplicate_findings",
+    "detect_and_parse_modern",
     "diff_assessments",
+    "enrich_assessment",
     "export_attack_navigator_layer",
     "export_charts_dir",
+    "export_csaf_vex",
     "export_docx",
+    "export_github_issues",
+    "export_jira_csv",
     "export_markdown",
+    "export_openvex",
     "export_pdf",
     "export_sarif",
+    "export_servicenow",
+    "import_file",
+    "ingest_bloodhound_into_assessment",
+    "load_bloodhound_bundle",
+    "load_vex_file",
+    "parse_grype_json",
+    "parse_prowler_json",
+    "parse_semgrep_json",
     "render_assessment_charts",
     "serve_dashboard",
     "svg_bar_chart",
@@ -47,4 +85,5 @@ __all__ = [
     "svg_scatter_cvss_epss",
     "svg_stacked_bar_chart",
     "validate_docx",
+    "write_vex",
 ]

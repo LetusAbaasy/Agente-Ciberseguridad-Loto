@@ -375,7 +375,9 @@ def svg_line_trend(
     pad_l, pad_r, pad_t, pad_b = 42, 24, 30, 38
     plot_w, plot_h = width - pad_l - pad_r, height - pad_t - pad_b
     x_of = (lambda i: pad_l + plot_w / 2.0) if len(xs) == 1 else (lambda i: pad_l + (i / (len(xs) - 1)) * plot_w)
-    y_of = lambda v: pad_t + plot_h - (v / max_v) * plot_h
+
+    def y_of(v: float) -> float:
+        return pad_t + plot_h - (v / max_v) * plot_h
     parts = [
         _svg_open(width, height, title),
         f'<text x="4" y="18" font-size="12" font-weight="700" fill="var(--ink, #101828)">{_esc(title)}</text>',
