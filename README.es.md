@@ -213,21 +213,16 @@ Para trabajo entre analistas, [docs/COLLABORATION.es.md](docs/COLLABORATION.es.m
 
 El importador no ejecuta la herramienta que produjo el archivo. Solo procesa el archivo local indicado. Hay utilidades portables de correlación y dashboard sin paquetes externos:
 
-El importador Python experimental lee exportaciones locales sin PowerShell:
+La CLI Python es la ruta principal para importar y generar informes sin PowerShell:
 
 ```sh
-python3 scripts/loto_assessment_core.py import escaneo.xml --format nmap --output /ruta/privada/assessment.json
+python -m loto quick escaneo.xml --format nmap --profile fast-triage --output /ruta/privada/caso-001
+python -m loto export /ruta/privada/caso-001/assessment.json --format markdown --output /ruta/privada/caso-001/report.md
+python -m loto export /ruta/privada/caso-001/assessment.json --format pdf --output /ruta/privada/caso-001/report.pdf
+python -m loto export /ruta/privada/caso-001/assessment.json --format charts --output /ruta/privada/caso-001/charts
 ```
 
-El archivo de salida debe ser nuevo y estar fuera del paquete público o dentro de `.loto-local`. El importador comprueba el esquema, pero todavía no realiza la validación semántica completa de PowerShell; por ello rechaza assessments existentes como entrada. No genera el informe, PDF ni respaldo cifrado del importador PowerShell. Mantenga privados la entrada y el resultado y revise todos los hallazgos.
-
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\New-SecurityAssessment.ps1 `
-  -InputPath "$env:USERPROFILE\Downloads\salida-nmap.xml" `
-  -OutputDirectory "$env:LOCALAPPDATA\AgenteCiberseguridadLoto\assessments\caso-001" `
-  -InputFormat auto `
-  -Classification Confidencial
-```
+La CLI valida el assessment, genera dashboard/Markdown/PDF/gráficas offline y conserva la trazabilidad local. Los scripts PowerShell (`New-SecurityAssessment.ps1`, `Export-VulnerabilityReportPdf.ps1` y validadores asociados) se mantienen como compatibilidad heredada de Windows: no son la ruta predeterminada y solo deben usarse si Python no está disponible, falla o el usuario lo solicita explícitamente. Mantenga privadas la entrada y el resultado y revise todos los hallazgos.
 
 La carpeta de salida debe estar vacía y fuera del paquete, o dentro de `.loto-local` si el usuario elige conservar el caso en la copia local del proyecto. El script rechaza otras rutas internas y enlaces; admite archivos CLOUD disponibles localmente. `.loto-local` se excluye del manifiesto del proyecto y del instalador; ignorar archivos en Git no los cifra ni controla sus permisos. Con `-BackupEvidence` se crea una copia cifrada local; no cifra el expediente original ni sustituye un respaldo recuperable fuera del equipo. Consulte [docs/VALIDATION.es.md](docs/VALIDATION.es.md) para formatos, valores calculados y limitaciones.
 

@@ -57,9 +57,16 @@ Toda validación debe incluir también un bloque explicativo de funcionamiento o
 
 Antes de interpretar una consulta, conserva el texto introducido y genera sugerencias de corrección para erratas, variantes y alias. Ejemplo: `AEGERBEE` puede sugerir `EAGERBEE`; la variante no se trata como confirmada hasta contrastarla con una fuente. Si una corrección cambia la identidad o el alcance después de existir un informe, reinicia la generación desde una carpeta nueva: assessment, fuentes, diagramas, PDF y manifiesto se generan nuevamente y el expediente anterior solo se conserva como histórico con hash y referencia explícita.
 
+La ruta principal de generación es la CLI Python multiplataforma del proyecto. Desde la raíz del paquete:
+
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\New-SecurityAssessment.ps1 -InputPath .\resultados\entrada.xml -OutputDirectory "$env:LOCALAPPDATA\AgenteCiberseguridadLoto\assessments\caso-001" -InputFormat auto -Classification Confidencial -BackupEvidence
+python -m loto quick .\resultados\entrada.xml --format auto --profile fast-triage --output "$env:LOCALAPPDATA\AgenteCiberseguridadLoto\assessments\caso-001"
+python -m loto export "$env:LOCALAPPDATA\AgenteCiberseguridadLoto\assessments\caso-001\assessment.json" --format markdown --output "$env:LOCALAPPDATA\AgenteCiberseguridadLoto\assessments\caso-001\report.md"
+python -m loto export "$env:LOCALAPPDATA\AgenteCiberseguridadLoto\assessments\caso-001\assessment.json" --format pdf --output "$env:LOCALAPPDATA\AgenteCiberseguridadLoto\assessments\caso-001\report.pdf"
+python -m loto export "$env:LOCALAPPDATA\AgenteCiberseguridadLoto\assessments\caso-001\assessment.json" --format charts --output "$env:LOCALAPPDATA\AgenteCiberseguridadLoto\assessments\caso-001\charts"
 ```
+
+Los scripts PowerShell equivalentes son compatibilidad heredada de Windows y solo se usan si la CLI Python no está instalada, falla o el usuario solicita explícitamente esa ruta.
 
 Admite assessment 1.1 JSON; JSON con `findings[]`/`indicators[]`; CSV estándar; SARIF; Nmap XML; Nessus `.nessus` XML; Burp XML; alertas Wazuh JSON/JSONL; subconjuntos BloodHound JSON v5/v6; JSON headless de Legion con formato explícito; OpenVAS/GVM XML; OWASP ZAP JSON; Nuclei JSONL; vulnerabilidades Trivy JSON; texto de IoCs; y EML con análisis local de encabezados. Nessus omite políticas, propiedades de host y salida detallada de plugins; Burp omite mensajes HTTP y clasificaciones; BloodHound y Legion omiten datos no admitidos; Trivy rechaza secciones no compatibles como secretos o configuraciones, en lugar de omitirlas. Una alerta, relación AD o puerto abierto no demuestra una vulnerabilidad. Usa una carpeta nueva vacía por caso bajo `resultados` o `results`, según el idioma del espacio configurado por `execution-coordination`, salvo indicación distinta del usuario. No incluyas secretos ni publiques esa carpeta. Genera JSON, Markdown, PDF y manifiesto SHA-256.
 

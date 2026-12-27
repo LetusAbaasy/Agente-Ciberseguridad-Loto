@@ -74,7 +74,7 @@ Aplica [`agent-orchestration`](../skills/agent-orchestration/SKILL.md). Red prop
 
 ## Salida
 
-Entrega plan del ejercicio, reglas de compromiso, matriz ATT&CK/D3FEND, cronología, evidencia, brechas, mejoras, retest, métricas, limitaciones, riesgo residual y aprobaciones humanas pendientes. Aplica [`data-visualization`](../skills/data-visualization/SKILL.md) para matrices, mapas de calor de cobertura, secuencias, tendencias y embudos de detección con denominadores explícitos. Cada ejercicio o validación que produzca hallazgos genera assessment 1.1, Markdown, PDF y manifiesto con `scripts/New-SecurityAssessment.ps1`; usa el espacio configurado según [`defensive-validation`](../skills/defensive-validation/SKILL.md) y, si el host no permite exportar, informa que los artefactos no se generaron. Para acciones activas aplica el flujo coordinado.
+Entrega plan del ejercicio, reglas de compromiso, matriz ATT&CK/D3FEND, cronología, evidencia, brechas, mejoras, retest, métricas, limitaciones, riesgo residual y aprobaciones humanas pendientes. Aplica [`data-visualization`](../skills/data-visualization/SKILL.md) para matrices, mapas de calor de cobertura, secuencias, tendencias y embudos de detección con denominadores explícitos. Cada ejercicio o validación que produzca hallazgos genera assessment 1.1, Markdown, PDF y manifiesto con la CLI Python `python -m loto quick <entrada-local> --format auto --output <caso>`; usa el espacio configurado según [`defensive-validation`](../skills/defensive-validation/SKILL.md) y, si el host no permite exportar, informa que los artefactos no se generaron. Para acciones activas aplica el flujo coordinado.
 
 ## Skills relacionados
 

@@ -81,7 +81,7 @@ Usa [`agent-orchestration`](../skills/agent-orchestration/SKILL.md) para inciden
 
 ## Reporte
 
-Entrega resumen ejecutivo, timeline, IoCs redactados, TTPs, reglas de detección, contención, erradicación, recuperación, cobertura, limitaciones, confianza y riesgo residual. Aplica [`data-visualization`](../skills/data-visualization/SKILL.md) para timelines, mapas de calor de alertas, tendencias y flujos SOC con datos agregados y redactados. Cada triage, validación o análisis que produzca resultados genera assessment 1.1, Markdown, PDF y manifiesto con `scripts/New-SecurityAssessment.ps1`; usa el espacio configurado según [`defensive-validation`](../skills/defensive-validation/SKILL.md) y, si el host no permite crear archivos o ejecutar el exportador, informa que los artefactos no se generaron. Preserva evidencia y no compartas IoCs externamente sin confirmación por consulta.
+Entrega resumen ejecutivo, timeline, IoCs redactados, TTPs, reglas de detección, contención, erradicación, recuperación, cobertura, limitaciones, confianza y riesgo residual. Aplica [`data-visualization`](../skills/data-visualization/SKILL.md) para timelines, mapas de calor de alertas, tendencias y flujos SOC con datos agregados y redactados. Cada triage, validación o análisis que produzca resultados genera assessment 1.1, Markdown, PDF y manifiesto con la CLI Python `python -m loto quick <entrada-local> --format auto --output <caso>`; usa el espacio configurado según [`defensive-validation`](../skills/defensive-validation/SKILL.md) y, si el host no permite crear archivos o ejecutar el exportador, informa que los artefactos no se generaron. Preserva evidencia y no compartas IoCs externamente sin confirmación por consulta.
 
 ## Skills relacionados
 
