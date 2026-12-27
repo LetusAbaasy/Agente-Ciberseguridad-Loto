@@ -2,7 +2,7 @@
 # Runtime dependencies remain standard-library only.
 ruff==0.17.8
 mypy==2.5.0
-pytest==8.4.2
+pytest==9.0.3
 coverage==7.18.0
 pip-audit==2.9.0
 build==1.6.1
