@@ -108,8 +108,10 @@ def extract_finding_context(finding: dict[str, Any]) -> dict[str, Any]:
     finding_id = str(finding.get("finding_id") or "FINDING-UNKNOWN")
     title = str(finding.get("title") or "Loto defensive candidate").strip()
     severity = _normalize_severity(finding.get("severity"))
-    reporting = finding.get("reporting") if isinstance(finding.get("reporting"), dict) else {}
-    tech_analysis = reporting.get("technical_analysis") if isinstance(reporting.get("technical_analysis"), dict) else {}
+    raw_reporting = finding.get("reporting")
+    reporting: dict[str, Any] = raw_reporting if isinstance(raw_reporting, dict) else {}
+    raw_tech = reporting.get("technical_analysis")
+    tech_analysis: dict[str, Any] = raw_tech if isinstance(raw_tech, dict) else {}
     description = str(tech_analysis.get("description") or "").strip()
 
     text_parts: list[str] = [title]
@@ -162,8 +164,10 @@ def extract_finding_context(finding: dict[str, Any]) -> dict[str, Any]:
 
     # ATT&CK mapping
     attack_techniques: list[str] = []
-    attack_mapping = reporting.get("attack_mapping") if isinstance(reporting.get("attack_mapping"), dict) else {}
-    mappings = attack_mapping.get("mappings") if isinstance(attack_mapping.get("mappings"), list) else []
+    raw_attack = reporting.get("attack_mapping")
+    attack_mapping: dict[str, Any] = raw_attack if isinstance(raw_attack, dict) else {}
+    raw_mappings = attack_mapping.get("mappings")
+    mappings: list[Any] = raw_mappings if isinstance(raw_mappings, list) else []
     for entry in mappings:
         if isinstance(entry, str):
             attack_techniques.extend(t.upper() for t in _TECHNIQUE_RE.findall(entry))
@@ -203,7 +207,7 @@ def load_finding(assessment_path: pathlib.Path, finding_id: str | None = None) -
     if not isinstance(findings, list) or not findings:
         raise ValueError("El archivo de assessment no contiene una lista 'findings' válida.")
     if finding_id is None:
-        if len(findings) == 1:
+        if len(findings) == 1 and isinstance(findings[0], dict):
             return findings[0]
         available = [str(f.get("finding_id") or "") for f in findings[:10]]
         raise ValueError(

@@ -22,7 +22,7 @@
     "human_review"
   ],
   "properties": {
-    "schema_version": { "const": "1.1" },
+    "schema_version": { "enum": ["1.1", "1.2", "2.0"] },
     "assessment_id": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[A-Za-z0-9._-]+$" },
     "title": { "type": "string", "minLength": 3, "maxLength": 300 },
     "classification": { "enum": ["Pública", "Interna", "Confidencial", "Restringida"] },
@@ -118,6 +118,34 @@
           "title": { "type": "string" },
           "publisher": { "type": "string" },
           "source_type": { "enum": ["local", "packaged", "external"] },
+          "origin": {
+            "enum": [
+              "osv-scanner",
+              "terraform-plan",
+              "k8s-audit",
+              "cloudtrail",
+              "garak",
+              "pyrit",
+              "prowler",
+              "grype",
+              "semgrep",
+              "codeql",
+              "dependabot",
+              "trivy",
+              "nuclei",
+              "sarif",
+              "nmap",
+              "nessus",
+              "burp",
+              "wazuh",
+              "openvas",
+              "zap",
+              "bloodhound",
+              "dfir",
+              "manual",
+              "other"
+            ]
+          },
           "url": {
             "type": "string",
             "anyOf": [
@@ -161,6 +189,11 @@
           "confidence": { "enum": ["high", "medium", "low"] },
           "confidence_rationale": { "type": ["string", "null"] },
           "aliases": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+          "ssvc_decision": { "type": ["string", "null"], "enum": ["Act", "Attend", "Track*", "Track", null] },
+          "vex_status": { "type": ["string", "null"], "enum": ["affected", "not_affected", "fixed", "under_investigation", null] },
+          "vex_justification": { "type": ["string", "null"] },
+          "sla_due_date": { "type": ["string", "null"], "format": "date" },
+          "sources": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
           "facts": { "type": "array", "items": { "type": "string" } },
           "inferences": { "type": "array", "items": { "type": "string" } },
           "recommendations": { "type": "array", "items": { "type": "string" } },

@@ -1,0 +1,39 @@
+services:
+  loto-mcp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: agente-loto-mcp:local
+    container_name: loto-mcp-http
+    user: "10001:10001"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      # Optional bearer token for Authorization: Bearer <token>
+      # Set LOTO_MCP_TOKEN in your shell or a local .env file (never commit tokens).
+      LOTO_MCP_TOKEN: "${LOTO_MCP_TOKEN:-}"
+    ports:
+      - "127.0.0.1:8765:8765"
+    volumes:
+      - type: bind
+        source: "${LOTO_DATA_DIR:-.}"
+        target: /data
+        read_only: true
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import http.client, sys; c = http.client.HTTPConnection('127.0.0.1', 8765, timeout=3); c.request('GET', '/healthz'); r = c.getresponse(); sys.exit(0 if r.status == 200 else 1)",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped

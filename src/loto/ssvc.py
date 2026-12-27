@@ -309,10 +309,14 @@ def _norm_criticality(value: Any) -> str:
 
 
 def _extract_signals(finding: dict[str, Any], asset: dict[str, Any] | None, policy: dict[str, Any]) -> dict[str, Any]:
-    meta = finding.get("vulnerability_metadata") if isinstance(finding.get("vulnerability_metadata"), dict) else {}
-    kev = meta.get("kev") if isinstance(meta.get("kev"), dict) else {}
-    epss = meta.get("epss") if isinstance(meta.get("epss"), dict) else {}
-    cvss = meta.get("cvss") if isinstance(meta.get("cvss"), dict) else {}
+    meta_raw = finding.get("vulnerability_metadata")
+    meta: dict[str, Any] = meta_raw if isinstance(meta_raw, dict) else {}
+    kev_raw = meta.get("kev")
+    kev: dict[str, Any] = kev_raw if isinstance(kev_raw, dict) else {}
+    epss_raw = meta.get("epss")
+    epss: dict[str, Any] = epss_raw if isinstance(epss_raw, dict) else {}
+    cvss_raw = meta.get("cvss")
+    cvss: dict[str, Any] = cvss_raw if isinstance(cvss_raw, dict) else {}
 
     overrides = policy.get("asset_overrides") or {}
     override: dict[str, Any] = {}

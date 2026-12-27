@@ -157,8 +157,10 @@ def parse_csaf_vex(document: dict[str, Any]) -> list[dict[str, Any]]:
     vulns = document.get("vulnerabilities")
     if not isinstance(vulns, list):
         raise ValueError("CSAF 2.0 requiere un arreglo 'vulnerabilities'.")
-    doc_meta = document.get("document") if isinstance(document.get("document"), dict) else {}
-    tracking = doc_meta.get("tracking") if isinstance(doc_meta.get("tracking"), dict) else {}
+    doc_meta_raw = document.get("document")
+    doc_meta: dict[str, Any] = doc_meta_raw if isinstance(doc_meta_raw, dict) else {}
+    tracking_raw = doc_meta.get("tracking")
+    tracking: dict[str, Any] = tracking_raw if isinstance(tracking_raw, dict) else {}
     updated = str(tracking.get("current_release_date") or _utc_now_iso())
     out: list[dict[str, Any]] = []
     for vuln in vulns:
@@ -172,14 +174,17 @@ def parse_csaf_vex(document: dict[str, Any]) -> list[dict[str, Any]]:
         if not cve:
             continue
 
-        product_status = vuln.get("product_status") if isinstance(vuln.get("product_status"), dict) else {}
-        notes = vuln.get("notes") if isinstance(vuln.get("notes"), list) else []
+        ps_raw = vuln.get("product_status")
+        product_status: dict[str, Any] = ps_raw if isinstance(ps_raw, dict) else {}
+        notes_raw = vuln.get("notes")
+        notes: list[Any] = notes_raw if isinstance(notes_raw, list) else []
         impact = "; ".join(
             str(n.get("text") or "").strip()
             for n in notes
             if isinstance(n, dict) and str(n.get("text") or "").strip()
         )
-        flags = vuln.get("flags") if isinstance(vuln.get("flags"), list) else []
+        flags_raw = vuln.get("flags")
+        flags: list[Any] = flags_raw if isinstance(flags_raw, list) else []
         flag_label = ""
         for flag in flags:
             if isinstance(flag, dict) and flag.get("label"):

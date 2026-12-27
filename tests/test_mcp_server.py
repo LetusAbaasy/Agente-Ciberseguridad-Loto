@@ -133,7 +133,9 @@ class McpServerTests(unittest.TestCase):
                 "loto_case_inspect",
                 "loto_charts",
                 "loto_diff",
+                "loto_ssvc",
                 "loto_ssvc_evaluate",
+                "loto_intel_enrich",
                 "loto_sanitize_preview",
             },
         )
@@ -512,7 +514,7 @@ class OptInTransportTests(unittest.TestCase):
             lines = [json.loads(line) for line in proc.stdout.splitlines() if line.strip()]
             self.assertEqual(len(lines), 3)
             self.assertEqual(lines[0]["result"]["serverInfo"]["name"], "loto-mcp")
-            self.assertEqual(len(lines[1]["result"]["tools"]), 10)
+            self.assertEqual(len(lines[1]["result"]["tools"]), 12)
             self.assertFalse(lines[2]["result"]["isError"])
 
 

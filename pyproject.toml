@@ -3,32 +3,13 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [tool.ruff.lint]
-select = ["E4", "E7", "E9", "F"]
+select = ["E4", "E7", "E9", "F", "B", "I", "UP", "S", "SIM", "RUF"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**/*.py" = ["E402"]
+"tests/**/*.py" = ["E402", "S101", "S105", "S106", "S108"]
 
 [tool.mypy]
-disable_error_code = ["arg-type", "assignment", "attr-defined", "index", "union-attr"]
-
-[[tool.mypy.overrides]]
-module = [
-    "loto.charts",
-    "loto.exporters_extra",
-    "loto.sanitize",
-    "loto.exporters",
-    "loto.diff",
-    "loto.ssvc",
-    "loto.doctor",
-    "loto.audience",
-    "loto.vex",
-    "loto.ticket_exporters",
-    "loto.bloodhound_ingest",
-    "loto.modern_parsers",
-    "loto.i18n",
-]
 strict = true
-enable_error_code = ["arg-type", "assignment", "attr-defined", "index", "union-attr"]
 
 [project]
 name = "agente-loto"
@@ -70,6 +51,12 @@ Repository = "https://github.com/LetusAbaasy/Agente-Ciberseguridad-Loto"
 
 [project.scripts]
 loto = "loto.cli:main"
+
+[project.optional-dependencies]
+tui = ["textual>=0.80"]
+pdf-unicode = ["weasyprint>=60"]
+crypto = ["cryptography>=42"]
+all = ["textual>=0.80", "weasyprint>=60", "cryptography>=42"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -73,8 +73,10 @@ def export_sarif(doc: Mapping[str, Any], path: pathlib.Path, *, lang: str = "es"
         elif isinstance(recs, str) and recs.strip():
             msg_extra = f" | {recs.strip()}"
 
-        risk_adj = f.get("risk_adjustment") if isinstance(f.get("risk_adjustment"), Mapping) else {}
-        gov = f.get("governance") if isinstance(f.get("governance"), Mapping) else {}
+        risk_adj_raw = f.get("risk_adjustment")
+        risk_adj: Mapping[str, Any] = risk_adj_raw if isinstance(risk_adj_raw, Mapping) else {}
+        gov_raw = f.get("governance")
+        gov: Mapping[str, Any] = gov_raw if isinstance(gov_raw, Mapping) else {}
         results.append({
             "ruleId": rule_id,
             "level": _sarif_level(sev),

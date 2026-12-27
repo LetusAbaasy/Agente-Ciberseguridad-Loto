@@ -18,7 +18,7 @@ SOURCE = "SRC-INPUT"
 
 def _date(value: Any) -> bool:
     try:
-        return datetime.date.fromisoformat(value).isoformat() == value
+        return bool(datetime.date.fromisoformat(value).isoformat() == value)
     except (TypeError, ValueError):
         return False
 

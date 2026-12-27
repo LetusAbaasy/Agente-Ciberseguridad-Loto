@@ -729,16 +729,26 @@ def build_graph(doc: dict[str, Any]) -> dict[str, Any]:
         if not isinstance(finding, dict):
             continue
         finding_id = str(finding.get("finding_id") or f"finding-{idx}")
-        meta = finding.get("vulnerability_metadata") if isinstance(finding.get("vulnerability_metadata"), dict) else {}
-        cvss_obj = meta.get("cvss") if isinstance(meta.get("cvss"), dict) else {}
-        epss_obj = meta.get("epss") if isinstance(meta.get("epss"), dict) else {}
-        kev_obj = meta.get("kev") if isinstance(meta.get("kev"), dict) else {}
-        cve_obj = meta.get("cve") if isinstance(meta.get("cve"), dict) else {}
-        cwe_obj = meta.get("cwe") if isinstance(meta.get("cwe"), dict) else {}
-        reporting = finding.get("reporting") if isinstance(finding.get("reporting"), dict) else {}
-        ssvc_obj = reporting.get("ssvc") if isinstance(reporting.get("ssvc"), dict) else {}
-        gov_obj = reporting.get("governance") if isinstance(reporting.get("governance"), dict) else {}
-        sla_obj = gov_obj.get("sla") if isinstance(gov_obj.get("sla"), dict) else {}
+        raw_meta = finding.get("vulnerability_metadata")
+        meta: dict[str, Any] = raw_meta if isinstance(raw_meta, dict) else {}
+        raw_cvss = meta.get("cvss")
+        cvss_obj: dict[str, Any] = raw_cvss if isinstance(raw_cvss, dict) else {}
+        raw_epss = meta.get("epss")
+        epss_obj: dict[str, Any] = raw_epss if isinstance(raw_epss, dict) else {}
+        raw_kev = meta.get("kev")
+        kev_obj: dict[str, Any] = raw_kev if isinstance(raw_kev, dict) else {}
+        raw_cve = meta.get("cve")
+        cve_obj: dict[str, Any] = raw_cve if isinstance(raw_cve, dict) else {}
+        raw_cwe = meta.get("cwe")
+        cwe_obj: dict[str, Any] = raw_cwe if isinstance(raw_cwe, dict) else {}
+        raw_reporting = finding.get("reporting")
+        reporting: dict[str, Any] = raw_reporting if isinstance(raw_reporting, dict) else {}
+        raw_ssvc = reporting.get("ssvc")
+        ssvc_obj: dict[str, Any] = raw_ssvc if isinstance(raw_ssvc, dict) else {}
+        raw_gov = reporting.get("governance")
+        gov_obj: dict[str, Any] = raw_gov if isinstance(raw_gov, dict) else {}
+        raw_sla = gov_obj.get("sla")
+        sla_obj: dict[str, Any] = raw_sla if isinstance(raw_sla, dict) else {}
 
         kev_status = str(kev_obj.get("status") or "not_checked")
         cvss_score = cvss_obj.get("base_score")
@@ -840,7 +850,8 @@ def build_graph(doc: dict[str, Any]) -> dict[str, Any]:
             add_identity_node(iid, label=ilabel, provider=iprov, identity_kind=ikind, privileged=ipriv, confidence=confidence)
             add_edge(iid, finding_id, "exposed-by-finding", source_refs, confidence, provider=_infer_identity_provider("", iprov, iid, ""))
 
-        src_rec = finding.get("source_record") if isinstance(finding.get("source_record"), dict) else {}
+        raw_src_rec = finding.get("source_record")
+        src_rec: dict[str, Any] = raw_src_rec if isinstance(raw_src_rec, dict) else {}
         for rel_list in (finding.get("identity_relations"), src_rec.get("identity_relations")):
             if isinstance(rel_list, list):
                 for rel_obj in rel_list:
@@ -1689,6 +1700,112 @@ window.addEventListener("mousemove", (ev) => {{
 window.addEventListener("mouseup", () => {{ dragging = false; }});
 
 applyFilters();
+
+// --- What-if simulation & JSON/GraphML export ---
+(function initWhatIfPanel() {{
+  const disabledSet = new Set();
+  const bar = document.createElement("div");
+  bar.className = "toolbar";
+  bar.id = "loto-whatif-bar";
+  bar.style.cssText = "border-top:1px solid #334155;padding:8px 12px;gap:10px;display:flex;flex-wrap:wrap;align-items:center;";
+  const info = document.createElement("span");
+  info.id = "whatif-metrics";
+  info.style.cssText = "font-size:12px;font-weight:600;";
+  const resetBtn = document.createElement("button");
+  resetBtn.type = "button";
+  resetBtn.textContent = "Reset What-If";
+  const btnJson = document.createElement("button");
+  btnJson.type = "button";
+  btnJson.textContent = "Export JSON";
+  const btnGraphML = document.createElement("button");
+  btnGraphML.type = "button";
+  btnGraphML.textContent = "Export GraphML";
+  bar.appendChild(info);
+  bar.appendChild(resetBtn);
+  bar.appendChild(btnJson);
+  bar.appendChild(btnGraphML);
+  const toolbarHost = document.querySelector(".toolbar");
+  if (toolbarHost && toolbarHost.parentNode) {{
+    toolbarHost.parentNode.insertBefore(bar, toolbarHost.nextSibling);
+  }} else {{
+    document.body.insertBefore(bar, document.body.firstChild);
+  }}
+
+  function edgeEnd(e) {{
+    return [String(e.source || e.from || ""), String(e.target || e.to || "")];
+  }}
+  function countReachable(nodesList, edgesList) {{
+    const ids = new Set(nodesList.map(n => String(n.id || "")));
+    const adj = new Map();
+    ids.forEach(id => adj.set(id, []));
+    edgesList.forEach(e => {{
+      const [s, t] = edgeEnd(e);
+      if (adj.has(s) && ids.has(t)) adj.get(s).push(t);
+    }});
+    let total = 0;
+    ids.forEach(start => {{
+      const seen = new Set([start]);
+      const stack = [start];
+      while (stack.length) {{
+        const cur = stack.pop();
+        (adj.get(cur) || []).forEach(nxt => {{
+          if (!seen.has(nxt)) {{ seen.add(nxt); stack.push(nxt); }}
+        }});
+      }}
+      total += seen.size - 1;
+    }});
+    return total;
+  }}
+  const allNodes = (typeof GRAPH !== "undefined" && Array.isArray(GRAPH.nodes)) ? GRAPH.nodes : [];
+  const allEdges = (typeof GRAPH !== "undefined" && Array.isArray(GRAPH.edges)) ? GRAPH.edges : [];
+  const basePaths = countReachable(allNodes, allEdges);
+
+  function refreshWhatIf() {{
+    const remNodes = allNodes.filter(n => !disabledSet.has(String(n.id || "")));
+    const remEdges = allEdges.filter(e => {{
+      const [s, t] = edgeEnd(e);
+      return !disabledSet.has(s) && !disabledSet.has(t);
+    }});
+    const afterPaths = countReachable(remNodes, remEdges);
+    const broken = Math.max(0, basePaths - afterPaths);
+    const pct = basePaths > 0 ? Math.round((broken / basePaths) * 1000) / 10 : 0;
+    info.textContent = `What-If: ${{disabledSet.size}} node(s) disabled · ${{broken}}/${{basePaths}} paths broken (${{pct}}%)`;
+    document.querySelectorAll(".node").forEach(el => {{
+      const nid = el.getAttribute("data-id") || el.getAttribute("id") || "";
+      el.style.opacity = disabledSet.has(nid) ? "0.22" : "1";
+    }});
+  }}
+  document.querySelectorAll(".node").forEach(el => {{
+    el.addEventListener("dblclick", (ev) => {{
+      ev.stopPropagation();
+      const nid = el.getAttribute("data-id") || el.getAttribute("id") || "";
+      if (!nid) return;
+      if (disabledSet.has(nid)) disabledSet.delete(nid); else disabledSet.add(nid);
+      refreshWhatIf();
+    }});
+  }});
+  resetBtn.addEventListener("click", () => {{ disabledSet.clear(); refreshWhatIf(); }});
+  function downloadText(content, filename, mime) {{
+    const blob = new Blob([content], {{ type: mime }});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 500);
+  }}
+  btnJson.addEventListener("click", () => {{
+    downloadText(JSON.stringify({{ nodes: allNodes, edges: allEdges, disabled: Array.from(disabledSet) }}, null, 2), "loto-graph.json", "application/json");
+  }});
+  btnGraphML.addEventListener("click", () => {{
+    const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    const ns = '<?xml version="1.0" encoding="UTF-8"?><graphml xmlns="http://graphml.graphdrawing.org/xmlns">';
+    const keys = '<key id="d_label" for="node" attr.name="label" attr.type="string"/><key id="d_type" for="node" attr.name="type" attr.type="string"/><key id="d_rel" for="edge" attr.name="relationship" attr.type="string"/>';
+    const nsHtml = allNodes.map(n => `<node id="${{esc(n.id)}}"><data key="d_label">${{esc(n.label || n.id)}}</data><data key="d_type">${{esc(n.type || n.kind || "entity")}}</data></node>`).join("");
+    const esHtml = allEdges.map((e, i) => {{ const [s, t] = edgeEnd(e); return `<edge id="e${{i}}" source="${{esc(s)}}" target="${{esc(t)}}"><data key="d_rel">${{esc(e.relationship || e.label || "linked_to")}}</data></edge>`; }}).join("");
+    downloadText(ns + keys + '<graph id="loto" edgedefault="directed">' + nsHtml + esHtml + "</graph></graphml>", "loto-graph.graphml", "application/xml");
+  }});
+  refreshWhatIf();
+}})();
 </script>
 </body>
 </html>
@@ -1697,9 +1814,13 @@ applyFilters();
 
 
 def write_graph(doc: dict[str, Any], output: pathlib.Path, lang: str = "es") -> dict[str, Any]:
+    from .graph_export import export_graph_graphml, export_graph_json
+
     output.mkdir(parents=True, exist_ok=True)
     graph = build_graph(doc)
     (output / "graph.json").write_text(json.dumps(graph, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (output / "graph.cytoscape.json").write_text(export_graph_json(graph, fmt="cytoscape") + "\n", encoding="utf-8")
+    (output / "graph.graphml").write_text(export_graph_graphml(graph) + "\n", encoding="utf-8")
     (output / "graph.mmd").write_text(mermaid(graph), encoding="utf-8")
     html_report(graph, output / "graph.html", lang=lang)
     return {
@@ -1710,6 +1831,7 @@ def write_graph(doc: dict[str, Any], output: pathlib.Path, lang: str = "es") -> 
         "choke_points": len(graph["choke_points"]),
         "identity_choke_points": len(graph.get("identity_choke_points", [])),
         "critical_paths": len(graph.get("critical_paths", [])),
+        "formats": ["json", "cytoscape-json", "graphml", "mermaid", "html-whatif"],
         "lang": "en" if lang == "en" else "es",
         "network_used": False,
     }

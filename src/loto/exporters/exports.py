@@ -6,7 +6,7 @@ from ..exporters_extra import (
     export_charts_dir,
     export_sarif,
 )
-from ..exports import (
+from ._exports_impl import (
     dashboard_dual,
     diff_assessments,
     export_docx,

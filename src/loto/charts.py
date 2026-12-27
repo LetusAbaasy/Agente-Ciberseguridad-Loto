@@ -423,7 +423,8 @@ def render_assessment_charts(doc: Mapping[str, Any], *, lang: str = "es") -> dic
             confirmed += 1
         if st in {"remediated", "closed", "mitigated", "resolved"}:
             remediated += 1
-        gov = f.get("governance") if isinstance(f.get("governance"), Mapping) else {}
+        gov_raw = f.get("governance")
+        gov: Mapping[str, Any] = gov_raw if isinstance(gov_raw, Mapping) else {}
         if f.get("owner") or gov.get("owner"):
             assigned += 1
         asset = str(f.get("asset") or "unassigned").strip() or "unassigned"
@@ -437,7 +438,8 @@ def render_assessment_charts(doc: Mapping[str, Any], *, lang: str = "es") -> dic
         cvss = f.get("cvss_score")
         epss = f.get("epss_score")
         if cvss is not None and epss is not None:
-            ra = f.get("risk_adjustment") if isinstance(f.get("risk_adjustment"), Mapping) else {}
+            ra_raw = f.get("risk_adjustment")
+            ra: Mapping[str, Any] = ra_raw if isinstance(ra_raw, Mapping) else {}
             points.append({
                 "finding_id": f.get("finding_id") or "",
                 "cvss": cvss,

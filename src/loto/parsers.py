@@ -7,6 +7,7 @@ import re
 from typing import Any
 
 from . import import_parsers
+from .parsers_domains._import_parsers_impl import _ln, _safe_xml
 
 MAX_INPUT_BYTES = import_parsers.MAX_INPUT_BYTES
 MAX_RECORDS = import_parsers.DEFAULT_MAX_RECORDS
@@ -117,23 +118,23 @@ def redact(value: Any) -> Any:
 def _detect_xml_format(text: str) -> str:
     """Detecta el formato XML leyendo de forma segura (sin XXE ni entidades externas) la etiqueta raíz."""
     try:
-        root = import_parsers._safe_xml(text, True)
+        root = _safe_xml(text, True)
     except import_parsers.ImportParserError as exc:
         raise ValueError(str(exc)) from exc
-    root_name = import_parsers._ln(root)
+    root_name = _ln(root)
     if root_name in _XML_ROOT_FORMATS:
         return _XML_ROOT_FORMATS[root_name]
     if "qualys" in root_name.lower():
         return "qualys"
     if "tenable" in root_name.lower():
         return "tenable"
-    if any(import_parsers._ln(element) == "report" for element in root.iter()):
+    if any(_ln(element) == "report" for element in root.iter()):
         return "openvas"
-    if any("rule-result" in import_parsers._ln(element).lower() for element in root.iter()):
+    if any("rule-result" in _ln(element).lower() for element in root.iter()):
         return "openscap"
-    if any("qualys" in import_parsers._ln(element).lower() for element in root.iter()):
+    if any("qualys" in _ln(element).lower() for element in root.iter()):
         return "qualys"
-    if any("tenable" in import_parsers._ln(element).lower() for element in root.iter()):
+    if any("tenable" in _ln(element).lower() for element in root.iter()):
         return "tenable"
     raise ValueError(
         f"XML no reconocido (etiqueta raíz: {root_name or 'desconocida'}): "

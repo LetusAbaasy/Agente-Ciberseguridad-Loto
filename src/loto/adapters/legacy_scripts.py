@@ -28,6 +28,7 @@ class LegacyScriptAdapter:
             parser_path = parent / "scripts" / "loto_import_parsers.py"
             importer_path = parent / "scripts" / "loto_assessment_import.py"
             if importer_path.is_file():
+                parser: ModuleType | None
                 try:
                     from .. import import_parsers as parser
                 except ImportError:
@@ -52,10 +53,12 @@ class LegacyScriptAdapter:
         return tuple(getattr(self.parser, "FORMATS", ()))
 
     def parse_input(self, path: pathlib.Path, input_format: str, max_records: int) -> tuple[str, Any, str]:
-        return self.parser.parse_input(path, input_format, max_records)
+        result: tuple[str, Any, str] = self.parser.parse_input(path, input_format, max_records)
+        return result
 
     def build_assessment(self, records: list[dict[str, Any]], detected: str, digest: str, classification: str = "Confidencial", environment: str = "advisory") -> dict[str, Any]:
-        return self.importer.build_assessment(records, detected, digest, classification, environment)
+        result: dict[str, Any] = self.importer.build_assessment(records, detected, digest, classification, environment)
+        return result
 
     def records_from_findings(self, findings: list[Any]) -> list[dict[str, Any]]:
         records: list[dict[str, Any]] = []

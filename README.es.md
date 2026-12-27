@@ -70,7 +70,7 @@ La solicitud MCP queda en `approval-required` o `secure-channel-required` si el 
 
 Las solicitudes externas preparadas por la CLI pueden exigir una aprobación vinculada a identidad, caso, alcance, destino y expiración. Para reducir fricción, una aprobación puede reutilizarse dentro de esos límites usando un alcance explícito como `{"indicator": "*", "purpose": "vulnerability lookup"}`; no habilita otros destinos, casos, propósitos ni acciones. El agente debe actuar automáticamente dentro de ese límite y volver a pedir aprobación solo cuando cambie el riesgo o falte un dato obligatorio. Los conectores (`virustotal`, `shodan`, `github-advisories`, `wazuh`, `abuseipdb`, `misp`, `otx`, `urlhaus` y `malwarebazaar`) aplican una allowlist de destinos y permanecen deshabilitados por defecto (`enabled: False`), con consulta opcional de API key mediante `--api-key-env` y una caché local opcional con TTL (`--cache`, `--cache-ttl`, `--no-cache` y `loto mcp cache`). La auditoría JSONL usa hashes encadenados y permite verificación y purga por retención; esto aporta evidencia de alteración, pero no sustituye controles de acceso ni una firma externa.
 
-El contrato `assessment-1.1` y su compatibilidad están publicados en [.github/skills/defensive-validation/schemas](.github/skills/defensive-validation/schemas). Las versiones antiguas compatibles deben migrarse explícitamente. CI ejecuta lint, comprobación de tipos, cobertura y auditoría de dependencias; los releases generan SBOM y attestations verificables mediante GitHub Actions.
+El contrato `assessment-1.1` (retrocompatible con las extensiones `1.2` y `2.0` de triage y orígenes en `src/loto/data/assessment.schema.json`) y su compatibilidad están publicados en [.github/skills/defensive-validation/schemas](.github/skills/defensive-validation/schemas). Las versiones antiguas compatibles deben migrarse explícitamente. CI ejecuta lint, comprobación estricta global de tipos (`mypy --strict` en los 80 archivos fuente), cobertura y auditoría de dependencias; los releases generan SBOM y attestations verificables mediante GitHub Actions.
 
 `loto validate` aplica formalmente el esquema `assessment 1.1` y devuelve errores estructurados. `loto seal` genera un manifiesto de integridad local y `loto verify` detecta cambios; el manifiesto no cifra ni sustituye un respaldo. `loto provenance <archivo>` registra origen, licencia, versión, tamaño y SHA-256, pero deja la redistribución pendiente de revisión humana. `loto import` y `loto quick` aceptan JSON/SARIF, CSV, Nmap XML y formatos JSON de herramientas como Nuclei, Burp, ZAP, Wazuh, BloodHound, Gitleaks, Checkov y Trivy; redactan secretos conocidos y no realizan conexiones de red. `loto intel` almacena el índice del inventario local y catálogos offline (KEV, EPSS, NVD, OSV y MITRE ATT&CK STIX 2.1) en SQLite + FTS5 (en `intel\loto-intel.sqlite` dentro del workspace configurado; `.loto-local\intel\loto-intel.sqlite` cuando el workspace es `.loto-local`); `loto handoff` gestiona traspasos de caso (esquema 1.0, revisiones, retención y purga confirmada). Ambos admiten cifrado autenticado opcional en reposo (`LOTOENC1`) mediante `--encrypt` y la variable de entorno `LOTO_ENCRYPTION_KEY` (o `--passphrase-env`). `loto library update` no se ejecuta automáticamente: requiere fuente, destino y aprobación explícitos. `loto editors sync` gestiona de forma unificada Cursor, Claude, Windsurf y `.clinerules` (Cline).
 
@@ -90,9 +90,38 @@ loto mcp serve --root .
 loto mcp request virustotal --indicator CVE-2026-1234 --audit-output .\caso-001\audit\external.jsonl
 ```
 
-`loto mcp serve --root <dir>` expone un servidor MCP ligero, local y de solo lectura JSON-RPC 2.0 por `stdio` (registrado en `.vscode/mcp.json` y `.mcp.json`) con 6 herramientas offline: `loto_validate`, `loto_import`, `loto_intel_lookup`, `loto_rule_validate`, `loto_graph` y `loto_case_inspect`. Los 9 conectores externos permanecen en `enabled: False` por defecto; la ejecución opt-in controlada desde CLI requiere `--execute` (con `--approved`, `--secure-channel` y opcionalmente `--allow-destination`, `--allow-private`, `--rate-limit`, `--max-retries`, `--timeout` y `--api-key-env`), aplicando allowlist estricta, limitación de tasa, backoff exponencial (`Retry-After`) y caché TTL (`IndicatorCache`).
+`loto mcp serve --root <dir>` expone un servidor MCP ligero, local y de solo lectura JSON-RPC 2.0 por `stdio` o transporte opcional Streamable HTTP (`--transport http --host 127.0.0.1 --port 8765`, healthcheck en `/healthz`; contenedor reproducible no-root en `Dockerfile` y `docker-compose.yml`). Registrado en `.vscode/mcp.json`, `.mcp.json` y `docs/mcp.example.json`, expone **12 herramientas offline de solo lectura** (`loto_validate`, `loto_import`, `loto_intel_lookup`, `loto_intel_enrich`, `loto_rule_validate`, `loto_graph`, `loto_case_inspect`, `loto_charts`, `loto_diff`, `loto_ssvc`, `loto_ssvc_evaluate` y `loto_sanitize_preview`), **Resources** (`loto://case/<archivo>`) y **Prompts** (`triage_executive`, `audit_vex_review`, `detection_engineering`). Además, se ofrece una TUI interactiva opcional con `agente-loto[tui]` (`src/loto/tui.py`). Los 9 conectores externos permanecen en `enabled: False` por defecto; la ejecución opt-in controlada desde CLI requiere `--execute` (con `--approved`, `--secure-channel` y opcionalmente `--allow-destination`, `--allow-private`, `--rate-limit`, `--max-retries`, `--timeout` y `--api-key-env`), aplicando allowlist estricta, limitación de tasa, backoff exponencial (`Retry-After`) y caché TTL (`IndicatorCache`).
 
 `loto case init` crea automáticamente la estructura de carpetas y el manifiesto inicial. `loto case verify` detecta cambios; `loto parsers list` muestra formatos soportados, límites y garantías de no red/no ejecución; `loto mcp request` solo prepara o bloquea una solicitud salvo que se indique explícitamente `--execute`. La aprobación, la clasificación, la minimización, el destino visible, el canal seguro y la revisión humana siguen siendo obligatorios. El hook del host no ofrece interceptación global.
+
+### Docker (contenedor MCP HTTP)
+
+Ejecute el servidor MCP HTTP local y de solo lectura en un contenedor reproducible y sin privilegios (`Dockerfile`, `docker-compose.yml`, `.dockerignore`). Corre como usuario no-root `loto` (UID/GID `10001`), con sistema de archivos raíz de solo lectura, `tmpfs` `/tmp` (`noexec,nosuid,size=64m`), `cap_drop: [ALL]`, `no-new-privileges:true`, `/data` montado en solo lectura y healthcheck automático contra `/healthz` en el puerto `8765`.
+
+```powershell
+docker compose build
+docker compose up -d
+docker compose ps
+# Verificar /healthz en 127.0.0.1:8765 (esperado: status = ok, server = loto-mcp, version = 1.1.1)
+docker compose down
+```
+
+Si PowerShell en Windows no reconoce `docker`, agregue `C:\Program Files\Docker\Docker\resources\bin` al `PATH` (o ejecute los comandos desde WSL).
+
+### Extras opcionales, esquema y arquitectura modular
+
+- **TUI interactiva (`agente-loto[tui]`):** `pip install -e ".[tui]"` instala Textual para `src/loto/tui.py`, permitiendo explorar hallazgos, aplicar overrides SSVC/VEX, guardar cambios y lanzar resúmenes locales (`loto llm summarize`).
+- **Exportación PDF Unicode (`agente-loto[pdf-unicode]`):** `pip install -e ".[pdf-unicode]"` añade WeasyPrint para `loto export --format pdf-unicode` (`src/loto/exporters/pdf_unicode.py`). Sin WeasyPrint, genera de forma segura un archivo imprimible UTF-8 `*.print.html` sin descargas de red.
+- **Esquema `1.1` / `1.2` / `2.0`:** `src/loto/data/assessment.schema.json` mantiene retrocompatibilidad con `1.1` y formaliza campos de triage (`ssvc_decision`, `vex_status`, `vex_justification`, `sla_due_date`, `sources` deduplicado) y orígenes modernos (`osv-scanner`, `terraform-plan`, `k8s-audit`, `cloudtrail`, `garak`, `pyrit`).
+- **Configuración MCP de referencia:** consulte [docs/mcp.example.json](docs/mcp.example.json) con las 12 herramientas de solo lectura, Resources (`loto://case/<archivo>`), Prompts (`triage_executive`, `audit_vex_review`, `detection_engineering`) y los transportes `stdio` y Streamable HTTP.
+- **Manifiesto y verificación de paquete multiplataforma:** `src/loto/manifest.py` (hash SHA-256 normalizado para CRLF y rechazo de symlinks) y `src/loto/package_check.py` portan a Python las verificaciones heredadas de PowerShell. `scripts/Invoke-LotoPython.ps1` ofrece un wrapper delgado para PowerShell 5.1 que delega `doctor`, `validate`, `import`, `install`, `manifest-verify`, `manifest-create` y `package-check`.
+- **Dominios modulares y tipado estricto:** la implementación vive en `src/loto/exporters/`, `src/loto/parsers_domains/`, `src/loto/intel_domains/` y `src/loto/cli_domains/`, manteniendo en raíz fachadas de re-exportación retrocompatibles (`exports.py`, `import_parsers.py`, `intel.py`, `cli.py`). `pyproject.toml` exige `mypy` `strict = true` global en los **80 archivos fuente** (sin `disable_error_code`).
+- **Calidad y verificación:** ejecute localmente el chequeo de tipos y la suite de pruebas (incluye fuzzing/property tests en `tests/test_fuzz_parsers_sigma.py`, benchmarks en `tests/test_benchmarks.py` y pruebas de manifiesto/TUI/esquema en `tests/test_manifest_and_tui.py`):
+
+```powershell
+python -m mypy src/loto
+$env:PYTHONPATH = "src"; python -m unittest discover -s tests -v
+```
 
 ### Usar agentes con Copilot o Cline
 

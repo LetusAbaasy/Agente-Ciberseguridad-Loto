@@ -45,6 +45,7 @@ from .import_parsers import (
     parse_semgrep_json,
 )
 from .intel import IntelStore, enrich_assessment
+from .pdf_unicode import export_pdf_unicode, has_weasyprint, render_printable_unicode_html
 
 __all__ = [
     "ImportParserError",
@@ -65,8 +66,10 @@ __all__ = [
     "export_markdown",
     "export_openvex",
     "export_pdf",
+    "export_pdf_unicode",
     "export_sarif",
     "export_servicenow",
+    "has_weasyprint",
     "import_file",
     "ingest_bloodhound_into_assessment",
     "load_bloodhound_bundle",
@@ -75,6 +78,7 @@ __all__ = [
     "parse_prowler_json",
     "parse_semgrep_json",
     "render_assessment_charts",
+    "render_printable_unicode_html",
     "serve_dashboard",
     "svg_bar_chart",
     "svg_donut_chart",

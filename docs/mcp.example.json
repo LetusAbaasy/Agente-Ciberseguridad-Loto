@@ -1,0 +1,51 @@
+{
+  "mcpServers": {
+    "loto-stdio": {
+      "type": "stdio",
+      "command": "python",
+      "args": [
+        "-m",
+        "loto",
+        "mcp",
+        "serve",
+        "--root",
+        "."
+      ],
+      "env": {
+        "PYTHONPATH": "src"
+      },
+      "description": "Local read-only MCP stdio server exposing 12 offline tools, Resources (loto://case/*), and Prompts (triage_executive, audit_vex_review, detection_engineering).",
+      "tools": [
+        "loto_validate",
+        "loto_import",
+        "loto_intel_lookup",
+        "loto_intel_enrich",
+        "loto_rule_validate",
+        "loto_graph",
+        "loto_case_inspect",
+        "loto_charts",
+        "loto_diff",
+        "loto_ssvc",
+        "loto_ssvc_evaluate",
+        "loto_sanitize_preview"
+      ],
+      "resources": [
+        "loto://case/{filename}"
+      ],
+      "prompts": [
+        "triage_executive",
+        "audit_vex_review",
+        "detection_engineering"
+      ]
+    },
+    "loto-http": {
+      "type": "http",
+      "endpoint": "containerized-service:8765/mcp",
+      "healthz": "containerized-service:8765/healthz",
+      "headers": {
+        "Authorization": "Bearer ${LOTO_MCP_TOKEN}"
+      },
+      "description": "Optional containerized Streamable HTTP transport started via docker compose up -d (non-root, read-only rootfs)."
+    }
+  }
+}

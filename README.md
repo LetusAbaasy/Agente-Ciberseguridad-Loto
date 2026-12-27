@@ -70,7 +70,7 @@ An MCP request remains `approval-required` or `secure-channel-required` when the
 
 External requests prepared by the CLI can require approval bound to identity, case, scope, destination, and expiry. To reduce friction, an approval may be reused within those boundaries using an explicit scope such as `{"indicator": "*", "purpose": "vulnerability lookup"}`; it does not enable other destinations, cases, purposes, or actions. The agent should proceed automatically within that boundary and ask again only when risk changes or mandatory information is missing. Connectors (`virustotal`, `shodan`, `github-advisories`, `wazuh`, `abuseipdb`, `misp`, `otx`, `urlhaus`, and `malwarebazaar`) enforce a destination allowlist and remain disabled by default (`enabled: False`), with optional API key lookup via `--api-key-env` and an optional local TTL indicator cache (`--cache`, `--cache-ttl`, `--no-cache`, and `loto mcp cache`). JSONL audit records use chained hashes and support verification and retention purging; this provides tamper evidence but does not replace access controls or an external signature.
 
-The `assessment-1.1` contract and its compatibility policy are published in [.github/skills/defensive-validation/schemas](.github/skills/defensive-validation/schemas). Compatible older versions must be migrated explicitly. CI runs linting, type checks, coverage, and dependency auditing; releases generate an SBOM and verifiable attestations through GitHub Actions.
+The `assessment-1.1` contract (backward-compatible with `1.2` and `2.0` triage/origin extensions in `src/loto/data/assessment.schema.json`) and its compatibility policy are published in [.github/skills/defensive-validation/schemas](.github/skills/defensive-validation/schemas). Compatible older versions must be migrated explicitly. CI runs linting, global strict type checks (`mypy --strict` across all 80 source files), coverage, and dependency auditing; releases generate an SBOM and verifiable attestations through GitHub Actions.
 
 `loto validate` formally applies the `assessment 1.1` schema and returns structured errors. `loto seal` creates a local integrity manifest and `loto verify` detects changes; the manifest does not encrypt or replace a backup. `loto provenance <file>` records origin, license, version, size, and SHA-256, but leaves redistribution pending human review. `loto import` and `loto quick` accept JSON/SARIF, CSV, Nmap XML, and JSON formats from tools such as Nuclei, Burp, ZAP, Wazuh, BloodHound, Gitleaks, Checkov, and Trivy; known secrets are redacted and no network connections are made. `loto intel` stores the local inventory index and offline catalogs (KEV, EPSS, NVD, OSV, and MITRE ATT&CK STIX 2.1) in SQLite + FTS5 (under `intel\loto-intel.sqlite` within the configured workspace; `.loto-local\intel\loto-intel.sqlite` when the workspace is `.loto-local`); `loto handoff` manages case handoffs (scheme 1.0, revisions, retention, and confirmed purge). Both support optional authenticated encryption at rest (`LOTOENC1`) via `--encrypt` and the `LOTO_ENCRYPTION_KEY` environment variable (or `--passphrase-env`). `loto library update` is never automatic and requires an explicit source, destination, and approval. `loto editors sync` manages Cursor, Claude, Windsurf, and `.clinerules` (Cline) in a single unified flow.
 
@@ -90,9 +90,38 @@ loto mcp serve --root .
 loto mcp request virustotal --indicator CVE-2026-1234 --audit-output .\case-001\audit\external.jsonl
 ```
 
-`loto mcp serve --root <dir>` exposes a lightweight local, read-only JSON-RPC 2.0 MCP server over `stdio` (registered in `.vscode/mcp.json` and `.mcp.json`) with 6 offline tools: `loto_validate`, `loto_import`, `loto_intel_lookup`, `loto_rule_validate`, `loto_graph`, and `loto_case_inspect`. The 9 external connectors remain `enabled: False` by default; controlled CLI opt-in requires `--execute` (with `--approved`, `--secure-channel`, and optional `--allow-destination`, `--allow-private`, `--rate-limit`, `--max-retries`, `--timeout`, and `--api-key-env`), enforcing strict allowlisting, rate-limiting, exponential backoff (`Retry-After`), and TTL caching (`IndicatorCache`).
+`loto mcp serve --root <dir>` exposes a lightweight local, read-only JSON-RPC 2.0 MCP server over `stdio` or optional Streamable HTTP (`--transport http --host 127.0.0.1 --port 8765`, healthcheck at `/healthz`; ready-to-run rootless container in `Dockerfile` and `docker-compose.yml`). Registered in `.vscode/mcp.json`, `.mcp.json`, and `docs/mcp.example.json`, it provides **12 offline read-only tools** (`loto_validate`, `loto_import`, `loto_intel_lookup`, `loto_intel_enrich`, `loto_rule_validate`, `loto_graph`, `loto_case_inspect`, `loto_charts`, `loto_diff`, `loto_ssvc`, `loto_ssvc_evaluate`, and `loto_sanitize_preview`), **Resources** (`loto://case/<filename>`), and **Prompts** (`triage_executive`, `audit_vex_review`, `detection_engineering`). Optional terminal browsing is available via `agente-loto[tui]` (`src/loto/tui.py`). The 9 external connectors remain `enabled: False` by default; controlled CLI opt-in requires `--execute` (with `--approved`, `--secure-channel`, and optional `--allow-destination`, `--allow-private`, `--rate-limit`, `--max-retries`, `--timeout`, and `--api-key-env`), enforcing strict allowlisting, rate-limiting, exponential backoff (`Retry-After`), and TTL caching (`IndicatorCache`).
 
 `loto case init` automatically creates the folder structure and initial manifest. `loto case verify` detects changes; `loto parsers list` shows supported formats, limits, and no-network/no-execution guarantees; `loto mcp request` only prepares or blocks a request unless `--execute` is explicitly provided. Approval, classification, minimization, visible destination, secure channel, and human review remain mandatory. The host hook does not provide global interception.
+
+### Docker (MCP HTTP container)
+
+Run the read-only local MCP HTTP server in a reproducible rootless container (`Dockerfile`, `docker-compose.yml`, `.dockerignore`). It runs as non-root user `loto` (UID/GID `10001`) with a read-only root filesystem, `tmpfs` `/tmp` (`noexec,nosuid,size=64m`), `cap_drop: [ALL]`, `no-new-privileges:true`, `/data` mounted read-only, and an automatic healthcheck against `/healthz` on port `8765`.
+
+```powershell
+docker compose build
+docker compose up -d
+docker compose ps
+# Check /healthz on 127.0.0.1:8765 (expected: status = ok, server = loto-mcp, version = 1.1.1)
+docker compose down
+```
+
+If `docker` is not recognized on Windows PowerShell, add Docker Desktop's `bin` folder (`C:\Program Files\Docker\Docker\resources\bin`) to your `PATH` or run the commands from WSL.
+
+### Optional extras, schema, and modular architecture
+
+- **Interactive TUI (`agente-loto[tui]`):** `pip install -e ".[tui]"` installs Textual for `src/loto/tui.py`, allowing you to browse findings, apply SSVC/VEX overrides, save updates, and trigger local LLM summaries (`loto llm summarize`).
+- **Unicode PDF export (`agente-loto[pdf-unicode]`):** `pip install -e ".[pdf-unicode]"` adds WeasyPrint for `loto export --format pdf-unicode` (`src/loto/exporters/pdf_unicode.py`). Without WeasyPrint, it safely emits a printable UTF-8 `*.print.html` file with no network downloads.
+- **Schema `1.1` / `1.2` / `2.0`:** `src/loto/data/assessment.schema.json` remains backward-compatible with `1.1` while adding triage fields (`ssvc_decision`, `vex_status`, `vex_justification`, `sla_due_date`, deduplicated `sources`) and modern origins (`osv-scanner`, `terraform-plan`, `k8s-audit`, `cloudtrail`, `garak`, `pyrit`).
+- **MCP reference config:** see [docs/mcp.example.json](docs/mcp.example.json) for all 12 read-only tools, Resources (`loto://case/<filename>`), Prompts (`triage_executive`, `audit_vex_review`, `detection_engineering`), and both `stdio` and Streamable HTTP transports.
+- **Cross-platform manifest & package check:** `src/loto/manifest.py` (CRLF-normalized SHA-256 hashing with symlink rejection) and `src/loto/package_check.py` port the legacy PowerShell checks to Python. `scripts/Invoke-LotoPython.ps1` provides a thin PowerShell 5.1 wrapper for `doctor`, `validate`, `import`, `install`, `manifest-verify`, `manifest-create`, and `package-check`.
+- **Modular domains & strict typing:** core monoliths live in `src/loto/exporters/`, `src/loto/parsers_domains/`, `src/loto/intel_domains/`, and `src/loto/cli_domains/`, while root modules (`exports.py`, `import_parsers.py`, `intel.py`, `cli.py`) stay as backward-compatible re-export facades. `pyproject.toml` enforces global `mypy` `strict = true` across all **80 source files** (no `disable_error_code`).
+- **Quality & verification:** run the test suite (including fuzzing/property tests in `tests/test_fuzz_parsers_sigma.py`, benchmarks in `tests/test_benchmarks.py`, and manifest/TUI/schema tests in `tests/test_manifest_and_tui.py`) and strict type checking locally:
+
+```powershell
+python -m mypy src/loto
+$env:PYTHONPATH = "src"; python -m unittest discover -s tests -v
+```
 
 ### Use agents with Copilot or Cline
 

@@ -70,7 +70,8 @@ def _tool_import(arguments: Mapping[str, Any], root: pathlib.Path | None) -> dic
     service = AssessmentService()
     kind, doc, digest = service.import_path(path, input_format, max_records, profile)
     validation = service.validate(doc).as_dict()
-    findings = doc.get("findings") if isinstance(doc.get("findings"), list) else []
+    raw_findings = doc.get("findings")
+    findings: list[Any] = raw_findings if isinstance(raw_findings, list) else []
     payload: dict[str, Any] = {
         "status": "imported-preview",
         "path": path.as_posix(),
@@ -481,17 +482,207 @@ TOOLS: tuple[dict[str, Any], ...] = (
         },
         "annotations": dict(_READ_ONLY_ANNOTATIONS),
     },
+    {
+        "name": "loto_ssvc",
+        "title": "Evaluar prioridades SSVC/SLA (alias)",
+        "description": "Alias corto de loto_ssvc_evaluate: aplica en memoria una política SSVC/SLA (YAML/JSON) a un assessment.json.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "path": {"type": "string", "description": "Ruta local al archivo assessment.json."},
+                "policy_path": {"type": "string", "description": "Ruta opcional a una política SSVC YAML/JSON."},
+                "overwrite": {"type": "boolean", "default": False},
+                "include_assessment": {"type": "boolean", "default": False},
+            },
+            "required": ["path"],
+            "additionalProperties": False,
+        },
+        "annotations": dict(_READ_ONLY_ANNOTATIONS),
+    },
+    {
+        "name": "loto_intel_enrich",
+        "title": "Enriquecer assessment con loto intel (solo lectura)",
+        "description": "Correlaciona en memoria los hallazgos de un assessment.json contra la base local SQLite/FTS5 (KEV, EPSS, NVD, OSV, STIX) sin escribir en disco.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "path": {"type": "string", "description": "Ruta local al archivo assessment.json."},
+                "db": {"type": "string", "default": str(DEFAULT_DB_PATH)},
+                "passphrase_env": {"type": "string", "default": DEFAULT_ENV_VAR},
+                "include_assessment": {"type": "boolean", "default": False},
+            },
+            "required": ["path"],
+            "additionalProperties": False,
+        },
+        "annotations": dict(_READ_ONLY_ANNOTATIONS),
+    },
 )
+
+
+def _tool_intel_enrich(arguments: Mapping[str, Any], root: pathlib.Path | None) -> dict[str, Any]:
+    import copy
+
+    from .intel import enrich_assessment
+
+    path = _resolve_path(str(arguments.get("path", "")), root)
+    db_raw = str(arguments.get("db", DEFAULT_DB_PATH))
+    db_path = _resolve_path(db_raw, root)
+    passphrase_env = str(arguments.get("passphrase_env", DEFAULT_ENV_VAR))
+    passphrase = resolve_passphrase(env_var=passphrase_env)
+    include_assessment = bool(arguments.get("include_assessment", False))
+    doc = copy.deepcopy(AssessmentService().load(path))
+    with IntelStore(db_path, passphrase=passphrase, read_only=True) as store:
+        summary = enrich_assessment(store, doc)
+    payload: dict[str, Any] = {
+        "status": "enriched-in-memory",
+        "path": path.as_posix(),
+        "db": db_path.as_posix(),
+        "summary": summary,
+        "read_only": True,
+        "written_to_disk": False,
+        "network_used": False,
+    }
+    if include_assessment:
+        payload["assessment"] = doc
+    return payload
+
+
+PROMPTS: tuple[dict[str, Any], ...] = (
+    {
+        "name": "triage_executive",
+        "description": "Plantilla ejecutiva para priorizar hallazgos críticos según SSVC, KEV y SLA.",
+        "arguments": [
+            {"name": "assessment_path", "description": "Ruta local al assessment.json", "required": True},
+            {"name": "audience", "description": "executive | soc | dev | auditor", "required": False},
+        ],
+    },
+    {
+        "name": "audit_vex_review",
+        "description": "Revisión de auditoría y trazabilidad para justificaciones VEX (not_affected / fixed).",
+        "arguments": [
+            {"name": "assessment_path", "description": "Ruta local al assessment.json", "required": True},
+        ],
+    },
+    {
+        "name": "detection_engineering",
+        "description": "Plantilla para validar, transpilar (KQL/SPL/YARA-L/EQL) y probar reglas Sigma/YARA/Suricata.",
+        "arguments": [
+            {"name": "rule_path", "description": "Ruta local a la regla defensiva", "required": True},
+            {"name": "target", "description": "kql | spl | yara-l | eql", "required": False},
+        ],
+    },
+)
+
+
+def _list_resources(root: pathlib.Path | None) -> list[dict[str, Any]]:
+    if root is None or not root.is_dir():
+        return []
+    resources: list[dict[str, Any]] = []
+    allowed_ext = {".json", ".md", ".html", ".svg", ".yaml", ".yml", ".xml"}
+    for entry in sorted(root.iterdir()):
+        if not entry.is_file() or entry.is_symlink() or entry.suffix.lower() not in allowed_ext:
+            continue
+        mime = "application/json" if entry.suffix.lower() == ".json" else "text/plain"
+        if entry.suffix.lower() == ".html":
+            mime = "text/html"
+        elif entry.suffix.lower() == ".svg":
+            mime = "image/svg+xml"
+        resources.append(
+            {
+                "uri": f"loto://case/{entry.name}",
+                "name": entry.name,
+                "description": f"Artefacto local del caso ({entry.suffix.lower().lstrip('.')})",
+                "mimeType": mime,
+            }
+        )
+    return resources[:100]
+
+
+def _read_resource(uri: str, root: pathlib.Path | None) -> dict[str, Any]:
+    prefix = "loto://case/"
+    if not uri.startswith(prefix):
+        raise ValueError(f"URI de recurso no soportada: {uri}")
+    rel_name = uri[len(prefix) :]
+    if "/" in rel_name or "\\" in rel_name or ".." in rel_name or not rel_name:
+        raise ValueError(f"Nombre de recurso inválido: {rel_name}")
+    if root is None:
+        raise ValueError("No hay directorio raíz configurado para exponer MCP Resources.")
+    target = _resolve_path(rel_name, root)
+    if not target.is_file():
+        raise ValueError(f"Recurso no encontrado: {uri}")
+    text = target.read_text(encoding="utf-8", errors="replace")
+    mime = "application/json" if target.suffix.lower() == ".json" else "text/plain"
+    return {"contents": [{"uri": uri, "mimeType": mime, "text": text}]}
+
+
+def _get_prompt(name: str, arguments: Mapping[str, Any]) -> dict[str, Any]:
+    if name == "triage_executive":
+        path = str(arguments.get("assessment_path", "assessment.json"))
+        audience = str(arguments.get("audience", "executive"))
+        return {
+            "description": "Triaje ejecutivo offline de hallazgos Loto",
+            "messages": [
+                {
+                    "role": "user",
+                    "content": {
+                        "type": "text",
+                        "text": (
+                            f"Analiza el archivo {path} con enfoque {audience}. "
+                            "Ejecuta loto_validate y loto_ssvc, resume riesgos críticos por SLA y propón 3 acciones prioritarias."
+                        ),
+                    },
+                }
+            ],
+        }
+    if name == "audit_vex_review":
+        path = str(arguments.get("assessment_path", "assessment.json"))
+        return {
+            "description": "Auditoría de justificaciones VEX",
+            "messages": [
+                {
+                    "role": "user",
+                    "content": {
+                        "type": "text",
+                        "text": (
+                            f"Revisa {path} validando evidencia e historial de supresiones VEX. "
+                            "Lista cualquier hallazgo suprimido sin justificación suficiente o con vencimiento próximo."
+                        ),
+                    },
+                }
+            ],
+        }
+    if name == "detection_engineering":
+        rule_path = str(arguments.get("rule_path", "rule.yml"))
+        target = str(arguments.get("target", "kql"))
+        return {
+            "description": "Validación y transpilación de regla defensiva",
+            "messages": [
+                {
+                    "role": "user",
+                    "content": {
+                        "type": "text",
+                        "text": (
+                            f"Valida la regla {rule_path} con loto_rule_validate, identifica falsos positivos potenciales "
+                            f"y prepara una versión transpilada a {target}."
+                        ),
+                    },
+                }
+            ],
+        }
+    raise ValueError(f"Prompt desconocido: {name}")
+
 
 _HANDLERS: dict[str, ToolHandler] = {
     "loto_validate": _tool_validate,
     "loto_import": _tool_import,
     "loto_intel_lookup": _tool_intel_lookup,
+    "loto_intel_enrich": _tool_intel_enrich,
     "loto_rule_validate": _tool_rule_validate,
     "loto_graph": _tool_graph,
     "loto_case_inspect": _tool_case_inspect,
     "loto_charts": _tool_charts,
     "loto_diff": _tool_diff,
+    "loto_ssvc": _tool_ssvc_evaluate,
     "loto_ssvc_evaluate": _tool_ssvc_evaluate,
     "loto_sanitize_preview": _tool_sanitize_preview,
 }
@@ -539,17 +730,48 @@ def handle_message(message: Any, *, root: pathlib.Path | None = None) -> dict[st
             req_id,
             {
                 "protocolVersion": negotiated,
-                "capabilities": {"tools": {"listChanged": False}},
+                "capabilities": {
+                    "tools": {"listChanged": False},
+                    "resources": {"listChanged": False, "subscribe": False},
+                    "prompts": {"listChanged": False},
+                },
                 "serverInfo": {"name": "loto-mcp", "version": __version__},
                 "instructions": (
                     "Servidor MCP local y de solo lectura de Agente Ciberseguridad Loto. "
-                    "Todas las herramientas operan offline sobre archivos locales sin modificar el disco ni usar red."
+                    "Expone herramientas, Resources del caso y Prompts reutilizables offline sin usar red."
                 ),
             },
         )
 
     if method == "ping":
         return _jsonrpc_result(req_id, {})
+
+    if method == "resources/list":
+        return _jsonrpc_result(req_id, {"resources": _list_resources(root)})
+
+    if method == "resources/read":
+        uri = params.get("uri")
+        if not isinstance(uri, str) or not uri:
+            return _jsonrpc_error(req_id, -32602, "Invalid params: 'uri' is required")
+        try:
+            return _jsonrpc_result(req_id, _read_resource(uri, root))
+        except Exception as exc:
+            return _jsonrpc_error(req_id, -32002, str(exc))
+
+    if method == "prompts/list":
+        return _jsonrpc_result(req_id, {"prompts": list(PROMPTS)})
+
+    if method == "prompts/get":
+        p_name = params.get("name")
+        p_args = params.get("arguments", {})
+        if not isinstance(p_name, str) or not p_name:
+            return _jsonrpc_error(req_id, -32602, "Invalid params: 'name' is required")
+        if not isinstance(p_args, Mapping):
+            return _jsonrpc_error(req_id, -32602, "Invalid params: 'arguments' must be an object")
+        try:
+            return _jsonrpc_result(req_id, _get_prompt(p_name, p_args))
+        except Exception as exc:
+            return _jsonrpc_error(req_id, -32602, str(exc))
 
     if method == "tools/list":
         return _jsonrpc_result(req_id, {"tools": list(TOOLS)})
@@ -617,4 +839,87 @@ def serve_stdio(
         if response is not None:
             outstream.write(json.dumps(response, ensure_ascii=False) + "\n")
             outstream.flush()
+    return 0
+
+
+def serve_http(
+    *,
+    host: str = "127.0.0.1",
+    port: int = 8765,
+    root: pathlib.Path | None = None,
+    auth_token: str | None = None,
+) -> int:
+    """Transporte opcional Streamable HTTP (JSON-RPC POST /mcp y GET /healthz)."""
+    import hmac
+    import http.server
+    import uuid
+
+    resolved_root = root.resolve() if root is not None else None
+    if resolved_root is not None and not resolved_root.is_dir():
+        raise ValueError(f"El directorio raíz MCP no existe: {resolved_root}")
+
+    class _McpHTTPHandler(http.server.BaseHTTPRequestHandler):
+        def log_message(self, format: str, *args: Any) -> None:
+            return
+
+        def _send_json(self, status: int, body: dict[str, Any], session_id: str | None = None) -> None:
+            data = json.dumps(body, ensure_ascii=False).encode("utf-8")
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(data)))
+            if session_id:
+                self.send_header("Mcp-Session-Id", session_id)
+            self.end_headers()
+            self.wfile.write(data)
+
+        def _authorized(self) -> bool:
+            if not auth_token:
+                return True
+            header = self.headers.get("Authorization", "")
+            expected = f"Bearer {auth_token}"
+            return hmac.compare_digest(header, expected)
+
+        def do_GET(self) -> None:
+            if self.path == "/healthz":
+                self._send_json(200, {"status": "ok", "server": "loto-mcp", "version": __version__})
+                return
+            self._send_json(404, {"error": "Not Found"})
+
+        def do_POST(self) -> None:
+            if not self._authorized():
+                self._send_json(401, _jsonrpc_error(None, -32001, "Unauthorized"))
+                return
+            if self.path not in ("/mcp", "/"):
+                self._send_json(404, {"error": "Not Found"})
+                return
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+            except ValueError:
+                self._send_json(400, _jsonrpc_error(None, -32700, "Invalid Content-Length"))
+                return
+            if length <= 0 or length > 10_000_000:
+                self._send_json(400, _jsonrpc_error(None, -32600, "Invalid request body length"))
+                return
+            raw = self.rfile.read(length)
+            try:
+                message = json.loads(raw.decode("utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+                self._send_json(400, _jsonrpc_error(None, -32700, f"Parse error: {exc}"))
+                return
+            session_id = self.headers.get("Mcp-Session-Id") or uuid.uuid4().hex
+            response = handle_message(message, root=resolved_root)
+            if response is None:
+                self.send_response(202)
+                self.send_header("Mcp-Session-Id", session_id)
+                self.end_headers()
+                return
+            self._send_json(200, response, session_id=session_id)
+
+    server = http.server.ThreadingHTTPServer((host, int(port)), _McpHTTPHandler)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        return 0
+    finally:
+        server.server_close()
     return 0
