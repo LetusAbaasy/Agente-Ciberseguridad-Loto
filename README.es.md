@@ -102,7 +102,7 @@ Ejecute el servidor MCP HTTP local y de solo lectura en un contenedor reproducib
 docker compose build
 docker compose up -d
 docker compose ps
-# Verificar /healthz en 127.0.0.1:8765 (esperado: status = ok, server = loto-mcp, version = 1.1.1)
+# Verificar /healthz en 127.0.0.1:8765 (esperado: status = ok, server = loto-mcp, version = 1.2.0)
 docker compose down
 ```
 

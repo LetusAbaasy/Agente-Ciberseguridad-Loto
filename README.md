@@ -102,7 +102,7 @@ Run the read-only local MCP HTTP server in a reproducible rootless container (`D
 docker compose build
 docker compose up -d
 docker compose ps
-# Check /healthz on 127.0.0.1:8765 (expected: status = ok, server = loto-mcp, version = 1.1.1)
+# Check /healthz on 127.0.0.1:8765 (expected: status = ok, server = loto-mcp, version = 1.2.0)
 docker compose down
 ```
 

@@ -13,7 +13,7 @@ strict = true
 
 [project]
 name = "agente-loto"
-version = "1.1.1"
+version = "1.2.0"
 description = "Assessment local, offline y trazable de Agente Ciberseguridad Loto"
 readme = "README.md"
 requires-python = ">=3.10"

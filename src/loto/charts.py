@@ -448,19 +448,34 @@ def render_assessment_charts(doc: Mapping[str, Any], *, lang: str = "es") -> dic
             })
 
     assets_sorted = sorted(asset_sev.keys(), key=lambda a: sum(asset_sev[a].values()), reverse=True)[:8]
+    is_es = lang == "es"
+    sev_labels_es = {
+        "critical": "Crítica",
+        "high": "Alta",
+        "medium": "Media",
+        "low": "Baja",
+        "info": "Informativa",
+        "not_determined": "No determinada",
+    }
+    def _sev_label(s: str) -> str:
+        return sev_labels_es.get(s, s) if is_es else s
+
+    heat_assets = [
+        ("Sin asignar" if (is_es and a == "unassigned") else a) for a in assets_sorted
+    ]
     sev_cols = list(SEVERITY_ORDER[:4])
     heat_matrix = [[asset_sev[a][s] for s in sev_cols] for a in assets_sorted]
-    is_es = lang == "es"
+    heat_cols = [_sev_label(s) for s in sev_cols]
     return {
         "severity_bar": svg_bar_chart(
             "Distribución por severidad" if is_es else "Distribution by severity",
-            [(s, sev_counts[s]) for s in SEVERITY_ORDER],
+            [(_sev_label(s), sev_counts[s]) for s in SEVERITY_ORDER],
             colors=[SEVERITY_COLORS[s] for s in SEVERITY_ORDER],
         ),
         "asset_heatmap": svg_heatmap(
             "Mapa de calor Activo × Severidad" if is_es else "Asset × Severity heatmap",
-            sev_cols,
-            assets_sorted,
+            heat_cols,
+            heat_assets,
             heat_matrix,
         ),
         "cvss_epss_scatter": svg_scatter_cvss_epss(
@@ -481,3 +496,76 @@ def render_assessment_charts(doc: Mapping[str, Any], *, lang: str = "es") -> dic
             list(cwe_counts.items()),
         ),
     }
+
+
+def render_interactive_charts_panel(doc: Mapping[str, Any], *, lang: str = "es") -> str:
+    """Genera un panel HTML+SVG interactivo y offline (sin CDNs) con pestañas, tooltip y descarga SVG."""
+    is_es = lang == "es"
+    charts = render_assessment_charts(doc, lang=lang)
+    labels: dict[str, str] = {
+        "severity_bar": "Severidad" if is_es else "Severity",
+        "asset_heatmap": "Mapa de calor" if is_es else "Heatmap",
+        "cvss_epss_scatter": "CVSS vs EPSS",
+        "triage_funnel": "Embudo de triage" if is_es else "Triage funnel",
+        "cwe_pareto": "Pareto CWE" if is_es else "CWE Pareto",
+    }
+    dl_label = "Descargar SVG" if is_es else "Download SVG"
+    theme_label = "Cambiar tema" if is_es else "Toggle theme"
+    all_label = "Vista general" if is_es else "Overview"
+    tabs = [
+        f'<button type="button" class="loto-tab active" data-tab="all" aria-pressed="true">{_esc(all_label)}</button>'
+    ]
+    panels: list[str] = []
+    for key, svg in charts.items():
+        lbl = labels.get(key, key)
+        tabs.append(
+            f'<button type="button" class="loto-tab" data-tab="{_esc(key)}" aria-pressed="false">{_esc(lbl)}</button>'
+        )
+        panels.append(
+            f'<figure class="loto-chart-card" data-chart-key="{_esc(key)}">'
+            f'<figcaption class="loto-chart-head"><span>{_esc(lbl)}</span>'
+            f'<button type="button" class="loto-dl-btn" data-dl-svg="{_esc(key)}">{_esc(dl_label)}</button>'
+            f"</figcaption>{svg}</figure>"
+        )
+    return (
+        f'<section class="loto-interactive-charts" data-theme="light" aria-label="{"Panel interactivo de gráficos" if is_es else "Interactive charts panel"}">'
+        "<style>"
+        ".loto-interactive-charts{--bg:#f8fafc;--card:#fff;--ink:#0f172a;--muted:#475467;--border:#cbd5e1;--bar-track:#eaecf0;--plot-empty:#f2f4f7;font-family:system-ui,sans-serif;background:var(--bg);color:var(--ink);padding:12px;border-radius:10px;border:1px solid var(--border)}"
+        ".loto-interactive-charts[data-theme=dark]{--bg:#0f172a;--card:#1e293b;--ink:#f8fafc;--muted:#cbd5e1;--border:#334155;--bar-track:#334155;--plot-empty:#1e293b}"
+        ".loto-chart-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}"
+        ".loto-tab,.loto-theme-btn,.loto-dl-btn{cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--ink);border-radius:6px;padding:4px 10px;font-size:12px}"
+        ".loto-tab.active{background:#175cd3;color:#fff;border-color:#175cd3}"
+        ".loto-chart-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:10px}"
+        ".loto-chart-card{margin:0;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:8px;overflow:auto}"
+        ".loto-chart-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:12px;font-weight:600}"
+        ".loto-svg-tooltip{position:fixed;pointer-events:none;background:#0f172a;color:#fff;padding:4px 8px;border-radius:4px;font-size:11px;display:none;z-index:9999}"
+        "</style>"
+        f'<div class="loto-chart-bar" role="tablist">{"".join(tabs)}'
+        f'<button type="button" class="loto-theme-btn" data-theme-toggle>{_esc(theme_label)}</button></div>'
+        f'<div class="loto-chart-grid">{"".join(panels)}</div>'
+        '<div class="loto-svg-tooltip" role="tooltip"></div>'
+        "<script>(function(){"
+        "const root=document.currentScript.parentElement;"
+        "const tip=root.querySelector('.loto-svg-tooltip');"
+        "root.querySelectorAll('.loto-tab').forEach(b=>b.addEventListener('click',()=>{"
+        "const t=b.dataset.tab;"
+        "root.querySelectorAll('.loto-tab').forEach(x=>{const a=x===b;x.classList.toggle('active',a);x.setAttribute('aria-pressed',String(a));});"
+        "root.querySelectorAll('.loto-chart-card').forEach(c=>{c.style.display=(t==='all'||c.dataset.chartKey===t)?'':'none';});"
+        "}));"
+        "const tb=root.querySelector('[data-theme-toggle]');"
+        "if(tb)tb.addEventListener('click',()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';});"
+        "root.querySelectorAll('[data-dl-svg]').forEach(b=>b.addEventListener('click',()=>{"
+        "const svg=root.querySelector('.loto-chart-card[data-chart-key=\"'+b.dataset.dlSvg+'\"] svg');"
+        "if(!svg)return;"
+        "const blob=new Blob([svg.outerHTML],{type:'image/svg+xml;charset=utf-8'});"
+        "const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=b.dataset.dlSvg+'.svg';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);"
+        "}));"
+        "root.addEventListener('mousemove',e=>{"
+        "const el=e.target.closest('svg rect, svg circle, svg path, svg polygon');"
+        "const t=el&&el.querySelector('title');"
+        "if(t&&t.textContent){tip.textContent=t.textContent;tip.style.display='block';tip.style.left=(e.clientX+12)+'px';tip.style.top=(e.clientY+12)+'px';}"
+        "else{tip.style.display='none';}"
+        "});"
+        "root.addEventListener('mouseleave',()=>{tip.style.display='none';});"
+        "})();</script></section>"
+    )

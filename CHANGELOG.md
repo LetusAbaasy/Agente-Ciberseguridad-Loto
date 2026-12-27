@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-27
+
 ### Added
 - Reproducible rootless container packaging (`Dockerfile`, `docker-compose.yml`, `.dockerignore`) for `loto mcp serve --transport http` with read-only root filesystem, `tmpfs` `/tmp`, dropped capabilities, and `/healthz` healthcheck.
 - Optional **Textual TUI** (`src/loto/tui.py`, extra `agente-loto[tui]`) to browse findings, apply in-memory/saved SSVC and VEX overrides, and trigger local LLM summaries (`loto llm summarize`).
@@ -13,11 +15,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Fuzzing / property-based test suite (`tests/test_fuzz_parsers_sigma.py`) for `osv-scanner`, `terraform-plan`, `k8s-audit`, `cloudtrail`, `garak`/`pyrit` parsers and `transpile_sigma`, plus performance benchmarks (`tests/test_benchmarks.py`) for `intel` FTS5 bulk ingest/lookup and `graph` choke-point / `simulate_node_removal` scaling.
 - Reference MCP example (`docs/mcp.example.json`) documenting all 12 read-only tools, Resources (`loto://case/*`), Prompts (`triage_executive`, `audit_vex_review`, `detection_engineering`), and both `stdio` and HTTP transports.
 - Cross-platform package validation core (`src/loto/package_check.py`) and thin PowerShell 5.1 wrapper (`scripts/Invoke-LotoPython.ps1`) delegating `doctor`, `validate`, `import`, `install`, `manifest-verify`, `manifest-create`, and `package-check` to Python.
+- `publish-pypi` Trusted Publishing job in `.github/workflows/release.yml`, plus `optional-extras` (`[tui]`, `[pdf-unicode]`, `[crypto]`) and `docker` `/healthz` CI validation jobs in `.github/workflows/validate.yml`.
+- Interactive offline SVG charts panel (`render_interactive_charts_panel` in `src/loto/charts.py`) with tabs, hover tooltips, theme toggle, and SVG export without external CDNs.
 
 ### Changed
 - Extracted the 4 remaining monoliths into domain modules (`src/loto/exporters/_exports_impl.py`, `src/loto/parsers_domains/_import_parsers_impl.py`, `src/loto/intel_domains/_intel_impl.py`, `src/loto/cli_domains/_cli_impl.py`) while keeping root modules (`exports.py`, `import_parsers.py`, `intel.py`, `cli.py`) as backward-compatible re-export facades.
 - Enabled global `mypy` `strict = true` in `pyproject.toml` across all 80 source files (removed `disable_error_code` and redundant `[[tool.mypy.overrides]]`). Verified with `python -m mypy src/loto` (`Success: no issues found in 80 source files`), `unittest` (156/156 `OK`), and rootless container build/healthcheck (`agente-loto-mcp:local`, `/healthz` returning `status: ok`).
 - Extended `src/loto/data/assessment.schema.json` (backward-compatible with `1.1`, adding `1.2` / `2.0`) to formalize triage fields (`ssvc_decision`, `vex_status`, `vex_justification`, `sla_due_date`, deduplicated `sources`) and modern `origin` values (`osv-scanner`, `terraform-plan`, `k8s-audit`, `cloudtrail`, `garak`, `pyrit`, etc.).
+- Enhanced `src/loto/exporters/pdf_unicode.py` with PDF/UA-1 variant support (when available in WeasyPrint) and full semantic accessibility landmarks (`<caption>`, `scope`, ARIA roles, skip link, and document metadata).
+- Updated `scripts/Update-Manifest.ps1` to delegate to `scripts/Invoke-LotoPython.ps1` (`src/loto/manifest.py`) when Python is available, with automatic fallback to native PowerShell and an opt-out `-LegacyPowerShell` switch.
+- Raised branch coverage threshold in `.github/workflows/validate.yml` (`quality` job) from `50%` to `65%`.
 - Synchronized `README.md`, `README.es.md`, `docs/LIMITATIONS.md`, and `docs/LIMITATIONS.es.md` (documenting the `pdf-unicode` WeasyPrint / UTF-8 HTML print fallback route).
 
 ## [1.1.1] - 2026-12-26

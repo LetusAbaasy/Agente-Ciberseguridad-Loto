@@ -102,6 +102,19 @@ _I18N: dict[str, dict[str, str]] = {
         "pending_decisions": "Decisiones pendientes de revisión humana",
         "graph_section": "Diagrama de relaciones (Attack Path Graph)",
         "case_artifacts": "Artefactos del caso",
+        "artifacts_tab": "Artefactos",
+        "artifacts_empty": "No hay artefactos enlazables.",
+        "artifacts_search": "Filtrar artefactos por nombre, ruta o formato...",
+        "artifacts_open": "Abrir",
+        "artifacts_preview": "Vista previa",
+        "artifacts_close": "Cerrar",
+        "skip_to_main": "Saltar al contenido principal",
+        "art_cat_report": "Informes",
+        "art_cat_graph": "Grafos de ataque",
+        "art_cat_chart": "Gráficos",
+        "art_cat_data": "Datos y exportaciones",
+        "art_cat_rules": "Reglas de detección",
+        "art_cat_other": "Otros",
         "graph_source": "Fuente del grafo:",
         "page": "Página",
         "of": "de",
@@ -238,6 +251,19 @@ _I18N: dict[str, dict[str, str]] = {
         "pending_decisions": "Pending human review decisions",
         "graph_section": "Relationship diagram (Attack Path Graph)",
         "case_artifacts": "Case artifacts",
+        "artifacts_tab": "Artifacts",
+        "artifacts_empty": "No linkable artifacts found.",
+        "artifacts_search": "Filter artifacts by name, path, or format...",
+        "artifacts_open": "Open",
+        "artifacts_preview": "Preview",
+        "artifacts_close": "Close",
+        "skip_to_main": "Skip to main content",
+        "art_cat_report": "Reports",
+        "art_cat_graph": "Attack Graphs",
+        "art_cat_chart": "Charts",
+        "art_cat_data": "Data & Exports",
+        "art_cat_rules": "Detection Rules",
+        "art_cat_other": "Other",
         "graph_source": "Graph source:",
         "page": "Page",
         "of": "of",
@@ -938,12 +964,55 @@ th{{background:var(--th-bg);font-weight:600;white-space:nowrap}}
 .graph-box svg{{width:100%;height:auto;border:1px solid var(--border);border-radius:6px;background:var(--plot-bg)}}
 .hidden{{display:none}}
 footer{{text-align:center;color:var(--muted);font-size:.8rem;padding:1.5rem}}
-@media print{{.tabs,.controls,.controls-row2,.export-bar,.dl-svg,.no-print{{display:none!important}}body{{background:#fff;color:#000}}}}
+.skip-link{{position:absolute;left:-9999px;top:0;background:#0f172a;color:#fff;padding:.45rem .8rem;border-radius:6px;z-index:1000}}
+.skip-link:focus{{left:12px;top:12px}}
+.art-head{{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.75rem;margin-bottom:.75rem}}
+.art-head h2{{margin:0;font-size:1.15rem}}
+.art-search{{max-width:300px}}
+.art-chips{{display:flex;flex-wrap:wrap;gap:.45rem;margin-bottom:1rem}}
+.art-chip{{cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--ink);border-radius:999px;padding:.28rem .75rem;font-size:.82rem;font-weight:600}}
+.art-chip.active{{background:#175cd3;color:#fff;border-color:#175cd3}}
+.art-group{{margin-bottom:1.1rem}}
+.art-group-title{{margin:.4rem 0 .55rem;font-size:.9rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}}
+.art-grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.7rem}}
+.art-card{{border:1px solid var(--border);border-radius:8px;padding:.75rem;background:var(--plot-bg);display:flex;flex-direction:column;gap:.35rem}}
+.art-card-top{{display:flex;justify-content:space-between;align-items:center;gap:.4rem}}
+.art-badge{{background:#175cd3;color:#fff;font-size:.7rem;font-weight:700;padding:.12rem .45rem;border-radius:4px;letter-spacing:.03em}}
+.art-size{{font-size:.75rem;color:var(--muted)}}
+.art-card-title{{font-weight:600;font-size:.92rem;word-break:break-word}}
+.art-card-path{{font-size:.76rem;color:var(--muted);word-break:break-all}}
+.art-card-actions{{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:auto;padding-top:.35rem}}
+.art-open-btn{{text-decoration:none;display:inline-flex;align-items:center}}
+.art-dialog{{width:min(92vw,1080px);height:min(86vh,760px);border:1px solid var(--border);border-radius:10px;padding:.75rem;background:var(--card);color:var(--ink)}}
+.art-dialog::backdrop{{background:rgba(15,23,42,.55)}}
+.art-dlg-head{{display:flex;justify-content:space-between;align-items:center;gap:.75rem;margin-bottom:.6rem}}
+.art-dlg-actions{{display:flex;gap:.4rem;align-items:center}}
+.art-dialog iframe{{width:100%;height:calc(100% - 44px);border:1px solid var(--border);border-radius:6px;background:#fff}}
+.art-dialog pre{{width:100%;height:calc(100% - 44px);overflow:auto;margin:0;padding:.75rem;border:1px solid var(--border);border-radius:6px;background:var(--plot-bg);color:var(--ink);font-size:.8rem;white-space:pre-wrap;word-break:break-word}}
+.art-card-desc{{font-size:.78rem;color:var(--muted);line-height:1.35}}
+.art-meta-row{{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center}}
+.art-hash{{font-family:ui-monospace,Consolas,monospace;font-size:.68rem;background:var(--th-bg);border:1px solid var(--border);border-radius:4px;padding:.08rem .35rem;cursor:pointer}}
+.art-stale{{background:#fffaeb;color:#b54708;border:1px solid #fedf89;font-size:.68rem;font-weight:700;padding:.08rem .38rem;border-radius:4px}}
+.exec-kpis{{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:.65rem;margin-bottom:1rem}}
+.exec-kpi{{cursor:pointer;border:1px solid var(--border);border-radius:10px;padding:.75rem .9rem;background:var(--card);color:var(--ink);text-align:left;display:flex;flex-direction:column;gap:.2rem}}
+.exec-kpi:hover{{border-color:#175cd3}}
+.exec-kpi strong{{font-size:1.45rem;line-height:1.1}}
+.exec-kpi span{{font-size:.78rem;color:var(--muted);font-weight:600}}
+.exec-kpi.crit strong{{color:#b42318}}
+.exec-kpi.warn strong{{color:#b54708}}
+.comp-grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.65rem;margin-top:.5rem}}
+.comp-item{{border:1px solid var(--border);border-radius:8px;padding:.6rem .75rem;background:var(--plot-bg)}}
+.comp-bar{{height:8px;border-radius:999px;background:var(--bar-track,#eaecf0);overflow:hidden;margin-top:.35rem}}
+.comp-fill{{height:100%;background:#175cd3}}
+.dirty-badge{{display:none;background:#fffaeb;color:#b54708;border:1px solid #fedf89;border-radius:999px;padding:.2rem .55rem;font-size:.72rem;font-weight:700}}
+.dirty-badge.show{{display:inline-flex;align-items:center}}
+@media print{{.tabs,.controls,.controls-row2,.export-bar,.dl-svg,.art-chips,.art-search,.art-card-actions,.no-print{{display:none!important}}body{{background:#fff;color:#000}}}}
 </style>
 </head>
 <body>
+<a class="skip-link no-print" href="#main-content">{t_esc(lb['skip_to_main'])}</a>
 <div id="svg-tooltip" role="tooltip"></div>
-<header>
+<header role="banner">
   <div class="inner">
     <div>
       <h1 id="hdr-title">{t_esc(lb['dashboard_heading'])}</h1>
@@ -952,17 +1021,32 @@ footer{{text-align:center;color:var(--muted);font-size:.8rem;padding:1.5rem}}
     <div class="badges" id="hdr-badges"></div>
   </div>
 </header>
-<main class="wrap">
+<main id="main-content" class="wrap" role="main">
   <div class="tabs no-print" role="tablist">
-    <button id="tab-simple" aria-pressed="true">{t_esc(lb['simple_view'])}</button>
-    <button id="tab-technical" aria-pressed="false">{t_esc(lb['technical_view'])}</button>
-    <button id="tab-diff" aria-pressed="false">{t_esc(lb['diff_view'])}</button>
-    <button id="tab-graph" aria-pressed="false" class="hidden">{t_esc(lb['graph_view'])}</button>
-    <button id="btn-export-triage" class="btn">{t_esc(lb['triage_export'])}</button>
+    <button id="tab-simple" role="tab" aria-controls="view" aria-pressed="true">{t_esc(lb['simple_view'])}</button>
+    <button id="tab-technical" role="tab" aria-controls="view" aria-pressed="false">{t_esc(lb['technical_view'])}</button>
+    <button id="tab-diff" role="tab" aria-controls="diff-panel" aria-pressed="false">{t_esc(lb['diff_view'])}</button>
+    <button id="tab-graph" role="tab" aria-controls="graph-panel" aria-pressed="false" class="hidden">{t_esc(lb['graph_view'])}</button>
+    <button id="tab-artifacts" type="button" class="btn" aria-controls="artifacts-panel">{t_esc(lb['artifacts_tab'])}</button>
+    <button id="btn-export-triage" type="button" class="btn">{t_esc(lb['triage_export'])}</button>
+    <button id="btn-import-triage" type="button" class="btn">Importar triage</button>
+    <input id="input-import-triage" type="file" accept="application/json,.json" class="hidden" aria-label="Importar triage JSON">
+    <span id="triage-dirty-badge" class="dirty-badge">Cambios sin exportar</span>
     <button id="btn-theme" type="button" class="btn">{t_esc(lb['theme_toggle'])}</button>
   </div>
 
+  <nav id="anchor-bar" class="art-chips no-print" aria-label="Navegación rápida">
+    <a class="art-chip" href="#kpi-bar" style="text-decoration:none">KPIs</a>
+    <a class="art-chip" href="#charts-section" style="text-decoration:none">Gráficos</a>
+    <a class="art-chip" href="#compliance-panel" style="text-decoration:none">Cumplimiento</a>
+    <a class="art-chip" href="#view" style="text-decoration:none">Hallazgos</a>
+    <a class="art-chip" href="#diff-panel" style="text-decoration:none">Diff</a>
+    <a class="art-chip" href="#graph-panel" style="text-decoration:none">Grafo</a>
+    <a class="art-chip" href="#artifacts-panel" style="text-decoration:none">Artefactos</a>
+  </nav>
+  <section class="exec-kpis" id="kpi-bar" aria-label="KPIs"></section>
   <section class="charts" id="charts-section" aria-label="Charts"></section>
+  <section class="card hidden" id="compliance-panel" aria-label="Compliance"></section>
 
   <section class="card no-print" id="filters-card">
     <div class="controls">
@@ -1016,6 +1100,28 @@ footer{{text-align:center;color:var(--muted);font-size:.8rem;padding:1.5rem}}
   <section class="card hidden" id="diff-panel" aria-live="polite"></section>
   <section class="card hidden graph-box" id="graph-panel" aria-live="polite"></section>
   <section class="card" id="artifacts-panel" aria-live="polite"></section>
+  <dialog id="artifact-preview-dialog" class="art-dialog no-print" aria-labelledby="art-dlg-title">
+    <div class="art-dlg-head">
+      <strong id="art-dlg-title"></strong>
+      <div class="art-dlg-actions">
+        <button id="art-dlg-copy" type="button" class="btn hidden">Copiar</button>
+        <a id="art-dlg-open" class="btn" href="#" target="_blank" rel="noopener">{t_esc(lb['artifacts_open'])}</a>
+        <button id="art-dlg-close" type="button" class="btn">{t_esc(lb['artifacts_close'])}</button>
+      </div>
+    </div>
+    <iframe id="art-dlg-frame" sandbox="" title="{t_esc(lb['artifacts_preview'])}" src="about:blank"></iframe>
+    <pre id="art-dlg-pre" class="hidden"></pre>
+  </dialog>
+  <dialog id="finding-detail-dialog" class="art-dialog no-print" aria-labelledby="fd-dlg-title">
+    <div class="art-dlg-head">
+      <strong id="fd-dlg-title"></strong>
+      <div class="art-dlg-actions">
+        <button id="fd-dlg-copy" type="button" class="btn">Copiar resumen</button>
+        <button id="fd-dlg-close" type="button" class="btn">{t_esc(lb['artifacts_close'])}</button>
+      </div>
+    </div>
+    <pre id="fd-dlg-pre"></pre>
+  </dialog>
 </main>
 <footer id="footer-text">{t_esc(lb['offline_notice'])}</footer>
 <script>
@@ -1054,10 +1160,11 @@ function initHeader() {{
   }} else {{
     html += '<span class="badge">' + esc(L.browser_storage) + '</span>';
   }}
-  badges.innerHTML = html;
   if (STATE.graph && STATE.graph.kind && STATE.graph.kind !== 'empty') {{
+    html += '<a class="btn art-open-btn no-print" href="graph/graph.html" target="_blank" rel="noopener">' + esc(L.graph_section) + ' (offline)</a>';
     document.querySelector('#tab-graph').classList.remove('hidden');
   }}
+  badges.innerHTML = html;
 }}
 const FILTER_SELS = ['#f-search','#f-severity','#f-status','#f-kev','#f-confidence','#f-asset','#f-owner','#f-sla','#f-framework'];
 const HISTORY_BASE = Array.isArray(STATE.history_snapshots) ? STATE.history_snapshots.slice() : [];
@@ -1096,7 +1203,7 @@ function initFilters() {{
       + opts.map(([v, t]) => '<option value="' + esc(v) + '">' + esc(t) + '</option>').join('');
     if ([...el.options].some(o => o.value === prev)) el.value = prev;
   }};
-  fill('#f-severity', SEV_ORDER.map(s => [s, SEV_LABEL[s] || s]));
+  fill('#f-severity', [['critical+high', 'Crítica + Alta'], ...SEV_ORDER.map(s => [s, SEV_LABEL[s] || s])]);
   const statuses = [...new Set(STATE.findings.map(f => f.status).filter(Boolean))].sort();
   fill('#f-status', statuses.map(s => [s, s]));
   fill('#f-kev', [['listed', L.kev_listed], ['not_listed', L.kev_not_listed], ['not_applicable', L.kev_na]]);
@@ -1127,7 +1234,11 @@ function filteredFindings() {{
   const af = activeFilters();
   const q = af.search.toLowerCase();
   return STATE.findings.filter(f => {{
-    if (af.severity && f.severity !== af.severity) return false;
+    if (af.severity) {{
+      if (af.severity === 'critical+high') {{
+        if (f.severity !== 'critical' && f.severity !== 'high') return false;
+      }} else if (f.severity !== af.severity) return false;
+    }}
     if (af.status && f.status !== af.status) return false;
     if (af.kev && f.kev_status !== af.kev) return false;
     if (af.confidence && f.confidence !== af.confidence) return false;
@@ -1533,9 +1644,6 @@ function renderTable(tech) {{
   const view = document.querySelector('#view');
   let html = '<div class="meta-row"><strong>' + esc(tech ? L.technical_view : L.simple_view) + '</strong>'
     + '<span>' + esc(L.showing) + ' ' + rows.length + ' ' + esc(L.of) + ' ' + STATE.findings.length + '</span></div>';
-  if (tech && STATE.graph && STATE.graph.kind && STATE.graph.kind !== 'empty') {{
-    html += '<a class="btn" href="graph/graph.html" target="_blank" rel="noopener">' + esc(L.graph_section) + ' (offline)</a>';
-  }}
   if (!rows.length) {{
     view.innerHTML = html + '<div class="empty">' + esc(L.no_findings) + '</div>';
     return;
@@ -1794,11 +1902,198 @@ function renderHistorySection() {{
   }}
   return out + '</tbody></table></div></div>';
 }}
+function fmtBytes(raw) {{
+  const n = Number(raw);
+  if (!Number.isFinite(n) || n <= 0) return '';
+  if (n < 1024) return n + ' B';
+  if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+  return (n / 1048576).toFixed(1) + ' MB';
+}}
+function inferArtifactCategory(a) {{
+  if (a.category) return String(a.category).toLowerCase();
+  const p = String(a.path || '').toLowerCase();
+  const ext = p.includes('.') ? p.split('.').pop() : '';
+  if ((p.includes('attack-graph') || p.includes('attack_graph') || p.includes('graph') || p.includes('grafo')) && ['html','svg','mmd','json'].includes(ext)) return 'graph';
+  if (p.includes('pareto') || p.includes('heatmap') || p.includes('scatter') || p.includes('funnel') || p.includes('donut') || p.includes('chart') || p.includes('grafico') || ext === 'svg') return 'chart';
+  if (['pdf','docx','md','txt'].includes(ext) || p.includes('report') || p.includes('informe')) return 'report';
+  if (['yml','yaml','yar','yara','rules'].includes(ext) || p.includes('regla') || p.includes('rule')) return 'rules';
+  if (['json','jsonl','csv','sarif','xml'].includes(ext)) return 'data';
+  return 'other';
+}}
 function renderArtifacts() {{
   const panel = document.querySelector('#artifacts-panel');
   const artifacts = Array.isArray(STATE.artifacts) ? STATE.artifacts : [];
-  const items = artifacts.map(a => '<li><a href="' + esc(a.path) + '" target="_blank" rel="noopener">' + esc(a.label || a.path) + '</a></li>').join('');
-  panel.innerHTML = '<h2>' + esc(L.case_artifacts) + '</h2>' + (items ? '<ul>' + items + '</ul>' : '<p class="sub">No hay artefactos enlazables.</p>');
+  const tabBtn = document.querySelector('#tab-artifacts');
+  if (tabBtn) tabBtn.textContent = L.artifacts_tab + ' (' + artifacts.length + ')';
+  const hdrBadges = document.querySelector('#hdr-badges');
+  if (hdrBadges && !hdrBadges.querySelector('[data-quick-art]')) {{
+    const quick = artifacts.filter(a => /(?:case-bundle\.zip|brief\.(?:txt|md)|report\.pdf|retest\.html|deck\.html)$/i.test(String(a.path || ''))).slice(0, 3);
+    quick.forEach(q => {{
+      const link = document.createElement('a');
+      link.href = String(q.path || '#');
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.className = 'btn art-open-btn no-print';
+      link.setAttribute('data-quick-art', '1');
+      link.textContent = String(q.label || q.path || '');
+      hdrBadges.appendChild(link);
+    }});
+  }}
+  if (!artifacts.length) {{
+    panel.innerHTML = '<h2>' + esc(L.case_artifacts) + '</h2><p class="sub">' + esc(L.artifacts_empty) + '</p>';
+    return;
+  }}
+  const catNames = {{
+    report: L.art_cat_report,
+    graph: L.art_cat_graph,
+    chart: L.art_cat_chart,
+    data: L.art_cat_data,
+    rules: L.art_cat_rules,
+    other: L.art_cat_other
+  }};
+  const catOrder = ['report', 'graph', 'chart', 'data', 'rules', 'other'];
+  const normalized = artifacts.map(a => {{
+    const p = String(a.path || '');
+    const ext = String(a.ext || (p.includes('.') ? p.split('.').pop() : '')).toLowerCase();
+    return {{
+      path: p,
+      label: String(a.label || p),
+      category: inferArtifactCategory(a),
+      ext,
+      size_bytes: a.size_bytes || '',
+      description: String(a.description || ''),
+      sha256: String(a.sha256 || ''),
+      stale: String(a.stale || 'false') === 'true'
+    }};
+  }});
+  const catsPresent = catOrder.filter(c => normalized.some(x => x.category === c));
+  const chips = ['<button type="button" class="art-chip active" data-art-cat="all" aria-pressed="true">' + esc(L.all) + ' (' + normalized.length + ')</button>']
+    .concat(catsPresent.map(c => {{
+      const cnt = normalized.filter(x => x.category === c).length;
+      return '<button type="button" class="art-chip" data-art-cat="' + esc(c) + '" aria-pressed="false">' + esc(catNames[c] || c) + ' (' + cnt + ')</button>';
+    }})).join('');
+  panel.innerHTML = '<div class="art-head"><h2>' + esc(L.case_artifacts) + ' (' + normalized.length + ')</h2>'
+    + '<input type="search" id="art-search" class="art-search" placeholder="' + esc(L.artifacts_search) + '" aria-label="' + esc(L.artifacts_search) + '">'
+    + '</div>'
+    + '<div class="art-chips" role="group" aria-label="' + esc(L.case_artifacts) + '">' + chips + '</div>'
+    + '<div id="art-groups"></div>';
+
+  let activeCat = 'all';
+  let query = '';
+  const drawGroups = () => {{
+    const q = query.trim().toLowerCase();
+    const filtered = normalized.filter(x =>
+      (activeCat === 'all' || x.category === activeCat) &&
+      (!q || x.label.toLowerCase().includes(q) || x.path.toLowerCase().includes(q) || x.ext.includes(q) || x.description.toLowerCase().includes(q))
+    );
+    const holder = panel.querySelector('#art-groups');
+    if (!filtered.length) {{
+      holder.innerHTML = '<p class="sub">' + esc(L.artifacts_empty) + '</p>';
+      return;
+    }}
+    let htmlOut = '';
+    for (const c of catOrder) {{
+      const group = filtered.filter(x => x.category === c);
+      if (!group.length) continue;
+      htmlOut += '<div class="art-group"><h3 class="art-group-title">' + esc(catNames[c] || c) + '</h3><div class="art-grid">';
+      for (const a of group) {{
+        const extBadge = a.ext ? '<span class="art-badge">' + esc(a.ext.toUpperCase()) + '</span>' : '';
+        const sz = fmtBytes(a.size_bytes);
+        const hashBadge = a.sha256 ? '<button type="button" class="art-hash" data-copy-hash="' + esc(a.sha256) + '" title="SHA-256">#' + esc(a.sha256) + '</button>' : '';
+        const staleBadge = a.stale ? '<span class="art-stale">Desactualizado</span>' : '';
+        const canPreview = ['svg', 'html', 'htm', 'md', 'txt', 'json', 'csv', 'yml', 'yaml'].includes(a.ext);
+        const previewBtn = canPreview
+          ? '<button type="button" class="btn art-preview-btn" data-preview-ext="' + esc(a.ext) + '" data-preview-path="' + esc(a.path) + '" data-preview-title="' + esc(a.label) + '">' + esc(L.artifacts_preview) + '</button>'
+          : '';
+        htmlOut += '<article class="art-card">'
+          + '<div class="art-card-top">' + extBadge + (sz ? '<span class="art-size">' + esc(sz) + '</span>' : '') + '</div>'
+          + '<div class="art-card-title" title="' + esc(a.path) + '">' + esc(a.label) + '</div>'
+          + (a.description ? '<div class="art-card-desc">' + esc(a.description) + '</div>' : '')
+          + '<div class="art-meta-row">' + hashBadge + staleBadge + '</div>'
+          + '<div class="art-card-path">' + esc(a.path) + '</div>'
+          + '<div class="art-card-actions">'
+          + '<a class="btn art-open-btn" href="' + esc(a.path) + '" target="_blank" rel="noopener">' + esc(L.artifacts_open) + '</a>'
+          + previewBtn
+          + '</div></article>';
+      }}
+      htmlOut += '</div></div>';
+    }}
+    holder.innerHTML = htmlOut;
+    holder.querySelectorAll('[data-copy-hash]').forEach(hb => {{
+      hb.addEventListener('click', () => {{
+        const val = hb.dataset.copyHash || '';
+        if (navigator.clipboard) navigator.clipboard.writeText(val).catch(() => {{}});
+        const prev = hb.textContent;
+        hb.textContent = '✓ ' + val;
+        setTimeout(() => {{ hb.textContent = prev; }}, 1200);
+      }});
+    }});
+    holder.querySelectorAll('.art-preview-btn').forEach(btn => {{
+      btn.addEventListener('click', async () => {{
+        const dlg = document.querySelector('#artifact-preview-dialog');
+        if (!dlg) return;
+        const p = btn.dataset.previewPath || '';
+        const ext = (btn.dataset.previewExt || '').toLowerCase();
+        const frame = dlg.querySelector('#art-dlg-frame');
+        const pre = dlg.querySelector('#art-dlg-pre');
+        const copyBtn = dlg.querySelector('#art-dlg-copy');
+        dlg.querySelector('#art-dlg-title').textContent = btn.dataset.previewTitle || p;
+        dlg.querySelector('#art-dlg-open').setAttribute('href', p || '#');
+        const isText = ['md', 'txt', 'json', 'csv', 'yml', 'yaml'].includes(ext);
+        if (isText && pre && frame) {{
+          try {{
+            const resp = await fetch(p);
+            if (!resp.ok) throw new Error('fetch');
+            const text = await resp.text();
+            pre.textContent = text;
+            pre.classList.remove('hidden');
+            frame.classList.add('hidden');
+            frame.setAttribute('src', 'about:blank');
+            if (copyBtn) {{
+              copyBtn.classList.remove('hidden');
+              copyBtn.onclick = () => {{ if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {{}}); }};
+            }}
+          }} catch (e) {{
+            pre.classList.add('hidden');
+            if (copyBtn) copyBtn.classList.add('hidden');
+            frame.classList.remove('hidden');
+            frame.setAttribute('src', p);
+          }}
+        }} else {{
+          if (pre) pre.classList.add('hidden');
+          if (copyBtn) copyBtn.classList.add('hidden');
+          if (frame) {{
+            frame.classList.remove('hidden');
+            frame.setAttribute('src', p);
+          }}
+        }}
+        if (typeof dlg.showModal === 'function') dlg.showModal();
+        else dlg.setAttribute('open', 'open');
+      }});
+    }});
+  }};
+  panel.querySelectorAll('.art-chip').forEach(chip => {{
+    chip.addEventListener('click', () => {{
+      activeCat = chip.dataset.artCat || 'all';
+      panel.querySelectorAll('.art-chip').forEach(x => {{
+        const isAct = x === chip;
+        x.classList.toggle('active', isAct);
+        x.setAttribute('aria-pressed', String(isAct));
+      }});
+      drawGroups();
+    }});
+  }});
+  const searchEl = panel.querySelector('#art-search');
+  if (searchEl) searchEl.addEventListener('input', () => {{ query = searchEl.value || ''; drawGroups(); }});
+  if (tabBtn) tabBtn.addEventListener('click', () => panel.scrollIntoView({{behavior: 'smooth', block: 'start'}}));
+  const dlgClose = document.querySelector('#art-dlg-close');
+  const dlg = document.querySelector('#artifact-preview-dialog');
+  if (dlgClose && dlg) dlgClose.addEventListener('click', () => {{
+    dlg.querySelector('#art-dlg-frame').setAttribute('src', 'about:blank');
+    if (typeof dlg.close === 'function') dlg.close();
+    else dlg.removeAttribute('open');
+  }});
+  drawGroups();
 }}
 function renderGraph() {{
   const panel = document.querySelector('#graph-panel');
@@ -1959,7 +2254,191 @@ document.querySelector('#f-clear').onclick = () => {{
   FILTER_SELS.forEach(sel => {{ const el = document.querySelector(sel); if (el) el.value = ''; }});
   renderTable(currentTab === 'technical');
 }};
-loadTriage().then(() => {{ initFilters(); switchTab('simple'); }});
+// --- Executive KPIs, Compliance Panel, Import Triage, URL Hash Filters & Detail Dialog ---
+(function initDashboardEnhancements() {{
+  const findings = Array.isArray(STATE.findings) ? STATE.findings : [];
+  const kpiBar = document.querySelector('#kpi-bar');
+  const compPanel = document.querySelector('#compliance-panel');
+  const dirtyBadge = document.querySelector('#triage-dirty-badge');
+  const importBtn = document.querySelector('#btn-import-triage');
+  const importInput = document.querySelector('#input-import-triage');
+  const fdDlg = document.querySelector('#finding-detail-dialog');
+
+  function setDirty(flag) {{
+    if (dirtyBadge) dirtyBadge.classList.toggle('show', Boolean(flag));
+  }}
+
+  function renderExecKpis() {{
+    if (!kpiBar) return;
+    const total = findings.length;
+    const critHigh = findings.filter(f => ['critical','high'].includes(String(f.severity || '').toLowerCase())).length;
+    const kev = findings.filter(f => ['listed','true','yes','active'].includes(String(f.kev_status || '').toLowerCase())).length;
+    const overdue = findings.filter(f => String(f.sla_state || '').toLowerCase() === 'overdue').length;
+    const pending = findings.filter(f => {{
+      const rec = triageMap[f.finding_id];
+      return !rec || !rec.decision || rec.decision === 'pending';
+    }}).length;
+    kpiBar.innerHTML =
+      '<button type="button" class="exec-kpi" data-kpi="all"><strong>' + total + '</strong><span>Total</span></button>'
+      + '<button type="button" class="exec-kpi crit" data-kpi="crithigh"><strong>' + critHigh + '</strong><span>Críticos / Altos</span></button>'
+      + '<button type="button" class="exec-kpi crit" data-kpi="kev"><strong>' + kev + '</strong><span>KEV</span></button>'
+      + '<button type="button" class="exec-kpi warn" data-kpi="overdue"><strong>' + overdue + '</strong><span>SLA vencidos</span></button>'
+      + '<button type="button" class="exec-kpi" data-kpi="pending"><strong>' + pending + '</strong><span>Triage pendiente</span></button>';
+    kpiBar.querySelectorAll('[data-kpi]').forEach(btn => {{
+      btn.addEventListener('click', () => {{
+        const mode = btn.dataset.kpi;
+        FILTER_SELS.forEach(s => {{ const el = document.querySelector(s); if (el) el.value = ''; }});
+        if (mode === 'crithigh') {{ const s = document.querySelector('#f-severity'); if (s) s.value = 'critical+high'; }}
+        if (mode === 'kev') {{ const s = document.querySelector('#f-kev'); if (s) s.value = 'listed'; }}
+        if (mode === 'overdue') {{ const s = document.querySelector('#f-sla'); if (s) s.value = 'overdue'; }}
+        renderTable(currentTab === 'technical');
+        syncHash();
+      }});
+    }});
+  }}
+
+  function renderCompliance() {{
+    if (!compPanel) return;
+    const map = {{}};
+    findings.forEach(f => {{
+      const fws = Array.isArray(f.compliance_frameworks) ? f.compliance_frameworks : (Array.isArray(f.frameworks) ? f.frameworks : []);
+      fws.forEach(raw => {{
+        const name = String(raw || '').trim();
+        if (!name) return;
+        if (!map[name]) map[name] = {{ total: 0, done: 0 }};
+        map[name].total += 1;
+        if (['remediated','closed','mitigated','resolved'].includes(String(f.status || '').toLowerCase())) map[name].done += 1;
+      }});
+    }});
+    const keys = Object.keys(map).sort();
+    if (!keys.length) {{ compPanel.classList.add('hidden'); return; }}
+    compPanel.classList.remove('hidden');
+    compPanel.innerHTML = '<h2>Cumplimiento y marcos</h2><div class="comp-grid">'
+      + keys.map(k => {{
+        const pct = Math.round((map[k].done / Math.max(1, map[k].total)) * 100);
+        return '<div class="comp-item"><strong>' + esc(k) + '</strong> <span class="sub">(' + map[k].done + '/' + map[k].total + ' · ' + pct + '%)</span>'
+          + '<div class="comp-bar"><div class="comp-fill" style="width:' + pct + '%"></div></div></div>';
+      }}).join('') + '</div>';
+  }}
+
+  function syncHash() {{
+    const p = new URLSearchParams();
+    FILTER_SELS.forEach(sel => {{
+      const el = document.querySelector(sel);
+      if (el && el.value) p.set(sel.replace('#', ''), el.value);
+    }});
+    const q = p.toString();
+    try {{ history.replaceState(null, '', q ? '#' + q : location.pathname + location.search); }} catch (e) {{}}
+  }}
+
+  function loadHash() {{
+    const raw = (location.hash || '').replace(/^#/, '');
+    if (!raw || !raw.includes('=')) return;
+    const p = new URLSearchParams(raw);
+    FILTER_SELS.forEach(sel => {{
+      const key = sel.replace('#', '');
+      const el = document.querySelector(sel);
+      if (el && p.has(key)) el.value = p.get(key) || '';
+    }});
+  }}
+
+  FILTER_SELS.forEach(sel => {{
+    const el = document.querySelector(sel);
+    if (el) el.addEventListener('change', syncHash);
+  }});
+
+  if (importBtn && importInput) {{
+    importBtn.addEventListener('click', () => importInput.click());
+    importInput.addEventListener('change', async () => {{
+      const file = importInput.files && importInput.files[0];
+      if (!file) return;
+      try {{
+        const parsed = JSON.parse(await file.text());
+        const map = parsed && parsed.triage ? parsed.triage : parsed;
+        if (map && typeof map === 'object') {{
+          Object.assign(triageMap, map);
+          try {{ localStorage.setItem(STORAGE_KEY, JSON.stringify(triageMap)); }} catch (e) {{}}
+          setDirty(false);
+          renderExecKpis();
+          renderTable(currentTab === 'technical');
+        }}
+      }} catch (e) {{}}
+      importInput.value = '';
+    }});
+  }}
+  document.addEventListener('click', e => {{
+    if (e.target && e.target.classList && e.target.classList.contains('tr-save')) setDirty(true);
+    if (e.target && e.target.id === 'btn-export-triage') setDirty(false);
+  }});
+
+  const view = document.querySelector('#view');
+  if (view && fdDlg) {{
+    view.addEventListener('dblclick', e => {{
+      const tr = e.target && e.target.closest ? e.target.closest('tr') : null;
+      if (!tr) return;
+      const code = tr.querySelector('code');
+      const fid = code ? code.textContent.trim() : '';
+      const f = findings.find(x => String(x.finding_id || '') === fid);
+      if (!f) return;
+      const summary = [
+        'ID: ' + (f.finding_id || ''),
+        'Título: ' + (f.title || ''),
+        'Severidad: ' + (f.severity || '') + ' | CVSS: ' + (f.cvss_score ?? 'N/A') + ' | EPSS: ' + (f.epss_score ?? 'N/A'),
+        'Estado: ' + (f.status || '') + ' | KEV: ' + (f.kev_status || ''),
+        'Activo: ' + (f.asset || '') + ' | Responsable: ' + (f.owner || '') + ' | SLA: ' + (f.sla_due_date || ''),
+        'CWE: ' + (Array.isArray(f.cwe_ids) ? f.cwe_ids.join(', ') : ''),
+        'Evidencia: ' + (f.evidence || ''),
+        'Recomendación: ' + (Array.isArray(f.recommendations) ? f.recommendations.join(' | ') : (f.recommendations || ''))
+      ].join('\\n');
+      fdDlg.querySelector('#fd-dlg-title').textContent = (f.finding_id || '') + ' — ' + (f.title || '');
+      fdDlg.querySelector('#fd-dlg-pre').textContent = summary;
+      fdDlg.querySelector('#fd-dlg-copy').onclick = () => {{ if (navigator.clipboard) navigator.clipboard.writeText(summary).catch(() => {{}}); }};
+      if (typeof fdDlg.showModal === 'function') fdDlg.showModal();
+      else fdDlg.setAttribute('open', 'open');
+    }});
+    fdDlg.querySelector('#fd-dlg-close').onclick = () => {{
+      if (typeof fdDlg.close === 'function') fdDlg.close();
+      else fdDlg.removeAttribute('open');
+    }};
+  }}
+
+  loadTriage().then(() => {{
+    initFilters();
+    loadHash();
+    renderExecKpis();
+    renderCompliance();
+    switchTab('simple');
+    const fdParam = new URLSearchParams((location.hash || '').replace(/^#/, '')).get('finding');
+    if (fdParam && fdDlg) {{
+      const match = findings.find(x => String(x.finding_id || '') === fdParam);
+      if (match) {{
+        const summary = [
+          'ID: ' + (match.finding_id || ''),
+          'Título: ' + (match.title || ''),
+          'Severidad: ' + (match.severity || '') + ' | CVSS: ' + (match.cvss_score ?? 'N/A') + ' | EPSS: ' + (match.epss_score ?? 'N/A'),
+          'Estado: ' + (match.status || '') + ' | KEV: ' + (match.kev_status || ''),
+          'Activo: ' + (match.asset || '') + ' | Responsable: ' + (match.owner || '') + ' | SLA: ' + (match.sla_due_date || '')
+        ].join('\\n');
+        fdDlg.querySelector('#fd-dlg-title').textContent = (match.finding_id || '') + ' — ' + (match.title || '');
+        fdDlg.querySelector('#fd-dlg-pre').textContent = summary;
+        if (typeof fdDlg.showModal === 'function') fdDlg.showModal();
+        else fdDlg.setAttribute('open', 'open');
+      }}
+    }}
+  }});
+  document.addEventListener('keydown', e => {{
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {{
+      const s = document.querySelector('#f-search');
+      if (s) {{ e.preventDefault(); s.focus(); }}
+    }} else if (e.key === '/' && document.activeElement && !['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)) {{
+      const s = document.querySelector('#f-search');
+      if (s) {{ e.preventDefault(); s.focus(); }}
+    }} else if (e.key === 'Escape') {{
+      const fr = document.querySelector('#art-dlg-frame');
+      if (fr) fr.setAttribute('src', 'about:blank');
+    }}
+  }});
+}})();
 
 // --- Offline Analyst Triage Workbench (localStorage + Audience Switcher + Multi-Snapshot SVG Trend) ---
 (function initWorkbench() {{
@@ -2447,6 +2926,7 @@ class _PdfBuilder:
         self.of_label = of_label
         self.pages: list[list[bytes]] = [[]]
         self.y = self.PAGE_H - self.MARGIN_T
+        self.bookmarks: list[tuple[str, int, float]] = []
 
     def _ops(self) -> list[bytes]:
         return self.pages[-1]
@@ -2490,6 +2970,8 @@ class _PdfBuilder:
         pad_top = 8.0 if level == 1 else 10.0
         self.ensure_space(size + pad_top + 14.0)
         self.y -= pad_top
+        if level in (1, 2) and title.strip():
+            self.bookmarks.append((title.strip(), len(self.pages) - 1, min(self.PAGE_H, self.y + size + 4.0)))
         self.text(self.MARGIN_L, self.y, title, font="F2", size=size, color=(0.063, 0.094, 0.157))
         self.y -= 4.0
         if level == 1:
@@ -2684,6 +3166,28 @@ class _PdfBuilder:
             objects.extend([page_obj, content_obj])
         kids = " ".join(f"{pid} 0 R" for pid in page_ids)
         objects[1] = f"<< /Type /Pages /Kids [{kids}] /Count {num_pages} >>".encode()
+
+        if self.bookmarks:
+            outline_root_id = len(objects) + 1
+            first_id = outline_root_id + 1
+            last_id = outline_root_id + len(self.bookmarks)
+            objects.append(
+                f"<< /Type /Outlines /First {first_id} 0 R /Last {last_id} 0 R /Count {len(self.bookmarks)} >>".encode()
+            )
+            for idx, (bm_title, bm_page_idx, bm_y) in enumerate(self.bookmarks):
+                cur_id = first_id + idx
+                prev_part = f"/Prev {cur_id - 1} 0 R " if idx > 0 else ""
+                next_part = f"/Next {cur_id + 1} 0 R " if idx + 1 < len(self.bookmarks) else ""
+                target_page_id = page_ids[min(max(0, bm_page_idx), len(page_ids) - 1)]
+                esc_title = _pdf_escape_winansi(bm_title)
+                item_obj = (
+                    b"<< /Title ("
+                    + esc_title
+                    + f") /Parent {outline_root_id} 0 R {prev_part}{next_part}"
+                    f"/Dest [{target_page_id} 0 R /XYZ 0 {bm_y:.1f} 0] >>".encode()
+                )
+                objects.append(item_obj)
+            objects[0] = f"<< /Type /Catalog /Pages 2 0 R /Outlines {outline_root_id} 0 R /PageMode /UseOutlines >>".encode()
 
         data = bytearray(b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n")
         offsets: list[int] = []

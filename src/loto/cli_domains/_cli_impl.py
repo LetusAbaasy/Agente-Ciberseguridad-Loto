@@ -93,20 +93,89 @@ def language(value: str | None) -> str:
     return "en" if (os.environ.get("LANG", "").lower().startswith("en") or os.environ.get("LC_ALL", "").lower().startswith("en")) else "es"
 
 
+def _classify_artifact(relative: str) -> tuple[str, str, str]:
+    """Infer artifact category, readable label, and short description from a relative path."""
+    lower = relative.lower()
+    name = pathlib.PurePosixPath(relative).name
+    stem = pathlib.PurePosixPath(relative).stem
+    ext = pathlib.PurePosixPath(relative).suffix.lower()
+
+    if ext == ".zip" and ("bundle" in lower or "case" in lower or "caso" in lower):
+        return "report", f"Case Bundle · {name}", "Paquete único comprimido con los artefactos del caso."
+    if any(k in lower for k in ("attack-graph", "attack_graph", "graph", "grafo")) and ext in {".html", ".svg", ".mmd", ".json"}:
+        return "graph", f"Attack Graph · {name}", "Mapa interactivo de rutas de ataque y puntos críticos."
+    if "pareto" in lower:
+        return "chart", stem.replace("-", " ").replace("_", " ").title(), "Distribución acumulada (Pareto) de debilidades CWE."
+    if any(k in lower for k in ("heatmap", "scatter", "funnel", "donut", "chart", "grafico", "graficos")) or ext == ".svg":
+        return "chart", stem.replace("-", " ").replace("_", " ").title(), "Visualización gráfica offline generada desde el assessment."
+    if ext == ".sarif" or lower.endswith(".sarif.json"):
+        return "data", name, "Salida SARIF 2.1.0 compatible con GitHub Code Scanning."
+    if "brief" in lower or "resumen" in lower:
+        return "report", name, "Resumen ejecutivo corto listo para correo o chat."
+    if ext in {".pdf", ".docx", ".md", ".txt"} or any(k in lower for k in ("report", "informe", "summary")):
+        return "report", name, "Informe documental del caso listo para revisión o entrega."
+    if ext in {".yml", ".yaml", ".yar", ".yara", ".rules"} or "regla" in lower or "rule" in lower:
+        return "rules", name, "Regla de detección offline para validación en SIEM/EDR."
+    if ext in {".json", ".jsonl", ".csv", ".xml"}:
+        return "data", name, "Datos estructurados exportados para integración o auditoría."
+    return "other", name, "Archivo auxiliar asociado al caso."
+
+
+def _short_sha256(path: pathlib.Path) -> str:
+    """Compute a short 12-char SHA-256 hex digest for artifact integrity badges."""
+    import hashlib
+
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()[:12]
+
+
 def case_artifact_links(output: pathlib.Path) -> list[dict[str, str]]:
-    """List local case files as relative links for the principal dashboard."""
+    """List local case files as categorized relative links with integrity and staleness metadata."""
     root = output.parent.resolve()
     if not root.is_dir():
-        return [{"path": output.name, "label": output.name}]
+        return [
+            {
+                "path": output.name,
+                "label": output.name,
+                "category": "other",
+                "ext": output.suffix.lstrip(".").lower(),
+                "description": "Archivo auxiliar asociado al caso.",
+            }
+        ]
+    dashboard_rel = output.name
+    assessment_file = root / "assessment.json"
+    assessment_mtime = assessment_file.stat().st_mtime if assessment_file.is_file() else 0.0
     links: list[dict[str, str]] = []
     for path in sorted(root.rglob("*")):
         if not path.is_file() or path.name.startswith("."):
             continue
         relative = path.relative_to(root).as_posix()
-        links.append({"path": relative, "label": relative})
-    if output.name not in {item["path"] for item in links}:
-        links.append({"path": output.name, "label": output.name})
-    return sorted(links, key=lambda item: item["path"])
+        if relative == dashboard_rel:
+            continue
+        category, label, description = _classify_artifact(relative)
+        ext = path.suffix.lstrip(".").lower()
+        stat = path.stat()
+        stale = (
+            assessment_mtime > 0.0
+            and relative != "assessment.json"
+            and stat.st_mtime + 1.0 < assessment_mtime
+        )
+        links.append(
+            {
+                "path": relative,
+                "label": label,
+                "category": category,
+                "ext": ext,
+                "size_bytes": str(stat.st_size),
+                "description": description,
+                "sha256": _short_sha256(path),
+                "stale": "true" if stale else "false",
+            }
+        )
+    return sorted(links, key=lambda item: (item["category"], item["path"]))
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -237,7 +306,7 @@ def build_parser() -> argparse.ArgumentParser:
     mcp.add_argument("--api-key-env", help="Variable de entorno opcional con API key para --execute")
     export = sub.add_parser("export", help="Exportar assessment offline")
     export.add_argument("input")
-    export.add_argument("--format", choices=("dashboard", "markdown", "pdf", "pdf-unicode", "docx", "sarif", "attack-layer", "charts", "jira-csv", "github-issues", "servicenow"), required=True)
+    export.add_argument("--format", choices=("dashboard", "markdown", "pdf", "pdf-unicode", "docx", "sarif", "attack-layer", "charts", "jira-csv", "github-issues", "servicenow", "brief", "deck", "retest"), required=True)
     export.add_argument("--output", required=True)
     export.add_argument("--audience", choices=AUDIENCES, default=None, help="Perfil de audiencia para adaptar la exportación")
     export.add_argument("--graph")
@@ -279,8 +348,9 @@ def build_parser() -> argparse.ArgumentParser:
     verify = sub.add_parser("verify", help="Verificar el manifiesto local de integridad")
     verify.add_argument("case_directory")
     case = sub.add_parser("case", help="Gestionar un caso local reproducible")
-    case.add_argument("action", choices=("init", "inspect", "manifest", "verify"))
+    case.add_argument("action", choices=("init", "inspect", "manifest", "verify", "bundle"))
     case.add_argument("case_directory")
+    case.add_argument("--output", default=None, help="Ruta opcional del ZIP de salida para case bundle")
     case.add_argument("--case-id", default=None)
     case.add_argument("--classification", choices=("Pública", "Interna", "Confidencial", "Restringida"), default="Confidencial")
     case.add_argument("--profile", choices=sorted(PROFILES), default="fast-triage")
@@ -746,6 +816,23 @@ def main(argv: list[str] | None = None) -> int:
                 export_github_issues(doc, output, lang=lang)
             elif args.format == "servicenow":
                 export_servicenow(doc, output, lang=lang)
+            elif args.format == "brief":
+                from ..exporters.bundle import export_executive_brief
+                brief_res = export_executive_brief(doc, output, lang=lang)
+                print(json.dumps(brief_res, ensure_ascii=False))
+                return 0
+            elif args.format == "deck":
+                from ..exporters.suite import export_executive_deck
+                deck_res = export_executive_deck(doc, output, lang=lang)
+                print(json.dumps(deck_res, ensure_ascii=False))
+                return 0
+            elif args.format == "retest":
+                from ..exporters.suite import export_retest_report
+                if not baseline_doc:
+                    raise ValueError("Usa --diff <baseline.json> para generar el informe retest.")
+                retest_res = export_retest_report(baseline_doc, doc, output, lang=lang)
+                print(json.dumps(retest_res, ensure_ascii=False))
+                return 0
             else:
                 export_docx(export_doc, output, lang)
                 validate_docx(output)
@@ -964,6 +1051,10 @@ def main(argv: list[str] | None = None) -> int:
                 result = inspect_case(case_path)
             elif args.action == "manifest":
                 result = create_manifest(case_path)
+            elif args.action == "bundle":
+                from ..exporters.bundle import create_case_bundle
+                out_zip = pathlib.Path(args.output) if getattr(args, "output", None) else None
+                result = create_case_bundle(case_path, output_zip=out_zip)
             else:
                 result = verify_case(case_path)
             print(json.dumps(result, ensure_ascii=False, indent=2))

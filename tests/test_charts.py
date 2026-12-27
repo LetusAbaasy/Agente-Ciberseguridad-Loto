@@ -12,6 +12,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from loto.charts import (  # noqa: E402
     render_assessment_charts,
+    render_interactive_charts_panel,
     svg_bar_chart,
     svg_donut_chart,
     svg_funnel_chart,
@@ -21,6 +22,7 @@ from loto.charts import (  # noqa: E402
     svg_scatter_cvss_epss,
     svg_stacked_bar_chart,
 )
+from loto.exporters.pdf_unicode import render_printable_unicode_html  # noqa: E402
 from loto.exports import dashboard_dual  # noqa: E402
 
 
@@ -144,6 +146,159 @@ class ChartsModuleTests(unittest.TestCase):
                 "epss_score",
             ):
                 self.assertIn(token, content)
+
+    def test_interactive_charts_panel_and_pdf_ua_html(self) -> None:
+        doc = {
+            "assessment_id": "LOTO-A11Y-01",
+            "title": "Evaluación accesible",
+            "findings": [
+                {
+                    "finding_id": "F-001",
+                    "title": "Exposición de servicio",
+                    "severity": "high",
+                    "status": "open",
+                    "asset": "api.local",
+                    "cvss_score": 7.5,
+                    "epss_score": 0.4,
+                    "cwe_ids": ["CWE-284"],
+                }
+            ],
+        }
+        panel = render_interactive_charts_panel(doc, lang="es")
+        for token in ("loto-interactive-charts", "data-tab", "data-theme-toggle", "data-dl-svg", "loto-svg-tooltip"):
+            self.assertIn(token, panel)
+        pdf_html = render_printable_unicode_html(doc, lang="es", audience="soc")
+        for token in ('role="banner"', 'role="main"', 'role="contentinfo"', 'scope="col"', 'scope="row"', "<caption>", "skip-link"):
+            self.assertIn(token, pdf_html)
+
+    def test_dashboard_artifacts_hub_and_a11y(self) -> None:
+        doc = {
+            "schema_version": "1.1",
+            "assessment_id": "LOTO-ART-01",
+            "title": "Dashboard con artefactos",
+            "findings": [],
+        }
+        artifacts = [
+            {"path": "report.pdf", "label": "Informe PDF", "category": "report", "ext": "pdf", "size_bytes": "20480"},
+            {"path": "attack-graph.html", "label": "Attack Graph", "category": "graph", "ext": "html", "size_bytes": "8192"},
+            {"path": "charts/pareto.svg", "label": "Pareto CWE", "category": "chart", "ext": "svg", "size_bytes": "4096"},
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            out = pathlib.Path(tmp) / "dashboard.html"
+            dashboard_dual(doc, out, lang="es", artifact_links=artifacts)
+            content = out.read_text(encoding="utf-8")
+            for token in (
+                "tab-artifacts",
+                "art-chip",
+                "art-search",
+                "art-card",
+                "artifact-preview-dialog",
+                "art-dlg-frame",
+                "art-dlg-pre",
+                "kpi-bar",
+                "compliance-panel",
+                "btn-import-triage",
+                "triage-dirty-badge",
+                "finding-detail-dialog",
+                'role="tab"',
+                "skip-link",
+                "No hay artefactos enlazables.",
+            ):
+                self.assertIn(token, content)
+
+    def test_bundle_brief_and_audience_pdf_templates(self) -> None:
+        from loto.exporters.bundle import create_case_bundle, export_executive_brief
+
+        doc = {
+            "assessment_id": "LOTO-BUNDLE-01",
+            "title": "Evaluación completa",
+            "classification": "Confidencial",
+            "findings": [
+                {
+                    "finding_id": "F-001",
+                    "title": "Fallo crítico KEV",
+                    "severity": "critical",
+                    "status": "open",
+                    "kev_status": "listed",
+                    "compliance_frameworks": ["NIST CSF", "ISO 27001"],
+                },
+                {
+                    "finding_id": "F-002",
+                    "title": "Fallo alto",
+                    "severity": "high",
+                    "status": "remediated",
+                    "compliance_frameworks": ["ISO 27001"],
+                },
+            ],
+        }
+        exec_html = render_printable_unicode_html(doc, lang="es", audience="executive")
+        grc_html = render_printable_unicode_html(doc, lang="es", audience="grc")
+        self.assertIn("Hoja de ruta de remediación", exec_html)
+        self.assertIn("Visualizaciones clave", exec_html)
+        self.assertIn("SHA-256", exec_html)
+        self.assertIn("bookmark-level: 2", exec_html)
+        self.assertIn("target-counter", exec_html)
+        self.assertIn("break-inside: avoid", exec_html)
+        self.assertIn("Matriz de riesgo 5×5", exec_html)
+        self.assertIn('class="cover"', exec_html)
+        self.assertNotIn("<caption>", exec_html)
+        self.assertIn("ISO 27001", grc_html)
+        self.assertIn("<caption>", grc_html)
+        self.assertIn('id="finding-f-001"', grc_html)
+        self.assertIn('href="#finding-f-001"', grc_html)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            (root / "report.pdf").write_bytes(b"%PDF-1.4")
+            (root / "dashboard.html").write_text("<html></html>", encoding="utf-8")
+            brief = export_executive_brief(doc, root / "brief.txt", lang="es")
+            self.assertEqual(brief["status"], "exported")
+            self.assertIn("F-001", (root / "brief.txt").read_text(encoding="utf-8"))
+            bundle = create_case_bundle(root)
+            self.assertEqual(bundle["status"], "bundled")
+            self.assertGreaterEqual(bundle["file_count"], 3)
+
+    def test_dashboard_js_regression_and_encoding_guard(self) -> None:
+        from loto.encoding_guard import detect_encoding_issues
+        from loto.exporters import dashboard_dual
+        from loto.exporters.suite import export_executive_deck
+
+        doc = {
+            "schema_version": "1.1",
+            "assessment_id": "REG-JS-01",
+            "title": "Prueba de regresión JS",
+            "findings": [
+                {
+                    "finding_id": "F-001",
+                    "title": "Hallazgo crítico",
+                    "severity": "critical",
+                    "status": "open",
+                    "confidence": "high",
+                }
+            ],
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            dash_path = root / "dashboard.html"
+            dashboard_dual(doc, dash_path, lang="es")
+            dash_html = dash_path.read_text(encoding="utf-8")
+            self.assertNotIn("].join('\n')", dash_html)
+            self.assertIn("].join('\\n')", dash_html)
+            self.assertIn("critical+high", dash_html)
+
+            deck_path = root / "deck.html"
+            export_executive_deck(doc, deck_path, lang="es")
+            deck_html = deck_path.read_text(encoding="utf-8")
+            self.assertIn("Matriz de riesgo 5×5", deck_html)
+            self.assertIn("@page{size:A4 landscape", deck_html)
+
+        charts = render_assessment_charts(doc, lang="es")
+        self.assertIn("Crítica", charts["severity_bar"])
+        self.assertIn("Sin asignar", charts["asset_heatmap"])
+
+        enc = detect_encoding_issues("Reporte de validaci?n y comprobaci?n")
+        self.assertTrue(enc["has_issues"])
+        self.assertGreaterEqual(enc["question_mark_in_words_count"], 2)
 
 
 if __name__ == "__main__":

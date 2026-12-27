@@ -1,11 +1,12 @@
-﻿[CmdletBinding()]
+[CmdletBinding()]
 param(
     [ValidateSet('Create', 'Verify')]
     [string]$Mode = 'Verify',
     [string]$Root = '',
     [string]$Manifest = 'MANIFEST.sha256.json',
     [ValidateSet('Pública', 'Interna', 'Confidencial', 'Restringida')]
-    [string]$Classification = 'Pública'
+    [string]$Classification = 'Pública',
+    [switch]$LegacyPowerShell
 )
 
 Set-StrictMode -Version 2.0
@@ -31,6 +32,19 @@ $manifestPath = [IO.Path]::GetFullPath($manifestPath)
 if (-not $manifestPath.StartsWith($rootPath + '\', [StringComparison]::OrdinalIgnoreCase)) { throw 'El manifiesto debe permanecer dentro del paquete.' }
 Assert-SafePath -Path $rootPath
 Assert-SafePath -Path $manifestPath
+
+# Delegar en el motor Python único (src/loto/manifest.py) cuando esté disponible
+# y se use el nombre de manifiesto estándar, manteniendo respaldo PowerShell nativo.
+$pythonWrapper = Join-Path $PSScriptRoot 'Invoke-LotoPython.ps1'
+$pythonCmd = Get-Command 'python' -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+if (-not $pythonCmd) {
+    $pythonCmd = Get-Command 'python3' -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+}
+if (-not $LegacyPowerShell -and $pythonCmd -and ($Manifest -eq 'MANIFEST.sha256.json') -and (Test-Path -LiteralPath $pythonWrapper -PathType Leaf)) {
+    $action = if ($Mode -eq 'Create') { 'manifest-create' } else { 'manifest-verify' }
+    & $pythonWrapper -Action $action -Root $rootPath -Classification $Classification
+    exit $LASTEXITCODE
+}
 
 function Get-FileDigest {
     param([string]$Path)
