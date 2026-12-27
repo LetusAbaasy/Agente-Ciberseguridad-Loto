@@ -30,19 +30,8 @@
 			]
 		},
 		"loto": {
-			"type": "stdio",
-			"command": "python",
-			"args": [
-				"-m",
-				"loto",
-				"mcp",
-				"serve",
-				"--root",
-				"."
-			],
-			"env": {
-				"PYTHONPATH": "src"
-			}
+			"type": "http",
+			"url": "http://127.0.0.1:8765/mcp"
 		}
 	}
 }
