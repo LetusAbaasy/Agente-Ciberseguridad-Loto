@@ -101,6 +101,7 @@ _I18N: dict[str, dict[str, str]] = {
         "limitations": "Limitaciones",
         "pending_decisions": "Decisiones pendientes de revisión humana",
         "graph_section": "Diagrama de relaciones (Attack Path Graph)",
+        "case_artifacts": "Artefactos del caso",
         "graph_source": "Fuente del grafo:",
         "page": "Página",
         "of": "de",
@@ -236,6 +237,7 @@ _I18N: dict[str, dict[str, str]] = {
         "limitations": "Limitations",
         "pending_decisions": "Pending human review decisions",
         "graph_section": "Relationship diagram (Attack Path Graph)",
+        "case_artifacts": "Case artifacts",
         "graph_source": "Graph source:",
         "page": "Page",
         "of": "of",
@@ -513,29 +515,114 @@ def _severity_counts(doc: dict[str, Any]) -> dict[str, int]:
     return counts
 
 
+def _report_text(value: Any, fallback: str = "No proporcionado") -> str:
+    if value is None or value == "":
+        return fallback
+    if isinstance(value, bool):
+        return "Sí" if value else "No"
+    if isinstance(value, (dict, list)):
+        return json.dumps(value, ensure_ascii=False, sort_keys=True)
+    return str(value).replace("\r\n", " ").replace("\n", " ").strip()
+
+
+def _append_report_details(lines: list[str], value: Any, level: int = 3) -> None:
+    if value is None or value == "":
+        lines.append("Sin elementos registrados.")
+        lines.append("")
+        return
+    if isinstance(value, dict):
+        for name, item in value.items():
+            title = str(name).replace("_", " ").capitalize()
+            if isinstance(item, (dict, list)):
+                lines.extend([f"{'#' * min(level, 6)} {title}", ""])
+                _append_report_details(lines, item, level + 1)
+            else:
+                lines.append(f"- **{title}:** {_report_text(item)}")
+        lines.append("")
+        return
+    if isinstance(value, list):
+        if not value:
+            lines.append("Sin elementos registrados.")
+        for index, item in enumerate(value, 1):
+            if isinstance(item, (dict, list)):
+                lines.extend([f"{'#' * min(level, 6)} Elemento {index}", ""])
+                _append_report_details(lines, item, level + 1)
+            else:
+                lines.append(f"- {_report_text(item)}")
+        lines.append("")
+        return
+    lines.append(f"- {_report_text(value)}")
+    lines.append("")
+
+
+def _append_report_list(lines: list[str], title: str, items: Any) -> None:
+    lines.extend([f"#### {title}", ""])
+    values = items if isinstance(items, list) else ([] if items is None else [items])
+    if not values:
+        lines.append("Sin elementos registrados.")
+    else:
+        lines.extend(f"- {_report_text(item)}" for item in values)
+    lines.append("")
+
+
 def _lines(doc: dict[str, Any], technical: bool = False, lang: str = "en") -> list[str]:
     lb = _labels(lang)
+    findings = [f for f in doc.get("findings", []) if isinstance(f, dict)]
     lines = [
         lb["title"],
         "",
-        f"{lb['classification']}: {doc.get('classification', lb['not_determined'])}",
-        f"{lb['profile']}: {doc.get('profile', lb['not_determined_m'])}",
+        f"{_report_text(doc.get('title'))}",
+        f"{lb['classification']}: {_report_text(doc.get('classification'), lb['not_determined'])} | Assessment: {_report_text(doc.get('assessment_id'))} | Creado: {_report_text(doc.get('created_at'))}",
         "",
-        lb["findings"],
+        f"## {lb['summary']}",
         "",
+        _report_text(doc.get("objective")),
+        "",
+        "La severidad del hallazgo es la del registro; no equivale por sí sola a CVSS ni al riesgo residual.",
+        "Los estados originales se conservan; los valores desconocidos permanecen como no determinados.",
+        "",
+        f"## {lb['findings']}",
+        "",
+        f"| ID | {lb['finding']} | {lb['severity']} | {lb['status']} |",
+        "|---|---|---:|---|",
     ]
-    for finding in doc.get("findings", []):
-        if not isinstance(finding, dict):
-            continue
+    for finding in findings:
+        lines.append(f"| {_report_text(finding.get('finding_id'))} | {_report_text(finding.get('title')).replace('|', '/')} | {_report_text(finding.get('severity'))} | {_report_text(finding.get('status'))} |")
+    lines.extend(["", "## Hallazgos y acciones"])
+    for finding in findings:
         lines.extend([
-            f"{finding.get('finding_id', lb['unidentified'])}: {finding.get('title', lb['untitled'])}",
-            f"{lb['severity']}: {finding.get('severity', lb['not_determined'])}",
-            f"{lb['status']}: {finding.get('status', lb['unverified'])}",
+            "",
+            f"### {_report_text(finding.get('finding_id'))}: {_report_text(finding.get('title'))}",
+            "",
+            f"**Estado:** {_report_text(finding.get('status'))} · **Confianza:** {_report_text(finding.get('confidence'))}",
+            "",
+            f"**Fundamento de confianza:** {_report_text(finding.get('confidence_rationale'))}",
+            "",
         ])
-        if technical:
-            lines.append(f"{lb['confidence']}: {finding.get('confidence', lb['not_determined'])}")
-            lines.append(f"{lb['evidence']}: {', '.join(_extract_evidence(finding))}")
-        lines.append("")
+        _append_report_list(lines, "Hechos y observaciones", finding.get("facts"))
+        _append_report_list(lines, "Inferencias y limitaciones", finding.get("inferences"))
+        lines.extend(["#### Trazabilidad y pendientes", "", f"- **Fuentes:** {_report_text(', '.join(finding.get('source_refs', [])))}", f"- **Evidencia:** {_report_text(', '.join(_extract_evidence(finding)))}"])
+        reporting = finding.get("reporting") if isinstance(finding.get("reporting"), dict) else {}
+        trace = reporting.get("traceability") if isinstance(reporting.get("traceability"), dict) else {}
+        lines.extend([f"- **Método:** {_report_text(trace.get('detection_method'))}", f"- **Herramientas y versiones:** {_report_text(trace.get('tools'))}", ""])
+        _append_report_list(lines, "Recomendaciones", finding.get("recommendations"))
+    lines.extend(["## Limitaciones y riesgo residual", ""])
+    _append_report_list(lines, "Limitaciones", doc.get("limitations"))
+    lines.extend([f"**Riesgo residual:** {_report_text(doc.get('residual_risk'))}", ""])
+    human = doc.get("human_review") if isinstance(doc.get("human_review"), dict) else {}
+    _append_report_list(lines, "Decisiones pendientes de revisión humana", human.get("pending_decisions"))
+    lines.extend(["## Detalle de activos", ""])
+    for asset in doc.get("asset_context", []):
+        lines.extend([f"### {_report_text(asset.get('asset_id') if isinstance(asset, dict) else asset)}", ""])
+        _append_report_details(lines, asset, 4)
+    lines.extend(["## Detalle de hallazgos", ""])
+    for finding in findings:
+        lines.extend([f"### {_report_text(finding.get('finding_id'))}: {_report_text(finding.get('title'))}", ""])
+        _append_report_details(lines, finding, 4)
+    for title, value in (("Alcance", doc.get("scope")), ("Fuentes", {"sources": doc.get("sources", [])}), ("Detecciones y controles", {"detections": doc.get("detections", []), "control_validations": doc.get("control_validations", [])}), ("Revisión humana", human)):
+        lines.extend([f"## {title}", ""])
+        _append_report_details(lines, value, 3)
+    lines.append("El assessment JSON conserva los campos y valores estructurados completos para su validación y reutilización.")
     return lines
 
 
@@ -737,6 +824,7 @@ def _render_dashboard_html(
     history_docs: list[dict[str, Any]] | None = None,
     graph_text: str = "",
     serve_mode: bool = False,
+    artifact_links: list[dict[str, str]] | None = None,
 ) -> str:
     lb = _labels(lang)
     findings = _normalize_dashboard_findings(doc, lang)
@@ -773,6 +861,7 @@ def _render_dashboard_html(
         "initial_diff": initial_diff,
         "history_snapshots": history_entries,
         "graph": parsed_graph,
+        "artifacts": artifact_links or [],
         "serve_mode": serve_mode,
         "labels": lb,
         "severity_colors": SEVERITY_COLORS_HEX,
@@ -922,6 +1011,7 @@ footer{{text-align:center;color:var(--muted);font-size:.8rem;padding:1.5rem}}
   <section class="card" id="view" aria-live="polite"></section>
   <section class="card hidden" id="diff-panel" aria-live="polite"></section>
   <section class="card hidden graph-box" id="graph-panel" aria-live="polite"></section>
+  <section class="card" id="artifacts-panel" aria-live="polite"></section>
 </main>
 <footer id="footer-text">{t_esc(lb['offline_notice'])}</footer>
 <script>
@@ -1161,7 +1251,7 @@ function svgScatterChart(id, title, rows) {{
     const y = pT + pH - ep * pH;
     const isKev = f.kev_status === 'listed';
     const col = isKev ? '#b42318' : '#175cd3';
-    const tip = f.finding_id + '\nCVSS: ' + cv.toFixed(1) + ' | EPSS: ' + (ep * 100).toFixed(1) + '%' + (isKev ? ' [KEV]' : '');
+    const tip = f.finding_id + '\\nCVSS: ' + cv.toFixed(1) + ' | EPSS: ' + (ep * 100).toFixed(1) + '%' + (isKev ? ' [KEV]' : '');
     body += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (isKev ? 5.5 : 4.2) + '" fill="' + col + '" fill-opacity="0.85" stroke="#fff" stroke-width="1"'
       + ' class="cf-item" tabindex="0" data-cf-key="search" data-cf-val="' + esc(f.finding_id) + '" data-tip="' + esc(tip) + '"/>';
   }});
@@ -1439,6 +1529,9 @@ function renderTable(tech) {{
   const view = document.querySelector('#view');
   let html = '<div class="meta-row"><strong>' + esc(tech ? L.technical_view : L.simple_view) + '</strong>'
     + '<span>' + esc(L.showing) + ' ' + rows.length + ' ' + esc(L.of) + ' ' + STATE.findings.length + '</span></div>';
+  if (tech && STATE.graph && STATE.graph.kind && STATE.graph.kind !== 'empty') {{
+    html += '<a class="btn" href="graph/graph.html" target="_blank" rel="noopener">' + esc(L.graph_section) + ' (offline)</a>';
+  }}
   if (!rows.length) {{
     view.innerHTML = html + '<div class="empty">' + esc(L.no_findings) + '</div>';
     return;
@@ -1697,6 +1790,12 @@ function renderHistorySection() {{
   }}
   return out + '</tbody></table></div></div>';
 }}
+function renderArtifacts() {{
+  const panel = document.querySelector('#artifacts-panel');
+  const artifacts = Array.isArray(STATE.artifacts) ? STATE.artifacts : [];
+  const items = artifacts.map(a => '<li><a href="' + esc(a.path) + '" target="_blank" rel="noopener">' + esc(a.label || a.path) + '</a></li>').join('');
+  panel.innerHTML = '<h2>' + esc(L.case_artifacts) + '</h2>' + (items ? '<ul>' + items + '</ul>' : '<p class="sub">No hay artefactos enlazables.</p>');
+}}
 function renderGraph() {{
   const panel = document.querySelector('#graph-panel');
   const g = STATE.graph;
@@ -1800,7 +1899,7 @@ function exportFilteredJson() {{
 }}
 function csvCell(v) {{
   const s = String(v ?? '');
-  return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  return /[",\\n\\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 }}
 function exportFilteredCsv() {{
   const cols = ['finding_id','title','severity','status','confidence','kev_status','asset','owner','sla_due_date','sla_state','frameworks','cve_ids','cwe_ids','triage_decision','triage_owner','triage_notes'];
@@ -1816,9 +1915,10 @@ function exportFilteredCsv() {{
     ];
     lines.push(row.map(csvCell).join(','));
   }});
-  downloadBlob('\uFEFF' + lines.join('\r\n'), (STATE.meta.assessment_id || 'loto') + '.filtered.csv', 'text/csv;charset=utf-8');
+  downloadBlob('\uFEFF' + lines.join('\\r\\n'), (STATE.meta.assessment_id || 'loto') + '.filtered.csv', 'text/csv;charset=utf-8');
 }}
 initHeader();
+renderArtifacts();
 initFilters();
 document.querySelector('#tab-simple').onclick = () => switchTab('simple');
 document.querySelector('#tab-technical').onclick = () => switchTab('technical');
@@ -1870,6 +1970,7 @@ def dashboard_dual(
     history_docs: list[dict[str, Any]] | None = None,
     graph_text: str = "",
     serve_mode: bool = False,
+    artifact_links: list[dict[str, str]] | None = None,
 ) -> None:
     """Genera un dashboard dual HTML offline, bilingüe e interactivo."""
     page = _render_dashboard_html(
@@ -1879,6 +1980,7 @@ def dashboard_dual(
         history_docs=history_docs,
         graph_text=graph_text,
         serve_mode=serve_mode,
+        artifact_links=artifact_links,
     )
     path.write_text(page, encoding="utf-8")
 
@@ -1894,6 +1996,7 @@ def serve_dashboard(
     baseline_doc: dict[str, Any] | None = None,
     history_docs: list[dict[str, Any]] | None = None,
     graph_text: str = "",
+    artifact_links: list[dict[str, str]] | None = None,
 ) -> None:
     """Sirve el dashboard dual únicamente en 127.0.0.1 con persistencia local de triage."""
     loopback = "127.0.0.1"
@@ -1908,6 +2011,7 @@ def serve_dashboard(
         history_docs=history_docs,
         graph_text=graph_text,
         serve_mode=True,
+        artifact_links=artifact_links,
     )
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(rendered, encoding="utf-8")
@@ -2530,6 +2634,48 @@ def export_pdf(doc: dict[str, Any], path: pathlib.Path, graph_text: str = "", la
         pdf.heading(lb["limitations"], level=2)
         for item in limitations:
             pdf.paragraph(f"* {item}", size=8.2, leading=11.0)
+
+    def render_pdf_details(value: Any, level: int = 3) -> None:
+        if value is None or value == "":
+            pdf.paragraph("Sin elementos registrados.", size=8.2, leading=10.5)
+        elif isinstance(value, dict):
+            for key, item in value.items():
+                pdf.heading(str(key).replace("_", " ").capitalize(), level=min(level, 4))
+                render_pdf_details(item, level + 1)
+        elif isinstance(value, list):
+            if not value:
+                pdf.paragraph("Sin elementos registrados.", size=8.2, leading=10.5)
+            for item in value:
+                if isinstance(item, (dict, list)):
+                    render_pdf_details(item, level)
+                else:
+                    pdf.paragraph(f"* {_report_text(item)}", size=8.2, leading=10.5)
+        else:
+            pdf.paragraph(_report_text(value), size=8.2, leading=10.5)
+
+    pdf.heading("Hallazgos y acciones", level=2)
+    for finding in findings_raw:
+        pdf.heading(f"{_report_text(finding.get('finding_id'))}: {_report_text(finding.get('title'))}", level=3)
+        pdf.paragraph(f"Estado: {_report_text(finding.get('status'))} | Confianza: {_report_text(finding.get('confidence'))}", size=8.2, leading=10.5)
+        pdf.paragraph(f"Fundamento de confianza: {_report_text(finding.get('confidence_rationale'))}", size=8.2, leading=10.5)
+        for label, key in (("Hechos y observaciones", "facts"), ("Inferencias y limitaciones", "inferences"), ("Recomendaciones", "recommendations")):
+            pdf.heading(label, level=4)
+            render_pdf_details(finding.get(key), 5)
+        pdf.heading("Trazabilidad y pendientes", level=4)
+        render_pdf_details(finding.get("reporting"), 5)
+
+    pdf.heading("Detalle de activos", level=2)
+    for asset in doc.get("asset_context", []):
+        pdf.heading(_report_text(asset.get("asset_id") if isinstance(asset, dict) else asset), level=3)
+        render_pdf_details(asset, 4)
+    pdf.heading("Alcance, fuentes, detecciones, controles y revisión humana", level=2)
+    render_pdf_details({
+        "scope": doc.get("scope"),
+        "sources": doc.get("sources"),
+        "detections": doc.get("detections"),
+        "control_validations": doc.get("control_validations"),
+        "human_review": doc.get("human_review"),
+    }, 3)
 
     path.write_bytes(pdf.build())
 

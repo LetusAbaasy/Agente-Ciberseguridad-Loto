@@ -92,6 +92,22 @@ def language(value: str | None) -> str:
     return "en" if (os.environ.get("LANG", "").lower().startswith("en") or os.environ.get("LC_ALL", "").lower().startswith("en")) else "es"
 
 
+def case_artifact_links(output: pathlib.Path) -> list[dict[str, str]]:
+    """List local case files as relative links for the principal dashboard."""
+    root = output.parent.resolve()
+    if not root.is_dir():
+        return [{"path": output.name, "label": output.name}]
+    links: list[dict[str, str]] = []
+    for path in sorted(root.rglob("*")):
+        if not path.is_file() or path.name.startswith("."):
+            continue
+        relative = path.relative_to(root).as_posix()
+        links.append({"path": relative, "label": relative})
+    if output.name not in {item["path"] for item in links}:
+        links.append({"path": output.name, "label": output.name})
+    return sorted(links, key=lambda item: item["path"])
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="loto", description="Assessment local, offline y trazable")
     parser.add_argument("--version", action="version", version=__version__)
@@ -160,6 +176,21 @@ def build_parser() -> argparse.ArgumentParser:
     ssvc_cmd.add_argument("--output", required=True)
     ssvc_cmd.add_argument("--policy", help="Ruta a política declarativa SSVC/SLA (YAML o JSON)")
     ssvc_cmd.add_argument("--overwrite", action="store_true", help="Sobrescribir decisiones SSVC/SLA existentes")
+    legacy = sub.add_parser("legacy", help="Reemplazos Python locales de los scripts heredados de reportes")
+    legacy.add_argument("action", choices=("generate", "manifest-create", "manifest-verify", "validate", "chat-history"))
+    legacy.add_argument("input", nargs="?")
+    legacy.add_argument("--output")
+    legacy.add_argument("--root", default=".")
+    legacy.add_argument("--manifest", default="MANIFEST.sha256.json")
+    legacy.add_argument("--format", dest="input_format", default="auto")
+    legacy.add_argument("--classification", choices=("Pública", "Interna", "Confidencial", "Restringida"), default="Confidencial")
+    legacy.add_argument("--environment", choices=("advisory", "lab", "development", "test", "production", "forensic"), default="advisory")
+    legacy.add_argument("--max-records", type=int, default=50000)
+    legacy.add_argument("--case-id")
+    legacy.add_argument("--summary")
+    legacy.add_argument("--status", choices=("open", "in_progress", "completed", "blocked"), default="completed")
+    legacy.add_argument("--artifact", action="append", default=[])
+    legacy.add_argument("--source", action="append", default=[])
     rules = sub.add_parser("rule", help="Generar o validar una regla defensiva offline")
     rules.add_argument("action", choices=("generate", "validate"))
     rules.add_argument("format", choices=sorted(RULE_FORMATS))
@@ -531,6 +562,7 @@ def main(argv: list[str] | None = None) -> int:
             baseline_doc = load_assessment(pathlib.Path(args.diff)) if args.diff else None
             history_docs = [load_assessment(pathlib.Path(p)) for p in (args.snapshot or [])]
             graph_text = pathlib.Path(args.graph).read_text(encoding="utf-8") if args.graph else ""
+            artifact_links = case_artifact_links(output)
             if args.serve:
                 if args.format != "dashboard":
                     print("Error: --serve solo está disponible con --format dashboard.", file=sys.stderr)
@@ -546,6 +578,7 @@ def main(argv: list[str] | None = None) -> int:
                     baseline_doc=baseline_doc,
                     history_docs=history_docs or None,
                     graph_text=graph_text,
+                    artifact_links=artifact_links,
                 )
                 return 0
             if output.exists():
@@ -559,7 +592,7 @@ def main(argv: list[str] | None = None) -> int:
                 export_doc = dict(doc)
                 export_doc["findings"] = visible
             if args.format == "dashboard":
-                dashboard_dual(export_doc, output, lang, baseline_doc=baseline_doc, history_docs=history_docs or None, graph_text=graph_text)
+                dashboard_dual(export_doc, output, lang, baseline_doc=baseline_doc, history_docs=history_docs or None, graph_text=graph_text, artifact_links=artifact_links)
             elif args.format == "markdown":
                 if audience:
                     header = render_audience_markdown_header(doc, audience, lang)
@@ -930,6 +963,26 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({"status": "verified" if not mismatches else "mismatch", "mismatches": mismatches, "execution_allowed": False}, ensure_ascii=False))
         return 0 if not mismatches else 1
     try:
+        if args.command == "legacy":
+            from .legacy_reporting import add_chat_history, create_manifest as create_legacy_manifest, generate_assessment, validate_assessment, verify_manifest
+            if args.action == "generate":
+                if not args.input or not args.output:
+                    raise ValueError("generate requiere input y --output")
+                result = generate_assessment(args.input, args.output, input_format=args.input_format, classification=args.classification, environment=args.environment, max_records=args.max_records, root=args.root)
+            elif args.action == "manifest-create":
+                result = create_legacy_manifest(args.root, args.manifest, args.classification)
+            elif args.action == "manifest-verify":
+                result = verify_manifest(args.root, args.manifest)
+            elif args.action == "validate":
+                if not args.input:
+                    raise ValueError("validate requiere input")
+                result = validate_assessment(args.input)
+            else:
+                if not args.root or not args.case_id or args.summary is None:
+                    raise ValueError("chat-history requiere --root, --case-id y --summary")
+                result = add_chat_history(args.root, args.case_id, args.summary, status=args.status, artifacts=args.artifact, sources=args.source, classification=args.classification)
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            return 0 if result.get("status") not in {"failed", "invalid"} else 1
         if args.command == "diff":
             result = service.diff(pathlib.Path(args.previous), pathlib.Path(args.current))
             if args.output:

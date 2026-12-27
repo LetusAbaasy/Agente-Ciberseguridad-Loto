@@ -36,7 +36,7 @@ Antes de cerrar un assessment o exportar un informe Markdown a PDF, ejecute el v
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\Test-LotoTextEncoding.ps1 -Path .loto-local\resultados\<caso> -Recurse
 ```
 
-La CLI Python `loto` ejecuta la validación del assessment y exporta Markdown, PDF y gráficas offline. Si falla la exportación Python, no se entrega el informe. `Test-Assessment.ps1` y `Export-VulnerabilityReportPdf.ps1` permanecen como validadores/exportadores heredados de Windows para compatibilidad explícita. Después de corregir el contenido, regenere con Python y verifique el manifiesto SHA-256.
+`Test-Assessment.ps1` y `Export-VulnerabilityReportPdf.ps1` ejecutan este control automáticamente. Si falla, no se genera el PDF ni se considera válido el assessment. Después de corregir el contenido, regenere y verifique el manifiesto SHA-256.
 
 Para validar la documentación distribuible, incluidas las tildes, la ñ, la puntuación latina y las parejas española/inglesa:
 
@@ -287,13 +287,11 @@ Resultado esperado: `status` igual a `validated`. El assessment usa el esquema 1
 
 ## 10. Ingesta y generación automática
 
-La CLI Python `loto` es la ruta principal: importa localmente, valida el assessment y genera el paquete de informes sin red. Los importadores Nmap aceptan hostname y metadatos de servicio ausentes: usan la IP disponible y declaran como no determinados los datos que faltan; identifican `method="table"` como estimación. Se aplican límites de tamaño, profundidad XML y registros. Los scripts PowerShell equivalentes se conservan como compatibilidad heredada de Windows y no son el flujo predeterminado.
+El comando Python `import` es experimental: genera solo un assessment JSON nuevo y comprueba su esquema, no todas las reglas semánticas de `Test-Assessment.ps1`. Rechaza assessments 1.1 existentes hasta disponer de una validación semántica equivalente. El análisis es local y pasivo; puede redactar URL inusuales de forma más conservadora que PowerShell y rechaza declaraciones de entidad incluso si no se usan. Los importadores Nmap aceptan hostname y metadatos de servicio ausentes: usan la IP disponible y declaran como no determinados los datos que faltan; identifican `method="table"` como estimación. Se aplican límites de tamaño, profundidad XML y registros. No se ha establecido paridad completa de formatos ni errores.
 
 ```powershell
-python -m loto quick ./resultados/scanner.xml --format auto --profile fast-triage --output "$env:LOCALAPPDATA/AgenteCiberseguridadLoto/assessments/caso-001"
-python -m loto export "$env:LOCALAPPDATA/AgenteCiberseguridadLoto/assessments/caso-001/assessment.json" --format markdown --output "$env:LOCALAPPDATA/AgenteCiberseguridadLoto/assessments/caso-001/report.md"
-python -m loto export "$env:LOCALAPPDATA/AgenteCiberseguridadLoto/assessments/caso-001/assessment.json" --format pdf --output "$env:LOCALAPPDATA/AgenteCiberseguridadLoto/assessments/caso-001/report.pdf"
-python -m loto export "$env:LOCALAPPDATA/AgenteCiberseguridadLoto/assessments/caso-001/assessment.json" --format charts --output "$env:LOCALAPPDATA/AgenteCiberseguridadLoto/assessments/caso-001/charts"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/New-SecurityAssessment.ps1 -InputPath ./resultados/scanner.xml -OutputDirectory "$env:LOCALAPPDATA/AgenteCiberseguridadLoto/assessments/caso-001" -InputFormat auto -Classification Confidencial
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Test-SecurityAssessment.ps1
 ```
 
 El importador acepta assessment 1.1 JSON, JSON con `findings[]`/`indicators[]`, CSV estándar, SARIF, Nmap XML, OpenVAS/GVM XML, OWASP ZAP JSON, Nuclei JSONL, Trivy JSON (`Vulnerabilities`, `Misconfigurations`, `Secrets` redactado y `Licenses`), texto de IoCs y EML. Para Nuclei acepta un objeto por línea con `template-id` e `info`, detectado por extensión `.jsonl` o mediante `-InputFormat nuclei`; importa nombre, severidad, descripción, remediación, CVE/CWE y destino cuando están presentes. No importa solicitudes, respuestas ni calcula CVSS de Nuclei. Una línea inválida rechaza el archivo completo. Trivy se detecta por `ArtifactName` o `ArtifactType` y `Results`, o se selecciona con `-InputFormat trivy`; importa `Vulnerabilities`, `Misconfigurations`, `Secrets` (omitiendo y redactando el valor coincidente como `[REDACTED]` en la descripción) y `Licenses`. No calcula CVSS de Trivy ni interpreta otros escáneres del informe. Solo lee archivos locales; no inicia escáneres, no envía tráfico a targets y no consulta fuentes externas. La salida requiere una carpeta nueva vacía fuera del paquete o dentro de `.loto-local` y contiene `assessment.json`, `report.md`, `report.pdf` y `MANIFEST.sha256.json`. El script rechaza otras rutas internas y enlaces, y admite CLOUD disponible localmente. `.loto-local` se excluye del manifiesto del proyecto y del instalador, pero sus archivos no están cifrados. La clasificación es solo una etiqueta; permisos, cifrado, retención y aprobación del destino siguen siendo responsabilidad del operador.

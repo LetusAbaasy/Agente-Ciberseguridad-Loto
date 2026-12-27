@@ -213,16 +213,21 @@ For analyst collaboration, [docs/COLLABORATION.md](docs/COLLABORATION.md) separa
 
 The importer does not run the tool that produced a file. It processes only the specified local file. Portable correlation and dashboard helpers are available without external packages:
 
-The Python CLI is the primary path for importing results and generating reports without PowerShell:
+The experimental Python importer reads local scanner exports without PowerShell:
 
 ```sh
-python -m loto quick scan.xml --format nmap --profile fast-triage --output /path/to/private/case-001
-python -m loto export /path/to/private/case-001/assessment.json --format markdown --output /path/to/private/case-001/report.md
-python -m loto export /path/to/private/case-001/assessment.json --format pdf --output /path/to/private/case-001/report.pdf
-python -m loto export /path/to/private/case-001/assessment.json --format charts --output /path/to/private/case-001/charts
+python3 scripts/loto_assessment_core.py import scan.xml --format nmap --output /path/to/private/assessment.json
 ```
 
-The Python CLI validates the assessment, generates offline dashboard/Markdown/PDF/charts, and preserves local traceability. PowerShell scripts (`New-SecurityAssessment.ps1`, `Export-VulnerabilityReportPdf.ps1`, and related validators) remain Windows legacy compatibility: they are not the default path and should be used only when Python is unavailable, fails, or the user explicitly requests it. Keep the input and output private and review all results.
+The output file must be new and outside the public package or inside `.loto-local`. The importer checks the assessment schema, but does not yet perform the full PowerShell semantic validation; it rejects existing assessment inputs for that reason. It does not create the PowerShell importer's complete report, PDF, or encrypted backup. Keep the input and output private and review all results.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\New-SecurityAssessment.ps1 `
+  -InputPath "$env:USERPROFILE\Downloads\nmap-output.xml" `
+  -OutputDirectory "$env:LOCALAPPDATA\AgenteCiberseguridadLoto\assessments\case-001" `
+  -InputFormat auto `
+  -Classification Confidencial
+```
 
 The output folder must be empty and outside the package, or inside `.loto-local` if the user chooses to keep the case in the local project copy. The script rejects other internal paths and links; locally available cloud files are supported. `.loto-local` is excluded from the project manifest and installer; Git ignore rules do not encrypt files or control their permissions. `-BackupEvidence` creates a local encrypted copy; it does not encrypt the original case file or replace a recoverable backup outside the device. See [docs/VALIDATION.md](docs/VALIDATION.md) for formats, calculated values, and limitations.
 
