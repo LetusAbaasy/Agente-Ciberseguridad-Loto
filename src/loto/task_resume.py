@@ -27,7 +27,7 @@ def save_resume_state(
     path = (state_file if state_file is not None else pathlib.Path(DEFAULT_STATE_FILE)).resolve()
     store: dict[str, Any] = {"version": "1.0", "tasks": {}}
     if path.is_file():
-        loaded = json.loads(path.read_text(encoding="utf-8"))
+        loaded = json.loads(path.read_text(encoding="utf-8-sig"))
         if isinstance(loaded, dict) and isinstance(loaded.get("tasks"), dict):
             store = loaded
     entry = {
@@ -52,7 +52,7 @@ def load_resume_state(
     path = (state_file if state_file is not None else pathlib.Path(DEFAULT_STATE_FILE)).resolve()
     if not path.is_file():
         return {"status": "empty", "state_file": path.as_posix(), "tasks": {}}
-    data = json.loads(path.read_text(encoding="utf-8"))
+    data = json.loads(path.read_text(encoding="utf-8-sig"))
     tasks_raw = data.get("tasks") if isinstance(data, dict) else None
     tasks: dict[str, Any] = tasks_raw if isinstance(tasks_raw, dict) else {}
     if task_id:

@@ -280,7 +280,7 @@ def add_chat_history(
     timestamp: datetime | None = None,
 ) -> dict[str, Any]:
     base = _resolve(workspace)
-    config = json.loads((base / "workspace.json").read_text(encoding="utf-8"))
+    config = json.loads((base / "workspace.json").read_text(encoding="utf-8-sig"))
     if _resolve(config.get("workspace", "")) != base:
         raise ValueError("La ruta no coincide con workspace.json")
     if classification not in CLASSIFICATIONS or status not in {

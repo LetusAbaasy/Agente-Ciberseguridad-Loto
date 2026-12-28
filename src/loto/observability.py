@@ -55,7 +55,7 @@ def verify_audit(path: pathlib.Path) -> dict[str, Any]:
     errors: list[str] = []
     if not path.is_file():
         return {"status": "missing", "events": 0, "errors": ["audit-not-found"]}
-    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+    for number, line in enumerate(path.read_text(encoding="utf-8-sig").splitlines(), 1):
         if not line.strip():
             continue
         try:
@@ -78,7 +78,7 @@ def purge_audit(path: pathlib.Path, retention_days: int, now: datetime | None = 
     cutoff = (now or datetime.now(timezone.utc)) - timedelta(days=retention_days)
     kept: list[dict[str, Any]] = []
     removed = 0
-    for line in path.read_text(encoding="utf-8").splitlines():
+    for line in path.read_text(encoding="utf-8-sig").splitlines():
         try:
             item = json.loads(line)
             timestamp = datetime.fromisoformat(item["timestamp"].replace("Z", "+00:00"))

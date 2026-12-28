@@ -343,7 +343,8 @@ class IntelStore:
                 )
             self._was_encrypted = True
             raw = decrypt_bytes(self.path.read_bytes(), self.passphrase, aad=_AAD)
-            fd, tmp_name = tempfile.mkstemp(prefix=".loto-intel-", suffix=".sqlite", dir=self.path.parent)
+            tmp_dir: pathlib.Path | None = None if self.read_only else self.path.parent
+            fd, tmp_name = tempfile.mkstemp(prefix=".loto-intel-", suffix=".sqlite", dir=tmp_dir)
             self._temp_file = pathlib.Path(tmp_name)
             try:
                 os.chmod(self._temp_file, 0o600)
@@ -356,9 +357,14 @@ class IntelStore:
         else:
             if not self.read_only:
                 self.path.parent.mkdir(parents=True, exist_ok=True)
+                self.conn = sqlite3.connect(str(self.path))
             elif not self.path.is_file():
                 raise FileNotFoundError(f"No existe la base de inteligencia: {self.path}")
-            self.conn = sqlite3.connect(str(self.path))
+            else:
+                try:
+                    self.conn = sqlite3.connect(f"{self.path.resolve().as_uri()}?mode=ro&immutable=1", uri=True)
+                except sqlite3.OperationalError:
+                    self.conn = sqlite3.connect(str(self.path))
         self.conn.row_factory = sqlite3.Row
         if self.read_only:
             self.conn.execute("PRAGMA query_only=ON")
@@ -452,12 +458,21 @@ def _require_conn(store: IntelStore) -> sqlite3.Connection:
     return store.conn
 
 
+def _connect_ro(fpath: pathlib.Path) -> sqlite3.Connection:
+    """Abre un archivo SQLite en modo solo lectura compatible con montajes read-only (Docker/POSIX)."""
+    try:
+        conn = sqlite3.connect(f"{fpath.resolve().as_uri()}?mode=ro&immutable=1", uri=True)
+    except sqlite3.OperationalError:
+        conn = sqlite3.connect(str(fpath))
+    conn.execute("PRAGMA query_only=ON")
+    return conn
+
+
 def _extract_inventory_text(fpath: pathlib.Path, max_text_bytes: int) -> str:
     """Extrae texto indexable de archivos planos, .gz o bases SQLite (.sqlite/.db)."""
     suffix = fpath.suffix.lower()
     if suffix in {".sqlite", ".db"}:
-        with contextlib.closing(sqlite3.connect(str(fpath))) as db:
-            db.execute("PRAGMA query_only=ON")
+        with contextlib.closing(_connect_ro(fpath)) as db:
             tables = [
                 row[0]
                 for row in db.execute(
@@ -961,8 +976,7 @@ def ingest_nvd(store: IntelStore, path: pathlib.Path, *, incremental: bool = Tru
     as_of: str | None = None
 
     if raw_head.startswith(b"SQLite format 3\x00"):
-        with contextlib.closing(sqlite3.connect(str(path))) as src:
-            src.execute("PRAGMA query_only=ON")
+        with contextlib.closing(_connect_ro(path)) as src:
             meta = dict(src.execute("SELECT name, value FROM metadata"))
             as_of = meta.get("as_of")
             existing_mod = (
@@ -1643,8 +1657,7 @@ def _count_catalog_records(source_type: str, path: pathlib.Path) -> tuple[int | 
     if source_type == "nvd":
         head = path.read_bytes()[:16]
         if head.startswith(b"SQLite format 3\x00"):
-            with contextlib.closing(sqlite3.connect(str(path))) as src:
-                src.execute("PRAGMA query_only=ON")
+            with contextlib.closing(_connect_ro(path)) as src:
                 meta = dict(src.execute("SELECT name, value FROM metadata"))
                 count = int(src.execute("SELECT COUNT(*) FROM cves").fetchone()[0])
                 return count, meta.get("as_of")

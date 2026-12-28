@@ -82,7 +82,7 @@ def verify_case(path: pathlib.Path) -> dict[str, Any]:
     manifest_path = path / _MANIFEST
     if not manifest_path.is_file():
         return {"status": "failed", "errors": ["manifest_missing"], "execution_allowed": False}
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8-sig"))
     actual = {entry["path"]: entry for entry in _entries(path)}
     errors: list[str] = []
     expected = {entry["path"]: entry for entry in manifest.get("files", [])}
@@ -103,6 +103,6 @@ def inspect_case(path: pathlib.Path) -> dict[str, Any]:
     case_path = path / "case.json"
     if not case_path.is_file():
         raise ValueError("No es un caso Loto válido.")
-    case = json.loads(case_path.read_text(encoding="utf-8"))
+    case = json.loads(case_path.read_text(encoding="utf-8-sig"))
     result = {"case": case, "directories": [name for name in CASE_DIRECTORIES if (path / name).is_dir()], "manifest": verify_case(path), "human_review_required": True}
     return result

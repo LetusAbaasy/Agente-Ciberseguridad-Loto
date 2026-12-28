@@ -36,7 +36,7 @@ MAX_DOWNLOAD = 128 * 1024 * 1024
 
 
 def sources():
-    data = json.loads((HERE / "loto-feed-sources.json").read_text(encoding="utf-8"))
+    data = json.loads((HERE / "loto-feed-sources.json").read_text(encoding="utf-8-sig"))
     if set(data) != set(ENDPOINTS):
         raise ValueError("Configuración de fuentes inválida.")
     for name, value in data.items():
@@ -246,7 +246,7 @@ def _valid_snapshot(path):
     if manifest.is_symlink() or (hasattr(manifest, "is_junction") and manifest.is_junction()) or not manifest.is_file():
         return None
     try:
-        document = json.loads(manifest.read_text(encoding="utf-8"))
+        document = json.loads(manifest.read_text(encoding="utf-8-sig"))
         source_rows = document.get("sources")
         if document.get("version") != "1.0" or not isinstance(source_rows, dict) or not source_rows:
             return None

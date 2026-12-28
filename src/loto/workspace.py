@@ -6,7 +6,9 @@ y ``scripts/Initialize-LotoWorkspace.ps1`` usando únicamente biblioteca estánd
 from __future__ import annotations
 
 import json
+import os
 import pathlib
+import re
 import stat
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -181,7 +183,17 @@ def resolve_workspace(
         raise ValueError("La configuración del workspace no declara 'workspace'.")
     ws_path = pathlib.Path(ws_value)
     if not ws_path.is_absolute():
-        raise ValueError("El workspace configurado debe ser una ruta absoluta.")
+        if os.name != "nt" and re.match(r"^[A-Za-z]:[\\/]", ws_value):
+            normalized_win = ws_value.replace("\\", "/").rstrip("/")
+            if normalized_win.endswith("/.loto-local") and (repo / ".loto-local").is_dir():
+                ws_path = (repo / ".loto-local").resolve()
+            else:
+                raise ValueError(
+                    "El workspace configurado es una ruta absoluta de Windows y no es accesible desde POSIX/Docker: "
+                    f"{ws_value}"
+                )
+        else:
+            raise ValueError("El workspace configurado debe ser una ruta absoluta.")
     _assert_no_symlink(ws_path)
     if not ws_path.is_dir():
         raise ValueError(f"El workspace configurado no existe: {ws_path}")

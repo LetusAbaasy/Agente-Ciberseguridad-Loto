@@ -2654,7 +2654,7 @@ def serve_dashboard(
     def _read_triage() -> dict[str, Any]:
         if triage_file.is_file():
             try:
-                loaded = json.loads(triage_file.read_text(encoding="utf-8"))
+                loaded = json.loads(triage_file.read_text(encoding="utf-8-sig"))
                 if isinstance(loaded, dict):
                     loaded.setdefault("decisions", {})
                     return loaded

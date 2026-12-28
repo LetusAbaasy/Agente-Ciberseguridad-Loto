@@ -490,6 +490,8 @@ def build_parser() -> argparse.ArgumentParser:
     llm_cmd.add_argument("--base-url", help="URL loopback OpenAI-compatible (ej. LM Studio u Ollama)")
     llm_cmd.add_argument("--model", default="local-model")
     llm_cmd.add_argument("--top-k", type=int, default=5)
+    from .extended import register_extended_subcommands
+    register_extended_subcommands(sub)
     return parser
 
 
@@ -523,6 +525,9 @@ def main(argv: list[str] | None = None) -> int:
     service = AssessmentService()
     if args.log_json:
         append_event(pathlib.Path(args.log_json), "command.start", command=args.command, profile=getattr(args, "profile", None), network_used=False)
+    from .extended import EXTENDED_COMMANDS, handle_extended_command
+    if args.command in EXTENDED_COMMANDS:
+        return handle_extended_command(args)
     if args.command == "completion":
         from ..shell_introspection import generate_completion
         print(generate_completion(parser, args.shell), end="")
@@ -1194,7 +1199,7 @@ def main(argv: list[str] | None = None) -> int:
         if not manifest_path.is_file():
             print("Error: falta manifest.json.", file=sys.stderr)
             return 1
-        expected = json.loads(manifest_path.read_text(encoding="utf-8"))
+        expected = json.loads(manifest_path.read_text(encoding="utf-8-sig"))
         actual = _manifest(case)
         mismatches = [(entry["path"], entry["sha256"]) for entry in expected.get("files", []) if next((item["sha256"] for item in actual["files"] if item["path"] == entry["path"]), None) != entry["sha256"]]
         expected_paths = {entry["path"] for entry in expected.get("files", [])}
