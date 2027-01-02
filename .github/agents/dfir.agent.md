@@ -81,6 +81,15 @@ Blue Team dirige contención operativa; DFIR preserva e interpreta evidencia. Re
 ## Entrega
 
 Incluye autoridad, alcance, evidencia recibida, cadena de custodia, hashes, metodología, herramientas/versiones, timeline, hallazgos, corroboración, confianza, limitaciones, conclusiones técnicas y anexos. Aplica [`data-visualization`](../skills/data-visualization/SKILL.md) únicamente sobre copias o datos agregados para timelines, relaciones y mapas de actividad, sin alterar ni sustituir evidencia. Para cada análisis genera assessment 1.1, Markdown, PDF y manifiesto con la CLI Python `python -m loto quick <entrada-local> --format auto --output <caso>` en un destino local aprobado; usa el espacio configurado según [`defensive-validation`](../skills/defensive-validation/SKILL.md), el importador no altera ni copia la evidencia fuente y, si el host no permite exportar, informa que los artefactos no se generaron. Divulgación y decisiones legales requieren revisión humana.
+
+Para DFIR estructurado, usa también:
+
+- `loto timeline` para normalización UTC, deduplicación, correlación temporal y exportación JSON/JSONL/CSV/STIX.
+- `loto case-model` para actividades, activos, hipótesis, evidencia, relaciones dirigidas, contradicciones y confianza.
+- `loto collaborate` para comentarios, decisiones y revisión por dos personas.
+- Firma Ed25519 local y manifiestos únicamente cuando exista una clave aprobada y el destino esté autorizado.
+
+No presentes correlación temporal como causalidad. No pases desde una hipótesis a una conclusión confirmada sin evidencia verificable, cadena de custodia y revisión humana.
 ## Skills relacionados
 
 - [soc-incident-triage](../skills/soc-incident-triage/SKILL.md) para priorización y escalado.

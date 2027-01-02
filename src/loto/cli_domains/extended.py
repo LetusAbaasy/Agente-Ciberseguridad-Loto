@@ -60,8 +60,10 @@ def register_extended_subcommands(sub: argparse._SubParsersAction[argparse.Argum
 
     p_tl = sub.add_parser("timeline", help="Construye una línea de tiempo DFIR unificada")
     p_tl.add_argument("sources", nargs="+")
-    p_tl.add_argument("--format", dest="fmt", choices=["json", "csv", "html"], default="json")
+    p_tl.add_argument("--format", dest="fmt", choices=["json", "jsonl", "csv", "html", "stix"], default="json")
     p_tl.add_argument("--output", required=True)
+    p_tl.add_argument("--dedup-window", type=int, default=0)
+    p_tl.add_argument("--correlate-window", type=int, default=0)
 
     p_ui = sub.add_parser("ui", help="Inicia el panel web local de solo lectura en 127.0.0.1")
     p_ui.add_argument("assessment")
@@ -182,9 +184,14 @@ def handle_extended_command(args: argparse.Namespace) -> int:
         return 0 if res["passed"] else 1
 
     if cmd == "timeline":
-        from ..timeline import build_timeline, export_timeline
+        from ..timeline import build_timeline, correlate_events, export_timeline
 
-        tl = build_timeline([pathlib.Path(s) for s in args.sources])
+        tl = build_timeline(
+            [pathlib.Path(s) for s in args.sources],
+            deduplication_window_seconds=args.dedup_window,
+        )
+        if args.correlate_window:
+            tl["correlation"] = correlate_events(tl["events"], args.correlate_window)
         res = export_timeline(tl, pathlib.Path(args.output), fmt=args.fmt)
         print(json.dumps(res, indent=2, ensure_ascii=False))
         return 0

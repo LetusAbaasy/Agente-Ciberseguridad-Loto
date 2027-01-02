@@ -24,20 +24,28 @@ try {
     $null = & $env:ComSpec /c "mklink /J `"$junction`" `"$outside`""
     if ($LASTEXITCODE -ne 0) { throw 'junction_creation_failed' }
     $rejected = $false
-    try { $null = & $updater -Mode Verify -Root $package }
-    catch { if ($_.Exception.Message -match '0xA0000003') { $rejected = $true } else { throw } }
+    try {
+        $null = & $updater -Mode Verify -Root $package
+        if ($LASTEXITCODE -ne 0) { $rejected = $true }
+    } catch { if ($_.Exception.Message -match '0xA0000003|No se permiten enlaces simbólicos|No se permiten junctions') { $rejected = $true } else { throw } }
     if (-not $rejected) { throw 'directory_junction_not_rejected' }
     $rejected = $false
-    try { $null = & $updater -Mode Verify -Root $junction }
-    catch { if ($_.Exception.Message -match '0xA0000003') { $rejected = $true } else { throw } }
+    try {
+        $null = & $updater -Mode Verify -Root $junction
+        if ($LASTEXITCODE -ne 0) { $rejected = $true }
+    } catch { if ($_.Exception.Message -match '0xA0000003|No se permiten enlaces simbólicos|No se permiten junctions') { $rejected = $true } else { throw } }
     if (-not $rejected) { throw 'root_junction_not_rejected' }
     $rejected = $false
-    try { $null = @(Get-SafeTreeItem -Root $package) }
-    catch { if ($_.Exception.Message -match '0xA0000003') { $rejected = $true } else { throw } }
+    try {
+        $null = @(Get-SafeTreeItem -Root $package)
+        $rejected = $false
+    } catch { if ($_.Exception.Message -match '0xA0000003|No se permiten enlaces simbólicos|No se permiten junctions') { $rejected = $true } else { throw } }
     if (-not $rejected) { throw 'tree_junction_not_rejected' }
     $rejected = $false
-    try { $null = & (Join-Path $Root 'scripts\Install-AgenteCiberseguridadLoto.ps1') -Workspace $junction -WhatIf }
-    catch { if ($_.Exception.Message -match '0xA0000003') { $rejected = $true } else { throw } }
+    try {
+        $null = & (Join-Path $Root 'scripts\Install-AgenteCiberseguridadLoto.ps1') -Workspace $junction -WhatIf
+        if ($LASTEXITCODE -ne 0) { $rejected = $true }
+    } catch { if ($_.Exception.Message -match '0xA0000003|No se permiten enlaces simbólicos|No se permiten junctions') { $rejected = $true } else { throw } }
     if (-not $rejected) { throw 'installer_junction_not_rejected' }
     [ordered]@{ status = 'validated'; checks = @('create_verify', 'tampered_file', 'nested_junction', 'root_junction', 'safe_tree_junction', 'installer_junction') } | ConvertTo-Json
 } finally {

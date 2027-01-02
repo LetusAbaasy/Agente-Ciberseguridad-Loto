@@ -7,10 +7,11 @@ import json
 import pathlib
 import re
 import textwrap
-import xml.etree.ElementTree as ET
 import zipfile
 from datetime import datetime, timezone
 from typing import Any
+
+from defusedxml import ElementTree as ET  # type: ignore[import-untyped]
 
 SEVERITY_ORDER = ("critical", "high", "medium", "low", "info", "not_determined")
 SEVERITY_COLORS_HEX = {
@@ -2688,7 +2689,7 @@ def serve_dashboard(
             )
             return any(origin.startswith(prefix) for prefix in allowed)
 
-        def do_GET(self) -> None:  # noqa: N802
+        def do_GET(self) -> None:
             if self.path in {"/", "/index.html"}:
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
@@ -2701,7 +2702,7 @@ def serve_dashboard(
             else:
                 self._send_json(404, {"error": "not_found"})
 
-        def do_POST(self) -> None:  # noqa: N802
+        def do_POST(self) -> None:
             if self.path != "/api/triage":
                 self._send_json(404, {"error": "not_found"})
                 return
@@ -2742,7 +2743,7 @@ def serve_dashboard(
             _write_triage(state)
             self._send_json(200, {"status": "saved", "triage_file": triage_file.as_posix(), "entry": state["decisions"][fid]})
 
-        def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
+        def log_message(self, format: str, *args: Any) -> None:
             return
 
     server = http.server.ThreadingHTTPServer((loopback, port), _Handler)

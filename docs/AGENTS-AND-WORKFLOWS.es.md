@@ -58,6 +58,14 @@ Toda solicitud entra por **Agente Ciberseguridad Loto** (coordinador) o directam
 ### Flujo D — Continuidad entre perfiles (handoffs)
 Usar `loto handoff` (esquema 1.0, revisiones, retención predeterminada de 30 días, purga confirmada y cifrado opcional `LOTOENC1` con `--encrypt` y `LOTO_ENCRYPTION_KEY`) o la ruta heredada `scripts\Invoke-LotoHandoff.ps1`. Nunca guardar secretos ni evidencia `Restringida` en un handoff.
 
+### Flujo E — Timelines DFIR/SOC estructurados y revisión
+1. Construye una línea de tiempo normalizada a UTC con `loto timeline`; configura explícitamente deduplicación y correlación.
+2. Conserva procedencia e historial de enriquecimiento; la correlación no implica causalidad.
+3. Modela entidades y relaciones dirigidas con `loto case-model`.
+4. Registra custodia de evidencia, comentarios, decisiones y revisión por dos personas con `loto collaborate`.
+5. Valida, versiona, compara y prueba con fixtures reglas Sigma, YARA y Suricata con `loto rule`.
+6. Exporta STIX, JSONL, CSV seguro, OpenVEX o plantillas de tickets solo después de revisión humana.
+
 ## 3. Flujos de la CLI nativa e inteligencia offline
 
 ### Servidor MCP local de solo lectura (`loto mcp serve`)
@@ -74,6 +82,7 @@ Herramientas de solo lectura expuestas:
 - `loto_rule_validate` — valida estructuralmente reglas de detección (Sigma, YARA, etc.).
 - `loto_graph` — construye el modelo del grafo de rutas de ataque y su salida Mermaid.
 - `loto_case_inspect` — inspecciona la estructura y el estado de una carpeta de caso.
+- `loto_intel_enrich`, `loto_charts`, `loto_diff`, `loto_ssvc`, `loto_ssvc_evaluate`, `loto_sanitize_preview` y `loto_trends` aportan las restantes capacidades de solo lectura.
 
 Para indicadores externos, `loto mcp request` prepara solicitudes auditadas en JSONL y permanece deshabilitado por defecto (`enabled: False`). La ejecución HTTPS activa requiere opt-in explícito (`--execute`, `--approved`, `--secure-channel`), aplicando allowlist de destinos, bloqueo de hosts privados (salvo `--allow-private`), limitación de tasa, backoff exponencial (`Retry-After`) y caché TTL (`IndicatorCache`).
 

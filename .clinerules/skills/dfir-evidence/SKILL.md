@@ -47,7 +47,7 @@ Para nuevos informes JSON del inventario DFIR que el usuario quiera recuperar al
 
 `scripts/Invoke-DfirFileInspection.ps1` procesa una copia local: metadatos básicos y hash de cualquier archivo; texto UTF-8 de hasta 10 MiB para TXT/LOG/CSV/JSON/XML; encabezados sin decodificar de EML UTF-8 de hasta 10 MiB; o hasta 1.000 eventos EVTX como XML mediante `Get-WinEvent` de Windows. Calcula SHA-256 antes y después y rechaza la salida si cambia la copia. No convierte imágenes E01/RAW, PCAP o RAM ni interpreta exportaciones privadas; el texto genérico tampoco valida el significado de un CSV/JSON comercial. La extracción EVTX tiene pruebas con lector simulado, no acredita compatibilidad con todos los registros.
 
-Para PCAP, imágenes E01/RAW, RAM o exportaciones AXIOM/FTK identifica versión y formato y guía el uso local de Wireshark, FTK, Autopsy, Volatility u otra herramienta compatible ya aprobada. Comprueba disponibilidad y ayuda de esa versión; no inventes sintaxis ni afirmes soporte o extracción hasta obtener un resultado verificable. Conserva logs y errores y no descargues símbolos sin aprobación. Para EML, usa primero la CLI Python `loto`, que ofrece análisis local de MIME multiparte; el importador PowerShell heredado solo tiene análisis limitado de encabezados e indicadores y no es la ruta predeterminada.
+Para PCAP, imágenes E01/RAW, RAM o exportaciones AXIOM/FTK identifica versión y formato y guía el uso local de Wireshark, FTK, Autopsy, Volatility u otra herramienta compatible ya aprobada. Comprueba disponibilidad y ayuda de esa versión; no inventes sintaxis ni afirmes soporte o extracción hasta obtener un resultado verificable. Conserva logs y errores y no descargues símbolos sin aprobación. Para EML, el importador `New-SecurityAssessment.ps1` tiene análisis limitado de encabezados e indicadores, no un parser MIME completo.
 
 ## Principios de preservación
 
@@ -59,6 +59,12 @@ Para PCAP, imágenes E01/RAW, RAM o exportaciones AXIOM/FTK identifica versión 
 6. Separa adquisición, procesamiento, interpretación y conclusión.
 7. Redacta secretos y datos no pertinentes; aplica minimización por diseño.
 8. No abras enlaces, adjuntos, macros, ejecutables ni URLs extraídos en un entorno conectado.
+
+## Procesamiento DFIR estructurado
+
+Usa `loto timeline` para normalizar tiempos a UTC, deduplicar eventos, correlacionar ventanas configurables y exportar JSON, JSONL, CSV seguro o STIX. Conserva procedencia e historial de enriquecimientos; una correlación temporal no prueba causalidad.
+
+Usa `loto case-model` para representar actividades, activos, hipótesis y evidencia con relaciones dirigidas, nivel de confianza y contradicciones. Usa `loto collaborate` para comentarios, decisiones y revisión por dos personas. Firma el registro local con Ed25519 solo con claves aprobadas y conserva la verificación junto con la evidencia.
 
 ## Flujo de adquisición
 

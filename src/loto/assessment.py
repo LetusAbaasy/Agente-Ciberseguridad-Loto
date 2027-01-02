@@ -5,8 +5,9 @@ import csv
 import hashlib
 import json
 import pathlib
-import xml.etree.ElementTree as ET
 from typing import Any
+
+from defusedxml import ElementTree as ET  # type: ignore[import-untyped]
 
 from . import assessment_import, import_parsers
 

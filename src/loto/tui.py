@@ -7,9 +7,14 @@ from __future__ import annotations
 
 import json
 import pathlib
-from typing import Any
+from typing import Any, ClassVar
 
-from .local_llm import DEFAULT_LOCAL_LLM_URL, LocalLLMClient, LocalLLMError, summarize_assessment_local
+from .local_llm import (
+    DEFAULT_LOCAL_LLM_URL,
+    LocalLLMClient,
+    LocalLLMError,
+    summarize_assessment_local,
+)
 
 SSVC_DECISIONS: tuple[str, ...] = ("Act", "Attend", "Track*", "Track")
 VEX_STATUSES: tuple[str, ...] = ("affected", "not_affected", "fixed", "under_investigation")
@@ -122,7 +127,7 @@ def launch_tui(
         """Navegador interactivo de hallazgos Loto con overrides SSVC/VEX y resumen LLM."""
 
         TITLE = f"Loto TUI — {resolved.name}"
-        BINDINGS = [
+        BINDINGS: ClassVar[list[Binding]] = [
             Binding("q", "quit", "Salir"),
             Binding("s", "save", "Guardar"),
             Binding("a", "ssvc_act", "SSVC: Act"),

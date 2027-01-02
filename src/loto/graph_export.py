@@ -123,3 +123,48 @@ def export_graph_graphml(graph: dict[str, Any]) -> str:
         d_rel.text = str(edge.get("relationship") or edge.get("label") or "linked_to")
 
     return '<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(root, encoding="unicode")
+
+
+def export_plantuml(graph: dict[str, Any], *, diagram: str = "component") -> str:
+    """Genera un diagrama UML textual formal: componente o secuencia."""
+    kind = diagram.strip().lower()
+    lines = ["@startuml", "left to right direction", "skinparam shadowing false"]
+    nodes = [node for node in (graph.get("nodes") or []) if isinstance(node, dict)]
+    edges = [edge for edge in (graph.get("edges") or []) if isinstance(edge, dict)]
+    if kind == "sequence":
+        lines.append("title Loto assessment sequence")
+        for node in nodes[:40]:
+            nid = str(node.get("id") or "").strip()
+            label = str(node.get("label") or nid).replace('"', "")
+            if nid:
+                lines.append(f'participant "{label}" as {nid}')
+        for edge in edges[:100]:
+            src, dst = _edge_endpoints(edge)
+            if not src or not dst:
+                continue
+            rel = str(edge.get("relationship") or edge.get("label") or "linked")
+            lines.append(f"{src} -> {dst}: {rel}")
+    else:
+        lines.append("title Loto attack path components")
+        for node in nodes[:100]:
+            nid = str(node.get("id") or "").strip()
+            if not nid:
+                continue
+            label = str(node.get("label") or nid).replace('"', "")
+            node_type = str(node.get("type") or node.get("kind") or "component").lower()
+            if node_type in {"finding", "vulnerability", "finding_id"}:
+                lines.append(f'node "{label}" as {nid}')
+            elif node_type in {"actor", "adversary", "user"}:
+                lines.append(f'actor "{label}" as {nid}')
+            elif node_type in {"asset", "host", "device"}:
+                lines.append(f'database "{label}" as {nid}')
+            else:
+                lines.append(f'component "{label}" as {nid}')
+        for edge in edges[:200]:
+            src, dst = _edge_endpoints(edge)
+            if not src or not dst:
+                continue
+            rel = str(edge.get("relationship") or edge.get("label") or "linked")
+            lines.append(f"{src} --> {dst} : {rel}")
+    lines.append("@enduml")
+    return "\n".join(lines) + "\n"

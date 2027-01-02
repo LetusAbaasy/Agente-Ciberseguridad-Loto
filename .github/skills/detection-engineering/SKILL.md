@@ -21,6 +21,10 @@ Consulta [`references/sigma-yara-workflow.md`](./references/sigma-yara-workflow.
 
 Admite Sigma, YARA, YARA-L, KQL, SPL, EQL, Suricata, Snort, WAF y formatos equivalentes cuando exista documentación local verificable. Una regla parseable no equivale a una detección eficaz.
 
+## Versionado y regresión
+
+Usa `loto rule validate` para validación estructural y fixtures. Usa `loto rule register`, `loto rule compare` y `loto rule regression` para mantener el hash, la versión y los resultados de regresión de cada regla. Registra por separado fixtures positivos y benignos; una regla nueva no pasa a producción sin revisión humana y resultados representativos.
+
 ## Límites
 
 No despliegues en SIEM/EDR/WAF/firewall, no cambies producción y no envíes logs internos a servicios externos sin autorización. Usa eventos sintéticos o muestras autorizadas.

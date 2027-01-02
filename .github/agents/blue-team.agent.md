@@ -83,6 +83,8 @@ Usa [`agent-orchestration`](../skills/agent-orchestration/SKILL.md) para inciden
 
 Entrega resumen ejecutivo, timeline, IoCs redactados, TTPs, reglas de detección, contención, erradicación, recuperación, cobertura, limitaciones, confianza y riesgo residual. Aplica [`data-visualization`](../skills/data-visualization/SKILL.md) para timelines, mapas de calor de alertas, tendencias y flujos SOC con datos agregados y redactados. Cada triage, validación o análisis que produzca resultados genera assessment 1.1, Markdown, PDF y manifiesto con la CLI Python `python -m loto quick <entrada-local> --format auto --output <caso>`; usa el espacio configurado según [`defensive-validation`](../skills/defensive-validation/SKILL.md) y, si el host no permite crear archivos o ejecutar el exportador, informa que los artefactos no se generaron. Preserva evidencia y no compartas IoCs externamente sin confirmación por consulta.
 
+Para SOC reproducible, usa `loto timeline` para timelines UTC y correlación configurable, `loto trends` para analítica agregada sin tracking individual y `loto rule` para generar, validar, registrar, comparar y ejecutar regresiones de reglas Sigma, YARA y Suricata. Toda regla exige fixtures benignos y positivos antes de producción.
+
 ## Skills relacionados
 
 - [dfir-evidence](../skills/dfir-evidence/SKILL.md) para preservación.

@@ -5,13 +5,8 @@ Python port of the parsing layer of scripts/New-SecurityAssessment.ps1
 It performs no network access and no scanning; it only reads one local file.
 """
 
-from collections import Counter
-from collections.abc import Iterable, Sequence
 import csv
-from datetime import datetime, timezone
 import email
-from email import policy as email_policy
-from typing import Any
 import hashlib
 import html
 import io
@@ -21,10 +16,17 @@ import math
 import os
 import re
 import struct
-import xml.etree.ElementTree as ET
-from xml.parsers import expat
+import xml.etree.ElementTree as XML_ET
 import zipfile
 import zlib
+from collections import Counter
+from collections.abc import Iterable, Sequence
+from datetime import datetime, timezone
+from email import policy as email_policy
+from typing import Any, cast
+from xml.parsers import expat
+
+from defusedxml import ElementTree as ET  # type: ignore[import-untyped]
 
 from ..cvss4 import cvss_v40_score as cvss_v40_base_score
 
@@ -408,7 +410,7 @@ class _Collector:
 
 # ---------------------------------------------------------------- XML
 
-def _safe_xml(text: str, ignore_dtd: bool) -> ET.Element:
+def _safe_xml(text: str, ignore_dtd: bool) -> XML_ET.Element:
     """Parse XML without entities or external resources and with depth <= 128.
 
     ignore_dtd=False rejects any DOCTYPE. ignore_dtd=True tolerates a DOCTYPE but rejects
@@ -450,37 +452,37 @@ def _safe_xml(text: str, ignore_dtd: bool) -> ET.Element:
         parser.StartDoctypeDeclHandler = doctype
     try:
         parser.Parse(data, True)
-        return ET.fromstring(data, parser=ET.XMLParser(encoding="utf-8"))
+        return cast(XML_ET.Element, ET.fromstring(data))
     except (expat.ExpatError, ET.ParseError) as error:
         raise ImportParserError(f"XML inválido: {error}") from error
 
 
-def _ln(element: ET.Element) -> str:
+def _ln(element: XML_ET.Element) -> str:
     tag = element.tag
     return tag.rsplit("}", 1)[-1] if isinstance(tag, str) else ""
 
 
-def _children(element: ET.Element | None, name: str) -> list[ET.Element]:
+def _children(element: XML_ET.Element | None, name: str) -> list[XML_ET.Element]:
     if element is None:
         return []
     return [child for child in element if _ln(child) == name]
 
 
-def _child(element: ET.Element | None, name: str) -> ET.Element | None:
+def _child(element: XML_ET.Element | None, name: str) -> XML_ET.Element | None:
     for child in _children(element, name):
         return child
     return None
 
 
-def _inner(element: ET.Element | None) -> str:
+def _inner(element: XML_ET.Element | None) -> str:
     return "" if element is None else "".join(element.itertext())
 
 
-def _attr(element: ET.Element | None, name: str) -> str:
+def _attr(element: XML_ET.Element | None, name: str) -> str:
     return "" if element is None else element.attrib.get(name, "")
 
 
-def _parse_nmap(root: ET.Element, out: _Collector) -> None:
+def _parse_nmap(root: XML_ET.Element, out: _Collector) -> None:
     host_count = 0
     up_host_count = 0
     scanned_ports_count = 0
@@ -546,7 +548,7 @@ def _parse_nmap(root: ET.Element, out: _Collector) -> None:
         )
 
 
-def _parse_openvas(root: ET.Element, out: _Collector) -> None:
+def _parse_openvas(root: XML_ET.Element, out: _Collector) -> None:
     for result in [element for element in root.iter() if _ln(element) == "result"]:
         nvt = _child(result, "nvt")
         if nvt is None:
@@ -561,7 +563,7 @@ def _parse_openvas(root: ET.Element, out: _Collector) -> None:
                 cvss_version=version, cvss_vector=vector, source_record=_inner(_child(result, "port")))
 
 
-def _parse_nessus(root: ET.Element, out: _Collector) -> None:
+def _parse_nessus(root: XML_ET.Element, out: _Collector) -> None:
     if _ln(root) != "NessusClientData_v2":
         raise ImportParserError("La entrada no es NessusClientData_v2 XML.")
     reports = _children(root, "Report")
@@ -590,7 +592,7 @@ def _parse_nessus(root: ET.Element, out: _Collector) -> None:
                     source_record=f"nessus:{plugin_id}:{port}/{protocol}")
 
 
-def _parse_burp(root: ET.Element, out: _Collector) -> None:
+def _parse_burp(root: XML_ET.Element, out: _Collector) -> None:
     if _ln(root) != "issues":
         raise ImportParserError("La entrada no es un informe Burp XML de issues.")
     for item in _children(root, "issue"):
@@ -1110,7 +1112,7 @@ def _parse_csv(text: str, out: _Collector) -> None:
         csv.field_size_limit(previous_limit)
 
 
-def _parse_openscap(root: ET.Element, out: _Collector) -> None:
+def _parse_openscap(root: XML_ET.Element, out: _Collector) -> None:
     target_name = ""
     for elem in root.iter():
         ln = _ln(elem)

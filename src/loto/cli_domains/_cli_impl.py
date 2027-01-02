@@ -13,8 +13,16 @@ from typing import Any
 from .. import __version__
 from ..application import AssessmentService
 from ..assessment import load_assessment, schema_errors
+from ..audience import (
+    AUDIENCES,
+    filter_findings_for_audience,
+    render_audience_markdown_header,
+)
+from ..bloodhound_ingest import ingest_bloodhound_into_assessment
 from ..cases import create_manifest, init_case, inspect_case, verify_case
+from ..crypto_store import DEFAULT_ENV_VAR, EncryptionError, resolve_passphrase
 from ..diff import write_diff_html
+from ..doctor import run_doctor, verify_bundle
 from ..editors import TARGETS
 from ..editors import sync as sync_editor
 from ..exports import (
@@ -25,7 +33,6 @@ from ..exports import (
     serve_dashboard,
     validate_docx,
 )
-from ..crypto_store import DEFAULT_ENV_VAR, EncryptionError, resolve_passphrase
 from ..graph import write_graph
 from ..handoff import inspect_handoff, purge_handoff, read_handoff, write_handoff
 from ..installer import install_workspace
@@ -39,7 +46,6 @@ from ..integrations import (
     execute_request,
     request,
 )
-from ..mcp_server import serve_stdio
 from ..intel import (
     DEFAULT_DB_PATH,
     IntelStore,
@@ -59,8 +65,15 @@ from ..intel import (
     search_inventory,
     store_status,
 )
-from ..ssvc import apply_ssvc_policy, load_policy
+from ..mcp_server import serve_stdio
 from ..migration import MigrationError
+from ..modern_parsers import (
+    deduplicate_findings,
+    detect_and_parse_modern,
+    parse_grype_json,
+    parse_prowler_json,
+    parse_semgrep_json,
+)
 from ..observability import append_event
 from ..parser_plugins import registry as parser_registry
 from ..parsers import SUPPORTED_FORMATS
@@ -72,19 +85,16 @@ from ..rules import FORMATS as RULE_FORMATS
 from ..rules import validate as validate_rule
 from ..rules import write_candidate, write_candidate_from_finding
 from ..security import generate_sbom, release_check
-from ..workspace import resolve_workspace, validate_workspace
-from ..audience import AUDIENCES, filter_findings_for_audience, render_audience_markdown_header
-from ..bloodhound_ingest import ingest_bloodhound_into_assessment
-from ..doctor import run_doctor, verify_bundle
-from ..modern_parsers import (
-    deduplicate_findings,
-    detect_and_parse_modern,
-    parse_grype_json,
-    parse_prowler_json,
-    parse_semgrep_json,
-)
+from ..ssvc import apply_ssvc_policy, load_policy
 from ..ticket_exporters import export_github_issues, export_jira_csv, export_servicenow
-from ..vex import active_findings, apply_vex_statements, load_vex_file, suppressed_findings, write_vex
+from ..vex import (
+    active_findings,
+    apply_vex_statements,
+    load_vex_file,
+    suppressed_findings,
+    write_vex,
+)
+from ..workspace import resolve_workspace, validate_workspace
 
 
 def language(value: str | None) -> str:
@@ -242,13 +252,46 @@ def build_parser() -> argparse.ArgumentParser:
     graph = sub.add_parser("graph", help="Generar Attack Path Graph offline")
     graph.add_argument("input")
     graph.add_argument("--output", required=True)
-    graph.add_argument("--format", choices=("all", "json", "cytoscape", "graphml"), default="all", help="Formato de exportación del grafo")
+    graph.add_argument("--format", choices=("all", "json", "cytoscape", "graphml", "plantuml", "plantuml-sequence"), default="all", help="Formato de exportación del grafo")
     graph.add_argument("--simulate-remove", help="Lista de IDs de nodo separados por comas para simulación what-if")
     ssvc_cmd = sub.add_parser("ssvc", help="Aplicar política declarativa SSVC/SLA a un assessment existente")
     ssvc_cmd.add_argument("input")
     ssvc_cmd.add_argument("--output", required=True)
     ssvc_cmd.add_argument("--policy", help="Ruta a política declarativa SSVC/SLA (YAML o JSON)")
     ssvc_cmd.add_argument("--overwrite", action="store_true", help="Sobrescribir decisiones SSVC/SLA existentes")
+    trends_cmd = sub.add_parser("trends", help="Analítica agregada de tendencias entre assessments, sin tracking individual")
+    trends_cmd.add_argument("inputs", nargs="+", help="Rutas a assessments JSON locales")
+    trends_cmd.add_argument("--output", help="Archivo JSON opcional")
+    trends_cmd.add_argument("--min-cases", type=int, default=1, help="Tamaño mínimo agregado requerido")
+    case_model_cmd = sub.add_parser("case-model", help="Modelar actividades, activos, hipótesis y evidencia")
+    case_model_cmd.add_argument("action", choices=("init", "entity", "relationship", "evidence", "status", "verify"))
+    case_model_cmd.add_argument("model", help="Archivo JSON del modelo")
+    case_model_cmd.add_argument("--case-id")
+    case_model_cmd.add_argument("--type", dest="entity_type")
+    case_model_cmd.add_argument("--label")
+    case_model_cmd.add_argument("--confidence", choices=("low", "medium", "high", "confirmed"), default="medium")
+    case_model_cmd.add_argument("--source")
+    case_model_cmd.add_argument("--target")
+    case_model_cmd.add_argument("--relation")
+    case_model_cmd.add_argument("--evidence-id")
+    case_model_cmd.add_argument("--sha256")
+    case_model_cmd.add_argument("--collector")
+    case_model_cmd.add_argument("--acquired-at")
+    case_model_cmd.add_argument("--location")
+    case_model_cmd.add_argument("--status")
+    collaborate_cmd = sub.add_parser("collaborate", help="Comentarios, decisiones y revisión por dos personas")
+    collaborate_cmd.add_argument("action", choices=("comment", "decision", "review-request", "review-submit", "verify", "sign"))
+    collaborate_cmd.add_argument("record", help="Archivo JSON de colaboración")
+    collaborate_cmd.add_argument("--author")
+    collaborate_cmd.add_argument("--text")
+    collaborate_cmd.add_argument("--decision")
+    collaborate_cmd.add_argument("--rationale")
+    collaborate_cmd.add_argument("--entity-ref")
+    collaborate_cmd.add_argument("--primary-reviewer")
+    collaborate_cmd.add_argument("--secondary-reviewer")
+    collaborate_cmd.add_argument("--review-id")
+    collaborate_cmd.add_argument("--reviewer")
+    collaborate_cmd.add_argument("--private-key")
     legacy = sub.add_parser("legacy", help="Reemplazos Python locales de los scripts heredados de reportes")
     legacy.add_argument("action", choices=("generate", "manifest-create", "manifest-verify", "validate", "chat-history"))
     legacy.add_argument("input", nargs="?")
@@ -265,7 +308,7 @@ def build_parser() -> argparse.ArgumentParser:
     legacy.add_argument("--artifact", action="append", default=[])
     legacy.add_argument("--source", action="append", default=[])
     rules = sub.add_parser("rule", help="Generar o validar una regla defensiva offline")
-    rules.add_argument("action", choices=("generate", "validate"))
+    rules.add_argument("action", choices=("generate", "validate", "register", "compare", "regression"))
     rules.add_argument("format", choices=sorted(RULE_FORMATS))
     rules.add_argument("input", nargs="?")
     rules.add_argument("--output")
@@ -278,6 +321,11 @@ def build_parser() -> argparse.ArgumentParser:
     rules.add_argument("--fixtures", help="Archivo JSON de fixtures positivos/benignos para validar")
     rules.add_argument("--transpile", choices=("kql", "spl", "yara-l", "eql"), help="Transpilar regla Sigma offline a KQL, SPL, YARA-L o EQL")
     rules.add_argument("--benchmark", help="Archivo JSON con logs sintéticos ({malicious:[...], benign:[...]}) para evaluar precisión y falsos positivos")
+    rules.add_argument("--registry", help="Archivo JSON del registro de versiones")
+    rules.add_argument("--rule-id")
+    rules.add_argument("--version")
+    rules.add_argument("--left-version")
+    rules.add_argument("--right-version")
     mcp = sub.add_parser("mcp", help="Mostrar plantillas MCP o iniciar servidor stdio/HTTP local de solo lectura")
     mcp.add_argument("action", choices=("list", "show", "request", "cache", "serve"))
     mcp.add_argument("name", nargs="?", choices=sorted(CONNECTORS))
@@ -473,10 +521,15 @@ def build_parser() -> argparse.ArgumentParser:
     bkp_cmd.add_argument("--backend", choices=("auto", "lotoenc1", "age"), default="auto")
     bkp_cmd.add_argument("--recipient", help="Clave pública destinatario cuando se usa backend 'age'")
     bkp_cmd.add_argument("--passphrase-env", default=DEFAULT_ENV_VAR)
+    bkp_cmd.add_argument("--dry-run", action="store_true", help="Solo estima tamaño y archivos; no crea el respaldo")
+    bkp_cmd.add_argument("--max-bytes", type=int, default=1024 * 1024 * 1024, help="Límite configurable de bytes no comprimidos")
+    bkp_cmd.add_argument("--max-files", type=int, default=100000, help="Límite configurable de archivos")
     rst_cmd = sub.add_parser("restore", help="Restaurar respaldo cifrado LOTOENC1 sin path traversal")
     rst_cmd.add_argument("backup_file")
     rst_cmd.add_argument("--output", required=True, help="Directorio destino")
     rst_cmd.add_argument("--passphrase-env", default=DEFAULT_ENV_VAR)
+    rst_cmd.add_argument("--max-bytes", type=int, default=1024 * 1024 * 1024)
+    rst_cmd.add_argument("--max-files", type=int, default=100000)
     res_cmd = sub.add_parser("resume", help="Guardar o leer estado de reanudación de tareas (reemplazo de TaskResume.ps1)")
     res_cmd.add_argument("action", choices=("save", "load"))
     res_cmd.add_argument("--task-id")
@@ -540,7 +593,16 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "backup":
         from ..backup import backup_directory
         try:
-            res = backup_directory(pathlib.Path(args.source), pathlib.Path(args.output), backend=args.backend, recipient=args.recipient, passphrase_env=args.passphrase_env)
+            res = backup_directory(
+                pathlib.Path(args.source),
+                pathlib.Path(args.output),
+                backend=args.backend,
+                recipient=args.recipient,
+                passphrase_env=args.passphrase_env,
+                max_bytes=args.max_bytes,
+                max_files=args.max_files,
+                dry_run=args.dry_run,
+            )
             print(json.dumps(res, ensure_ascii=False, indent=2))
             return 0
         except (OSError, ValueError, RuntimeError, EncryptionError) as exc:
@@ -549,7 +611,13 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "restore":
         from ..backup import restore_backup
         try:
-            res = restore_backup(pathlib.Path(args.backup_file), pathlib.Path(args.output), passphrase_env=args.passphrase_env)
+            res = restore_backup(
+                pathlib.Path(args.backup_file),
+                pathlib.Path(args.output),
+                passphrase_env=args.passphrase_env,
+                max_bytes=args.max_bytes,
+                max_files=args.max_files,
+            )
             print(json.dumps(res, ensure_ascii=False, indent=2))
             return 0
         except (OSError, ValueError, RuntimeError, EncryptionError) as exc:
@@ -567,7 +635,13 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(load_resume_state(args.task_id, state_file=sf), ensure_ascii=False, indent=2))
         return 0
     if args.command == "llm":
-        from ..local_llm import DEFAULT_LOCAL_LLM_URL, LocalLLMClient, LocalLLMError, semantic_search_findings, summarize_assessment_local
+        from ..local_llm import (
+            DEFAULT_LOCAL_LLM_URL,
+            LocalLLMClient,
+            LocalLLMError,
+            semantic_search_findings,
+            summarize_assessment_local,
+        )
         try:
             client = LocalLLMClient(args.base_url or DEFAULT_LOCAL_LLM_URL, model=args.model)
             if args.action == "models":
@@ -686,6 +760,61 @@ def main(argv: list[str] | None = None) -> int:
             issue = exc.issue if isinstance(exc, MigrationError) else {"code": "io_error", "path": "$", "message": str(exc)}
             print(json.dumps({"status": "failed", "errors": [issue]}, ensure_ascii=False), file=sys.stderr)
             return 1
+    if args.command == "case-model":
+        from ..case_model import (
+            add_case_entity,
+            add_case_relationship,
+            add_evidence_record,
+            init_case_model,
+            set_case_status,
+            verify_case_model,
+        )
+        model_path = pathlib.Path(args.model)
+        if args.action == "init":
+            result = init_case_model(model_path, args.case_id or model_path.stem)
+        elif args.action == "entity":
+            result = add_case_entity(model_path, entity_type=args.entity_type, label=args.label, confidence=args.confidence)
+        elif args.action == "relationship":
+            result = add_case_relationship(model_path, source=args.source, target=args.target, relation=args.relation)
+        elif args.action == "evidence":
+            result = add_evidence_record(
+                model_path,
+                evidence_id=args.evidence_id,
+                sha256=args.sha256,
+                collector=args.collector,
+                acquired_at=args.acquired_at,
+                location=args.location,
+            )
+        elif args.action == "status":
+            result = set_case_status(model_path, args.status)
+        else:
+            result = verify_case_model(model_path)
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        return 0
+    if args.command == "collaborate":
+        from ..case_collaboration import (
+            add_comment,
+            record_decision,
+            request_two_person_review,
+            sign_collaboration_package,
+            submit_review,
+            verify_review_status,
+        )
+        record_path = pathlib.Path(args.record)
+        if args.action == "comment":
+            result = add_comment(record_path, author=args.author, text=args.text, entity_ref=args.entity_ref)
+        elif args.action == "decision":
+            result = record_decision(record_path, author=args.author, decision=args.decision, rationale=args.rationale)
+        elif args.action == "review-request":
+            result = request_two_person_review(record_path, primary_reviewer=args.primary_reviewer, required_secondary_reviewer=args.secondary_reviewer)
+        elif args.action == "review-submit":
+            result = submit_review(record_path, review_id=args.review_id, reviewer=args.reviewer, decision=args.decision, rationale=args.rationale)
+        elif args.action == "sign":
+            result = sign_collaboration_package(record_path, pathlib.Path(args.private_key))
+        else:
+            result = verify_review_status(record_path)
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        return 0
     if args.command == "profile":
         print(json.dumps(policy(args.name), ensure_ascii=False, indent=2))
         return 0
@@ -700,12 +829,17 @@ def main(argv: list[str] | None = None) -> int:
                 sim = simulate_node_removal(build_graph(doc), disabled)
                 print(json.dumps(sim, ensure_ascii=False, indent=2))
                 return 0
-            if args.format in ("json", "cytoscape", "graphml"):
+            if args.format in ("json", "cytoscape", "graphml", "plantuml", "plantuml-sequence"):
                 from ..graph import build_graph
-                from ..graph_export import export_graph_graphml, export_graph_json
+                from ..graph_export import export_graph_graphml, export_graph_json, export_plantuml
                 g = build_graph(doc)
                 out_path.parent.mkdir(parents=True, exist_ok=True)
-                content = export_graph_graphml(g) if args.format == "graphml" else export_graph_json(g, fmt=args.format)
+                if args.format == "plantuml":
+                    content = export_plantuml(g, diagram="component")
+                elif args.format == "plantuml-sequence":
+                    content = export_plantuml(g, diagram="sequence")
+                else:
+                    content = export_graph_graphml(g) if args.format == "graphml" else export_graph_json(g, fmt=args.format)
                 out_path.write_text(content + "\n", encoding="utf-8")
                 print(json.dumps({"status": "exported", "format": args.format, "output": out_path.as_posix()}, ensure_ascii=False))
                 return 0
@@ -950,6 +1084,22 @@ def main(argv: list[str] | None = None) -> int:
                     )
                 else:
                     result = write_candidate(args.format, args.title, pathlib.Path(args.output), args.technique, args.severity)
+            elif args.action == "register":
+                from ..rule_registry import register_rule
+                if not args.registry or not args.input or not args.rule_id or not args.version:
+                    raise ValueError("--registry, input, --rule-id y --version son obligatorios.")
+                text = pathlib.Path(args.input).read_text(encoding="utf-8")
+                result = register_rule(pathlib.Path(args.registry), rule_format=args.format, text=text, rule_id=args.rule_id, version=args.version)
+            elif args.action == "compare":
+                from ..rule_registry import compare_rule_versions
+                if not args.registry or not args.rule_id or not args.left_version or not args.right_version:
+                    raise ValueError("--registry, --rule-id, --left-version y --right-version son obligatorios.")
+                result = compare_rule_versions(pathlib.Path(args.registry), args.rule_id, args.left_version, args.right_version)
+            elif args.action == "regression":
+                from ..rule_registry import run_registry_regression
+                if not args.registry or not args.rule_id or not args.version or not args.fixtures:
+                    raise ValueError("--registry, --rule-id, --version y --fixtures son obligatorios.")
+                result = run_registry_regression(pathlib.Path(args.registry), args.rule_id, args.version, pathlib.Path(args.fixtures))
             else:
                 if not args.input:
                     print("Error: se requiere el archivo de regla.", file=sys.stderr)
@@ -970,7 +1120,7 @@ def main(argv: list[str] | None = None) -> int:
                         benign_logs=list(bench_data.get("benign") or []),
                     )
             print(json.dumps(result, ensure_ascii=False, indent=2))
-            return 0 if result["status"] != "failed" else 1
+            return 0 if str(result.get("status", "ok")) not in {"failed", "invalid"} else 1
         except (OSError, ValueError) as exc:
             print(f"Error: {exc}", file=sys.stderr)
             return 1
@@ -994,7 +1144,8 @@ def main(argv: list[str] | None = None) -> int:
         try:
             if args.action == "status":
                 ws_info = resolve_workspace(args.root, require_config=True)
-                assert ws_info is not None
+                if ws_info is None:
+                    raise ValueError("El workspace no pudo resolverse.")
                 print(json.dumps(ws_info.as_dict(), ensure_ascii=False, indent=2))
                 return 0
             ws_report = validate_workspace(args.root, max_catalog_age_days=args.max_catalog_age_days)
@@ -1209,7 +1360,13 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if not mismatches else 1
     try:
         if args.command == "legacy":
-            from ..legacy_reporting import add_chat_history, create_manifest as create_legacy_manifest, generate_assessment, validate_assessment, verify_manifest
+            from ..legacy_reporting import (
+                add_chat_history,
+                generate_assessment,
+                validate_assessment,
+                verify_manifest,
+            )
+            from ..legacy_reporting import create_manifest as create_legacy_manifest
             if args.action == "generate":
                 if not args.input or not args.output:
                     raise ValueError("generate requiere input y --output")
@@ -1302,6 +1459,21 @@ def main(argv: list[str] | None = None) -> int:
             out_path.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
             ssvc_summary["output"] = str(out_path)
             print(json.dumps(ssvc_summary, ensure_ascii=False, indent=2))
+            return 0
+        if args.command == "trends":
+            from ..trends import aggregate_assessment_trends
+            result = aggregate_assessment_trends(
+                [pathlib.Path(item) for item in args.inputs],
+                min_cases=args.min_cases,
+            )
+            if len(result["series"]) < args.min_cases:
+                result["status"] = "insufficient-cases"
+            if args.output:
+                output = pathlib.Path(args.output)
+                output.parent.mkdir(parents=True, exist_ok=True)
+                output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+                result["output"] = output.as_posix()
+            print(json.dumps(result, ensure_ascii=False, indent=2))
             return 0
         if args.command == "quick":
             ws_cfg = resolve_workspace()

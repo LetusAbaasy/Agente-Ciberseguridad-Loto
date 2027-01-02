@@ -6,7 +6,17 @@ import html
 import io
 import json
 import pathlib
+import hashlib
+import uuid
+from datetime import datetime, timezone, timedelta
 from typing import Any
+
+
+def _neutralize_csv_formula(value: str) -> str:
+    text = str(value)
+    if text.lstrip(" \t\r\n").startswith(("=", "+", "-", "@")):
+        return "'" + text
+    return text
 
 
 def _extract_events_from_doc(source_name: str, data: Any) -> list[dict[str, str]]:
@@ -56,9 +66,13 @@ def _extract_events_from_doc(source_name: str, data: Any) -> list[dict[str, str]
     return events
 
 
-def build_timeline(sources: list[pathlib.Path]) -> dict[str, Any]:
+def build_timeline(
+    sources: list[pathlib.Path],
+    *,
+    deduplication_window_seconds: int = 0,
+) -> dict[str, Any]:
     """Combina múltiples archivos JSON/JSONL en una línea de tiempo cronológica."""
-    events: list[dict[str, str]] = []
+    events: list[dict[str, Any]] = []
     for path in sources:
         if not path.is_file():
             continue
@@ -80,8 +94,146 @@ def build_timeline(sources: list[pathlib.Path]) -> dict[str, Any]:
             except json.JSONDecodeError:
                 continue
 
+    for event in events:
+        event["timestamp"] = normalize_timestamp(str(event.get("timestamp") or ""))
+        event["event_id"] = hashlib.sha256(
+            json.dumps(event, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        ).hexdigest()[:20]
+        event["provenance"] = {
+            "source": event["source"],
+            "method": "local-json-normalization",
+            "origin_verified": False,
+        }
+        event["enrichment_history"] = []
+    events = deduplicate_events(events, tolerance_seconds=deduplication_window_seconds)
     events.sort(key=lambda e: (e["timestamp"] == "", e["timestamp"]))
     return {"total_events": len(events), "sources": [p.name for p in sources], "events": events}
+
+
+def normalize_timestamp(value: str) -> str:
+    """Normaliza una marca ISO 8601 a UTC, conservando cadenas no reconocibles."""
+    raw = str(value or "").strip()
+    if not raw:
+        return ""
+    try:
+        parsed = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=timezone.utc)
+        return parsed.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+    except ValueError:
+        return raw
+
+
+def deduplicate_events(events: list[dict[str, Any]], *, tolerance_seconds: int = 0) -> list[dict[str, Any]]:
+    """Deduplica por identidad completa o por ventana temporal configurable."""
+    if tolerance_seconds < 0:
+        raise ValueError("tolerance_seconds debe ser mayor o igual que cero.")
+    unique: list[dict[str, Any]] = []
+    for event in events:
+        duplicate = False
+        for existing in unique:
+            if existing.get("event_id") == event.get("event_id"):
+                existing.setdefault("duplicate_sources", []).append(event.get("source", ""))
+                duplicate = True
+                break
+            if tolerance_seconds:
+                try:
+                    left = datetime.fromisoformat(str(existing["timestamp"]).replace("Z", "+00:00"))
+                    right = datetime.fromisoformat(str(event["timestamp"]).replace("Z", "+00:00"))
+                    same_window = abs((left - right).total_seconds()) <= tolerance_seconds
+                except (KeyError, ValueError):
+                    same_window = False
+                if same_window and (
+                    existing.get("event_type") == event.get("event_type")
+                    and existing.get("summary") == event.get("summary")
+                    and existing.get("entity") == event.get("entity")
+                ):
+                    existing.setdefault("correlated_events", []).append(event.get("event_id"))
+                    duplicate = True
+                    break
+        if not duplicate:
+            unique.append(event)
+    return unique
+
+
+def correlate_events(events: list[dict[str, Any]], window_seconds: int = 300) -> dict[str, Any]:
+    """Agrupa eventos cercanos por entidad sin inferir causalidad."""
+    if window_seconds < 0:
+        raise ValueError("window_seconds debe ser mayor o igual que cero.")
+    groups: list[dict[str, Any]] = []
+    parsed: list[tuple[datetime, dict[str, Any]]] = []
+    for event in events:
+        try:
+            timestamp = datetime.fromisoformat(str(event.get("timestamp") or "").replace("Z", "+00:00"))
+        except ValueError:
+            continue
+        parsed.append((timestamp, event))
+    parsed.sort(key=lambda item: item[0])
+    for timestamp, event in parsed:
+        entity = str(event.get("entity") or "")
+        matched = None
+        for group in groups:
+            if not entity or str(group.get("entity") or "") != entity:
+                continue
+            anchor = datetime.fromisoformat(str(group["last_timestamp"]).replace("Z", "+00:00"))
+            if abs((timestamp - anchor).total_seconds()) <= window_seconds:
+                matched = group
+                break
+        if matched is None:
+            matched = {"entity": entity, "first_timestamp": timestamp.isoformat(), "last_timestamp": timestamp.isoformat(), "event_ids": []}
+            groups.append(matched)
+        matched["last_timestamp"] = timestamp.isoformat()
+        matched["event_ids"].append(event.get("event_id"))
+    return {
+        "status": "correlated",
+        "window_seconds": window_seconds,
+        "causality_inferred": False,
+        "groups": groups,
+    }
+
+
+def enrich_timeline_event(
+    timeline: dict[str, Any],
+    event_id: str,
+    *,
+    source: str,
+    data: dict[str, Any],
+) -> dict[str, Any]:
+    """Añade una entrada verificable al historial de enriquecimiento de un evento."""
+    for event in timeline.get("events", []):
+        if event.get("event_id") != event_id:
+            continue
+        entry = {
+            "source": source,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "digest": hashlib.sha256(json.dumps(data, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest(),
+            "human_verified": False,
+        }
+        event.setdefault("enrichment_history", []).append(entry)
+        return {"status": "enriched", "event_id": event_id, "entry": entry}
+    raise KeyError("event_id no existe en la línea de tiempo.")
+
+
+def export_timeline_stix(timeline: dict[str, Any], output: pathlib.Path) -> dict[str, Any]:
+    """Exporta observables STIX 2.1 mínimos sin atribución ni afirmaciones causales."""
+    objects: list[dict[str, Any]] = []
+    for event in timeline.get("events", []):
+        stix_id = str(uuid.uuid5(uuid.NAMESPACE_URL, str(event.get("event_id") or event.get("summary") or event.get("timestamp"))))
+        objects.append({
+            "type": "observed-data",
+            "spec_version": "2.1",
+            "id": f"observed-data--{stix_id}",
+            "created": normalize_timestamp(str(event.get("timestamp") or "")) or datetime.now(timezone.utc).isoformat(),
+            "modified": normalize_timestamp(str(event.get("timestamp") or "")) or datetime.now(timezone.utc).isoformat(),
+            "first_observed": normalize_timestamp(str(event.get("timestamp") or "")) or datetime.now(timezone.utc).isoformat(),
+            "last_observed": normalize_timestamp(str(event.get("timestamp") or "")) or datetime.now(timezone.utc).isoformat(),
+            "number_observed": 1,
+            "object_refs": [],
+        })
+    payload = {"type": "bundle", "id": "bundle--" + hashlib.sha256(json.dumps(objects).encode()).hexdigest()[:32], "objects": objects}
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return {"status": "exported", "format": "stix-2.1", "output": output.as_posix(), "objects": len(objects)}
 
 
 def export_timeline(timeline: dict[str, Any], output: pathlib.Path, fmt: str = "json") -> dict[str, Any]:
@@ -91,12 +243,22 @@ def export_timeline(timeline: dict[str, Any], output: pathlib.Path, fmt: str = "
     output.parent.mkdir(parents=True, exist_ok=True)
     if kind == "json":
         output.write_text(json.dumps(timeline, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    elif kind == "jsonl":
+        lines = [json.dumps(event, ensure_ascii=False, separators=(",", ":")) for event in events]
+        output.write_text("\n".join(lines) + ("\n" if lines else ""), encoding="utf-8")
+    elif kind == "stix":
+        return export_timeline_stix(timeline, output)
     elif kind == "csv":
         buf = io.StringIO()
         writer = csv.DictWriter(buf, fieldnames=["timestamp", "source", "event_type", "severity", "entity", "summary"], lineterminator="\n")
         writer.writeheader()
         for ev in events:
-            writer.writerow(ev)
+            safe_event = {
+                key: _neutralize_csv_formula(value)
+                for key, value in ev.items()
+                if key in {"timestamp", "source", "event_type", "severity", "entity", "summary"}
+            }
+            writer.writerow(safe_event)
         output.write_text(buf.getvalue(), encoding="utf-8")
     elif kind == "html":
         rows = "\n".join(

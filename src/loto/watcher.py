@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import pathlib
 import time
 from typing import Any
@@ -58,6 +59,7 @@ def scan_incoming_once(
             try:
                 detected, records, _ = parse_input(entry, input_format="auto")
             except Exception:
+                logging.getLogger(__name__).exception("No se pudo analizar el archivo entrante: %s", entry)
                 continue
             if detected == "assessment" and isinstance(records, dict):
                 new_findings = records.get("findings", [])

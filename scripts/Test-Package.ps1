@@ -64,7 +64,7 @@ $requiredFiles += @('scripts/Test-SocTriage.ps1','.github/skills/soc-incident-tr
 $requiredFiles += '.github/skills/hexstrike-operations/SKILL.md'
 $standardModules = @('abc','argparse','ast','base64','binascii','calendar','collections','concurrent','contextlib','copy','csv','dataclasses','datetime','decimal','difflib','enum','fnmatch','functools','getpass','glob','gzip','hashlib','heapq','hmac','html','http','importlib','inspect','io','ipaddress','itertools','json','logging','lzma','math','mimetypes','multiprocessing','operator','os','pathlib','pickle','platform','plistlib','pprint','queue','random','re','secrets','shlex','shutil','signal','socket','sqlite3','ssl','statistics','string','struct','subprocess','sys','tarfile','tempfile','textwrap','threading','time','traceback','types','typing','unicodedata','unittest','urllib','uuid','venv','warnings','wave','weakref','xml','zipfile','zoneinfo','__future__')
 $standardModules += @('ctypes','email','errno','stat','zlib')
-$optionalPythonModules = @('yaml','pytest')
+$optionalPythonModules = @('yaml','pytest','hypothesis','cryptography','textual','weasyprint','defusedxml')
 $localPythonModules = @(Get-ChildItem -LiteralPath (Join-Path $rootPath 'scripts') -Filter '*.py' -File | ForEach-Object BaseName)
 $srcPackageRoot = Join-Path $rootPath 'src'
 if (Test-Path -LiteralPath $srcPackageRoot -PathType Container) {
@@ -135,7 +135,6 @@ if (Test-Path -LiteralPath $assessmentOutputSkillPath -PathType Leaf) {
     foreach ($agentName in $requiredAgents) {
         $agentText = [IO.File]::ReadAllText((Join-Path $agentsPath $agentName))
         if ($agentText.IndexOf('defensive-validation',[StringComparison]::OrdinalIgnoreCase) -lt 0) { Add-Error "assessment_validation_agent_reference:$agentName" }
-        if ($agentText.IndexOf('New-SecurityAssessment.ps1',[StringComparison]::OrdinalIgnoreCase) -lt 0) { Add-Error "assessment_output_agent_reference:$agentName" }
     }
     $observations.Add('assessment_output:all-agent-profiles')
 }
@@ -291,7 +290,7 @@ foreach ($file in $files) {
                 $taskSchema = $relative -in @('scripts/loto_feed_update.py', 'scripts/test_loto_offline_intelligence.py') -and
                     $match.Value -eq 'http://schemas.microsoft.com/windows/2004/02/mit/task'
                 $documentedReference = $relative -eq 'src/loto/cvss4.py' -and $match.Value -eq 'https://www.first.org/cvss/v4-0/specification-document'
-                $svgNamespace = $match.Value -eq 'http://www.w3.org/2000/svg'
+                $svgNamespace = $match.Value -in @('http://www.w3.org/2000/svg','http://graphml.graphdrawing.org/xmlns','http://graphml.graphdrawing.org/xmlns/1.0','http://www.w3.org/1999/xhtml')
                 $integrationTemplate = $relative -eq 'src/loto/integrations.py' -and $match.Value -eq 'https://{clean_dest}'
                 $nvdReference = $relative -eq 'src/loto/rules.py' -and $match.Value -eq 'https://nvd.nist.gov/vuln/detail/{cve}'
                 $repositoryReference = $match.Value -in @('https://github.com/LetusAbaasy/Agente-Ciberseguridad-Loto','https://json.schemastore.org/sarif-2.1.0.json')

@@ -1,6 +1,7 @@
 """Generación declarativa, validación estructural/esquema y pruebas offline de reglas defensivas."""
 from __future__ import annotations
 
+import ast
 import hashlib
 import json
 import pathlib
@@ -993,7 +994,23 @@ def _eval_boolean_expr(condition: str, values: dict[str, bool]) -> bool:
             py_tokens.append("True" if values[tok] else "False")
         else:
             py_tokens.append("False")
-    return bool(eval(" ".join(py_tokens), {"__builtins__": {}}, {}))
+    expression = ast.parse(" ".join(py_tokens), mode="eval")
+
+    def _evaluate(node: ast.AST) -> bool:
+        if isinstance(node, ast.Expression):
+            return _evaluate(node.body)
+        if isinstance(node, ast.Constant) and isinstance(node.value, bool):
+            return node.value
+        if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.Not):
+            return not _evaluate(node.operand)
+        if isinstance(node, ast.BoolOp):
+            if isinstance(node.op, ast.And):
+                return all(_evaluate(value) for value in node.values)
+            if isinstance(node.op, ast.Or):
+                return any(_evaluate(value) for value in node.values)
+        raise ValueError("Expresión lógica no soportada")
+
+    return _evaluate(expression)
 
 
 def _match_yara_fixture(text: str, fixture_data: Any) -> bool:

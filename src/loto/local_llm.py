@@ -63,6 +63,9 @@ def _post_json(
     api_key: str | None = None,
     timeout: float = DEFAULT_TIMEOUT_SECONDS,
 ) -> dict[str, Any]:
+    parsed_url = urllib.parse.urlsplit(url)
+    if parsed_url.scheme.lower() not in {"http", "https"} or parsed_url.username or parsed_url.password:
+        raise LocalLLMError("El endpoint LLM debe usar HTTP(S) sin credenciales en la URL.")
     data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
     headers = {"Content-Type": "application/json", "Accept": "application/json"}
     if api_key:

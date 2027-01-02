@@ -27,9 +27,7 @@ def _is_safe_zip_member(name: str) -> bool:
     parts = pathlib.PurePosixPath(name.replace("\\", "/")).parts
     if any(p in ("..", "") for p in parts):
         return False
-    if ":" in parts[0]:
-        return False
-    return True
+    return ":" not in parts[0]
 
 
 def _infer_bh_kind(filename: str, payload: dict[str, Any]) -> str:
