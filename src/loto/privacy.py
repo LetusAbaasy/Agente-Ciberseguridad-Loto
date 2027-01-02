@@ -9,6 +9,8 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 from urllib.parse import urlsplit, urlunsplit
 
+from .profiles import evaluate_operation_policy
+
 PUBLIC = "Pública"
 INTERNAL = "Interna"
 BLOCKED = {"Confidencial", "Restringida"}
@@ -82,7 +84,8 @@ def _scope_matches(approved_scope: Any, requested_scope: Any) -> bool:
 
 
 def validate_approval(approval: Mapping[str, Any] | None, *, identity: str | None, case: str | None = None,
-                     case_id: str | None = None, scope: Any, destination: str, now: _datetime.datetime | None = None) -> dict[str, Any]:
+                     case_id: str | None = None, scope: Any, destination: str, now: _datetime.datetime | None = None,
+                     signature_public_key: pathlib.Path | None = None, require_signature: bool = False) -> dict[str, Any]:
     """Validate a current approval bound to the operation being requested."""
     case = case if case is not None else case_id
     errors: list[str] = []
@@ -116,27 +119,61 @@ def validate_approval(approval: Mapping[str, Any] | None, *, identity: str | Non
                 errors.append("expired")
         except ValueError:
             errors.append("invalid-expiry")
-    return {"valid": not errors, "errors": errors}
+    signature_validation: dict[str, Any] | None = None
+    if require_signature or signature_public_key is not None:
+        if signature_public_key is None:
+            errors.append("missing-signature-verifier")
+        else:
+            from .signing import verify_approval
+
+            signature_validation = verify_approval(record, signature_public_key)
+            if not signature_validation["valid"]:
+                errors.append(f"signature-{signature_validation['reason']}")
+    result: dict[str, Any] = {"valid": not errors, "errors": errors}
+    if signature_validation is not None:
+        result["signature"] = signature_validation
+    return result
 
 
-def request_external(indicator: str, destination: str, purpose: str, classification: str = "unknown", approved: bool = False, secure_channel: bool = False, retention: str = "not-defined", audit_path: pathlib.Path | None = None, *, approval: Mapping[str, Any] | None = None, identity: str | None = None, case: str | None = None, case_id: str | None = None, scope: Any = None, allowed_destinations: Sequence[str] | None = None, now: _datetime.datetime | None = None) -> dict[str, Any]:
+def request_external(indicator: str, destination: str, purpose: str, classification: str = "unknown", approved: bool = False, secure_channel: bool = False, retention: str = "not-defined", audit_path: pathlib.Path | None = None, *, approval: Mapping[str, Any] | None = None, identity: str | None = None, case: str | None = None, case_id: str | None = None, scope: Any = None, allowed_destinations: Sequence[str] | None = None, now: _datetime.datetime | None = None, signature_public_key: pathlib.Path | None = None, require_signature: bool = False, profile: str = "fast-triage") -> dict[str, Any]:
     case = case if case is not None else case_id
     check = classify(indicator, classification)
     canonical_destination = _canonical_destination(destination)
     allowlist = {_canonical_destination(item) for item in (allowed_destinations or set())}
     destination_allowed = not allowed_destinations or canonical_destination in allowlist
-    approval_check = validate_approval(approval, identity=identity, case=case, scope=scope, destination=destination, now=now) if approval is not None else None
+    approval_check = validate_approval(
+        approval,
+        identity=identity,
+        case=case,
+        scope=scope,
+        destination=destination,
+        now=now,
+        signature_public_key=signature_public_key,
+        require_signature=require_signature,
+    ) if approval is not None or require_signature or signature_public_key is not None else None
+    signature_validation = approval_check.get("signature") if approval_check is not None else None
+    signed_lab_approval = isinstance(signature_validation, Mapping) and signature_validation.get("valid") is True
+    policy_decision = evaluate_operation_policy(
+        profile,
+        "external_queries",
+        approved=approved or bool(approval_check and approval_check["valid"]),
+        authorized_lab=signed_lab_approval,
+    )
     reusable_scope = isinstance(approval, Mapping) and isinstance(approval.get("scope"), Mapping) and approval["scope"].get("indicator") == "*"
-    data = {"indicator": minimize(indicator), "destination": destination, "purpose": purpose, "classification": check["classification"], "data_minimized": True, "retention": retention, "network_used": False, "hook_scope": _HOOK_SCOPE, "not_intercepted": _NOT_INTERCEPTED, "public_provenance_from_url_syntax": False, "approval_reuse": {"enabled": reusable_scope, "bound_to": ["identity", "case", "scope", "destination", "expiry"] if reusable_scope else []}}
+    data = {"indicator": minimize(indicator), "destination": destination, "purpose": purpose, "classification": check["classification"], "profile": profile, "policy_decision": policy_decision, "data_minimized": True, "retention": retention, "network_used": False, "hook_scope": _HOOK_SCOPE, "not_intercepted": _NOT_INTERCEPTED, "public_provenance_from_url_syntax": False, "approval_reuse": {"enabled": reusable_scope, "bound_to": ["identity", "case", "scope", "destination", "expiry"] if reusable_scope else []}}
     if not destination_allowed:
         data.update({"status": "destination-not-allowlisted", "approval": {"required": True, "provided": bool(approved or approval)}, "result": "not-executed", "reason": "external-destination-not-allowlisted"})
     elif approval_check is not None and not approval_check["valid"]:
         data.update({"status": "approval-required", "approval": {"required": True, "provided": True, "validation": approval_check}, "result": "not-executed", "reason": "approval-binding-invalid"})
+    elif check["classification"] == "blocked":
+        data.update({"status": "blocked", "approval": {"required": True, "provided": bool(approved or approval)}, "result": "not-executed", "reason": check["reason"]})
+    elif not policy_decision["allowed"]:
+        status = "blocked" if policy_decision["policy"] == "blocked" else "approval-required"
+        data.update({"status": status, "approval": {"required": True, "provided": bool(approved or approval)}, "result": "not-executed", "reason": policy_decision["reason"]})
     elif approval_check is None and (identity is not None or case is not None or scope is not None):
         data.update({"status": "approval-required", "approval": {"required": True, "provided": False}, "result": "not-executed", "reason": "bound-approval-required"})
-    elif check["classification"] == "blocked" or (classification == "unknown" and not (approved or approval_check and approval_check["valid"])):
-        status = "blocked" if check["classification"] == "blocked" else "approval-required"
-        data.update({"status": status, "approval": {"required": True, "provided": approved or bool(approval)}, "result": "not-executed", "reason": check["reason"]})
+    elif classification == "unknown" and not (approved or approval_check and approval_check["valid"]):
+        data.update({"status": "approval-required", "approval": {"required": True, "provided": approved or bool(approval)}, "result": "not-executed", "reason": check["reason"]})
     elif not (approved or approval_check and approval_check["valid"]):
         data.update({"status": "approval-required", "approval": {"required": True, "provided": False}, "result": "not-executed"})
     elif not secure_channel:

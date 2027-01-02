@@ -29,3 +29,17 @@ Este documento especifica un flujo; Loto no crea repositorios, cuentas, servicio
 - Pruebas de permisos y aislamiento entre casos, filtración accidental, acceso revocado, conflictos, restauración y disponibilidad antes de producción.
 
 El diseño y las decisiones dependen de la plataforma elegida y de la revisión del propietario, seguridad y privacidad. Ninguna de estas propiedades se obtiene automáticamente por usar Git o cifrar un archivo.
+
+## Aprobaciones firmadas localmente
+
+Loto puede firmar un JSON de aprobación con Ed25519 y verificarlo contra una clave pública indicada por el operador. La firma cubre identidad declarada, caso, alcance, destino y expiración; la validación también compara esos campos con los esperados para la consulta.
+
+```powershell
+loto approval sign .\approval.json --private-key .\approver-private.pem --output .\approval.signed.json
+loto approval verify .\approval.signed.json --public-key .\trusted-approver.pem
+loto mcp request virustotal --indicator CVE-2026-1234 --approval-file .\approval.signed.json --approval-public-key .\trusted-approver.pem --require-signed-approval --identity analyst@example.test --case-id CASE-001 --scope-json '{"connector":"virustotal","indicator":"CVE-2026-1234"}'
+```
+
+La verificación criptográfica prueba que los bytes firmados corresponden a la clave pública suministrada; **no** autentica por sí sola a la persona, valida la autoridad de esa clave, emite aprobación institucional ni implementa revocación. Obtenga la clave pública por un canal de confianza aprobado, proteja la clave privada y establezca identidad, revocación y custodia fuera de Loto. La firma tampoco ejecuta una consulta: `--execute`, canal seguro, allowlist y los controles restantes siguen siendo independientes. La función requiere el extra opcional `agente-loto[crypto]`.
+
+`loto mcp request --profile` aplica la política `external_queries` del perfil antes de preparar o ejecutar la solicitud de un conector. El perfil `lab` exige una firma Ed25519 válida, vinculada a identidad, caso, alcance, destino y expiración esperados; `--approved` por sí solo no basta. `fast-triage` y `production` conservan la política explícita de aprobación requerida. Elegir un perfil es una decisión local de política, no una prueba de que el proceso esté dentro de un laboratorio autorizado; este gateway no intercepta `web_fetch` del host, comandos shell arbitrarios ni otros servidores MCP.

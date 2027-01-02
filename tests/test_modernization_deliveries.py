@@ -24,6 +24,17 @@ class ModernizationDeliveryTests(unittest.TestCase):
         self.assertEqual(policy("fast-triage")["active_scans"], "blocked")
         self.assertEqual(policy("production")["active_scans"], "approval-required")
 
+    def test_operation_policy_fails_closed_by_profile(self):
+        from loto.profiles import evaluate_operation_policy
+
+        self.assertFalse(evaluate_operation_policy("fast-triage", "external_queries")["allowed"])
+        self.assertFalse(evaluate_operation_policy("fast-triage", "active_scans", approved=True)["allowed"])
+        self.assertTrue(evaluate_operation_policy("production", "external_queries", approved=True)["allowed"])
+        self.assertFalse(evaluate_operation_policy("lab", "external_queries", approved=True)["allowed"])
+        self.assertTrue(evaluate_operation_policy("lab", "external_queries", authorized_lab=True)["allowed"])
+        with self.assertRaises(ValueError):
+            evaluate_operation_policy("unknown", "external_queries")
+
     def test_structured_validation_reports_paths(self):
         service = AssessmentService()
         result = service.validate({"schema_version": "1.1", "findings": []})
@@ -107,6 +118,22 @@ class ModernizationDeliveryTests(unittest.TestCase):
         self.assertEqual(result["indicator"], safe)
         self.assertFalse(result["network_used"])
         self.assertIn("shell", result["not_intercepted"])
+
+    def test_lab_external_query_requires_signed_bound_approval(self):
+        from loto.privacy import request_external
+
+        result = request_external(
+            "CVE-2026-1234",
+            "api.example",
+            "vulnerability lookup",
+            "Pública",
+            approved=True,
+            secure_channel=True,
+            profile="lab",
+        )
+        self.assertEqual(result["status"], "approval-required")
+        self.assertEqual(result["reason"], "signed-lab-approval-required")
+        self.assertFalse(result["network_used"])
 
     def test_bound_approval_requires_identity_case_scope_destination_and_expiry(self):
         from loto.privacy import request_external

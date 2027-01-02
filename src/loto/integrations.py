@@ -518,6 +518,9 @@ def request(
     case: str | None = None,
     case_id: str | None = None,
     scope: Any = None,
+    signature_public_key: str | Path | None = None,
+    require_signed_approval: bool = False,
+    profile: str = "fast-triage",
     now: Any = None,
     cache_path: str | Path | None = None,
     cache_ttl: int = DEFAULT_CACHE_TTL_SECONDS,
@@ -566,6 +569,9 @@ def request(
         scope=scope,
         allowed_destinations=[template["destination"]],
         now=now,
+        signature_public_key=Path(signature_public_key) if signature_public_key is not None else None,
+        require_signature=require_signed_approval,
+        profile=profile,
     )
     result["connector"] = name
     result["cache_hit"] = False
@@ -607,6 +613,9 @@ def execute_request(
     case: str | None = None,
     case_id: str | None = None,
     scope: Any = None,
+    signature_public_key: str | Path | None = None,
+    require_signed_approval: bool = False,
+    profile: str = "fast-triage",
     now: datetime | None = None,
     cache_path: str | Path | None = None,
     cache_ttl: int = DEFAULT_CACHE_TTL_SECONDS,
@@ -661,6 +670,9 @@ def execute_request(
         scope=scope,
         allowed_destinations=allowed if allowed else [str(template["destination"])],
         now=now,
+        signature_public_key=Path(signature_public_key) if signature_public_key is not None else None,
+        require_signature=require_signed_approval,
+        profile=profile,
     )
     gate["connector"] = name
     gate["cache_hit"] = False

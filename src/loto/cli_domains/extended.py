@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import json
 import pathlib
+import sys
 from typing import Any
 
 
@@ -90,6 +91,32 @@ def register_extended_subcommands(sub: argparse._SubParsersAction[argparse.Argum
     sig_ver.add_argument("--public-key", required=True)
     sig_ver.add_argument("--signature", required=True)
 
+    p_approval = sub.add_parser("approval", help="Firmar o verificar aprobaciones de operación con Ed25519")
+    approval_sub = p_approval.add_subparsers(dest="approval_action", required=True)
+    approval_sign = approval_sub.add_parser("sign", help="Firmar un JSON de aprobación sin sobrescribir")
+    approval_sign.add_argument("input")
+    approval_sign.add_argument("--private-key", required=True)
+    approval_sign.add_argument("--output", required=True)
+    approval_verify = approval_sub.add_parser("verify", help="Verificar una aprobación contra una clave pública confiada")
+    approval_verify.add_argument("input")
+    approval_verify.add_argument("--public-key", required=True)
+
+    p_sandbox = sub.add_parser("sandbox", help="Ejecutar comandos offline en un contenedor Docker aislado")
+    sandbox_sub = p_sandbox.add_subparsers(dest="sandbox_action", required=True)
+    sandbox_run = sandbox_sub.add_parser("run", help="Ejecutar argv en una imagen Docker ya presente localmente")
+    sandbox_run.add_argument("--image", required=True)
+    command_group = sandbox_run.add_mutually_exclusive_group(required=True)
+    command_group.add_argument("--command", dest="sandbox_executable", help="Ejecutable dentro del contenedor")
+    command_group.add_argument("--command-json", help="Array JSON de argumentos; no se usa un shell")
+    sandbox_run.add_argument("--arg", action="append", default=[], help="Argumento adicional (repetible; útil en PowerShell)")
+    sandbox_run.add_argument("--input", help="Archivo local opcional que se entrega por stdin")
+    sandbox_run.add_argument("--timeout", type=float, default=30.0)
+    sandbox_run.add_argument("--max-input-bytes", type=int, default=8_388_608)
+    sandbox_run.add_argument("--max-output-bytes", type=int, default=1_048_576)
+    sandbox_run.add_argument("--memory-mb", type=int, default=256)
+    sandbox_run.add_argument("--cpu-limit", type=float, default=1.0)
+    sandbox_run.add_argument("--pids-limit", type=int, default=64)
+
 
 EXTENDED_COMMANDS = frozenset({
     "compliance",
@@ -102,6 +129,8 @@ EXTENDED_COMMANDS = frozenset({
     "ui",
     "watch",
     "sign",
+    "approval",
+    "sandbox",
 })
 
 
@@ -229,5 +258,64 @@ def handle_extended_command(args: argparse.Namespace) -> int:
         res = verify_file_ed25519(pathlib.Path(args.file), pathlib.Path(args.public_key), pathlib.Path(args.signature))
         print(json.dumps(res, indent=2, ensure_ascii=False))
         return 0 if res["valid"] else 1
+
+    if cmd == "approval":
+        from ..signing import sign_approval_file, verify_approval
+
+        input_path = pathlib.Path(args.input)
+        try:
+            if args.approval_action == "sign":
+                result = sign_approval_file(
+                    input_path,
+                    pathlib.Path(args.output),
+                    pathlib.Path(args.private_key),
+                )
+            else:
+                payload = _load_json_dict(input_path)
+                result = verify_approval(payload, pathlib.Path(args.public_key))
+        except (OSError, RuntimeError, ValueError) as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            return 1
+        print(json.dumps(result, indent=2, ensure_ascii=False))
+        if args.approval_action == "verify":
+            return 0 if result["valid"] else 1
+        return 0
+
+    if cmd == "sandbox":
+        from ..sandbox import run_in_docker
+
+        try:
+            if args.command_json:
+                if args.arg:
+                    raise ValueError("--arg no se combina con --command-json.")
+                command = json.loads(args.command_json)
+                if not isinstance(command, list) or not all(isinstance(item, str) for item in command):
+                    raise ValueError("--command-json debe ser un array JSON de cadenas.")
+            else:
+                command = [args.sandbox_executable, *args.arg]
+            input_data = b""
+            if args.input:
+                input_path = pathlib.Path(args.input)
+                if not input_path.is_file():
+                    raise FileNotFoundError(f"No existe el archivo de entrada: {input_path}")
+                if input_path.stat().st_size > args.max_input_bytes:
+                    raise ValueError("El archivo de entrada supera --max-input-bytes.")
+                input_data = input_path.read_bytes()
+            result = run_in_docker(
+                args.image,
+                command,
+                input_data=input_data,
+                timeout_seconds=args.timeout,
+                max_input_bytes=args.max_input_bytes,
+                max_output_bytes=args.max_output_bytes,
+                memory_mb=args.memory_mb,
+                cpu_limit=args.cpu_limit,
+                pids_limit=args.pids_limit,
+            )
+        except (OSError, RuntimeError, ValueError) as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            return 1
+        print(json.dumps(result, indent=2, ensure_ascii=False))
+        return 0 if result["status"] == "completed" else 1
 
     return 1

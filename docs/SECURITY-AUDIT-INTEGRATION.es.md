@@ -32,7 +32,7 @@ Son complementarios, no equivalentes: Cloudflare ofrece profundidad en auditorí
 No conviene copiar el repositorio completo dentro del paquete base en este momento:
 
 1. Añadiría una dependencia de Node.js y un flujo de coding-agent con subagentes, en conflicto con el objetivo actual de instalación autocontenida con Windows PowerShell 5.1.
-2. No se debe ejecutar código del objetivo sin el sandbox estricto que exige el skill. La validación local actual de Loto no implementa ni certifica esas garantías de aislamiento.
+2. No se debe ejecutar código del objetivo sin el sandbox estricto que exige el skill. `loto sandbox run` ofrece ejecución Docker offline con límites, pero no cumple ni certifica todos los requisitos de frontera por agente, entorno saneado y aislamiento de escritura del skill.
 3. Las políticas y el alcance difieren: el skill está diseñado para encontrar fallos de código; Loto mantiene aprobación, clasificación y límites para actividades del entorno de la organización.
 4. El repositorio está bajo MIT y el material original de Loto bajo Apache-2.0. Una distribución combinada debe conservar por separado los avisos y licencias correspondientes; MIT permite reutilización bajo sus términos, pero no transfiere titularidad.
 

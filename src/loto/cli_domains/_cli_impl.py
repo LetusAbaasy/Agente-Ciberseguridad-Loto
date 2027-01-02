@@ -333,6 +333,7 @@ def build_parser() -> argparse.ArgumentParser:
     mcp.add_argument("--classification", choices=("Pública", "Interna", "Confidencial", "Restringida"), default="Pública")
     mcp.add_argument("--destination")
     mcp.add_argument("--approved", action="store_true")
+    mcp.add_argument("--profile", choices=sorted(PROFILES), default="fast-triage", help="Perfil de política para consultas externas")
     mcp.add_argument("--secure-channel", action="store_true")
     mcp.add_argument("--retention", default="not-defined")
     mcp.add_argument("--audit-output")
@@ -352,6 +353,12 @@ def build_parser() -> argparse.ArgumentParser:
     mcp.add_argument("--allow-destination", action="append", default=[], help="Destino permitido explícito para allowlist estricta en --execute")
     mcp.add_argument("--allow-private", action="store_true", help="Permitir destinos privados/loopback (p. ej. wazuh/misp) en --execute")
     mcp.add_argument("--api-key-env", help="Variable de entorno opcional con API key para --execute")
+    mcp.add_argument("--approval-file", help="JSON de aprobación, opcionalmente firmado con Ed25519")
+    mcp.add_argument("--approval-public-key", help="Clave pública Ed25519 confiada para verificar la aprobación")
+    mcp.add_argument("--require-signed-approval", action="store_true", help="Exigir aprobación Ed25519 vinculada a identidad, caso y alcance")
+    mcp.add_argument("--identity", help="Identidad esperada en una aprobación vinculada")
+    mcp.add_argument("--case-id", help="Caso esperado en una aprobación vinculada")
+    mcp.add_argument("--scope-json", help="Objeto JSON del alcance esperado en una aprobación vinculada")
     export = sub.add_parser("export", help="Exportar assessment offline")
     export.add_argument("input")
     export.add_argument("--format", choices=("dashboard", "markdown", "pdf", "pdf-unicode", "docx", "sarif", "attack-layer", "charts", "jira-csv", "github-issues", "servicenow", "brief", "deck", "retest"), required=True)
@@ -1018,6 +1025,29 @@ def main(argv: list[str] | None = None) -> int:
                 print("Error: --indicator es obligatorio para solicitar una consulta. No se ejecutó ninguna consulta.", file=sys.stderr)
                 return 2
             destination = args.destination or CONNECTORS[args.name]["destination"]
+            approval: dict[str, Any] | None = None
+            if args.approval_file:
+                approval_value = json.loads(pathlib.Path(args.approval_file).read_text(encoding="utf-8-sig"))
+                if not isinstance(approval_value, dict):
+                    raise ValueError("El archivo de aprobación debe contener un objeto JSON.")
+                approval = approval_value
+            scope = json.loads(args.scope_json) if args.scope_json else None
+            if args.require_signed_approval:
+                missing = [
+                    name
+                    for name, value in (
+                        ("--approval-file", approval),
+                        ("--approval-public-key", args.approval_public_key),
+                        ("--identity", args.identity),
+                        ("--case-id", args.case_id),
+                        ("--scope-json", scope),
+                    )
+                    if value is None
+                ]
+                if missing:
+                    raise ValueError(
+                        "--require-signed-approval requiere " + ", ".join(missing) + "."
+                    )
             if args.execute:
                 transport_policy = TransportPolicy(
                     enabled=True,
@@ -1039,6 +1069,13 @@ def main(argv: list[str] | None = None) -> int:
                     args.audit_output,
                     policy=transport_policy,
                     api_key=api_key,
+                    approval=approval,
+                    identity=args.identity,
+                    case=args.case_id,
+                    scope=scope,
+                    signature_public_key=args.approval_public_key,
+                    require_signed_approval=args.require_signed_approval,
+                    profile=args.profile,
                     cache_path=None if args.no_cache else cache_target,
                     cache_ttl=args.cache_ttl,
                     use_cache=not args.no_cache,
@@ -1053,6 +1090,13 @@ def main(argv: list[str] | None = None) -> int:
                     args.retention,
                     args.secure_channel,
                     args.audit_output,
+                    approval=approval,
+                    identity=args.identity,
+                    case=args.case_id,
+                    scope=scope,
+                    signature_public_key=args.approval_public_key,
+                    require_signed_approval=args.require_signed_approval,
+                    profile=args.profile,
                     cache_path=None if args.no_cache else cache_target,
                     cache_ttl=args.cache_ttl,
                     use_cache=not args.no_cache,
@@ -1065,7 +1109,7 @@ def main(argv: list[str] | None = None) -> int:
                 result["audit_output"] = audit.as_posix()
             print(json.dumps(result, ensure_ascii=False, indent=2))
             return 0
-        except (OSError, ValueError) as exc:
+        except (OSError, ValueError, RuntimeError) as exc:
             print(f"Error: {exc}", file=sys.stderr)
             return 1
     if args.command == "rule":

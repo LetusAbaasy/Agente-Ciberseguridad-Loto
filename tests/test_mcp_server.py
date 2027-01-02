@@ -284,6 +284,23 @@ class OptInTransportTests(unittest.TestCase):
         self.assertFalse(result["network_used"])
         self.assertEqual(fake.calls, [])
 
+    def test_lab_profile_requires_signed_authorization_before_transport(self) -> None:
+        fake = _FakeTransport([TransportResponse(200, {"ok": True})])
+        result = execute_request(
+            "virustotal",
+            "CVE-2026-1234",
+            "Pública",
+            approved=True,
+            secure_channel=True,
+            profile="lab",
+            policy=TransportPolicy(enabled=True, allowed_destinations=("api.virustotal.com",)),
+            transport=fake,
+        )
+        self.assertEqual(result["status"], "approval-required")
+        self.assertEqual(result["reason"], "signed-lab-approval-required")
+        self.assertFalse(result["network_used"])
+        self.assertEqual(fake.calls, [])
+
     def test_strict_allowlist_and_private_host_guard(self) -> None:
         fake = _FakeTransport([TransportResponse(200, {"ok": True})])
         policy = TransportPolicy(enabled=True, allowed_destinations=("api.virustotal.com",))

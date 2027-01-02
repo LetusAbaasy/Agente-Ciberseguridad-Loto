@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+- Ed25519-signed external approvals (`loto approval sign|verify`) with identity/case/scope/destination/expiry binding and an opt-in `loto mcp request --require-signed-approval` enforcement path. Public-key trust, identity proof, and revocation remain organizational responsibilities.
+- Offline Docker command sandbox (`loto sandbox run`) with no network or host mounts, non-root execution, resource/input/output limits, timeout cleanup, and synthetic CLI coverage. This is container isolation, not a certified hostile-code boundary.
+- Central profile-policy evaluation for connector queries: `loto mcp request --profile` gates external requests, and the `lab` profile requires a valid Ed25519 approval bound to the request.
+
 ## [1.2.0] - 2026-12-27
 
 ### Added
@@ -20,7 +25,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Changed
 - Extracted the 4 remaining monoliths into domain modules (`src/loto/exporters/_exports_impl.py`, `src/loto/parsers_domains/_import_parsers_impl.py`, `src/loto/intel_domains/_intel_impl.py`, `src/loto/cli_domains/_cli_impl.py`) while keeping root modules (`exports.py`, `import_parsers.py`, `intel.py`, `cli.py`) as backward-compatible re-export facades.
-- Enabled global `mypy` `strict = true` in `pyproject.toml` across all 80 source files (removed `disable_error_code` and redundant `[[tool.mypy.overrides]]`). Verified with `python -m mypy src/loto` (`Success: no issues found in 80 source files`), `unittest` (156/156 `OK`), and rootless container build/healthcheck (`agente-loto-mcp:local`, `/healthz` returning `status: ok`).
+- Enabled global `mypy` `strict = true` in `pyproject.toml` across `src/loto` (removed `disable_error_code` and redundant `[[tool.mypy.overrides]]`). Verified with `python -m mypy src/loto`, the project test suite, and rootless container build/healthcheck (`agente-loto-mcp:local`, `/healthz` returning `status: ok`).
 - Extended `src/loto/data/assessment.schema.json` (backward-compatible with `1.1`, adding `1.2` / `2.0`) to formalize triage fields (`ssvc_decision`, `vex_status`, `vex_justification`, `sla_due_date`, deduplicated `sources`) and modern `origin` values (`osv-scanner`, `terraform-plan`, `k8s-audit`, `cloudtrail`, `garak`, `pyrit`, etc.).
 - Enhanced `src/loto/exporters/pdf_unicode.py` with PDF/UA-1 variant support (when available in WeasyPrint) and full semantic accessibility landmarks (`<caption>`, `scope`, ARIA roles, skip link, and document metadata).
 - Updated `scripts/Update-Manifest.ps1` to delegate to `scripts/Invoke-LotoPython.ps1` (`src/loto/manifest.py`) when Python is available, with automatic fallback to native PowerShell and an opt-out `-LegacyPowerShell` switch.

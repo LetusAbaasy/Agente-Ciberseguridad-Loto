@@ -29,3 +29,17 @@ This document specifies a workflow; Loto does not create repositories, accounts,
 - Permission and isolation testing between cases, accidental disclosure, revoked access, conflicts, restoration, and availability before production.
 
 Design and decisions depend on the selected platform and review by the owner, security, and privacy functions. None of these properties is obtained automatically by using Git or encrypting a file.
+
+## Locally signed approvals
+
+Loto can sign an approval JSON with Ed25519 and verify it against a public key supplied by the operator. The signature covers the declared identity, case, scope, destination, and expiry; validation also compares those fields with the expected request context.
+
+```powershell
+loto approval sign .\approval.json --private-key .\approver-private.pem --output .\approval.signed.json
+loto approval verify .\approval.signed.json --public-key .\trusted-approver.pem
+loto mcp request virustotal --indicator CVE-2026-1234 --approval-file .\approval.signed.json --approval-public-key .\trusted-approver.pem --require-signed-approval --identity analyst@example.test --case-id CASE-001 --scope-json '{"connector":"virustotal","indicator":"CVE-2026-1234"}'
+```
+
+Cryptographic verification proves that the signed bytes match the supplied public key; it does **not** by itself authenticate a person, validate that key's authority, issue institutional approval, or provide revocation. Obtain the public key through an approved trusted channel, protect the private key, and establish identity, revocation, and custody outside Loto. A signature does not execute a query: `--execute`, a secure channel, an allowlist, and the remaining controls are independent. This feature requires the optional `agente-loto[crypto]` extra.
+
+`loto mcp request --profile` applies the configured profile's `external_queries` policy before preparing or executing a connector request. The `lab` profile requires a valid Ed25519 signature bound to the expected identity, case, scope, destination, and expiry; `--approved` alone is not sufficient. `fast-triage` and `production` retain their explicit approval-required policy. Profile selection is a local policy decision, not proof that the process is inside an authorized lab, and this gateway does not intercept host `web_fetch`, arbitrary shell commands, or unrelated MCP tools.
