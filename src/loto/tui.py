@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import json
 import pathlib
-from typing import Any, ClassVar
+from typing import Any
 
 from .local_llm import (
     DEFAULT_LOCAL_LLM_URL,
@@ -23,7 +23,7 @@ VEX_STATUSES: tuple[str, ...] = ("affected", "not_affected", "fixed", "under_inv
 def has_textual() -> bool:
     """Indica si el extra opcional ``textual`` está instalado en el entorno."""
     try:
-        import textual  # type: ignore[import-not-found]  # noqa: F401
+        import textual  # noqa: F401
     except ImportError:
         return False
     return True
@@ -112,10 +112,10 @@ def launch_tui(
             "Instálalo con: pip install 'agente-loto[tui]'"
         )
 
-    from textual.app import App, ComposeResult  # type: ignore[import-not-found]
-    from textual.binding import Binding  # type: ignore[import-not-found]
-    from textual.containers import Horizontal, Vertical  # type: ignore[import-not-found]
-    from textual.widgets import DataTable, Footer, Header, Input, Static  # type: ignore[import-not-found]
+    from textual.app import App, ComposeResult
+    from textual.binding import Binding
+    from textual.containers import Horizontal, Vertical
+    from textual.widgets import DataTable, Footer, Header, Input, Static
 
     resolved = assessment_path.resolve()
     doc: dict[str, Any] = json.loads(resolved.read_text(encoding="utf-8-sig"))
@@ -123,11 +123,11 @@ def launch_tui(
         f for f in (doc.get("findings") or []) if isinstance(f, dict)
     ]
 
-    class LotoTUI(App[None]):  # type: ignore[misc]
+    class LotoTUI(App[None]):
         """Navegador interactivo de hallazgos Loto con overrides SSVC/VEX y resumen LLM."""
 
         TITLE = f"Loto TUI — {resolved.name}"
-        BINDINGS: ClassVar[list[Binding]] = [
+        BINDINGS = [
             Binding("q", "quit", "Salir"),
             Binding("s", "save", "Guardar"),
             Binding("a", "ssvc_act", "SSVC: Act"),

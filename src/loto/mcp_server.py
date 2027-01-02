@@ -138,8 +138,6 @@ def _tool_rule_validate(arguments: Mapping[str, Any], root: pathlib.Path | None)
 def _tool_graph(arguments: Mapping[str, Any], root: pathlib.Path | None) -> dict[str, Any]:
     path = _resolve_path(str(arguments.get("path", "")), root)
     include_mermaid = bool(arguments.get("include_mermaid", False))
-    include_plantuml = bool(arguments.get("include_plantuml", False))
-    plantuml_diagram = str(arguments.get("plantuml_diagram", "component")).strip().lower()
     doc = AssessmentService().load(path)
     graph_data = build_graph(doc)
     payload: dict[str, Any] = {
@@ -152,9 +150,6 @@ def _tool_graph(arguments: Mapping[str, Any], root: pathlib.Path | None) -> dict
     }
     if include_mermaid:
         payload["mermaid"] = mermaid(graph_data)
-    if include_plantuml:
-        from .graph_export import export_plantuml
-        payload["plantuml"] = export_plantuml(graph_data, diagram=plantuml_diagram if plantuml_diagram in {"component", "sequence"} else "component")
     return payload
 
 
@@ -293,15 +288,6 @@ def _tool_sanitize_preview(arguments: Mapping[str, Any], root: pathlib.Path | No
     return payload
 
 
-def _tool_trends(arguments: Mapping[str, Any], root: pathlib.Path | None) -> dict[str, Any]:
-    paths_raw = arguments.get("paths")
-    if not isinstance(paths_raw, list) or not paths_raw:
-        raise ValueError("El parámetro 'paths' debe contener al menos una ruta.")
-    paths = [_resolve_path(str(raw), root) for raw in paths_raw]
-    from .trends import aggregate_assessment_trends
-    return aggregate_assessment_trends(paths, min_cases=int(arguments.get("min_cases", 1)))
-
-
 ToolHandler = Callable[[Mapping[str, Any], pathlib.Path | None], dict[str, Any]]
 
 TOOLS: tuple[dict[str, Any], ...] = (
@@ -411,16 +397,6 @@ TOOLS: tuple[dict[str, Any], ...] = (
                     "default": False,
                     "description": "Incluir la representación Mermaid del grafo.",
                 },
-                "include_plantuml": {
-                    "type": "boolean",
-                    "default": False,
-                    "description": "Incluir UML textual PlantUML formal.",
-                },
-                "plantuml_diagram": {
-                    "type": "string",
-                    "enum": ["component", "sequence"],
-                    "default": "component",
-                },
             },
             "required": ["path"],
             "additionalProperties": False,
@@ -502,26 +478,6 @@ TOOLS: tuple[dict[str, Any], ...] = (
                 "redact_secrets": {"type": "boolean", "default": True},
                 "include_output": {"type": "boolean", "default": True},
             },
-            "additionalProperties": False,
-        },
-        "annotations": dict(_READ_ONLY_ANNOTATIONS),
-    },
-    {
-        "name": "loto_trends",
-        "title": "Analítica agregada de tendencias",
-        "description": "Agrega severidad, estado y CWE entre assessments locales sin conservar IDs individuales, usuarios ni activos.",
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "paths": {
-                    "type": "array",
-                    "items": {"type": "string"},
-                    "minItems": 1,
-                    "description": "Rutas locales a assessments JSON.",
-                },
-                "min_cases": {"type": "integer", "minimum": 1, "default": 1},
-            },
-            "required": ["paths"],
             "additionalProperties": False,
         },
         "annotations": dict(_READ_ONLY_ANNOTATIONS),
@@ -729,7 +685,6 @@ _HANDLERS: dict[str, ToolHandler] = {
     "loto_ssvc": _tool_ssvc_evaluate,
     "loto_ssvc_evaluate": _tool_ssvc_evaluate,
     "loto_sanitize_preview": _tool_sanitize_preview,
-    "loto_trends": _tool_trends,
 }
 
 

@@ -7,11 +7,10 @@ import json
 import pathlib
 import re
 import textwrap
+import xml.etree.ElementTree as ET
 import zipfile
 from datetime import datetime, timezone
 from typing import Any
-
-from defusedxml import ElementTree as ET  # type: ignore[import-untyped]
 
 SEVERITY_ORDER = ("critical", "high", "medium", "low", "info", "not_determined")
 SEVERITY_COLORS_HEX = {

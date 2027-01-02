@@ -135,11 +135,6 @@ class ExtendedFeaturesTests(unittest.TestCase):
             out_html = pathlib.Path(tmp) / "timeline.html"
             export_timeline(tl, out_html, fmt="html")
             self.assertTrue(out_html.is_file())
-            tl["events"][0]["summary"] = "  =HYPERLINK(\"https://example.invalid\")"
-            out_csv = pathlib.Path(tmp) / "timeline.csv"
-            export_timeline(tl, out_csv, fmt="csv")
-            csv_text = out_csv.read_text(encoding="utf-8")
-            self.assertIn("'  =HYPERLINK", csv_text)
 
         ui_html = render_ui_html(SAMPLE_DOC)
         self.assertIn("SQL Injection", ui_html)

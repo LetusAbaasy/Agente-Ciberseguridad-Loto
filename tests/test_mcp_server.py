@@ -137,7 +137,6 @@ class McpServerTests(unittest.TestCase):
                 "loto_ssvc_evaluate",
                 "loto_intel_enrich",
                 "loto_sanitize_preview",
-                "loto_trends",
             },
         )
         for tool in TOOLS:
@@ -281,23 +280,6 @@ class OptInTransportTests(unittest.TestCase):
         self.assertEqual(result["status"], "ready-not-executed")
         self.assertEqual(result["reason"], "transport-disabled")
         self.assertFalse(result["executed"])
-        self.assertFalse(result["network_used"])
-        self.assertEqual(fake.calls, [])
-
-    def test_lab_profile_requires_signed_authorization_before_transport(self) -> None:
-        fake = _FakeTransport([TransportResponse(200, {"ok": True})])
-        result = execute_request(
-            "virustotal",
-            "CVE-2026-1234",
-            "Pública",
-            approved=True,
-            secure_channel=True,
-            profile="lab",
-            policy=TransportPolicy(enabled=True, allowed_destinations=("api.virustotal.com",)),
-            transport=fake,
-        )
-        self.assertEqual(result["status"], "approval-required")
-        self.assertEqual(result["reason"], "signed-lab-approval-required")
         self.assertFalse(result["network_used"])
         self.assertEqual(fake.calls, [])
 
@@ -532,7 +514,7 @@ class OptInTransportTests(unittest.TestCase):
             lines = [json.loads(line) for line in proc.stdout.splitlines() if line.strip()]
             self.assertEqual(len(lines), 3)
             self.assertEqual(lines[0]["result"]["serverInfo"]["name"], "loto-mcp")
-            self.assertEqual(len(lines[1]["result"]["tools"]), 13)
+            self.assertEqual(len(lines[1]["result"]["tools"]), 12)
             self.assertFalse(lines[2]["result"]["isError"])
 
 

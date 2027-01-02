@@ -14,7 +14,7 @@
       "env": {
         "PYTHONPATH": "src"
       },
-      "description": "Local read-only MCP stdio server exposing 13 offline tools, Resources (loto://case/*), and Prompts (triage_executive, audit_vex_review, detection_engineering).",
+      "description": "Local read-only MCP stdio server exposing 12 offline tools, Resources (loto://case/*), and Prompts (triage_executive, audit_vex_review, detection_engineering).",
       "tools": [
         "loto_validate",
         "loto_import",
@@ -27,8 +27,7 @@
         "loto_diff",
         "loto_ssvc",
         "loto_ssvc_evaluate",
-        "loto_sanitize_preview",
-        "loto_trends"
+        "loto_sanitize_preview"
       ],
       "resources": [
         "loto://case/{filename}"

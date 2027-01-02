@@ -41,6 +41,7 @@ VALID_CLASSIFICATIONS: tuple[str, ...] = ("Pública", "Interna", "Confidencial",
 
 _ALWAYS_EXCLUDE_RE = re.compile(
     r"^(?:\.git(?:/|$)|\.codebase-memory/graph\.db\.zst$)"
+    r"|^ruff-final\.txt$"
     r"|(^|/)(?:__pycache__|\.mypy_cache|\.ruff_cache)(?:/|$)"
     r"|\.(?:pyc|pyo)$"
     r"|(^|/)\.coverage(?:\..*)?$"
@@ -57,17 +58,14 @@ _PACKAGE_EXCLUDE_RE = re.compile(
 def _assert_safe_path(path: pathlib.Path) -> None:
     absolute = pathlib.Path(os.path.abspath(os.fspath(path)))
     for ancestor in reversed((absolute, *absolute.parents)):
+        if hasattr(ancestor, "is_junction") and ancestor.is_junction():
+            raise ValueError(f"No se permiten puntos de unión (0xA0000003): {ancestor}")
         try:
             info = ancestor.lstat()
         except FileNotFoundError:
             continue
-        if stat.S_ISLNK(info.st_mode) or _is_reparse_point(info):
-            raise ValueError(f"No se permiten enlaces simbólicos o junctions en la ruta: {ancestor}")
-
-
-def _is_reparse_point(info: os.stat_result) -> bool:
-    file_attributes = getattr(info, "st_file_attributes", 0)
-    return bool(file_attributes & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x400))
+        if stat.S_ISLNK(info.st_mode):
+            raise ValueError(f"No se permiten enlaces simbólicos en la ruta: {ancestor}")
 
 
 def _file_digest(path: pathlib.Path) -> dict[str, Any]:
@@ -94,11 +92,11 @@ def _collect_entries(root: pathlib.Path, excluded: pathlib.Path) -> list[dict[st
                 continue
             if is_project_package and _PACKAGE_EXCLUDE_RE.search(relative):
                 continue
+            if hasattr(child, "is_junction") and child.is_junction():
+                raise ValueError(f"No se permiten puntos de unión (0xA0000003): {child}")
             info = child.lstat()
             if stat.S_ISLNK(info.st_mode):
                 raise ValueError(f"No se permiten enlaces simbólicos en el paquete: {child}")
-            if _is_reparse_point(info):
-                raise ValueError(f"No se permiten junctions o reparse points en el paquete: {child}")
             if stat.S_ISDIR(info.st_mode):
                 stack.append(child)
                 continue
@@ -127,7 +125,6 @@ def create_manifest(
     """Genera un ``MANIFEST.sha256.json`` compatible con ``Update-Manifest.ps1``."""
     if classification not in VALID_CLASSIFICATIONS:
         raise ValueError(f"Clasificación no válida: {classification}")
-    _assert_safe_path(pathlib.Path(os.path.abspath(os.fspath(root))))
     root_resolved = root.resolve()
     if not root_resolved.is_dir():
         raise ValueError(f"Raíz inválida: {root_resolved}")
@@ -169,7 +166,6 @@ def verify_manifest(
     manifest_name: str = "MANIFEST.sha256.json",
 ) -> dict[str, Any]:
     """Verifica integridad, tamaño, hashes y metadatos de ``MANIFEST.sha256.json``."""
-    _assert_safe_path(pathlib.Path(os.path.abspath(os.fspath(root))))
     root_resolved = root.resolve()
     if not root_resolved.is_dir():
         raise ValueError(f"Raíz inválida: {root_resolved}")

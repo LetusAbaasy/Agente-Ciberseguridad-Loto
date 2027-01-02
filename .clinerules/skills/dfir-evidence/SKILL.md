@@ -60,12 +60,6 @@ Para PCAP, imágenes E01/RAW, RAM o exportaciones AXIOM/FTK identifica versión 
 7. Redacta secretos y datos no pertinentes; aplica minimización por diseño.
 8. No abras enlaces, adjuntos, macros, ejecutables ni URLs extraídos en un entorno conectado.
 
-## Procesamiento DFIR estructurado
-
-Usa `loto timeline` para normalizar tiempos a UTC, deduplicar eventos, correlacionar ventanas configurables y exportar JSON, JSONL, CSV seguro o STIX. Conserva procedencia e historial de enriquecimientos; una correlación temporal no prueba causalidad.
-
-Usa `loto case-model` para representar actividades, activos, hipótesis y evidencia con relaciones dirigidas, nivel de confianza y contradicciones. Usa `loto collaborate` para comentarios, decisiones y revisión por dos personas. Firma el registro local con Ed25519 solo con claves aprobadas y conserva la verificación junto con la evidencia.
-
 ## Flujo de adquisición
 
 ### Sistemas vivos

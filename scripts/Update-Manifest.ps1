@@ -95,6 +95,7 @@ function Get-Entries {
                 $relative -match '(^|/)__pycache__(?:/|$)' -or
                 $relative -match '\.(?:pyc|pyo)$' -or
                 $relative -match '(^|/)\.coverage(?:\..*)?$' -or
+                $relative -match '^ruff-final\.txt$' -or
                 $relative -match '(^|/)(?:\.mypy_cache|\.ruff_cache)(?:/|$)') { continue }
             Assert-SafeItem -Item $item
             if ($item.PSIsContainer) { $directories.Push($item.FullName); continue }

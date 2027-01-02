@@ -482,8 +482,7 @@ def _extract_inventory_text(fpath: pathlib.Path, max_text_bytes: int) -> str:
             parts = [f"sqlite_file={fpath.name}", f"tables={', '.join(tables)}"]
             for table in tables[:20]:
                 try:
-                    safe_table = '"' + table.replace('"', '""') + '"'
-                    count = db.execute(f"SELECT COUNT(*) FROM {safe_table}").fetchone()[0]
+                    count = db.execute(f'SELECT COUNT(*) FROM "{table}"').fetchone()[0]
                     parts.append(f"{table}:{count}")
                 except sqlite3.Error:
                     continue

@@ -51,13 +51,7 @@ switch ($Action) {
         & $python.Source -m loto install --source $rootPath --workspace $Workspace --profile $Profile
     }
     'manifest-verify' {
-        & $python.Source -c "import json, pathlib, sys; import loto.manifest as m; p=pathlib.Path(sys.argv[1]); 
-try:
- r=m.verify_manifest(p)
-except Exception as e:
- r={'status':'failed','manifest':str(p/'MANIFEST.sha256.json'),'checked_files':0,'errors':[str(e)]}
-print(json.dumps(r,ensure_ascii=False,indent=2))
-sys.exit(0 if r['status']=='verified' else 1)" $rootPath
+        & $python.Source -c "import json, pathlib, sys; from loto.manifest import verify_manifest; r = verify_manifest(pathlib.Path(sys.argv[1])); print(json.dumps(r, ensure_ascii=False, indent=2)); sys.exit(0 if r['status'] == 'verified' else 1)" $rootPath
     }
     'manifest-create' {
         & $python.Source -c "import json, pathlib, sys; from loto.manifest import create_manifest; r = create_manifest(pathlib.Path(sys.argv[1]), classification=sys.argv[2]); print(json.dumps(r, ensure_ascii=False, indent=2))" $rootPath $Classification

@@ -5,9 +5,8 @@ import csv
 import hashlib
 import json
 import pathlib
+import xml.etree.ElementTree as ET
 from typing import Any
-
-from defusedxml import ElementTree as ET  # type: ignore[import-untyped]
 
 from . import assessment_import, import_parsers
 
@@ -17,6 +16,8 @@ def read_input(path: pathlib.Path) -> tuple[str, Any, str]:
     digest = hashlib.sha256(data).hexdigest()
     suffix = path.suffix.lower()
     if suffix == ".xml":
+        if b"<!DOCTYPE" in data.upper() or b"<!ENTITY" in data.upper():
+            raise ValueError("El XML Nmap no admite DTD ni entidades externas.")
         return "nmap", ET.fromstring(data), digest
     if suffix == ".csv":
         rows = list(csv.DictReader(data.decode("utf-8-sig").splitlines()))

@@ -49,6 +49,4 @@ No despliegues reglas en producción, no modifiques SIEM/EDR/WAF/firewalls y no 
 
 Entrega regla, contrato de campos, casos de prueba, resultados, limitaciones, cobertura ATT&CK/D3FEND y aprobación humana pendiente. Aplica [`detection-engineering`](../skills/detection-engineering/SKILL.md), [`defensive-validation`](../skills/defensive-validation/SKILL.md), [`threat-actor-intelligence`](../skills/threat-actor-intelligence/SKILL.md) y [`data-visualization`](../skills/data-visualization/SKILL.md).
 
-Para reglas locales usa `loto rule validate`, `loto rule register`, `loto rule compare` y `loto rule regression` con versiones, hashes y fixtures separados por positivos y benignos. Mantén Sigma, YARA y Suricata en el mismo registro de versiones y exige revisión humana antes de exportar o desplegar.
-
 Para sintaxis y herramientas consulta [`document-knowledge`](../skills/document-knowledge/SKILL.md) y aplica la guía proactiva de [`execution-coordination`](../skills/execution-coordination/SKILL.md). Si existen hallazgos, usa la CLI Python `python -m loto quick <entrada-local> --format auto --output <caso>` y conserva evidencia local; para ejecución autorizada usa [`wsl-operations`](../skills/wsl-operations/SKILL.md) y el canal WSL o HexStrike.

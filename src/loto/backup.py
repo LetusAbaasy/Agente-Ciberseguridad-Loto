@@ -67,32 +67,18 @@ def preview_backup(
     }
 
 
-def create_tar_bytes(
-    source_dir: pathlib.Path,
-    *,
-    max_bytes: int = DEFAULT_MAX_BACKUP_BYTES,
-    max_files: int = DEFAULT_MAX_BACKUP_FILES,
-) -> tuple[bytes, dict[str, str]]:
+def create_tar_bytes(source_dir: pathlib.Path) -> tuple[bytes, dict[str, str]]:
     """Empaqueta un directorio en un tar.gz en memoria y devuelve su manifiesto SHA-256."""
     resolved = source_dir.resolve()
     if not resolved.is_dir():
         raise FileNotFoundError(f"El directorio origen no existe: {resolved}")
-    if max_bytes < 1 or max_files < 1:
-        raise ValueError("Los límites de respaldo deben ser mayores que cero.")
     manifest: dict[str, str] = {}
-    total_bytes = 0
     buf = io.BytesIO()
     with tarfile.open(fileobj=buf, mode="w:gz") as archive:
         for item in sorted(resolved.rglob("*")):
             if item.is_symlink() or not item.is_file():
                 continue
-            if len(manifest) >= max_files:
-                raise ValueError(f"El respaldo excede el límite configurable de {max_files} archivos.")
             rel = item.relative_to(resolved).as_posix()
-            size = item.stat().st_size
-            total_bytes += size
-            if total_bytes > max_bytes:
-                raise ValueError(f"El respaldo excede el límite configurable de {max_bytes} bytes.")
             manifest[rel] = _sha256_file(item)
             archive.add(item, arcname=rel)
     return buf.getvalue(), manifest
@@ -106,25 +92,12 @@ def backup_directory(
     recipient: str | None = None,
     passphrase: str | None = None,
     passphrase_env: str = DEFAULT_ENV_VAR,
-    max_bytes: int = DEFAULT_MAX_BACKUP_BYTES,
-    max_files: int = DEFAULT_MAX_BACKUP_FILES,
-    dry_run: bool = False,
 ) -> dict[str, Any]:
     """Crea un respaldo cifrado multiplataforma con manifiesto SHA-256 adjunto.
 
     ``backend`` admite ``"lotoenc1"`` (stdlib), ``"age"`` (binario externo) o ``"auto"``.
     """
-    preview = preview_backup(source_dir, max_bytes=max_bytes, max_files=max_files)
-    if preview["exceeded"]:
-        raise ValueError(
-            f"El respaldo excede los límites configurados: "
-            f"{preview['files_count']} archivos / {preview['bytes']} bytes "
-            f"(máx. {max_files} / {max_bytes})."
-        )
-    if dry_run:
-        preview["status"] = "dry-run"
-        return preview
-    tar_bytes, manifest = create_tar_bytes(source_dir, max_bytes=max_bytes, max_files=max_files)
+    tar_bytes, manifest = create_tar_bytes(source_dir)
     out = output_file.resolve()
     out.parent.mkdir(parents=True, exist_ok=True)
     chosen = backend.strip().lower()
@@ -182,8 +155,6 @@ def restore_backup(
     *,
     passphrase: str | None = None,
     passphrase_env: str = DEFAULT_ENV_VAR,
-    max_bytes: int = DEFAULT_MAX_BACKUP_BYTES,
-    max_files: int = DEFAULT_MAX_BACKUP_FILES,
 ) -> dict[str, Any]:
     """Descifra y extrae de forma segura (sin path traversal) un respaldo ``lotoenc1``."""
     src = backup_file.resolve()
@@ -193,21 +164,13 @@ def restore_backup(
         raise EncryptionError(
             f"Se requiere frase de paso o la variable {passphrase_env} para restaurar el respaldo."
         )
-    if max_bytes < 1 or max_files < 1:
-        raise ValueError("Los límites de restauración deben ser mayores que cero.")
     tar_bytes = decrypt_bytes(src.read_bytes(), secret, aad=b"loto-backup-v1")
     dest.mkdir(parents=True, exist_ok=True)
     extracted = 0
-    extracted_bytes = 0
     with tarfile.open(fileobj=io.BytesIO(tar_bytes), mode="r:gz") as archive:
         for member in archive.getmembers():
             if not member.isfile():
                 continue
-            if extracted >= max_files:
-                raise ValueError(f"El respaldo excede el límite configurable de {max_files} archivos.")
-            extracted_bytes += member.size
-            if extracted_bytes > max_bytes:
-                raise ValueError(f"El respaldo excede el límite configurable de {max_bytes} bytes.")
             member_path = (dest / member.name).resolve()
             try:
                 member_path.relative_to(dest)

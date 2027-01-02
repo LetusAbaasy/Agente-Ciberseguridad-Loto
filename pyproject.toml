@@ -6,10 +6,7 @@ build-backend = "setuptools.build_meta"
 select = ["E4", "E7", "E9", "F", "B", "I", "UP", "S", "SIM", "RUF"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**/*.py" = ["E402", "S101", "S104", "S105", "S106", "S108", "S311", "S314", "S603", "RUF001", "RUF021", "RUF022", "RUF043", "RUF015", "RUF100", "F401", "I001", "SIM114", "SIM117", "UP012", "UP035"]
-"src/loto/**/*.py" = ["RUF001", "RUF002", "RUF005", "RUF059", "RUF021", "RUF022", "RUF100", "F401", "I001", "SIM114", "SIM102", "SIM105", "SIM108", "UP012", "UP035", "B905", "S310", "S608"]
-"src/loto/cli_domains/_cli_impl.py" = ["RUF001", "RUF002", "RUF005", "RUF059", "SIM102", "SIM105", "SIM108", "B905", "S310", "S608", "S101"]
-"src/loto/workspace.py" = ["RUF001", "RUF002", "RUF005", "RUF059", "SIM102", "SIM105", "SIM108", "B905", "S310", "S608", "S101"]
+"tests/**/*.py" = ["E402", "S101", "S105", "S106", "S108"]
 
 [tool.mypy]
 strict = true
@@ -22,7 +19,6 @@ readme = "README.md"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }
 authors = [{ name = "Agente Ciberseguridad Loto" }]
-dependencies = ["defusedxml>=0.7.1"]
 keywords = [
     "cybersecurity",
     "security-assessment",

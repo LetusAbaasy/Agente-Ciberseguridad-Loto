@@ -58,14 +58,6 @@ Every request enters through **Agente Ciberseguridad Loto** (coordinator) or dir
 ### Flow D — Cross-Profile Continuity (Handoffs)
 Use `loto handoff` (schema 1.0, revisions, 30-day default retention, confirmed purge, optional `LOTOENC1` encryption via `--encrypt` and `LOTO_ENCRYPTION_KEY`) or legacy `scripts\Invoke-LotoHandoff.ps1`. Never store secrets or `Restringida` evidence in handoffs.
 
-### Flow E — Structured DFIR/SOC Timelines and Review
-1. Build a UTC-normalized timeline with `loto timeline`; use explicit deduplication and correlation windows.
-2. Preserve provenance and enrichment history; correlation does not imply causality.
-3. Model entities and directed relationships with `loto case-model`.
-4. Record evidence custody, comments, decisions, and two-person review with `loto collaborate`.
-5. Validate, version, compare and fixture-test Sigma, YARA and Suricata rules with `loto rule`.
-6. Export STIX, JSONL, CSV-safe reports, OpenVEX or ticket templates only after human review.
-
 ## 3. Native CLI & Offline Intelligence Workflows
 
 ### Local Read-Only MCP Server (`loto mcp serve`)
@@ -82,7 +74,6 @@ Exposed read-only tools:
 - `loto_rule_validate` — structurally validates detection rules (Sigma, YARA, etc.).
 - `loto_graph` — builds the Attack Path Graph model and Mermaid representation.
 - `loto_case_inspect` — inspects case folder structure and status.
-- `loto_intel_enrich`, `loto_charts`, `loto_diff`, `loto_ssvc`, `loto_ssvc_evaluate`, `loto_sanitize_preview`, and `loto_trends` provide the remaining read-only capabilities.
 
 For external indicators, `loto mcp request` prepares audited JSONL requests and remains disabled by default (`enabled: False`). Active HTTPS execution requires explicit opt-in (`--execute`, `--approved`, `--secure-channel`), enforcing destination allowlisting, private-host blocking (unless `--allow-private`), rate limiting, exponential backoff (`Retry-After`), and `IndicatorCache` TTL caching.
 

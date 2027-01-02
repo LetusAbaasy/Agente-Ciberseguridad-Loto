@@ -10,6 +10,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Ed25519-signed external approvals (`loto approval sign|verify`) with identity/case/scope/destination/expiry binding and an opt-in `loto mcp request --require-signed-approval` enforcement path. Public-key trust, identity proof, and revocation remain organizational responsibilities.
 - Offline Docker command sandbox (`loto sandbox run`) with no network or host mounts, non-root execution, resource/input/output limits, timeout cleanup, and synthetic CLI coverage. This is container isolation, not a certified hostile-code boundary.
 - Central profile-policy evaluation for connector queries: `loto mcp request --profile` gates external requests, and the `lab` profile requires a valid Ed25519 approval bound to the request.
+- Cross-platform and DFIR/SOC modules (`4db30be8`): aggregate trend analytics (`src/loto/trends.py`) and read-only MCP tool `loto_trends` (expanding MCP server to **13** read-only tools at `HEAD`), PlantUML component/sequence export (`src/loto/graph_export.py`), case modeling (`src/loto/case_model.py`), two-person collaboration/custody (`src/loto/case_collaboration.py`), and versioned rule registry (`src/loto/rule_registry.py`).
+- Offline CLI extended modules (`35f8109c`): `compliance` (including `ley-1581-co`), `navigator` (MITRE ATT&CK Navigator 4.5 layers), `gate` (CI/CD risk gate with baseline comparison), `cti-export` (STIX 2.1 and MISP), `sla` (`check` / `metrics`), `rule-test`, `timeline`, `ui`, `watch`, and `sign`, plus Python hooks (`scripts/loto_hooks.py`) and test coverage (`tests/test_extended_features.py`).
+- Additional modules and verification tooling (`11a9e0f5`): `src/loto/encoding_guard.py` (UTF-8/mojibake detector), `scripts/check_dashboard_js.py`, `src/loto/dedupe.py`, `src/loto/exporters/bundle.py`, `src/loto/exporters/suite.py`, and `src/loto/signing.py`.
+
+### Changed
+- Enhanced `src/loto/timeline.py` (`4db30be8`) with UTC timestamp normalization, configurable deduplication windows, entity correlation (without inferring causality), provenance metadata, enrichment history, and STIX 2.1 / JSONL exports alongside JSON, CSV, and offline HTML.
+- Added native PDF fallback with embedded UTF-8 HTML in `src/loto/exporters/pdf_unicode.py` (`4db30be8`) when WeasyPrint is unavailable, and configurable size/file limits plus dry-run preview in `src/loto/backup.py`.
+- Synchronized documentation (`README.md`, `README.es.md`, `docs/AGENTS-AND-WORKFLOWS(.es).md`, `docs/mcp.example.json`, `docs/SANDBOX(.es).md`, `docs/COLLABORATION(.es).md`, `docs/LIMITATIONS(.es).md`) and canonical/mirror agent and skill definitions in `.github/` and `.clinerules/`.
+
+### Fixed
+- Docker read-only SQLite/workspace handling, `watcher.py` `parse_input` invocation, and UTF-8 BOM reads across `src/loto/` and `scripts/` (`35f8109c`).
+- Dashboard JS newline escaping in f-strings, Attack Path Graph header button placement, critical+high KPI filter, Spanish localization for PDF/UA and SVG labels, and 5×5 risk matrix slide with landscape print CSS in `deck.html` (`11a9e0f5`).
 
 ## [1.2.0] - 2026-12-27
 

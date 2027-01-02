@@ -138,100 +138,6 @@ def _roadmap_html(visible: list[dict[str, Any]], l_code: str, *, link_rows: bool
     )
 
 
-def _pdf_text(value: Any) -> str:
-    text = str(value if value is not None else "")
-    try:
-        encoded = text.encode("cp1252")
-    except UnicodeEncodeError:
-        encoded = text.encode("cp1252", errors="replace")
-    escaped = []
-    for byte in encoded:
-        if byte in (ord("\\"), ord("("), ord(")")):
-            escaped.append(chr(byte).replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)"))
-        elif 32 <= byte <= 126:
-            escaped.append(chr(byte))
-        else:
-            escaped.append(f"\\{byte:03o}")
-    return "".join(escaped)
-
-
-def _export_native_pdf(
-    doc: dict[str, Any],
-    path: pathlib.Path,
-    *,
-    lang: str,
-    audience: str,
-) -> dict[str, Any]:
-    """Escribe un PDF básico sin dependencias externas y adjunta el HTML Unicode completo."""
-    html_content = render_printable_unicode_html(doc, lang=lang, audience=audience)
-    title = str(doc.get("title") or doc.get("assessment_id") or "Loto Assessment")
-    lines = [
-        title,
-        f"Assessment: {doc.get('assessment_id') or 'N/A'}",
-        f"Classification: {doc.get('classification') or 'N/A'}",
-        f"Audience: {audience}",
-        "",
-    ]
-    findings = doc.get("findings")
-    if isinstance(findings, list):
-        for finding in findings[:80]:
-            if not isinstance(finding, dict):
-                continue
-            lines.append(
-                f"{finding.get('finding_id') or 'Finding'}"
-                f" [{finding.get('severity') or 'info'}] "
-                f"{finding.get('title') or ''}"
-            )
-
-    content_lines = ["BT", "/F1 11 Tf", "50 790 Td", "14 TL"]
-    for line in lines:
-        content_lines.append(f"({_pdf_text(line)}) Tj")
-        content_lines.append("T*")
-    content_lines.append("ET")
-    content = ("\n".join(content_lines) + "\n").encode("latin-1")
-
-    html_bytes = html_content.encode("utf-8")
-    objects: dict[int, bytes] = {
-        1: b"<< /Type /Catalog /Pages 2 0 R /Names << /EmbeddedFiles 7 0 R >> >>",
-        2: b"<< /Type /Pages /Kids [8 0 R] /Count 1 >>",
-        3: b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
-        4: b"<< /Length " + str(len(content)).encode("ascii") + b" >>\nstream\n" + content + b"endstream",
-        5: b"<< /Type /EmbeddedFile /Subtype /text#2Fhtml /Length " + str(len(html_bytes)).encode("ascii") + b" >>\nstream\n" + html_bytes + b"endstream",
-        6: b"<< /Type /Filespec /F (unicode-report.html) /UF (unicode-report.html) /EF << /F 5 0 R >> >>",
-        7: b"<< /Names [(unicode-report.html) 6 0 R] >>",
-        8: b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 4 0 R >>",
-    }
-
-    pdf = bytearray(b"%PDF-1.7\n%\xe2\xe3\xcf\xd3\n")
-    offsets = [0] * 9
-    for number in range(1, 9):
-        offsets[number] = len(pdf)
-        pdf.extend(f"{number} 0 obj\n".encode("ascii"))
-        pdf.extend(objects[number])
-        pdf.extend(b"\nendobj\n")
-    xref_offset = len(pdf)
-    pdf.extend("xref\n0 9\n".encode("ascii"))
-    pdf.extend(b"0000000000 65535 f \n")
-    for number in range(1, 9):
-        pdf.extend(f"{offsets[number]:010d} 00000 n \n".encode("ascii"))
-    pdf.extend(
-        (
-            f"trailer\n<< /Size 9 /Root 1 0 R >>\n"
-            f"startxref\n{xref_offset}\n%%EOF\n"
-        ).encode("ascii")
-    )
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(pdf)
-    return {
-        "status": "exported",
-        "engine": "native-pdf-utf8-html",
-        "path": path.as_posix(),
-        "unicode": True,
-        "pdf_ua": False,
-        "embedded_unicode_html": True,
-    }
-
-
 def render_printable_unicode_html(
     doc: dict[str, Any],
     *,
@@ -512,12 +418,6 @@ def export_pdf_unicode(
             "unicode": True,
             "pdf_ua": pdf_ua,
         }
-    native_path = resolved if resolved.suffix.lower() == ".pdf" else resolved.with_suffix(".pdf")
-    native_res = _export_native_pdf(doc, native_path, lang=lang, audience=audience)
-    if native_res["status"] == "exported":
-        native_res["unicode"] = True
-        native_res["fallback"] = "html_embedded"
-        return native_res
     fallback_path = resolved.with_suffix(".print.html") if resolved.suffix.lower() == ".pdf" else resolved
     fallback_path.write_text(html_content, encoding="utf-8")
     return {

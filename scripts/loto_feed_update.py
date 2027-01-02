@@ -19,7 +19,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
-from defusedxml import ElementTree
+import xml.etree.ElementTree
 
 sys.dont_write_bytecode = True
 HERE = pathlib.Path(__file__).absolute().parent
@@ -329,7 +329,7 @@ def create_windows_schedule(output, selected, redirects, name, start_time):
                 or task["arguments"] != subprocess.list2cmdline(task_args) or not task["enabled"]
                 or task["days_interval"] != "1" or task["start_time"] != start_time):
             raise ValueError("La acción registrada no coincide con la solicitada.")
-    except (OSError, UnicodeError, ElementTree.ParseError, ValueError) as error:
+    except (OSError, UnicodeError, xml.etree.ElementTree.ParseError, ValueError) as error:
         try:
             stopped = subprocess.run(["schtasks.exe", "/Change", "/TN", name, "/DISABLE"], capture_output=True, check=False)
             suffix = "Se solicitó deshabilitarla; confirme su estado." if stopped.returncode == 0 else "No se pudo deshabilitar; intervenga de inmediato."
@@ -347,7 +347,7 @@ def parse_task_xml(raw):
         text = raw.decode("utf-16-le")
     else:
         text = raw.decode(encoding)
-    root = ElementTree.fromstring(text)
+    root = xml.etree.ElementTree.fromstring(text)
     namespace = {"task": "http://schemas.microsoft.com/windows/2004/02/mit/task"}
     actions = root.findall("./task:Actions/*", namespace)
     triggers = root.findall("./task:Triggers/*", namespace)
@@ -459,6 +459,6 @@ def main(argv=None):
 if __name__ == "__main__":
     try:
         main()
-    except (OSError, ValueError, KeyError, TypeError, sqlite3.Error, ElementTree.ParseError) as error:
+    except (OSError, ValueError, KeyError, TypeError, sqlite3.Error, xml.etree.ElementTree.ParseError) as error:
         print(json.dumps({"status": "failed", "error": str(error)}, ensure_ascii=False), file=sys.stderr)
         sys.exit(1)

@@ -345,8 +345,7 @@ def validate_workspace(
 ) -> dict[str, Any]:
     """Valida el estado completo del workspace configurado y sus artefactos operativos."""
     ws = resolve_workspace(repository_root, require_config=True)
-    if ws is None:
-        raise ValueError("El workspace no pudo resolverse.")
+    assert ws is not None
     now = datetime.now(timezone.utc)
     warnings: list[str] = []
     errors: list[str] = []

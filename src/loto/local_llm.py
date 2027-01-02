@@ -94,6 +94,9 @@ def _get_json(
     api_key: str | None = None,
     timeout: float = 10.0,
 ) -> dict[str, Any]:
+    parsed_url = urllib.parse.urlsplit(url)
+    if parsed_url.scheme.lower() not in {"http", "https"} or parsed_url.username or parsed_url.password:
+        raise LocalLLMError("El endpoint LLM debe usar HTTP(S) sin credenciales en la URL.")
     headers = {"Accept": "application/json"}
     if api_key:
         headers["Authorization"] = f"Bearer {api_key}"
